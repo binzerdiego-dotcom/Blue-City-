@@ -1974,6 +1974,10 @@ function makeCarMesh(color, kind) {
     cbox(lights, 0.42, 0.16, 0.05, 0xfff6d0, s * (W / 2 - 0.35), top - 0.16, L / 2 + 0.02);
     cbox(lights, 0.42, 0.16, 0.05, 0xff1a1a, s * (W / 2 - 0.35), top - 0.13, -L / 2 - 0.02);
   }
+  // Auspuff hinten rechts
+  const exX = -(W / 2 - 0.45), exY = by + 0.12;
+  cbox(body, 0.14, 0.14, 0.4, 0x707274, exX, exY, -L / 2 - 0.05);
+  cbox(body, 0.09, 0.09, 0.02, 0x080808, exX, exY, -L / 2 - 0.26);
   const bodyMesh = new THREE.Mesh(mergeColored(body), carBodyMat); bodyMesh.castShadow = true; bodyMesh.receiveShadow = true; g.add(bodyMesh);
   const glassMesh = new THREE.Mesh(mergeGeometries(glass), glassMat); g.add(glassMesh); glass.forEach(x => x.dispose());
   const lightMesh = new THREE.Mesh(mergeColored(lights), carLightMat); g.add(lightMesh);
@@ -1992,14 +1996,14 @@ function makeCarMesh(color, kind) {
     piv.add(w); g.add(piv); wheels.push(w); if (z > 0) front.push(piv);
   }
   if (kind === 'police') { const r = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.18, 0.35), sirenRed), b = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.18, 0.35), sirenBlue); r.position.set(0.35, roofY + 0.1, T.cabZ); b.position.set(-0.35, roofY + 0.1, T.cabZ); g.add(r, b); }
-  return { group: g, wheels, front, door: doorPiv, driver, body: bodyMesh, lights: lightMesh, seatY: top - 0.4, seatZ: T.van ? L / 2 - 1.1 : T.cabZ + 0.15, roofY };
+  return { group: g, wheels, front, door: doorPiv, driver, body: bodyMesh, lights: lightMesh, ex: [exX, exY, -L / 2 - 0.3], seatY: top - 0.4, seatZ: T.van ? L / 2 - 1.1 : T.cabZ + 0.15, roofY };
 }
 const cars = [];
 class Car {
   constructor(color, kind = 'sedan') {
     if (kind === 'car') kind = 'sedan';
     this.kind = kind; this.T = VTYPES[kind]; this.police = kind === 'police'; this.sporty = kind === 'sport';
-    const m = makeCarMesh(color, kind); this.mesh = m.group; this.wheels = m.wheels; this.front = m.front; this.doorPiv = m.door; this.driverMesh = m.driver; this.bodyMesh = m.body; this.lightMesh = m.lights; this.seatY = m.seatY; this.seatZ = m.seatZ; this.roofY = m.roofY;
+    const m = makeCarMesh(color, kind); this.mesh = m.group; this.wheels = m.wheels; this.front = m.front; this.doorPiv = m.door; this.driverMesh = m.driver; this.bodyMesh = m.body; this.lightMesh = m.lights; this.ex = m.ex; this.seatY = m.seatY; this.seatZ = m.seatZ; this.roofY = m.roofY;
     scene.add(this.mesh);
     this.pos = new THREE.Vector3(); this.heading = 0; this.speed = 0; this.lat = 0; this.steer = 0; this.pitch = 0; this.roll = 0;
     this.driver = 'none'; this.mode = 'parked'; this.ai = null; this.health = 100; this.crewIn = 0; this.crewOut = 0;
@@ -2088,13 +2092,20 @@ function updateCarFx(c, dt, near) {
   }
   if (!near) return;
   c.fxT -= dt;
+  // Rauch kommt nur aus dem Auspuff
+  const fx = c.fx, fz = c.fz, [ex, ey, ez] = c.ex;
+  const exP = () => new THREE.Vector3(c.pos.x + ex * fz + ez * fx, c.pos.y + ey, c.pos.z - ex * fx + ez * fz);
+  const exV = (k) => ({ x: -fx * k + rand(-0.3, 0.3), y: rand(0.4, 1.1), z: -fz * k + rand(-0.3, 0.3) });
   if (c.fxT <= 0 && (c.health < 45 || c.burnT > 0 || (c.exploded && c.smokeLeft > 0))) {
     const hp = c.exploded ? 0 : c.health, fire = c.burnT > 0 || hp < 18 || c.exploded;
     c.fxT = fire ? 0.05 : 0.12;
-    const fp = new THREE.Vector3(c.pos.x + c.fx * (c.T.len / 2 - 0.7), c.pos.y + c.T.bodyH + 0.6, c.pos.z + c.fz * (c.T.len / 2 - 0.7));
-    if (fire) fxParticle(fp, 'fire', 1.1, 0.7);
-    fxParticle(fp, hp < 30 || fire ? 'smoke' : 'steam', fire ? 2.2 : 1.4, fire ? 2.4 : 1.6);
+    if (fire) fxParticle(new THREE.Vector3(c.pos.x + fx * (c.T.len / 2 - 0.7), c.pos.y + c.T.bodyH + 0.6, c.pos.z + fz * (c.T.len / 2 - 0.7)), 'fire', 1.1, 0.7);
+    fxParticle(exP(), hp < 30 || fire ? 'smoke' : 'steam', fire ? 1.6 : 1, fire ? 2.4 : 1.6, exV(1.5));
     if (c.exploded) c.smokeLeft -= dt * 2;
+  } else if (c.fxT <= 0 && c.driver !== 'none' && !c.exploded) {
+    c.fxT = 0.16;
+    if ((c.pos.x - player.pos.x) ** 2 + (c.pos.z - player.pos.z) ** 2 > 3600) return;
+    fxParticle(exP(), 'exhaust', 0.45, 0.9, exV(1 + Math.abs(c.speed) * 0.05));
   }
 }
 function driveAI(c, ax, az, targetSpeed, dt) {
@@ -3023,7 +3034,7 @@ function fxGlass(p, n = 14) {
 }
 // Rauch/Feuer als Sprites aus einem Pool
 const partTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.5, 'rgba(255,255,255,.5)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
-const PART = { smoke: [0x2a2a2e, 0.6, false, 1.4], steam: [0xd8dee4, 0.35, false, 1.8], fire: [0xff7a20, 0.9, true, 2.2], tire: [0xe0e0e0, 0.3, false, 0.6], boom: [0xffb040, 1, true, 3] };
+const PART = { smoke: [0x2a2a2e, 0.6, false, 1.4], steam: [0xd8dee4, 0.35, false, 1.8], fire: [0xff7a20, 0.9, true, 2.2], tire: [0xe0e0e0, 0.3, false, 0.6], exhaust: [0xa4a8ae, 0.3, false, 1.6], boom: [0xffb040, 1, true, 3] };
 const partPool = [];
 for (let i = 0; i < 180; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: partTex, transparent: true, depthWrite: false })); s.visible = false; partPool.push({ s, life: 0 }); }
 let partIdx = 0;
