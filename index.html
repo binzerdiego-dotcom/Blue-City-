@@ -635,13 +635,23 @@ for (const v of villages) {
 const AP = { x0: 735, x1: 1018, z0: -368, z1: 388, y: 4.5, rx: 975, rz0: -335, rz1: 345, rw: 32, tx: 921, tw: 20, ax0: 828, ax1: 906, az0: -160, az1: 175 };
 const AIR_STANDS = [-115, -35, 45, 125].map(z => ({ x: 866, z, occ: null }));
 function airportAt(x, z, pad = 0) { return x > AP.x0 - pad && x < AP.x1 + pad && z > AP.z0 - pad && z < AP.z1 + pad; }
+// Abstand zur abgerundeten Flughafenfläche (<0 = innen), außen mit verrauschtem Rand für eine natürliche Küstenlinie
+function apSD(x, z) {
+  const R = 45, cx = (AP.x0 + AP.x1) / 2, cz = (AP.z0 + AP.z1) / 2;
+  const qx = Math.abs(x - cx) - ((AP.x1 - AP.x0) / 2 - R), qz = Math.abs(z - cz) - ((AP.z1 - AP.z0) / 2 - R);
+  const d = Math.hypot(Math.max(qx, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qz), 0) - R;
+  return d <= 0 ? d : Math.max(0.01, d + (fbm(x / 110, z / 110, 3, 43) - 0.5) * 70 * smooth(0, 30, d));
+}
 {
   for (let j = 0; j < GN; j++) for (let i = 0; i < GN; i++) {
-    const x = -HW + i * RES, z = -HW + j * RES;
-    const dx = Math.max(AP.x0 - x, 0, x - AP.x1), dz = Math.max(AP.z0 - z, 0, z - AP.z1), d = Math.hypot(dx, dz);
-    if (d > 45) continue;
-    const k = i + j * GN, w = 1 - smooth(0, 45, d);
-    H[k] = d === 0 ? AP.y : lerp(H[k], AP.y, w);
+    const x = -HW + i * RES, z = -HW + j * RES, d = apSD(x, z);
+    if (d > 160) continue;
+    const k = i + j * GN;
+    if (d <= 0) { H[k] = AP.y; continue; }
+    // Böschung/Strand: Breite variiert, sanfte Hügel auf dem Hang, flache Grasschulter direkt am Rand
+    const W = 55 + 95 * fbm(x / 160, z / 160, 2, 41), w = 1 - smooth(6, W, d);
+    const bump = (fbm(x / 38, z / 38, 3, 47) - 0.5) * 5 * Math.sin(Math.PI * clamp(w, 0, 1));
+    H[k] = lerp(H[k], AP.y, w) + bump;
   }
 }
 const apNode = mkNode(752, 12, AP.y, false, null); apNode.airport = true;
@@ -660,7 +670,7 @@ for (const e of edges) {
   e.pts.forEach((p, i) => p.y = Math.max(1.8, ys[i]));
 }
 const wBest = new Float32Array(GN * GN), hTgt = new Float32Array(GN * GN), roadMask = new Uint8Array(GN * GN);
-for (let j = 0; j < GN; j++) for (let i = 0; i < GN; i++) if (airportAt(-HW + i * RES, -HW + j * RES, 10)) roadMask[i + j * GN] = 1; // Flughafen: keine Bäume/Häuser
+for (let j = 0; j < GN; j++) for (let i = 0; i < GN; i++) if (apSD(-HW + i * RES, -HW + j * RES) < 8) roadMask[i + j * GN] = 1; // Flughafen: keine Bäume/Häuser
 function stamp(x, z, y, inner, outer) {
   const i0 = Math.max(0, Math.floor((x - outer + HW) / RES)), i1 = Math.min(GN - 1, Math.ceil((x + outer + HW) / RES));
   const j0 = Math.max(0, Math.floor((z - outer + HW) / RES)), j1 = Math.min(GN - 1, Math.ceil((z + outer + HW) / RES));
@@ -820,7 +830,7 @@ function insideBuilding(x, y, z) {
 // =====================================================================
 const C = h => new THREE.Color(h);
 const COL = { asphalt: C(0x2d323b), sand: C(0xe3d39c), wetSand: C(0xb8a674), dirt: C(0x7a6a50), grassA: C(0x4f8f3a), grassB: C(0x6aa84f), grassC: C(0x3d7a2f), farm: C(0x8fbf5a), rock: C(0x6f7075), rock2: C(0x8a8580), snow: C(0xf4f6fa) };
-const tcol = new Float32Array(GN * GN * 3);
+const tcol = new Float32Array(GN * GN * 3), _apC = new THREE.Color();
 {
   const c = new THREE.Color();
   for (let j = 0; j < GN; j++) for (let i = 0; i < GN; i++) {
@@ -828,11 +838,11 @@ const tcol = new Float32Array(GN * GN * 3);
     const sx = (H[Math.min(GN - 1, i + 1) + j * GN] - H[Math.max(0, i - 1) + j * GN]) / (2 * RES);
     const sz = (H[i + Math.min(GN - 1, j + 1) * GN] - H[i + Math.max(0, j - 1) * GN]) / (2 * RES);
     const slope = Math.hypot(sx, sz), n1 = fbm(x / 90, z / 90, 3, 21);
+    const apd = x > AP.x0 - 200 && x < AP.x1 + 200 && z > AP.z0 - 200 && z < AP.z1 + 200 ? apSD(x, z) : 1e9;
     if (h < -0.3) c.copy(COL.wetSand).multiplyScalar(0.8);
     else if (cityE(x, z) < 1.045) c.copy(COL.asphalt);
-    else if (airportAt(x, z, 2)) c.copy(COL.grassB).lerp(COL.farm, 0.35 + 0.15 * n1);
     else if (h < 2.6) c.copy(COL.sand);
-    else if (roadMask[k]) c.copy(COL.dirt);
+    else if (roadMask[k] && apd > 8) c.copy(COL.dirt);
     else {
       const f = fieldAt(x, z);
       if (f) { c.copy(f.f.col); if (f.f.stripe) c.multiplyScalar(0.85 + 0.15 * Math.sin(f.lx * 0.9)); }
@@ -843,6 +853,12 @@ const tcol = new Float32Array(GN * GN * 3);
         const rocky = Math.max(smooth(0.55, 0.95, slope), smooth(68, 92, h));
         if (rocky > 0) c.lerp(n1 > 0.5 ? COL.rock : COL.rock2, rocky);
         if (h > 92) c.lerp(COL.snow, smooth(92, 105, h));
+      }
+      // Flughafen: gemähtes Gras mit leichten Mähstreifen, weich in die Umgebung auslaufend
+      if (apd < 30) {
+        const aw = 1 - smooth(-15, 30, apd + (n1 - 0.5) * 20);
+        _apC.copy(COL.grassA).lerp(COL.grassB, 0.3 + 0.35 * n1).multiplyScalar(0.98 + 0.025 * Math.sin(z * 0.21));
+        c.lerp(_apC, aw);
       }
     }
     tcol[k * 3] = c.r; tcol[k * 3 + 1] = c.g; tcol[k * 3 + 2] = c.b;
@@ -1514,7 +1530,7 @@ let lighthouseBeam;
   for (let z = AP.rz0 + 4; z <= AP.rz1 - 4; z += 30) for (const s of [-1, 1]) box3(0.5, 0.5, 0.5, edgeLMat, AP.rx + s * (AP.rw / 2 + 1.5), Y + 0.25, z);
   for (let k = -6; k <= 6; k++) { box3(0.6, 0.5, 0.6, greenLMat, AP.rx + k * 2.6, Y + 0.25, AP.rz0 - 2); box3(0.6, 0.5, 0.6, redLMat, AP.rx + k * 2.6, Y + 0.25, AP.rz1 + 2); }
   // Anflugbefeuerung im Wasser
-  for (let d = 30; d <= 270; d += 30) { addGeo(new THREE.CylinderGeometry(0.25, 0.25, 6, 6), M(0x666a70), AP.rx, 0, AP.rz0 - d); box3(4, 0.4, 0.4, edgeLMat, AP.rx, 3.2, AP.rz0 - d); }
+  for (let d = 30; d <= 270; d += 30) { const gy = Math.max(-2, heightAt(AP.rx, AP.rz0 - d)); addGeo(new THREE.CylinderGeometry(0.25, 0.25, 6, 6), M(0x666a70), AP.rx, gy, AP.rz0 - d); box3(4, 0.4, 0.4, edgeLMat, AP.rx, gy + 3.2, AP.rz0 - d); }
   // Rollweg + Verbindungen
   const tz0 = AP.rz0 + 8, tz1 = AP.rz1 - 30;
   box3(AP.tw, 0.08, tz1 - tz0, twyMat, AP.tx, Y + 0.04, (tz0 + tz1) / 2);
