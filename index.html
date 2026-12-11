@@ -687,6 +687,38 @@ for (let k = 0; k < H.length; k++) if (wBest[k] > 0) H[k] = lerp(H[k], hTgt[k], 
 const maskAt = (x, z) => { const i = clamp(Math.round((x + HW) / RES), 0, GN - 1), j = clamp(Math.round((z + HW) / RES), 0, GN - 1); return roadMask[i + j * GN]; };
 const onRoadAt = (x, z) => cityE(x, z) < 1.03 ? !cityBlockAt(x, z) : maskAt(x, z) === 1;
 function groundAt(x, z) { return heightAt(x, z) + (cityBlockAt(x, z) ? 0.25 : 0); }
+// --- Beach Bar: Platz am breitesten Sandstrand rund um den Südstrand suchen und einebnen ---
+// (keine SR()-Aufrufe, damit die restliche Welt gleich bleibt)
+const BAR = (() => {
+  let best = null;
+  for (let d = 60; d <= 110; d += 2) {
+    const th = d * Math.PI / 180, cx = Math.cos(th), cz = Math.sin(th);
+    let rIn = 0, rOut = 0; // landseitige Sandgrenze (h<2.6) und Wasserlinie (h<0)
+    for (let f = 0.8; f < 1.12; f += 0.0015) {
+      const r = coastR(th) * f, h = heightAt(cx * r, cz * r);
+      if (!rIn && h < 2.6) rIn = r;
+      if (rIn && h < 0) { rOut = r; break; }
+    }
+    if (!rIn || !rOut) continue;
+    const r = rIn + (rOut - rIn) * 0.35, x = cx * r, z = cz * r;
+    if (maskAt(x, z) || cityE(x, z) < 1.3 || apSD(x, z) < 60) continue;
+    if (!best || rOut - rIn > best.w) best = { x, z, w: rOut - rIn };
+  }
+  if (!best) return null;
+  const gx = heightAt(best.x + 3, best.z) - heightAt(best.x - 3, best.z), gz = heightAt(best.x, best.z + 3) - heightAt(best.x, best.z - 3), gl = Math.hypot(gx, gz) || 1;
+  const sx = -gx / gl, sz = -gz / gl, rot = Math.atan2(sx, sz);
+  return { x: best.x, z: best.z, y: clamp(heightAt(best.x, best.z), 1.3, 2.2), sx, sz, rot, c: Math.cos(rot), s: Math.sin(rot) };
+})();
+if (BAR) {
+  // lokale Koordinaten: u = entlang der Küste, v = Richtung Meer
+  BAR.L = (u, v) => [BAR.x + u * BAR.c + v * BAR.s, BAR.z - u * BAR.s + v * BAR.c];
+  BAR.local = (x, z) => { const dx = x - BAR.x, dz = z - BAR.z; return [dx * BAR.c - dz * BAR.s, dx * BAR.s + dz * BAR.c]; };
+  for (let j = 0; j < GN; j++) for (let i = 0; i < GN; i++) {
+    const x = -HW + i * RES, z = -HW + j * RES, d = Math.hypot(x - BAR.x, z - BAR.z), k = i + j * GN;
+    if (d > 20 || H[k] > 3.2) continue;
+    H[k] = lerp(H[k], BAR.y, 1 - smooth(8, 20, d));
+  }
+}
 
 // --- Felder ---
 const fields = [];
@@ -1780,6 +1812,128 @@ function windify(mat, k = 0.05) {
   instChunks(crownG, leafMat, treesD, (t, m4, c) => { mk(t, m4); c.copy(greens[Math.floor(hash2(t[0] | 0, t[2] | 0, 7) * greens.length)]); }, { cell: 260, far: 700, shadow: true, color: true, h: 5 });
   instChunks(pineG, pineMat, treesC, (t, m4, c) => { mk(t, m4); c.copy(pines[Math.floor(hash2(t[0] | 0, t[2] | 0, 9) * pines.length)]); }, { cell: 260, far: 700, shadow: true, color: true, h: 5 });
 }
+// =====================================================================
+// STRAND: Beach Bar, Palmen, Badeplätze
+// =====================================================================
+const beachSpots = [];
+if (BAR) { // BEACH BAR
+  const Y = BAR.y, rot = BAR.rot;
+  const part = (geo, mat, u, y, v, r = 0) => { const [x, z] = BAR.L(u, v); addGeo(geo, mat, x, Y + y, z, rot + r); };
+  const sandPart = (geo, mat, u, y, v, r = 0) => { const [x, z] = BAR.L(u, v); addGeo(geo, mat, x, heightAt(x, z) + y, z, rot + r); };
+  const plankA = M(0xb08a5c), plankB = M(0x9c7a50), bamboo = M(0xcfae72), darkWood = M(0x5e4128), strawMat = new THREE.MeshStandardMaterial({ color: 0xd6b46c, roughness: 1, flatShading: true }), fringeMat = M(0xb8924e);
+  const stoolMat = M(0xc0392b), loungerMat = M(0xf4f1ea);
+  // Holzdeck mit Planken und Stelzen
+  for (let i = 0; i < 10; i++) part(new THREE.BoxGeometry(13, 0.14, 0.95), i % 2 ? plankA : plankB, 0, 0, -4.5 + i);
+  for (const u of [-6, -2, 2, 6]) for (const v of [-4.6, 4.6]) part(new THREE.CylinderGeometry(0.12, 0.12, 2.4, 6), darkWood, u, -1.15, v);
+  // Theke (Bambusfront), Seitenflügel, Rückregal mit Flaschen
+  part(new THREE.BoxGeometry(6.4, 1.1, 0.8), bamboo, 0, 0.62, -1);
+  part(new THREE.BoxGeometry(6.9, 0.1, 1.15), darkWood, 0, 1.22, -0.95);
+  for (let i = 0; i < 13; i++) part(new THREE.BoxGeometry(0.09, 1.0, 0.06), darkWood, -3 + i * 0.5, 0.6, -0.57);
+  for (const s of [-1, 1]) { part(new THREE.BoxGeometry(0.8, 1.1, 2.3), bamboo, s * 3.55, 0.62, -2.15); part(new THREE.BoxGeometry(1.0, 0.1, 2.5), darkWood, s * 3.55, 1.22, -2.15); }
+  part(new THREE.BoxGeometry(5.6, 2.3, 0.45), darkWood, 0, 1.2, -3.8);
+  for (const y of [1.25, 1.85]) part(new THREE.BoxGeometry(5.4, 0.06, 0.5), bamboo, 0, y, -3.5);
+  const bottleMats = [0x2e7d32, 0xc77d1e, 0x1e88e5, 0xe8f4ff, 0xc62828].map(c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.15, metalness: 0.2, transparent: true, opacity: 0.85 }));
+  for (const y of [1.28, 1.88]) for (let i = 0; i < 14; i++) part(new THREE.CylinderGeometry(0.06, 0.07, 0.34 + (i % 3) * 0.06, 6), bottleMats[(i * 3 + (y > 1.5 ? 2 : 0)) % 5], -2.5 + i * 0.38, y + 0.2, -3.45);
+  // Pfosten + Strohdach mit Fransen
+  for (const u of [-4.6, 4.6]) for (const v of [-4.6, 1.6]) part(new THREE.CylinderGeometry(0.15, 0.17, 3.3, 7), darkWood, u, 1.65, v);
+  { const g = new THREE.ConeGeometry(1, 1, 4).rotateY(Math.PI / 4).scale(5.8 / 0.7071, 2.4, 4.0 / 0.7071); part(g, strawMat, 0, 3.3 + 1.2, -1.5); }
+  for (const s of [-1, 1]) { part(new THREE.BoxGeometry(11.6, 0.4, 0.12), fringeMat, 0, 3.15, -1.5 + s * 4.0); part(new THREE.BoxGeometry(0.12, 0.4, 8.0), fringeMat, s * 5.8, 3.15, -1.5); }
+  // Barhocker
+  BAR.seats = [];
+  for (const u of [-2.25, -0.75, 0.75, 2.25]) {
+    part(new THREE.CylinderGeometry(0.26, 0.26, 0.1, 10), stoolMat, u, 0.6, 0.15);
+    part(new THREE.CylinderGeometry(0.05, 0.07, 0.55, 6), darkWood, u, 0.32, 0.15);
+    const [x, z] = BAR.L(u, 0.3); BAR.seats.push({ x, z, rot: rot + Math.PI });
+  }
+  // Liegestühle + Sonnenschirme auf dem Sand vor dem Deck
+  const umbMats = [0xff5252, 0x29b6f6, 0xffca28].map(c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.8, side: THREE.DoubleSide }));
+  [-4.2, 0, 4.2].forEach((u, i) => {
+    sandPart(new THREE.CylinderGeometry(0.05, 0.05, 2.7, 6), M(0xeeeeee), u, 1.3, 7.2);
+    sandPart(new THREE.ConeGeometry(1.7, 0.6, 10, 1, true), umbMats[i], u, 2.6, 7.2);
+    for (const s of [-1, 1]) {
+      sandPart(new THREE.BoxGeometry(0.7, 0.1, 1.5), loungerMat, u + s * 0.75, 0.32, 7.5);
+      const back = new THREE.BoxGeometry(0.7, 0.1, 0.7); back.rotateX(0.9); sandPart(back, loungerMat, u + s * 0.75, 0.55, 6.55);
+      for (const v of [6.9, 8.1]) sandPart(new THREE.BoxGeometry(0.6, 0.3, 0.06), darkWood, u + s * 0.75, 0.13, v);
+    }
+  });
+  // Fackeln (leuchten nachts) und Lichterkette unter dem Dach
+  const flameMat = nm(new THREE.MeshStandardMaterial({ color: 0xff8a30, emissive: 0xff7a20, emissiveIntensity: 0 }));
+  for (const [u, v] of [[-6.2, 4.7], [6.2, 4.7], [-6.2, -4.7], [6.2, -4.7]]) {
+    part(new THREE.CylinderGeometry(0.06, 0.08, 2.1, 6), darkWood, u, 1.05, v);
+    part(new THREE.CylinderGeometry(0.16, 0.1, 0.25, 7), darkWood, u, 2.15, v);
+    part(new THREE.ConeGeometry(0.13, 0.42, 6), flameMat, u, 2.48, v);
+  }
+  const bulb = () => new THREE.SphereGeometry(0.09, 6, 4);
+  for (let i = 0; i <= 22; i++) { const t = i / 22; part(bulb(), bulbMat, -5.6 + t * 11.2, 3.0 - Math.sin(t * Math.PI * 4) ** 2 * 0.25, 2.35); }
+  for (const s of [-1, 1]) for (let i = 1; i < 14; i++) { const t = i / 14; part(bulb(), bulbMat, s * 5.65, 3.0 - Math.sin(t * Math.PI * 2) ** 2 * 0.25, 2.35 - t * 7.7); }
+  { const g = new THREE.Mesh(new THREE.PlaneGeometry(20, 20).rotateX(-Math.PI / 2), poolMat); g.position.set(BAR.x, Y + 0.09, BAR.z); scene.add(g); }
+  // Schild "BEACH BAR" (leuchtet nachts)
+  { const cv = document.createElement('canvas'); cv.width = 512; cv.height = 128; const g = cv.getContext('2d');
+    g.fillStyle = '#4a2e18'; g.fillRect(0, 0, 512, 128); g.fillStyle = '#6b4526'; for (let y = 6; y < 128; y += 24) g.fillRect(0, y, 512, 3);
+    g.font = '700 82px Rajdhani, Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 8; g.strokeStyle = '#1a0d05'; g.strokeText('BEACH BAR', 256, 68);
+    g.fillStyle = '#ffcf5a'; g.fillText('BEACH BAR', 256, 68);
+    const tex = new THREE.CanvasTexture(cv), mat = nm(new THREE.MeshStandardMaterial({ map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0, roughness: 0.8 }));
+    for (const [v, r] of [[2.56, 0], [-5.56, Math.PI]]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 1.1), mat); const [x, z] = BAR.L(0, v); m.position.set(x, Y + 3.0, z); m.rotation.y = rot + r; scene.add(m); }
+  }
+  // Kollision
+  const col = (u, v, hu, hv, y1) => { const [x, z] = BAR.L(u, v); addCollider(x, z, hu, hv, rot, Y - 1, Y + y1); };
+  col(0, -1, 3.45, 0.55, 1.3); col(-3.55, -2.15, 0.45, 1.2, 1.3); col(3.55, -2.15, 0.45, 1.2, 1.3); col(0, -3.8, 2.85, 0.3, 2.4);
+  for (const u of [-4.6, 4.6]) for (const v of [-4.6, 1.6]) col(u, v, 0.2, 0.2, 3.4);
+  const [tx, tz] = BAR.L(0, -2.4); BAR.tend = { x: tx, z: tz };
+  const [fx, fz] = BAR.L(0, 1.5); BAR.front = { x: fx, z: fz };
+  footprints.push({ x: BAR.x, z: BAR.z, w: 13, d: 10, rot, col: '#c8a06a' });
+}
+{ // PALMEN + Badeplätze (eigener Zufall, damit Bäume/Häuser gleich bleiben)
+  const PR = mulberry32(5150), prand = (a, b) => a + PR() * (b - a);
+  const downhill = (x, z) => { const gx = heightAt(x + 2, z) - heightAt(x - 2, z), gz = heightAt(x, z + 2) - heightAt(x, z - 2), l = Math.hypot(gx, gz); return l < 1e-4 ? null : [-gx / l, -gz / l]; };
+  const okBeach = (x, z) => cityE(x, z) > 1.15 && apSD(x, z) > 14 && !maskAt(x, z) && !fieldAt(x, z) && (!BAR || Math.hypot(x - BAR.x, z - BAR.z) > 12);
+  const palms = [];
+  for (let t = 0; t < 70000 && palms.length < 560; t++) {
+    const th = PR() * Math.PI * 2, r = coastR(th) * prand(0.84, 1.04), x = Math.cos(th) * r, z = Math.sin(th) * r, h = heightAt(x, z);
+    if (h < 0.7 || h > 3.6 || !okBeach(x, z)) continue;
+    if (PR() > (fbm(x / 70, z / 70, 2, 77) > 0.5 ? 0.9 : 0.12)) continue;
+    const dh = downhill(x, z); if (!dh || pushOut(x, z, 1.7)) continue;
+    palms.push([x, h, z, Math.atan2(-dh[1], dh[0]) + prand(-0.7, 0.7), prand(0.8, 1.2)]); // neigen sich zum Meer
+    addCollider(x, z, 0.3, 0.3, 0, h - 1, h + 9);
+  }
+  if (BAR) for (const [u, v] of [[-8.5, -3], [8.8, -1], [-9.5, 3.5], [10, 4.5], [-3, -8.5], [5, -9]]) { const [x, z] = BAR.L(u, v), h = heightAt(x, z); palms.push([x, h, z, BAR.rot - Math.PI / 2 + u * 0.06, 0.9 + Math.abs(u) * 0.02]); addCollider(x, z, 0.3, 0.3, 0, h - 1, h + 9); }
+  const lean = y => 0.034 * y * y, TH = 7.4, NS = 7, parts = [];
+  for (let i = 0; i < NS; i++) {
+    const y0 = i * TH / NS, y1 = (i + 1) * TH / NS, x0 = lean(y0), x1 = lean(y1), len = Math.hypot(x1 - x0, y1 - y0);
+    parts.push(new THREE.CylinderGeometry(0.25 - i * 0.012, (i ? 0.27 : 0.4) - i * 0.012, len * 1.04, 7).rotateZ(-Math.atan2(x1 - x0, y1 - y0)).translate((x0 + x1) / 2, (y0 + y1) / 2, 0));
+  }
+  const tx = lean(TH), ty = TH;
+  for (let k = 0; k < 3; k++) parts.push(new THREE.IcosahedronGeometry(0.17, 0).translate(tx + Math.cos(k * 2.1) * 0.25, ty - 0.3, Math.sin(k * 2.1) * 0.25));
+  const trunkG = mergeGeometries(parts);
+  const fr = [];
+  for (let k = 0; k < 9; k++) {
+    const a = k / 9 * Math.PI * 2 + (k % 2) * 0.25, d = (k % 3) * 0.12;
+    const segs = [[2.0, 0.8, 0.3 - d], [2.0, 0.62, -0.45 - d], [1.4, 0.36, -1.05 - d]];
+    let px = 0, py = 0;
+    for (const [L, W, ang] of segs) {
+      fr.push(new THREE.BoxGeometry(L, 0.05, W).translate(L / 2, 0, 0).rotateZ(ang).translate(px, py, 0).rotateY(a).translate(tx, ty, 0));
+      px += Math.cos(ang) * L; py += Math.sin(ang) * L;
+    }
+  }
+  const frondG = mergeGeometries(fr);
+  const trunkMat = new THREE.MeshStandardMaterial({ color: 0x8b7152, roughness: 0.95, flatShading: true });
+  const frondMat = windify(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.8, flatShading: true }), 0.025);
+  const greens = [0x3f8f3a, 0x4f9a35, 0x5aa040, 0x3a7f30, 0x67a83c].map(c => new THREE.Color(c));
+  const mk = (t, m4) => placeM(m4, t[0], t[1] - 0.25, t[2], t[3], t[4]);
+  instChunks(trunkG, trunkMat, palms, mk, { cell: 260, far: 700, shadow: true, h: 4 });
+  instChunks(frondG, frondMat, palms, (t, m4, c) => { mk(t, m4); c.copy(greens[Math.floor(hash2(t[0] | 0, t[2] | 0, 11) * greens.length)]); }, { cell: 260, far: 700, shadow: true, color: true, h: 7 });
+  // Badeplätze: Handtuch-Position auf dem Sand + Weg ins schwimmtiefe Wasser
+  for (let t = 0; t < 50000 && beachSpots.length < 1500; t++) {
+    const th = PR() * Math.PI * 2, r = coastR(th) * prand(0.84, 1.04), x = Math.cos(th) * r, z = Math.sin(th) * r, h = heightAt(x, z);
+    if (h < 0.35 || h > 2.1 || !okBeach(x, z) || pushOut(x, z, 1.8)) continue;
+    const f0 = downhill(x, z); if (!f0) continue;
+    let wx = x, wz = z, ok = false;
+    for (let s = 0; s < 34; s++) { const dh = downhill(wx, wz); if (!dh) break; wx += dh[0] * 1.5; wz += dh[1] * 1.5; if (heightAt(wx, wz) < -1.4) { ok = true; break; } }
+    if (!ok) continue;
+    const slope = Math.atan((heightAt(x - f0[0], z - f0[1]) - heightAt(x + f0[0], z + f0[1])) / 2);
+    beachSpots.push({ x, z, wx, wz, face: Math.atan2(f0[0], f0[1]), slope: clamp(slope, -0.3, 0.3), used: false });
+  }
+}
 flushBatches();
 // night stars
 const starsMat = new THREE.PointsMaterial({ color: 0xffffff, size: 2, fog: false, transparent: true, opacity: 0 });
@@ -2344,6 +2498,28 @@ function poseDance(h, t, k = 1) {
   h.body.position.y = Math.abs(s) * 0.08; h.legL.rotation.x = -Math.max(0, s) * 0.5; h.kneeL.rotation.x = Math.max(0, s) * 0.9; h.legR.rotation.x = -Math.max(0, -s) * 0.5; h.kneeR.rotation.x = Math.max(0, -s) * 0.9;
   h.armL.rotation.x = -1.5 - c * 1.1; h.armR.rotation.x = -1.5 + c * 1.1; h.elbowL.rotation.x = h.elbowR.rotation.x = -0.8; h.armL.rotation.z = 0.3; h.armR.rotation.z = -0.3; h.body.rotation.z = c * 0.08;
 }
+// Strand-Posen
+function poseLie(h, slope, alt) {
+  h.body.rotation.x = -Math.PI / 2 + (slope || 0); h.body.position.y = 0.16;
+  h.legL.rotation.x = 0; h.legR.rotation.x = alt ? 0.12 : 0; h.kneeL.rotation.x = 0.04; h.kneeR.rotation.x = alt ? 0.35 : 0.04;
+  if (alt) { h.armL.rotation.x = h.armR.rotation.x = -2.9; h.elbowL.rotation.x = h.elbowR.rotation.x = -1.9; h.armL.rotation.z = 0.45; h.armR.rotation.z = -0.45; }
+  else { h.armL.rotation.x = h.armR.rotation.x = 0; h.elbowL.rotation.x = h.elbowR.rotation.x = -0.1; h.armL.rotation.z = 0.18; h.armR.rotation.z = -0.18; }
+}
+function poseSitGround(h) {
+  h.body.position.y = -0.78; h.body.rotation.x = -0.12;
+  h.legL.rotation.x = h.legR.rotation.x = -1.45; h.kneeL.rotation.x = 0.3; h.kneeR.rotation.x = 0.7;
+  h.armL.rotation.x = h.armR.rotation.x = 0.55; h.armL.rotation.z = 0.15; h.armR.rotation.z = -0.15; h.elbowL.rotation.x = h.elbowR.rotation.x = 0;
+}
+function poseSwim(h, ph) {
+  const T = Math.PI * 2; h.body.rotation.x = 1.4; h.body.position.y = 0;
+  h.armL.rotation.x = -(ph % T); h.armR.rotation.x = -((ph + Math.PI) % T); h.armL.rotation.z = 0.12; h.armR.rotation.z = -0.12; h.elbowL.rotation.x = h.elbowR.rotation.x = -0.25;
+  const k = Math.sin(ph * 2.6) * 0.3; h.legL.rotation.x = k; h.legR.rotation.x = -k; h.kneeL.rotation.x = h.kneeR.rotation.x = 0.12;
+}
+function poseTread(h, t) {
+  const s = Math.sin(t * 2.4) * 0.25, l = Math.sin(t * 1.8) * 0.5;
+  h.armL.rotation.x = h.armR.rotation.x = -0.3; h.armL.rotation.z = 1.25 + s; h.armR.rotation.z = -1.25 - s; h.elbowL.rotation.x = h.elbowR.rotation.x = -0.3;
+  h.legL.rotation.x = l; h.legR.rotation.x = -l; h.kneeL.rotation.x = 0.6 + l * 0.4; h.kneeR.rotation.x = 0.6 - l * 0.4;
+}
 function poseFallen(h, f, dir = 1) { h.body.rotation.x = -Math.PI / 2 * f * dir; h.body.position.y = 0.22 * f; h.legL.rotation.x = h.legR.rotation.x = 0; h.kneeL.rotation.x = 0.3 * f; h.armL.rotation.x = -0.8 * f; h.armR.rotation.x = -2.2 * f; }
 
 // =====================================================================
@@ -2354,7 +2530,7 @@ const PERSONALITIES = [['coward', 38], ['mouthy', 30], ['brawler', 24], ['armed'
 const pickPers = () => { let r = R() * 100; for (const [k, w] of PERSONALITIES) if ((r -= w) <= 0) return k; return 'coward'; };
 class Ped {
   constructor(o = {}) {
-    this.kind = o.kind || 'civ'; this.indoor = !!o.indoor; this.role = o.role || '';
+    this.kind = o.kind || 'civ'; this.indoor = !!o.indoor; this.role = o.role || ''; this.beach = !!o.beach;
     const gang = this.kind === 'gang';
     this.h = makeHuman(gang ? { shirt: pick([0x6a1b9a, 0x7b1fa2, 0x4a148c, 0x8e24aa]), pants: pick([0x1a1a1a, 0x263238, 0x37235a]), jacket: R() < 0.5 ? 0x2a1040 : null, bandana: 0xb04dff, style: pick(['short', 'bald', 'mohawk', 'cap', 'beanie']), hatCol: 0x4a148c, scale: rand(0.95, 1.06) }
       : Object.assign({ jacket: R() < 0.3 ? pick(JACKETS) : null, scale: rand(0.86, 1.05) }, o.look || {}));
@@ -2441,7 +2617,7 @@ class Ped {
       case 'dead':
         this.deadT += dt; this.fallF = Math.min(1, this.fallF + dt * 3);
         if (visible) poseFallen(this.h, this.fallF, this.fallDir);
-        if (!this.indoor && this.deadT > 20 && dP > 60) { if (this.kind === 'gang') this.respawnGang(); else this.placeNear(80, 190); }
+        if (!this.indoor && this.deadT > 20 && dP > 60) { if (this.beach) { this.parkBeach(); return; } if (this.kind === 'gang') this.respawnGang(); else this.placeNear(80, 190); }
         this.mesh.position.copy(this.pos); return;
       case 'down':
         this.timer -= dt; this.fallF = Math.min(1, this.fallF + dt * 4);
@@ -2484,6 +2660,7 @@ class Ped {
         this.finish(dt, 0, visible, true); return;
       case 'fight': spd = this.updateFight(dt, dP, visible); if (spd < 0) return; break;
       case 'idle': spd = this.updateIdle(dt, dP, visible); if (spd < 0) return; break;
+      case 'beach': spd = this.updateBeach(dt, dP, visible); if (spd < 0) return; break;
       default: spd = this.updateWalk(dt); break;
     }
     this.finish(dt, spd, visible);
@@ -2499,7 +2676,61 @@ class Ped {
     if (this.recoil > 0) this.recoil = Math.max(0, this.recoil - dt * 3);
     this.mesh.position.copy(this.pos); this.mesh.rotation.y = this.yaw;
   }
+  // --- Badegäste ---
+  placeBeach(s) {
+    this.reset('beach'); this.spot = s; s.used = true; this.wander = null;
+    const k = this.kit; if (k) { k.position.set(s.x, groundAt(s.x, s.z) + 0.05, s.z); k.rotation.set(s.slope, s.face, 0, 'YXZ'); k.visible = true; }
+    const r = R();
+    if (r < 0.3) { this.pos.set(s.wx + rand(-3, 3), 0, s.wz + rand(-3, 3)); this.startSwim(); }
+    else this.settle(r < 0.75 ? 'lie' : 'sitT');
+    this.yaw = s.face; this.mesh.visible = true;
+  }
+  parkBeach() {
+    if (this.spot) this.spot.used = false; this.spot = null;
+    this.reset('beach'); this.bm = 'parked'; this.mesh.visible = false; if (this.kit) this.kit.visible = false;
+    this.pos.set(5000, -100, 5000); this.mesh.position.copy(this.pos);
+  }
+  settle(mode) { this.bm = mode; this.timer = rand(20, 60); this.lieAlt = R() < 0.5; }
+  startSwim() { this.bm = 'swim'; this.timer = rand(20, 50); this.tread = R() < 0.45; this.swimGoal = null; }
+  standUp() { this.h.body.rotation.set(0, 0, 0); this.h.body.position.y = 0; }
+  walkTo(mode, x, z, t = 45) { this.standUp(); this.state = 'beach'; this.bm = mode; this.goal = { x, z }; this.timer = t; }
+  leaveBeach() { const s = this.spot; if (!s) return; this.walkTo('leave', s.x - Math.sin(s.face) * 30, s.z - Math.cos(s.face) * 30, 25); }
+  updateBeach(dt, dP, visible) {
+    const s = this.spot; if (!s) { this.parkBeach(); return -1; }
+    const fx = Math.sin(s.face), fz = Math.cos(s.face), done = () => { this.mesh.position.copy(this.pos); this.mesh.rotation.y = this.yaw; return -1; };
+    this.timer -= dt;
+    switch (this.bm) {
+      case 'lie': case 'sitT': {
+        const lie = this.bm === 'lie', o = lie ? 1.0 : -0.35, x = s.x + fx * o, z = s.z + fz * o;
+        this.pos.set(x, groundAt(x, z), z); this.yaw = s.face;
+        if (visible) { animHuman(this.h, 0, 0); if (lie) poseLie(this.h, s.slope, this.lieAlt); else poseSitGround(this.h); }
+        if (this.timer <= 0) { if (R() < 0.6) this.walkTo('toWater', s.wx + rand(-5, 5), s.wz + rand(-5, 5)); else { this.standUp(); this.settle(lie ? 'sitT' : 'lie'); } }
+        return done();
+      }
+      case 'swim': {
+        let g = this.swimGoal;
+        if (!g || Math.hypot(g.x - this.pos.x, g.z - this.pos.z) < 1) {
+          g = null; for (let k = 0; k < 6 && !g; k++) { const x = s.wx + rand(-9, 9), z = s.wz + rand(-9, 9); if (heightAt(x, z) < -1.4) g = { x, z }; }
+          this.swimGoal = g = g || { x: s.wx, z: s.wz };
+        }
+        const bob = Math.sin(gameT * 1.6 + this.phase * 0.3) * 0.05;
+        if (this.tread) { this.moveTo(g.x, g.z, 0.15, dt, false); this.faceTo(s.x, s.z, dt, 1.5); this.pos.y = Math.max(-1.45, groundAt(this.pos.x, this.pos.z)) + bob; if (visible) { animHuman(this.h, 0, 0); poseTread(this.h, gameT + this.phase); } }
+        else { this.moveTo(g.x, g.z, 0.85, dt); this.pos.y = -0.14 + bob; if (visible) { animHuman(this.h, 0, 0); poseSwim(this.h, this.phase); } }
+        if (this.timer <= 0) this.walkTo('toTowel', s.x, s.z);
+        return done();
+      }
+      case 'toWater': case 'toTowel': case 'leave': {
+        const g = this.goal, spd = this.moveTo(g.x, g.z, this.bm === 'toWater' ? 1.6 : 1.2, dt);
+        if (this.bm === 'toWater' && (heightAt(this.pos.x, this.pos.z) < -1.0 || !spd || this.timer <= 0)) { this.startSwim(); return done(); }
+        if (this.bm === 'toTowel' && (!spd || this.timer <= 0)) { this.settle(R() < 0.65 ? 'lie' : 'sitT'); return done(); }
+        if (this.bm === 'leave' && (!spd || this.timer <= 0)) { if (dP > 30 || this.timer < -30) { this.parkBeach(); return -1; } this.goal = { x: g.x - fx * 15, z: g.z - fz * 15 }; }
+        return spd;
+      }
+    }
+    return 0;
+  }
   rejoin() {
+    if (this.beach) { const s = this.spot; if (s) this.walkTo('toTowel', s.x, s.z); else this.parkBeach(); return; }
     const ne = nearestEdge(this.pos.x, this.pos.z); if (!ne) return; this.e = ne.e; this.dir = R() < 0.5 ? 1 : -1;
     const p = edgeSample(ne.e, ne.s), lat = (this.pos.x - p.x) * -p.tz + (this.pos.z - p.z) * p.tx;
     this.side = (lat >= 0 ? 1 : -1) * this.dir; this.s = this.dir > 0 ? ne.s : ne.e.len - ne.s;
@@ -3890,6 +4121,7 @@ function drawFullMap() {
   label(MX, MZ, 'Mt. Azur', 22, '#f0f0f0'); label(FX + 60, FZ - 40, 'Farmland', 18, '#f6e7a8');
   for (const v of villages) label(v.x, v.z - 22, v.name, 17, '#ffffff');
   if (window.lighthousePos) { const [sx, sy] = worldToScreen(lighthousePos.x, lighthousePos.z); g.fillStyle = '#ffeb80'; g.beginPath(); g.arc(sx, sy, 5, 0, 7); g.fill(); }
+  if (BAR) { const [sx, sy] = worldToScreen(BAR.x, BAR.z); g.fillStyle = '#ff9f43'; g.beginPath(); g.arc(sx, sy, 5, 0, 7); g.fill(); label(BAR.x, BAR.z + 18, 'Beach Bar', 15, '#ffd29a'); }
   const dot = (x, z, col, r) => { const [sx, sy] = worldToScreen(x, z); g.fillStyle = col; g.beginPath(); g.arc(sx, sy, r, 0, Math.PI * 2); g.fill(); g.lineWidth = 2; g.strokeStyle = '#000'; g.stroke(); };
   if (wanted > 0 && seenT > 3) { const [sx, sy] = worldToScreen(lastSeen.x, lastSeen.z); g.fillStyle = 'rgba(63,120,255,.18)'; g.strokeStyle = 'rgba(255,80,110,.8)'; g.lineWidth = 2; g.setLineDash([8, 6]); g.beginPath(); g.arc(sx, sy, searchR() * mv.zoom, 0, 7); g.fill(); g.stroke(); g.setLineDash([]); }
   const ir = clamp(7 * Math.sqrt(mv.zoom), 8, 14);
@@ -4036,6 +4268,7 @@ function updateContext() {
     const d = nearestDoor(2.4);
     if (d) { ctxAct = () => enterBuilding(d); hint = '<b>[E]</b> Betreten' + (d.name ? ' · ' + d.name : ''); }
     else { const c = nearestCar(8); if (c) { ctxAct = () => startEnterCar(c); hint = '<b>[E]</b> ' + (c.driver === 'ai' ? (c.police ? 'Polizeiauto stehlen' : 'Fahrer rauszerren') : c.owned ? 'Einsteigen' : 'Auto stehlen') + ' · ' + c.T.name; } }
+    if (BAR && BAR.tender && BAR.tender.alive && BAR.tender.state === 'idle') { const [u, v] = BAR.local(player.pos.x, player.pos.z); if (Math.abs(u) < 3.8 && v > -0.6 && v < 1.8) { ctxAct = beachBarBuy; hint = '<b>[E]</b> Cocktail kaufen ($15) · Beach Bar'; } }
     const ac = nearestAir(), lf = liftNear();
     if (lf) { ctxAct = lf.act; hint = lf.hint; }
     else if (ac) { ctxAct = () => enterAir(ac); hint = '<b>[E]</b> ' + (ac.owned ? 'Einsteigen' : ac.heli ? 'Hubschrauber stehlen' : 'Flugzeug entführen') + ' · ' + ac.T.name; }
@@ -4652,6 +4885,46 @@ for (const q of clubQueue) { const p = new Ped({ look: { jacket: pick([0x111111,
 if (clubPos) { const d = clubPos.door, p = new Ped({ personality: 'brawler', look: { shirt: 0x111111, jacket: 0x111111, style: 'bald', scale: 1.1 } }); p.reset('idle'); const bx = d.x + d.oz * 1.6, bz = d.z - d.ox * 1.6; p.pos.set(bx, groundAt(bx, bz), bz); p.queue = true; p.anchor = { x: bx, z: bz, r: 0.1, face: { x: d.x + d.ox * 4, z: d.z + d.oz * 4 } }; }
 // Gang-Mitglieder (Lila Krähen)
 for (const sp of gangSpots) for (let k = 0; k < sp.n; k++) { const p = new Ped({ kind: 'gang' }); p.spot = sp; p.respawnGang(); }
+// Beach Bar: Barkeeper + Gäste auf den Hockern
+const SWIM_COLS = [0xe53935, 0x1e88e5, 0xfdd835, 0x43a047, 0xff7043, 0x8e24aa, 0x00acc1, 0xec407a, 0x212121, 0xffffff];
+const beachLook = () => { const skin = pick(skinTones), bare = R() < 0.55; return { skin, shirt: bare ? skin : pick(SWIM_COLS), pants: pick(SWIM_COLS), shoes: skin, jacket: null, style: pick(['short', 'short', 'long', 'long', 'bald', 'bun', 'afro', 'cap']) }; };
+if (BAR) {
+  const t = new Ped({ personality: 'mouthy', look: { shirt: 0xff7043, pants: 0xf5f5f5, jacket: null, style: 'short' } });
+  t.reset('idle'); t.pos.set(BAR.tend.x, groundAt(BAR.tend.x, BAR.tend.z), BAR.tend.z); t.queue = true; t.anchor = { x: BAR.tend.x, z: BAR.tend.z, r: 0.8, face: BAR.front }; BAR.tender = t;
+  BAR.seats.forEach((s, i) => { if (i === 1) return; const p = new Ped({ personality: pick(['coward', 'mouthy', 'brawler']), look: beachLook() }); p.reset('idle'); p.queue = true; p.seat = s; p.pos.set(s.x, groundAt(s.x, s.z), s.z); p.yaw = s.rot; });
+}
+// Badegäste: tagsüber an den Stränden in Spielernähe, nachts gehen sie heim
+const bathers = [];
+{
+  const towelMats = [['#e53935', '#ffffff'], ['#1e88e5', '#ffeb3b'], ['#43a047', '#ffffff'], ['#ff7043', '#ffe0b2'], ['#8e24aa', '#f8bbd0'], ['#00acc1', '#ffffff']].map(([a, b]) => {
+    const c = document.createElement('canvas'); c.width = 32; c.height = 64; const g = c.getContext('2d'); for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? b : a; g.fillRect(0, i * 8, 32, 8); }
+    return new THREE.MeshStandardMaterial({ map: new THREE.CanvasTexture(c), roughness: 1, polygonOffset: true, polygonOffsetFactor: -2 });
+  });
+  const towelG = new THREE.PlaneGeometry(1.0, 2.1).rotateX(-Math.PI / 2), poleG = new THREE.CylinderGeometry(0.04, 0.04, 2.4, 6).translate(0, 1.2, 0), canopyG = new THREE.ConeGeometry(1.5, 0.55, 10, 1, true).translate(0, 2.35, 0);
+  const poleMat = M(0xeeeeee), umbMats = [0xff5252, 0x29b6f6, 0xffca28, 0x66bb6a, 0xffffff].map(c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.8, side: THREE.DoubleSide }));
+  for (let i = 0; i < 24; i++) {
+    const p = new Ped({ beach: true, personality: pick(['coward', 'coward', 'mouthy', 'brawler']), look: beachLook() });
+    const k = new THREE.Group(), tw = new THREE.Mesh(towelG, pick(towelMats)); tw.receiveShadow = true; k.add(tw);
+    if (R() < 0.4) { const u = new THREE.Group(); u.add(new THREE.Mesh(poleG, poleMat)); const c = new THREE.Mesh(canopyG, pick(umbMats)); c.castShadow = true; u.add(c); u.position.set(R() < 0.5 ? 1.0 : -1.0, 0, -0.4); u.rotation.z = rand(-0.12, 0.12); k.add(u); }
+    k.visible = false; scene.add(k); p.kit = k; p.parkBeach(); bathers.push(p);
+  }
+}
+let bathT = 0;
+function updateBathers(dt, tgt) {
+  bathT -= dt; if (bathT > 0) return; bathT = 1.2;
+  if (nightF > 0.3 || player.inside || !beachSpots.length) return;
+  const free = bathers.filter(p => p.bm === 'parked'); if (!free.length) return;
+  const cand = beachSpots.filter(s => { if (s.used) return false; const d = Math.hypot(s.x - tgt.x, s.z - tgt.z); return d > 45 && d < 210; });
+  for (let n = 0; n < 3 && cand.length && free.length; n++) {
+    const i = Math.floor(R() * cand.length), s = cand[i]; cand.splice(i, 1);
+    if (bathers.some(b => b.spot && Math.hypot(b.spot.x - s.x, b.spot.z - s.z) < 4)) continue;
+    free.pop().placeBeach(s);
+  }
+}
+function beachBarBuy() {
+  const before = player.money; buyHeal(15, 25, 'Cocktail');
+  const t = BAR.tender; if (player.money < before) { t.talkCD = 0; say(t, pick(['Ein Sex on the Beach, kommt sofort!', 'Mit Schirmchen, wie immer.', 'Cheers! Genieß den Sonnenuntergang.', 'Frisch gemixt, Kokos inklusive.']), '', 2.2); }
+}
 // Autowracks im Kanalviertel
 gangSpots.filter(s => !s.court).slice(0, 5).forEach(s => {
   const x = s.x + rand(-6, 6), z = s.z + rand(-6, 6); if (pushOut(x, z, 2.5)) return;
@@ -4761,7 +5034,14 @@ function update(dt) {
     if (c.talkCD > 0) c.talkCD -= dt;
   }
   updateAircraft(dt);
+  updateBathers(dt, tgt);
   for (const p of peds) {
+    if (p.beach) {
+      if (p.bm === 'parked') continue;
+      if (Math.hypot(p.pos.x - tgt.x, p.pos.z - tgt.z) > 260 && p.state !== 'fight') { p.parkBeach(); continue; }
+      if (nightF > 0.55 && p.state === 'beach' && p.bm !== 'leave') p.leaveBeach();
+      p.update(dt); continue;
+    }
     const d = Math.hypot(p.pos.x - tgt.x, p.pos.z - tgt.z);
     if (p.kind === 'gang' || p.queue) { if (d < 200 || p.state === 'fight') p.update(dt); else p.mesh.visible = false; continue; }
     p.update(dt);
