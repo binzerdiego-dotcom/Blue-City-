@@ -2221,7 +2221,7 @@ const vegAtlas = (() => {
   // Halm von unten (x0, 256) nach oben, leicht gebogen, spitz zulaufend
   const blade = (x0, h, bend, w, col) => { g.fillStyle = col; g.beginPath(); g.moveTo(x0 - w, 256); g.quadraticCurveTo(x0 - w * 0.4 + bend * 0.3, 256 - h * 0.55, x0 + bend, 256 - h); g.quadraticCurveTo(x0 + w * 0.4 + bend * 0.3, 256 - h * 0.55, x0 + w, 256); g.fill(); };
   tile(0, 2, () => { // Gras (hell/neutral, wird im Shader mit der Bodenfarbe eingefärbt)
-    for (let i = 0; i < 95; i++) { const x = rr(20, 236), h = rr(90, 245) * (1 - Math.abs(x - 128) / 300); blade(x, h, rr(-40, 40), rr(2.2, 4.2), hsl(70, 95, 25, 45, 52, 82)); }
+    for (let i = 0; i < 130; i++) { const x = rr(16, 240), h = rr(80, 245) * (1 - Math.abs(x - 128) / 280); blade(x, h, rr(-45, 45), rr(1.8, 3.6), hsl(68, 95, 22, 42, 55, 85)); }
   });
   tile(1, 2, () => { // Wildblumen: drei Spalten (weiß, gelb, lila)
     const cols = [['#f4f4ee', '#ffffff', '#e8e6f0'], ['#ffd21e', '#ffe04a', '#f2b90c'], ['#9a62d8', '#b07ae6', '#7d4fc0']];
@@ -2236,7 +2236,7 @@ const vegAtlas = (() => {
     }
   });
   tile(2, 2, () => { // Schilf mit Kolben
-    for (let i = 0; i < 34; i++) blade(rr(30, 226), rr(150, 250), rr(-30, 30), rr(2, 3.6), hsl(65, 90, 30, 45, 30, 46));
+    for (let i = 0; i < 48; i++) blade(rr(24, 232), rr(140, 250), rr(-30, 30), rr(2, 3.6), hsl(78, 102, 30, 48, 22, 36));
     for (let i = 0; i < 6; i++) { const x = rr(50, 206), y = rr(15, 60); line(x, 256, x, y, 2, '#6a7a3a'); g.fillStyle = '#5a3a20'; g.beginPath(); g.ellipse(x, y + 18, 5, 18, 0, 0, 6.283); g.fill(); }
   });
   tile(3, 2, () => { // Dünengras: dünn, blass, weit überhängend
@@ -2683,6 +2683,203 @@ if (BAR) { // BEACH BAR
   }
 }
 vegBillboards(); // ferne Bäume/Palmen als Billboards
+// =====================================================================
+// BODENBEWUCHS: Masken, Gras-Ring um die Kamera, Sträucher, Felsen
+// =====================================================================
+// Sandanteil mit unregelmäßiger Grenze (auch für den Gelände-Shader)
+const sandAt = (x, z, h) => 1 - smooth(1.7, 3.5, h + (fbm(x / 38, z / 38, 2, 31) - 0.5) * 2.8);
+const MN = GN * 2 - 1, MRES = RES / 2; // Maskenraster 2,5 m
+// vegMask: R = Gras, G = gesperrt (Straße, Gebäude, Feld, Stadt), B = Waldboden, A = Sand
+const vegMaskData = new Uint8Array(MN * MN * 4), forestD = new Float32Array(GN * GN), grassW = new Float32Array(GN * GN);
+{
+  // Walddichte aus den Baumpositionen (weicher Kern ~11 m)
+  for (const t of treesD.concat(treesC)) {
+    const ci = Math.round((t[0] + HW) / RES), cj = Math.round((t[2] + HW) / RES);
+    for (let dj = -2; dj <= 2; dj++) for (let di = -2; di <= 2; di++) {
+      const i = ci + di, j = cj + dj; if (i < 0 || j < 0 || i >= GN || j >= GN) continue;
+      forestD[i + j * GN] += Math.max(0, 1 - Math.hypot(di, dj) * RES / 11);
+    }
+  }
+  // Grobraster (5 m): Gras, Wiese, Wald, Sand
+  const sandG = new Float32Array(GN * GN), blkG = new Float32Array(GN * GN);
+  for (let j = 0; j < GN; j++) for (let i = 0; i < GN; i++) {
+    const k = i + j * GN, x = -HW + i * RES, z = -HW + j * RES, h = H[k];
+    const sx = (H[Math.min(GN - 1, i + 1) + j * GN] - H[Math.max(0, i - 1) + j * GN]) / (2 * RES), sz = (H[i + Math.min(GN - 1, j + 1) * GN] - H[i + Math.max(0, j - 1) * GN]) / (2 * RES);
+    const rocky = Math.max(smooth(0.55, 0.95, Math.hypot(sx, sz)), smooth(68, 92, h)), sand = cityE(x, z) < 1.06 ? 0 : sandAt(x, z, h);
+    const apd = x > AP.x0 - 200 && x < AP.x1 + 200 && z > AP.z0 - 200 && z < AP.z1 + 200 ? apSD(x, z) : 1e9;
+    let g = (1 - sand) * (1 - smooth(0.12, 0.5, rocky)) * (1 - smooth(86, 94, h));
+    if (cityE(x, z) < 1.06 || roadMask[k] || apd < 6) { g = 0; blkG[k] = 1; }
+    if (h < 0) g = 0;
+    if (apd < 30) g *= 0.3 + 0.7 * smooth(8, 30, apd); // gemähtes Gras am Flughafen
+    if (farmMask(x, z) > 0.2) g *= 1 - 0.4 * farmMask(x, z);
+    const f = Math.min(1, forestD[k] / 1.6);
+    grassW[k] = g * (1 - 0.55 * f); sandG[k] = h < 0 ? 1 : sand;
+  }
+  // Feinraster (2,5 m) bilinear aus dem Grobraster, dann Felder, Gebäude, Straßen und Flughafen genau ausstanzen
+  const bil = (a, i, j) => { const i0 = i >> 1, j0 = j >> 1, i1 = Math.min(GN - 1, i0 + (i & 1)), j1 = Math.min(GN - 1, j0 + (j & 1)); return (a[i0 + j0 * GN] + a[i1 + j0 * GN] + a[i0 + j1 * GN] + a[i1 + j1 * GN]) / 4; };
+  for (let j = 0; j < MN; j++) for (let i = 0; i < MN; i++) {
+    const o = (i + j * MN) * 4;
+    vegMaskData[o] = bil(grassW, i, j) * 255; vegMaskData[o + 1] = bil(blkG, i, j) * 255;
+    vegMaskData[o + 2] = Math.min(1, bil(forestD, i, j) / 1.6) * 255; vegMaskData[o + 3] = bil(sandG, i, j) * 255;
+  }
+  const clear = (x, z, r) => { // Kreis sperren: kein Gras, keine Blumen, kein Schilf
+    const i0 = Math.max(0, Math.floor((x - r + HW) / MRES)), i1 = Math.min(MN - 1, Math.ceil((x + r + HW) / MRES)), j0 = Math.max(0, Math.floor((z - r + HW) / MRES)), j1 = Math.min(MN - 1, Math.ceil((z + r + HW) / MRES));
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) if (Math.hypot(-HW + i * MRES - x, -HW + j * MRES - z) < r) { const o = (i + j * MN) * 4; vegMaskData[o] = 0; vegMaskData[o + 1] = 255; }
+  };
+  const clearBox = (x, z, hx, hz, c, s) => {
+    const r = Math.hypot(hx, hz), i0 = Math.max(0, Math.floor((x - r + HW) / MRES)), i1 = Math.min(MN - 1, Math.ceil((x + r + HW) / MRES)), j0 = Math.max(0, Math.floor((z - r + HW) / MRES)), j1 = Math.min(MN - 1, Math.ceil((z + r + HW) / MRES));
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+      const qx = -HW + i * MRES - x, qz = -HW + j * MRES - z, lx = qx * c - qz * s, lz = qx * s + qz * c;
+      if (Math.abs(lx) < hx && Math.abs(lz) < hz) { const o = (i + j * MN) * 4; vegMaskData[o] = 0; vegMaskData[o + 1] = 255; }
+    }
+  };
+  for (const f of fields) clearBox(f.x, f.z, f.hw + 1.5, f.hd + 1.5, f.c, f.s);
+  const seen = new Set();
+  for (const l of colGrid.values()) for (const o of l) { if (seen.has(o)) continue; seen.add(o); if (o.hx > 1 && o.hz > 1) clearBox(o.x, o.z, o.hx + 1, o.hz + 1, o.c, o.s); }
+  for (const e of edges) if (!e.city) for (let i = 1; i < e.pts.length; i++) {
+    const a = e.pts[i - 1], b = e.pts[i], L = Math.hypot(b.x - a.x, b.z - a.z), n = Math.max(1, Math.ceil(L / 2));
+    for (let k = 0; k <= n; k++) clear(a.x + (b.x - a.x) * k / n, a.z + (b.z - a.z) * k / n, e.hw + 1.2);
+  }
+  for (const n of nodes) if (!n.city) clear(n.x, n.z, 8);
+  if (BAR) for (let j = 0; j < MN; j++) for (let i = 0; i < MN; i++) { // Badestrand an der Beach Bar frei halten (nur Sand)
+    const o = (i + j * MN) * 4; if (vegMaskData[o + 3] > 120 && Math.hypot(-HW + i * MRES - BAR.x, -HW + j * MRES - BAR.z) < 70) vegMaskData[o + 1] = 255;
+  }
+  for (let j = 0; j < MN; j++) for (let i = 0; i < MN; i++) { const x = -HW + i * MRES, z = -HW + j * MRES; if (x > AP.x0 - 40 && x < AP.x1 + 40 && z > AP.z0 - 40 && z < AP.z1 + 40 && apSD(x, z) < 3) { vegMaskData[(i + j * MN) * 4] = 0; vegMaskData[(i + j * MN) * 4 + 1] = 255; } }
+}
+const vegMaskTex = new THREE.DataTexture(vegMaskData, MN, MN, THREE.RGBAFormat);
+vegMaskTex.magFilter = vegMaskTex.minFilter = THREE.LinearFilter; vegMaskTex.needsUpdate = true;
+// Bodenfarbe (wie Minimap/Vertexfarben) als Textur für das Gras
+const groundColTex = (() => {
+  const d = new Uint8Array(GN * GN * 4);
+  for (let k = 0; k < GN * GN; k++) { d[k * 4] = Math.min(255, tcol[k * 3] * 255); d[k * 4 + 1] = Math.min(255, tcol[k * 3 + 1] * 255); d[k * 4 + 2] = Math.min(255, tcol[k * 3 + 2] * 255); d[k * 4 + 3] = 255; }
+  const t = new THREE.DataTexture(d, GN, GN, THREE.RGBAFormat); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; return t;
+})();
+const maskAtV = (x, z, ch) => { const i = clamp(Math.round((x + HW) / MRES), 0, MN - 1), j = clamp(Math.round((z + HW) / MRES), 0, MN - 1); return vegMaskData[(i + j * MN) * 4 + ch] / 255; };
+
+// --- Gras-Ring: feste Weltpositionen, die beim Bewegen um die Kamera "umklappen" (Torus) ---
+const GRASS_MAX = 52000, GRASS_Q = { low: [0, 0], mid: [9000, 45], high: [34000, 68], ultra: [52000, 85] };
+const grassU = { cam: { value: new THREE.Vector3() }, R: { value: 70 }, dens: { value: 1 } };
+const grassMesh = (() => {
+  const g = new THREE.InstancedBufferGeometry(), P = [], U = [], I = [];
+  for (let q = 0; q < 3; q++) { // drei gekreuzte Karten
+    const a = q / 3 * Math.PI + 0.3, c = Math.cos(a) * 0.5, s = Math.sin(a) * 0.5, b = P.length / 3;
+    P.push(-c, 0, -s, c, 0, s, c, 1, s, -c, 1, -s); U.push(0, 0, 1, 0, 1, 1, 0, 1); I.push(b, b + 1, b + 2, b, b + 2, b + 3);
+  }
+  g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(P.map((v, i) => i % 3 === 1 ? 1 : 0), 3)); g.setIndex(I);
+  const GR = mulberry32(6060), off = new Float32Array(GRASS_MAX * 4);
+  for (let i = 0; i < GRASS_MAX; i++) { off[i * 4] = GR(); off[i * 4 + 1] = GR(); off[i * 4 + 2] = GR() * 6.283; off[i * 4 + 3] = GR(); }
+  g.setAttribute('aOff', new THREE.InstancedBufferAttribute(off, 4)); g.instanceCount = GRASS_Q.high[0];
+  const mat = new THREE.MeshLambertMaterial({ map: vegAtlas, alphaTest: 0.5, side: THREE.DoubleSide });
+  mat.defines = { GN_: GN + '.0', HW_: HW + '.0', RES_: RES + '.0' }; mat.extensions = { derivatives: true };
+  mat.onBeforeCompile = sh => {
+    Object.assign(sh.uniforms, { uCamG: grassU.cam, uR: grassU.R, uDens: grassU.dens, uInfo: { value: infoTex }, uMask: { value: vegMaskTex }, uGCol: { value: groundColTex }, uNoise: { value: noiseTex }, uWind: windU, uGust: gustU,
+      uMaskT: { value: new THREE.Vector2(1 / (MRES * MN), (HW / MRES + 0.5) / MN) }, uInfoT: { value: new THREE.Vector2(1 / (RES * GN), (HW / RES + 0.5) / GN) } });
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>
+uniform vec3 uCamG; uniform float uR; uniform float uDens; uniform sampler2D uInfo; uniform sampler2D uMask; uniform sampler2D uGCol; uniform sampler2D uNoise;
+uniform float uWind; uniform vec4 uGust; uniform vec2 uMaskT; uniform vec2 uInfoT;
+attribute vec4 aOff; varying vec3 vGCol;
+float gH(vec2 ij) { return texture2D(uInfo, (clamp(ij, 0.0, GN_ - 1.0) + 0.5) / GN_).r; }
+// exakt wie heightAt(): zwei Dreiecke pro Gitterzelle
+float terrH(vec2 p) {
+  vec2 gq = clamp((p + HW_) / RES_, 0.0, GN_ - 1.001), i = floor(gq), f = gq - i;
+  float h00 = gH(i), h10 = gH(i + vec2(1.0, 0.0)), h01 = gH(i + vec2(0.0, 1.0)), h11 = gH(i + 1.0);
+  return (f.x + f.y <= 1.0) ? h00 + (h10 - h00) * f.x + (h01 - h00) * f.y : h11 + (h01 - h11) * (1.0 - f.x) + (h10 - h11) * (1.0 - f.y);
+}
+vec2 atl(vec2 tile, vec2 uv) { return vec2((tile.x + 0.015 + uv.x * 0.97) * 0.25, (3.0 - tile.y + 0.015 + uv.y * 0.97) * 0.25); }`)
+      .replace('#include <begin_vertex>', `
+  vec2 bp = uCamG.xz - uR + mod(aOff.xy * 2.0 * uR - uCamG.xz + uR, 2.0 * uR);
+  float dist = length(bp - uCamG.xz), fade = 1.0 - smoothstep(uR * 0.6, uR, dist);
+  vec4 m = texture2D(uMask, bp * uMaskT.x + uMaskT.y);
+  float hy = terrH(bp), r = aOff.w, r2 = fract(r * 37.13 + aOff.x * 7.31), r3 = fract(r * 91.7 + aOff.y * 3.17);
+  vec3 nz = texture2D(uNoise, bp * 0.012).rgb; float cl = nz.r;
+  // Varianten: Schilf am Ufer, Farn im Wald, Blumen in Gruppen auf Wiesen, Dünengras auf Sand, sonst Gras
+  float free = 1.0 - m.g, mead = texture2D(uNoise, bp * 0.0025 + 0.37).r;
+  float pReed = (1.0 - smoothstep(0.0, 0.8, hy)) * smoothstep(-1.1, -0.6, hy) * smoothstep(0.5, 0.65, cl) * smoothstep(0.52, 0.6, texture2D(uNoise, bp * 0.0019 + vec2(0.71, 0.13)).r) * 0.95 * free;
+  float pFern = m.b * smoothstep(0.32, 0.55, cl) * 0.6 * free;
+  float pFlow = m.r * (1.0 - m.b) * smoothstep(0.48, 0.62, mead) * smoothstep(0.55, 0.7, cl) * 0.6 * free;
+  float pDune = smoothstep(0.2, 0.45, m.a) * (1.0 - smoothstep(0.9, 0.99, m.a)) * smoothstep(0.9, 1.6, hy) * 0.55 * free;
+  vec2 tile = vec2(0.0, 2.0), sz = vec2(0.75, 0.42 + 0.3 * smoothstep(0.4, 0.7, mead)) * (0.7 + 0.6 * r3), uvx = vec2(0.0, 1.0);
+  float show = m.r, tint = 1.0;
+  if (r2 < pReed) { tile = vec2(2.0, 2.0); sz = vec2(0.8, 1.3 + 0.7 * cl) * (0.6 + 0.6 * r3); show = 1.0; tint = 0.0; }
+  else if (r2 < pReed + pFern) { tile = vec2(2.0, 3.0); sz = vec2(1.3, 0.8) * (0.75 + 0.5 * r3); show = 1.0; tint = 0.0; }
+  else if (r2 < pReed + pFern + pFlow) { float k = floor(fract(nz.b * 3.7 + nz.g) * 3.0); tile = vec2(1.0, 2.0); uvx = vec2(k / 3.0, 1.0 / 3.0); sz = vec2(0.65, 0.55) * (0.8 + 0.4 * r3); show = 1.0; tint = 0.0; }
+  else if (r2 < pReed + pFern + pFlow + pDune) { tile = vec2(3.0, 2.0); sz = vec2(0.95, 0.7) * (0.7 + 0.6 * r3); show = 1.0; tint = 0.0; }
+  show *= uDens * (0.4 + 0.6 * fade);
+  sz *= 0.35 + 0.65 * fade;
+  vUv = atl(tile, vec2(uvx.x + uv.x * uvx.y, uv.y));
+  // Bodenfarbe übernehmen (Gras), unten dunkler
+  vec3 gc = texture2D(uGCol, bp * uInfoT.x + uInfoT.y).rgb * 1.3;
+  vGCol = mix(vec3(1.0), gc, tint) * (0.85 + 0.3 * r3) * mix(0.5, 1.08, position.y);
+  // Wind: Böen laufen als Wellen über die Wiese
+  float gw = 0.5 + 0.5 * sin(dot(bp, uGust.xy) * 0.06 - uWind * 1.7);
+  vec2 wd = uGust.xy * ((0.04 + 0.2 * uGust.z * gw * gw) + 0.05 * sin(uWind * 2.3 + bp.x * 0.7 + bp.y * 0.5)) * position.y * position.y * sz.y;
+  float ca = cos(aOff.z), sa = sin(aOff.z);
+  vec3 transformed = vec3(bp.x + (position.x * ca - position.z * sa) * sz.x + wd.x, hy - 0.04 + position.y * sz.y, bp.y + (position.x * sa + position.z * ca) * sz.x + wd.y);
+  if (r >= show || hy < -0.9) transformed = vec3(bp.x, hy - 50.0, bp.y);`);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vGCol;')
+      .replace('#include <color_fragment>', '#include <color_fragment>\n  diffuseColor.rgb *= vGCol;')
+      .replace('#include <alphatest_fragment>', '{ vec2 dd = fwidth(vUv) * 1024.0; diffuseColor.a = min(1.0, diffuseColor.a * (1.0 + 0.35 * log2(max(max(dd.x, dd.y), 1.0)))); }\n#include <alphatest_fragment>')
+      .replace('( gl_FrontFacing ) ? vIndirectFront : vIndirectBack', 'vIndirectFront')
+      .replace('( gl_FrontFacing ) ? vLightFront : vLightBack', 'vLightFront');
+  };
+  const m = new THREE.Mesh(g, mat); m.frustumCulled = false; m.receiveShadow = true; m.renderOrder = 1; scene.add(m); return m;
+})();
+function updateGrass() {
+  const q = GRASS_Q[BC_SET.quality] || GRASS_Q.high;
+  grassMesh.visible = q[0] > 0 && !player.inside; grassMesh.geometry.instanceCount = q[0]; grassU.R.value = q[1];
+  grassU.cam.value.copy(camera.position);
+}
+
+// --- Sträucher an Wald- und Straßenrändern (ohne Kollision) ---
+{
+  const BR = mulberry32(7301), items = [], shrubG = buildDeciduous('shrub', 17);
+  for (let t = 0; t < 60000 && items.length < 2600; t++) {
+    const x = (BR() - 0.5) * 2300, z = (BR() - 0.5) * 2300, p = BR(), rot = BR() * 6.283, sc = 0.6 + BR() * 0.7;
+    const h = heightAt(x, z); if (h < 3 || cityE(x, z) < 1.1 || maskAtV(x, z, 0) < 0.35 || maskAt(x, z) || fieldAt(x, z)) continue;
+    const i = clamp(Math.round((x + HW) / RES), 0, GN - 1), j = clamp(Math.round((z + HW) / RES), 0, GN - 1), fd = forestD[i + j * GN];
+    const forestEdge = fd > 0.2 && fd < 1.3, roadEdge = !maskAt(x + 3, z) && !maskAt(x - 3, z) && !maskAt(x, z + 3) && !maskAt(x, z - 3) && (maskAt(x + 8, z) || maskAt(x - 8, z) || maskAt(x, z + 8) || maskAt(x, z - 8));
+    if (p > (forestEdge ? 0.5 : 0) + (roadEdge ? 0.35 : 0) + 0.015) continue;
+    if (pushOut(x, z, 1.4)) continue;
+    items.push([x, h - 0.1, z, rot, sc, sc * (0.8 + BR() * 0.4), sc, vegTint('bush', x, z)]);
+  }
+  instChunks(shrubG, vegMat, items, (it, m4, c) => { placeM(m4, it[0], it[1], it[2], it[3], it[4], it[5], it[6]); c.copy(it[7]); }, { cell: 200, near: true, shadow: true, color: true, h: 1, pad: 4, depth: vegDepthMat });
+}
+// --- Felsbrocken (mit Kollision) und Geröll an den Berghängen ---
+{
+  const rockG = (() => { // verformte Kugel, unten abgeflacht, Moos oben, Ritzen dunkler
+    const g = new THREE.SphereGeometry(1, 12, 9), p = g.attributes.position, col = [];
+    const n3 = (x, y, z) => Math.sin(x * 3.1 + 1.3) * Math.sin(y * 2.7 + 0.4) * Math.sin(z * 3.3 + 2.1) * 0.22 + Math.sin(x * 7.3 + z * 5.1) * 0.05 + Math.sin(y * 8.1 - x * 6.2) * 0.04;
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), y = p.getY(i), z = p.getZ(i), d = 1 + n3(x, y, z) + (Math.abs(x) > 0.6 ? 0.08 : 0);
+      p.setXYZ(i, x * d * 1.15, Math.max(y * d * 0.72, -0.25), z * d);
+    }
+    g.computeVertexNormals(); const nr = g.attributes.normal;
+    for (let i = 0; i < p.count; i++) {
+      const k = 0.78 + 0.22 * clamp(n3(p.getX(i), p.getY(i), p.getZ(i)) * 3 + 0.5, 0, 1), moss = smooth(0.55, 0.9, nr.getY(i)) * 0.6;
+      col.push(lerp(k, 0.55, moss), lerp(k, 0.68, moss), lerp(k * 0.97, 0.36, moss));
+    }
+    g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); return g;
+  })();
+  const rockMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92 });
+  const RK = mulberry32(8801), tints = [0x8a8a86, 0x7d7a74, 0x96928a, 0x6e6c68, 0x8c8478].map(c => new THREE.Color(c));
+  const big = [], small = [], slopeAt = (x, z) => Math.hypot(heightAt(x + 2, z) - heightAt(x - 2, z), heightAt(x, z + 2) - heightAt(x, z - 2)) / 4;
+  for (let t = 0; t < 40000 && (big.length < 420 || small.length < 5200); t++) {
+    const x = (RK() - 0.5) * 2300, z = (RK() - 0.5) * 2300, p = RK(), r0 = RK(), rot = RK() * 6.283;
+    const h = heightAt(x, z); if (h < 3 || cityE(x, z) < 1.15 || maskAt(x, z) || fieldAt(x, z) || apSD(x, z) < 25) continue;
+    const sl = slopeAt(x, z), mt = mountainH(x, z), i = clamp(Math.round((x + HW) / RES), 0, GN - 1), j = clamp(Math.round((z + HW) / RES), 0, GN - 1);
+    const rockyP = smooth(0.35, 0.8, sl) + smooth(25, 60, mt) * 0.5, forestP = Math.min(1, forestD[i + j * GN] / 1.6) * 0.06;
+    const tint = tints[Math.floor(hash2(x | 0, z | 0, 91) * tints.length)];
+    if (p < rockyP * 0.55 + forestP + 0.004 && big.length < 420) {
+      const r = (0.8 + r0 * 1.6) * (1 + smooth(30, 80, mt) * 0.6);
+      if (maskAt(x + r + 3, z) || maskAt(x - r - 3, z) || maskAt(x, z + r + 3) || maskAt(x, z - r - 3) || pushOut(x, z, r + 1.5)) continue;
+      big.push([x, h - r * 0.22, z, rot, r, tint]); addCollider(x, z, r * 0.95, r * 0.85, rot, h - 1, h + r * 0.55);
+    } else if (p < rockyP * 2.2 && small.length < 5200) small.push([x, h - 0.05, z, rot, 0.15 + r0 * 0.4, tint]);
+  }
+  const mk = (it, m4, c) => { placeM(m4, it[0], it[1], it[2], it[3], it[4], it[4] * (0.8 + hash2(it[0] | 0, it[2] | 0, 92) * 0.5), it[4]); c.copy(it[5]); };
+  instChunks(rockG, rockMat, big, mk, { cell: 300, far: 450, shadow: true, recv: true, color: true, h: 1, pad: 5 });
+  instChunks(rockG, rockMat, small, mk, { cell: 200, far: 160, color: true, recv: true, h: 0.3, pad: 2 });
+}
 flushBatches();
 if (fountainWater.length) scene.add(new THREE.Mesh(mergeGeometries(fountainWater), waterMat2));
 // night stars
@@ -5873,6 +6070,7 @@ function loop(now) {
   if (live) { update(dt); updateHUD(realDt); updateBubbles(realDt); }
   if (mapOpen) { drawFullMap(); return; }
   if (running) updateCamera(live ? dt : realDt * 0.2); else menuCamera(realDt);
+  updateGrass();
   if (!player.inside) { updateLOD(); updateWater(realDt); }
   renderer.render(player.inside ? iScene : scene, camera);
 }
