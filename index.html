@@ -487,7 +487,11 @@ sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
 Object.assign(sun.shadow.camera, { left: -100, right: 100, top: 100, bottom: -100, near: 1, far: 600 });
 sun.shadow.bias = -0.0006;
 scene.add(sun, sun.target);
-addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); if (mapOpen) sizeMap(); });
+// --- Geteilte Shader-Uniforms (Himmel, Wasser, Gelände, Vegetation) ---
+// skyU wird in updateSky() gefüllt, envU ebenfalls (Sonnenlicht, Umgebungslicht, Nacht, Zeit)
+const skyU = { top: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, glow: { value: new THREE.Color() }, sunDir: { value: new THREE.Vector3(0, 1, 0) } };
+const envU = { time: { value: 0 }, sunCol: { value: new THREE.Color(1, 1, 1) }, amb: { value: new THREE.Color(0.5, 0.5, 0.5) }, lightDir: { value: new THREE.Vector3(0, 1, 0) }, night: { value: 0 } };
+addEventListener('resize',() => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); if (mapOpen) sizeMap(); });
 
 // =====================================================================
 // TERRAIN / ISLAND SHAPE
@@ -766,7 +770,7 @@ const roofMats = [0x8b3a2e, 0x5a3b2a, 0x3c4650, 0x7a4a2a, 0x2f5d7c].map(c => new
 const M = c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.85 });
 const sidewalkMat = M(0x9aa4b1), grassMat = M(0x4a9a48), roofMat = M(0x555f6e), stoneMat = M(0x8a8478), doorMat = M(0x4a3020);
 const whiteMat = M(0xf2f2f2), redMat = new THREE.MeshStandardMaterial({ color: 0xd32f2f, emissive: 0xff2020, emissiveIntensity: 0.4 });
-const barnMat = M(0xa8322a), woodMat = M(0x8a6a48), parkingMat = M(0x3a3f48), waterMat2 = new THREE.MeshStandardMaterial({ color: 0x3fa9ff, roughness: 0.1, metalness: 0.3 });
+const barnMat = M(0xa8322a), woodMat = M(0x8a6a48), parkingMat = M(0x3a3f48); // waterMat2 (Brunnen): siehe WASSER
 const policeWallMat = M(0x1c3d6e), blueStripe = new THREE.MeshStandardMaterial({ color: 0x3fa9ff, emissive: 0x3fa9ff, emissiveIntensity: 0.6 });
 
 function buildingGeo(w, h, d, Su = 24, Sv = Su) {
@@ -858,11 +862,135 @@ function insideBuilding(x, y, z) {
 }
 
 // =====================================================================
+// PROZEDURALE TEXTUREN (alles zur Laufzeit erzeugt, keine Dateien)
+// =====================================================================
+// Kachelbares Wertrauschen: Gitter wiederholt sich alle P Zellen
+function pnoise(x, z, P, s) {
+  const i = Math.floor(x), j = Math.floor(z); let fx = x - i, fz = z - j; fx = fx * fx * (3 - 2 * fx); fz = fz * fz * (3 - 2 * fz);
+  const i0 = ((i % P) + P) % P, j0 = ((j % P) + P) % P, i1 = (i0 + 1) % P, j1 = (j0 + 1) % P;
+  const a = hash2(i0, j0, s), b = hash2(i1, j0, s), c = hash2(i0, j1, s), d = hash2(i1, j1, s);
+  return a + (b - a) * fx + (c - a) * fz + (a - b - c + d) * fx * fz;
+}
+function pfbm(x, z, P, o, s) { let v = 0, a = 0.5, n = 0, f = 1; for (let k = 0; k < o; k++) { v += pnoise(x * f, z * f, P * f, s + k * 31) * a; n += a; a *= 0.5; f *= 2; } return v / n; }
+function dataTex(data, N, mip = true) {
+  const t = new THREE.DataTexture(data, N, N, THREE.RGBAFormat);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter;
+  if (mip) { t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; } else t.minFilter = THREE.LinearFilter;
+  t.anisotropy = 8; t.needsUpdate = true; return t;
+}
+// Kachelbares Höhenfeld aus Sinuswellen mit ganzzahligen Wellenvektoren -> Steigungen (sx, sz)
+function waveField(N, count, kMin, kMax, pw, seed) {
+  const RN = mulberry32(seed), h = new Float32Array(N * N), sx = new Float32Array(N * N), sz = new Float32Array(N * N);
+  const cx = new Float32Array(N), snx = new Float32Array(N), cz = new Float32Array(N), snz = new Float32Array(N);
+  for (let w = 0, tries = 0; w < count && tries < count * 20; tries++) {
+    const kx = Math.round((RN() * 2 - 1) * kMax), kz = Math.round((RN() * 2 - 1) * kMax), kl = Math.hypot(kx, kz);
+    if (kl < kMin || kl > kMax) continue;
+    w++;
+    const a = Math.pow(kl, -pw) * (0.6 + RN() * 0.8), ph = RN() * 6.2832, fx = 6.2832 * kx / N, fz = 6.2832 * kz / N;
+    for (let x = 0; x < N; x++) { cx[x] = Math.cos(fx * x + ph); snx[x] = Math.sin(fx * x + ph); }
+    for (let z = 0; z < N; z++) { cz[z] = Math.cos(fz * z); snz[z] = Math.sin(fz * z); }
+    for (let z = 0; z < N; z++) for (let x = 0; x < N; x++) {
+      const k = x + z * N, c = cx[x] * cz[z] - snx[x] * snz[z], s = snx[x] * cz[z] + cx[x] * snz[z];
+      h[k] += a * c; sx[k] -= a * s * fx; sz[k] -= a * s * fz;
+    }
+  }
+  return { h, sx, sz };
+}
+// Wellen-Normalen: RG = Steigung (±WAVE_SMAX), B = Höhe
+const WAVE_SMAX = 1.6;
+const waveTex = (() => {
+  const N = 256, f = waveField(N, 90, 2, 40, 1.15, 4242), d = new Uint8Array(N * N * 4);
+  let mx = 0, hmn = 1e9, hmx = -1e9; for (let k = 0; k < N * N; k++) { mx = Math.max(mx, Math.abs(f.sx[k]), Math.abs(f.sz[k])); hmn = Math.min(hmn, f.h[k]); hmx = Math.max(hmx, f.h[k]); }
+  const sc = WAVE_SMAX / mx * 0.9;  // auf eine typische Maximalsteigung skalieren
+  for (let k = 0; k < N * N; k++) {
+    d[k * 4] = clamp(Math.round((f.sx[k] * sc / WAVE_SMAX * 0.5 + 0.5) * 255), 0, 255);
+    d[k * 4 + 1] = clamp(Math.round((f.sz[k] * sc / WAVE_SMAX * 0.5 + 0.5) * 255), 0, 255);
+    d[k * 4 + 2] = Math.round((f.h[k] - hmn) / (hmx - hmn) * 255); d[k * 4 + 3] = 255;
+  }
+  return dataTex(d, N);
+})();
+// Rausch-Textur: R = weiches fbm, G = Schaum-Netz (Worley), B = feines fbm, A = Kaustiken
+const noiseTex = (() => {
+  const N = 256, d = new Uint8Array(N * N * 4);
+  // Worley (kachelbar): Abstand F2 - F1 -> dünne Linien an den Zellgrenzen
+  const C = 16, cs = N / C, fp = [];
+  for (let j = 0; j < C; j++) for (let i = 0; i < C; i++) fp.push([(i + hash2(i, j, 501)) * cs, (j + hash2(i, j, 502)) * cs]);
+  // Kaustiken: Lichtstrahlen durch eine gewellte Oberfläche brechen und auf dem Grund sammeln
+  const cf = waveField(N, 14, 2.5, 7, 1.0, 909), acc = new Float32Array(N * N);
+  let smx = 0; for (let k = 0; k < N * N; k++) smx = Math.max(smx, Math.abs(cf.sx[k]), Math.abs(cf.sz[k]));
+  const DISP = 26 / smx, SUB = 3;
+  for (let z = 0; z < N; z++) for (let x = 0; x < N; x++) for (let sj = 0; sj < SUB; sj++) for (let si = 0; si < SUB; si++) {
+    const k = x + z * N, tx = x + (si + 0.5) / SUB + cf.sx[k] * DISP, tz = z + (sj + 0.5) / SUB + cf.sz[k] * DISP;
+    const ix = Math.floor(tx), iz = Math.floor(tz), fx = tx - ix, fz = tz - iz;
+    const a0 = ((ix % N) + N) % N, b0 = ((iz % N) + N) % N, a1 = (a0 + 1) % N, b1 = (b0 + 1) % N;
+    acc[a0 + b0 * N] += (1 - fx) * (1 - fz); acc[a1 + b0 * N] += fx * (1 - fz); acc[a0 + b1 * N] += (1 - fx) * fz; acc[a1 + b1 * N] += fx * fz;
+  }
+  const mean = SUB * SUB;
+  for (let z = 0; z < N; z++) for (let x = 0; x < N; x++) {
+    const k = x + z * N;
+    let f1 = 1e9, f2 = 1e9;
+    const ci = Math.floor(x / cs), cj = Math.floor(z / cs);
+    for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
+      const ii = ((ci + di) % C + C) % C, jj = ((cj + dj) % C + C) % C, p = fp[ii + jj * C];
+      const px = p[0] + (ci + di - ii) * cs, pz = p[1] + (cj + dj - jj) * cs, dd = Math.hypot(x - px, z - pz);
+      if (dd < f1) { f2 = f1; f1 = dd; } else if (dd < f2) f2 = dd;
+    }
+    d[k * 4] = Math.round(pfbm(x / 32, z / 32, 8, 5, 11) * 255);
+    d[k * 4 + 1] = clamp(Math.round((f2 - f1) / cs * 2.2 * 255), 0, 255);
+    d[k * 4 + 2] = Math.round(pfbm(x / 8, z / 8, 32, 3, 12) * 255);
+    d[k * 4 + 3] = clamp(Math.round(Math.pow(Math.max(0, acc[k] / mean - 0.45), 1.6) * 150), 0, 255);
+  }
+  return dataTex(d, N);
+})();
+
+// =====================================================================
 // TERRAIN MESH
 // =====================================================================
 const C = h => new THREE.Color(h);
 const COL = { asphalt: C(0x2d323b), sand: C(0xe3d39c), wetSand: C(0xb8a674), dirt: C(0x7a6a50), grassA: C(0x4f8f3a), grassB: C(0x6aa84f), grassC: C(0x3d7a2f), farm: C(0x8fbf5a), rock: C(0x6f7075), rock2: C(0x8a8580), snow: C(0xf4f6fa) };
 const tcol = new Float32Array(GN * GN * 3), _apC = new THREE.Color();
+// Gelände-Shader: nasser Sand + auflaufende Wellen an der Wasserlinie, Kaustiken und Lichtabsorption unter Wasser
+const terrainMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 });
+terrainMat.defines.TERR_Q = 2;
+terrainMat.onBeforeCompile = sh => {
+  Object.assign(sh.uniforms, { uTime: envU.time, uNoise: { value: noiseTex }, uSunCol: envU.sunCol, uLightDir: envU.lightDir });
+  sh.vertexShader = 'varying vec3 vTWP;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vTWP = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+  sh.fragmentShader = 'uniform float uTime; uniform sampler2D uNoise; uniform vec3 uSunCol; uniform vec3 uLightDir; varying vec3 vTWP;\n' + sh.fragmentShader
+    .replace('#include <color_fragment>', `#include <color_fragment>
+  float tY = vTWP.y; vec2 tP = vTWP.xz; float tWetGloss = 0.0;
+  if (tY < 1.4) {
+    float tn = texture2D(uNoise, tP * 0.017).r;
+    float wet = (1.0 - smoothstep(0.25 + tn * 0.35, 0.7 + tn * 0.45, tY)) * smoothstep(-0.7, -0.15, tY);
+    diffuseColor.rgb *= mix(1.0, 0.62, wet);
+    tWetGloss = wet * 0.6;
+#if TERR_Q > 0
+    // auflaufende Welle: dünner Wasserfilm mit Schaumkante, steigt und fällt
+    float run = 0.12 + 0.24 * (0.5 + 0.5 * sin(uTime * 0.8 + tn * 14.0));
+    float film = (1.0 - smoothstep(run - 0.03, run + 0.01, tY)) * step(-0.02, tY);
+    float net = 1.0 - texture2D(uNoise, tP * 0.31 + uTime * vec2(0.02, -0.015)).g;
+    float edge = film * smoothstep(run - 0.07, run - 0.005, tY) * (0.35 + net);
+    diffuseColor.rgb *= mix(vec3(1.0), vec3(0.8, 0.93, 0.95), film);
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.95), clamp(edge, 0.0, 1.0) * 0.85);
+    tWetGloss = max(tWetGloss, film);
+#endif
+  }`)
+    .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n  roughnessFactor = mix(roughnessFactor, 0.2, tWetGloss);')
+    .replace('#include <aomap_fragment>', `#include <aomap_fragment>
+  if (tY < 0.05) {
+    float dw = max(-tY, 0.0);
+#if TERR_Q > 0
+    // Kaustiken: zwei verschobene Lichtnetze, das Minimum ergibt die tanzenden Linien
+    float c1 = texture2D(uNoise, tP * 0.11 + uTime * vec2(0.018, 0.011)).a;
+    float c2 = texture2D(uNoise, vec2(tP.y, -tP.x) * 0.14 - uTime * vec2(0.013, 0.02)).a;
+    float cw = smoothstep(0.0, 0.3, dw) * (1.0 - smoothstep(1.5, 6.0, dw));
+    reflectedLight.directDiffuse += diffuseColor.rgb * min(c1, c2) * 2.0 * cw * uSunCol * max(uLightDir.y, 0.0) * 1.6;
+#endif
+    // Wasser schluckt Rot zuerst
+    vec3 tV = normalize(cameraPosition - vTWP);
+    vec3 ab = exp(-dw * (1.0 + 1.0 / max(abs(tV.y), 0.12)) * vec3(0.32, 0.07, 0.05));
+    reflectedLight.directDiffuse *= ab; reflectedLight.indirectDiffuse *= ab;
+  }`);
+};
 {
   const c = new THREE.Color();
   for (let j = 0; j < GN; j++) for (let i = 0; i < GN; i++) {
@@ -898,10 +1026,249 @@ const tcol = new Float32Array(GN * GN * 3), _apC = new THREE.Color();
   const g = new THREE.PlaneGeometry(SIZE, SIZE, GN - 1, GN - 1); g.rotateX(-Math.PI / 2);
   const pos = g.attributes.position; for (let k = 0; k < pos.count; k++) pos.setY(k, H[k]);
   g.setAttribute('color', new THREE.BufferAttribute(tcol, 3)); g.computeVertexNormals();
-  const terrain = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }));
+  const terrain = new THREE.Mesh(g, terrainMat);
   terrain.receiveShadow = true; scene.add(terrain);
-  const water = new THREE.Mesh(new THREE.PlaneGeometry(9000, 9000), new THREE.MeshStandardMaterial({ color: 0x1565c0, roughness: 0.12, metalness: 0.35, transparent: true, opacity: 0.88 }));
-  water.rotation.x = -Math.PI / 2; water.position.y = 0; scene.add(water);
+}
+
+// =====================================================================
+// WASSER (Meer + Brunnen mit eigenem Shader)
+// =====================================================================
+// Gelände-Infotextur für Shader: R = Höhe, G = Abstand zur Küstenlinie in m (+ im Wasser, - an Land)
+const terrInfo = new Float32Array(GN * GN * 4);
+{
+  const N = GN, INF = 1e9, dist = new Float32Array(N * N).fill(INF), px = new Float32Array(N * N), pz = new Float32Array(N * N);
+  // Startwerte: Schnittpunkte der Nulllinie auf den Gitterkanten (Unterpixel-genau)
+  const seed = (k, x, z, cx, cz) => { const d = Math.hypot(x - cx, z - cz); if (d < dist[k]) { dist[k] = d; px[k] = cx; pz[k] = cz; } };
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    const k = i + j * N, h = H[k], x = -HW + i * RES, z = -HW + j * RES;
+    if (i + 1 < N && (h < 0) !== (H[k + 1] < 0)) { const t = h / (h - H[k + 1]), cx = x + t * RES; seed(k, x, z, cx, z); seed(k + 1, x + RES, z, cx, z); }
+    if (j + 1 < N && (h < 0) !== (H[k + N] < 0)) { const t = h / (h - H[k + N]), cz = z + t * RES; seed(k, x, z, x, cz); seed(k + N, x, z + RES, x, cz); }
+  }
+  // Ausbreiten in zwei Durchläufen (nächster Küstenpunkt wird weitergereicht)
+  const relax = (i, j, ni, nj) => {
+    if (ni < 0 || nj < 0 || ni >= N || nj >= N) return;
+    const kn = ni + nj * N; if (dist[kn] >= INF) return;
+    const k = i + j * N, d = Math.hypot(-HW + i * RES - px[kn], -HW + j * RES - pz[kn]);
+    if (d < dist[k]) { dist[k] = d; px[k] = px[kn]; pz[k] = pz[kn]; }
+  };
+  for (let j = 0; j < N; j++) {
+    for (let i = 0; i < N; i++) { relax(i, j, i - 1, j); relax(i, j, i - 1, j - 1); relax(i, j, i, j - 1); relax(i, j, i + 1, j - 1); }
+    for (let i = N - 1; i >= 0; i--) relax(i, j, i + 1, j);
+  }
+  for (let j = N - 1; j >= 0; j--) {
+    for (let i = N - 1; i >= 0; i--) { relax(i, j, i + 1, j); relax(i, j, i + 1, j + 1); relax(i, j, i, j + 1); relax(i, j, i - 1, j + 1); }
+    for (let i = 0; i < N; i++) relax(i, j, i - 1, j);
+  }
+  for (let k = 0; k < N * N; k++) { terrInfo[k * 4] = H[k]; terrInfo[k * 4 + 1] = Math.min(dist[k], 400) * (H[k] < 0 ? 1 : -1); }
+}
+// WebGL2: Half-Float mit linearer Filterung, sonst Float mit Nearest
+const infoTex = (() => {
+  let t;
+  if (renderer.capabilities.isWebGL2 && THREE.DataUtils) {
+    const hd = new Uint16Array(terrInfo.length); for (let k = 0; k < hd.length; k++) hd[k] = THREE.DataUtils.toHalfFloat(terrInfo[k]);
+    t = new THREE.DataTexture(hd, GN, GN, THREE.RGBAFormat, THREE.HalfFloatType); t.magFilter = t.minFilter = THREE.LinearFilter;
+  } else { t = new THREE.DataTexture(terrInfo, GN, GN, THREE.RGBAFormat, THREE.FloatType); t.magFilter = t.minFilter = THREE.NearestFilter; }
+  t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.generateMipmaps = false; t.needsUpdate = true; return t;
+})();
+// Wellenhöhe (identisch zur Vertex-Verschiebung im Shader)
+const WAVE_GLSL = `
+float waveH(vec2 p, float t) {
+  return 0.55 * sin(dot(p, vec2(0.62, 0.78)) * 0.42 + t * 1.25)
+       + 0.30 * sin(dot(p, vec2(-0.85, 0.52)) * 0.71 + t * 1.7)
+       + 0.15 * sin(dot(p, vec2(0.20, -0.98)) * 1.13 + t * 2.1);
+}
+vec2 waveS(vec2 p, float t) {
+  return vec2(0.62, 0.78) * (0.231 * cos(dot(p, vec2(0.62, 0.78)) * 0.42 + t * 1.25))
+       + vec2(-0.85, 0.52) * (0.213 * cos(dot(p, vec2(-0.85, 0.52)) * 0.71 + t * 1.7))
+       + vec2(0.20, -0.98) * (0.170 * cos(dot(p, vec2(0.20, -0.98)) * 1.13 + t * 2.1));
+}`;
+const WATER_VS = `
+uniform float uTime; uniform float uAmp;
+varying vec3 vWP; varying float vFogD; varying vec2 vUv;
+${WAVE_GLSL}
+void main() {
+  vUv = uv;
+  vec4 wp = modelMatrix * vec4(position, 1.0);
+#if WATER_Q > 1 && !defined(FOUNTAIN)
+  // kleine echte Wellen nur in Kameranähe
+  wp.y += uAmp * (1.0 - smoothstep(25.0, 85.0, length(wp.xz - cameraPosition.xz))) * waveH(wp.xz, uTime);
+#endif
+  vWP = wp.xyz;
+  vec4 mv = viewMatrix * wp; vFogD = -mv.z;
+  gl_Position = projectionMatrix * mv;
+}`;
+const WATER_FS = `
+uniform float uTime, uNight;
+uniform vec3 uSunCol, uAmb, uLightDir, top, hor, glow, sunDir, uCity;
+uniform sampler2D uWave, uNoise, uInfo;
+uniform vec2 uInfoT;
+#ifdef USE_FOG
+uniform vec3 fogColor;
+#ifdef FOG_EXP2
+uniform float fogDensity;
+#else
+uniform float fogNear; uniform float fogFar;
+#endif
+#endif
+varying vec3 vWP; varying float vFogD; varying vec2 vUv;
+${WAVE_GLSL}
+vec2 rot2(vec2 v, float c, float s) { return vec2(c * v.x - s * v.y, s * v.x + c * v.y); }
+vec2 slopeAt(vec2 uv) { return (texture2D(uWave, uv).xy * 2.0 - 1.0) * ${WAVE_SMAX.toFixed(2)}; }
+vec3 skyCol(vec3 d) {
+  float h = clamp(d.y, 0.0, 1.0);
+  vec3 c = mix(hor, top, pow(h, 0.55));
+  float s = max(dot(d, normalize(sunDir)), 0.0);
+  return c + glow * (pow(s, 6.0) * 0.55) * (1.0 - smoothstep(0.0, 0.6, h) * 0.5);
+}
+void main() {
+  vec2 p = vWP.xz; float t = uTime;
+  vec3 V = cameraPosition - vWP; float dist = length(V); V /= dist;
+#ifdef FOUNTAIN
+  float depth = 0.4, sd = 60.0;
+  vec2 fd = vec2(vUv.x - 0.5, 0.5 - vUv.y); float fr = length(fd) * 7.12;
+#else
+  vec4 info = texture2D(uInfo, p * uInfoT.x + uInfoT.y);
+  float depth = max(-info.r, 0.0), sd = info.g;
+#endif
+  // --- Wellen-Normalen: überlagerte Ebenen in verschiedene Richtungen + Dünung ---
+  vec2 s = slopeAt(p * 0.021 + t * vec2(0.010, 0.006)) * 0.5;
+#if WATER_Q > 0
+  s += rot2(slopeAt(rot2(p, 0.8, 0.6) * 0.057 + t * vec2(-0.016, 0.019)), 0.8, -0.6) * 0.38;
+#endif
+#if WATER_Q > 1
+  s += rot2(slopeAt(rot2(p, -0.47, 0.88) * 0.16 + t * vec2(0.034, -0.029)), -0.47, -0.88) * 0.24;
+#endif
+  s += waveS(p, t) * 0.35 * (1.0 - smoothstep(60.0, 260.0, dist));
+  float str = mix(1.0, 0.4, smoothstep(40.0, 800.0, dist)) * mix(0.3, 1.0, smoothstep(0.0, 1.4, depth));
+#ifdef FOUNTAIN
+  str = 0.3;
+  vec2 fdir = fd / max(length(fd), 1e-3);
+  s += fdir * sin(fr * 9.0 - t * 6.5) * 0.35 * exp(-abs(fr - 1.4) * 1.2);   // Ringwellen vom tropfenden Oberbecken
+#endif
+  s *= str;
+  vec3 N = normalize(vec3(-s.x, 1.0, -s.y));
+  // --- Fresnel + Himmelsspiegelung ---
+  float NdV = max(dot(N, V), 0.0);
+  float F = 0.02 + 0.98 * pow(1.0 - NdV, 5.0);
+  vec3 R = reflect(-V, N); R.y = abs(R.y);
+  vec3 refl = skyCol(R);
+#if WATER_Q > 0 && !defined(FOUNTAIN)
+  // Stadtlichter spiegeln sich nachts schwach im Wasser
+  if (uNight > 0.02) {
+    vec2 tc = uCity.xy - p; float dc = length(tc); tc /= dc;
+    vec2 rh = normalize(R.xz + vec2(1e-4));
+    float cosL = dc / sqrt(dc * dc + uCity.z * uCity.z);
+    float az = smoothstep(cosL - 0.01, cosL + 0.06, dot(rh, tc));
+    float el = 1.0 - smoothstep(0.0, 80.0 / dc, R.y);
+    float win = 0.55 + 0.45 * sin(atan(rh.y, rh.x) * 140.0 + p.x * 0.05);
+    refl += vec3(1.0, 0.72, 0.45) * az * el * win * uNight * 0.6 * smoothstep(3200.0, 700.0, dc);
+  }
+#endif
+  // --- Wasserkörper: Farbe nach Tiefe, Durchsichtigkeit nach Weglänge ---
+  vec3 body = mix(vec3(0.30, 0.84, 0.76), vec3(0.03, 0.47, 0.50), smoothstep(0.2, 3.5, depth));
+  body = mix(body, vec3(0.012, 0.10, 0.24), smoothstep(2.5, 11.0, depth));
+  body *= uAmb * 0.85 + uSunCol * max(uLightDir.y, 0.0) * 0.6;
+  float aB = 1.0 - exp(-depth * (1.0 + 1.0 / max(V.y, 0.1)) * 0.3);
+  // --- Sonnenglitzern bzw. Mondstreifen ---
+  vec3 L = normalize(sunDir), Hh = normalize(L + V);
+  float nh = max(dot(N, Hh), 0.0), up = smoothstep(-0.04, 0.05, L.y);
+  float Fs = 0.02 + 0.98 * pow(1.0 - max(dot(V, Hh), 0.0), 5.0);
+  float sunSp = (pow(nh, 2200.0) * 260.0 + pow(nh, 260.0) * 0.9) * (0.15 + 3.0 * Fs) * (1.0 - uNight);
+  float moonSp = (pow(nh, 300.0) * 9.0 + pow(nh, 45.0) * 0.25) * uNight;
+  vec3 spec = (uSunCol * sunSp + vec3(0.72, 0.82, 1.0) * moonSp) * up;
+  // --- Schaum: Küstenlinie, auflaufende Wellen, Schaumkronen ---
+  float foam = 0.0;
+#ifdef FOUNTAIN
+  float net = 1.0 - texture2D(uNoise, p * 0.9 + t * vec2(0.05, -0.04)).g;
+  foam = (1.0 - smoothstep(0.0, 0.35, abs(fr - 1.4))) * smoothstep(0.3, 0.8, net) * 0.7;
+#elif WATER_Q > 0
+  float n1 = texture2D(uNoise, p * 0.013 + t * vec2(0.004, 0.003)).r;
+  float n2 = texture2D(uNoise, p * 0.041 - t * vec2(0.006, 0.009)).r;
+  float net = max(1.0 - texture2D(uNoise, p * 0.23 + t * vec2(0.021, -0.013)).g, 1.0 - texture2D(uNoise, p * 0.37 - t * vec2(0.017, 0.026)).g);
+  float wob = 0.5 + 0.5 * sin(t * 0.9 + n1 * 9.0);
+  float shore = 1.0 - smoothstep(0.0, 0.8 + 3.0 * n2 + wob * 1.6, sd);
+  float w = fract(sd * 0.15 + t * 0.42 + n1 * 3.0);
+  float band = smoothstep(0.78, 0.95, w) * (1.0 - smoothstep(0.95, 1.0, w));
+  float waves = band * (1.0 - smoothstep(4.0, 26.0, sd)) * smoothstep(-1.0, 1.5, sd) * smoothstep(0.32, 0.62, n2);
+  float caps = smoothstep(0.72, 0.9, n1 * 0.6 + n2 * 0.6 - 0.1) * smoothstep(4.0, 10.0, depth) * 0.55;
+  foam = clamp(shore * 1.25 + waves + caps, 0.0, 1.0);
+  foam = smoothstep(0.25, 0.75, foam * (0.45 + 0.85 * net));
+#else
+  foam = (1.0 - smoothstep(0.0, 2.0, sd)) * 0.7;
+#endif
+  // --- Zusammensetzen (vormultipliziertes Alpha) ---
+  vec3 col = (1.0 - F) * body * aB + F * refl + spec;
+  float a = F + (1.0 - F) * aB;
+  vec3 foamC = vec3(0.92, 0.95, 0.96) * (uAmb * 0.9 + uSunCol * max(uLightDir.y, 0.0) * 0.8);
+  col = mix(col, foamC, foam); a = mix(a, 1.0, foam);
+  if (!gl_FrontFacing) {
+    // von unten: Totalreflexion außerhalb des Snell'schen Fensters
+    float win = smoothstep(0.66, 0.76, -V.y);
+    col = mix(vec3(0.02, 0.2, 0.22) * (uAmb + uSunCol * 0.4), skyCol(vec3(-V.x, 1.0, -V.z)) * 1.1, win); a = 1.0;
+  }
+#ifdef USE_FOG
+#ifdef FOG_EXP2
+  float ff = 1.0 - exp(-fogDensity * fogDensity * vFogD * vFogD);
+#else
+  float ff = smoothstep(fogNear, fogFar, vFogD);
+#endif
+  col = mix(col, fogColor * a, ff);
+#endif
+  gl_FragColor = vec4(col, a);
+  #include <tonemapping_fragment>
+  #include <encodings_fragment>
+}`;
+function makeWaterMat(fountain) {
+  const u = THREE.UniformsUtils.merge([THREE.UniformsLib.fog]);
+  Object.assign(u, {
+    uTime: envU.time, uSunCol: envU.sunCol, uAmb: envU.amb, uLightDir: envU.lightDir, uNight: envU.night,
+    top: skyU.top, hor: skyU.hor, glow: skyU.glow, sunDir: skyU.sunDir,
+    uWave: { value: waveTex }, uNoise: { value: noiseTex }, uInfo: { value: infoTex },
+    uInfoT: { value: new THREE.Vector2(1 / (RES * GN), (HW / RES + 0.5) / GN) }, uAmp: { value: 0.12 }, uCity: { value: new THREE.Vector3(CX, CZ, 300) }
+  });
+  const m = new THREE.ShaderMaterial({
+    uniforms: u, vertexShader: WATER_VS, fragmentShader: WATER_FS, fog: true, transparent: true, depthWrite: true, side: THREE.DoubleSide,
+    blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, defines: { WATER_Q: 2 }
+  });
+  if (fountain) m.defines.FOUNTAIN = 1;
+  return m;
+}
+const waterMat = makeWaterMat(false), waterMat2 = makeWaterMat(true);
+// Meer: Polar-Gitter um die Kamera (innen fein für die Wellen, außen grob bis zum Horizont)
+const waterMesh = (() => {
+  const NA = 160, NR = 90, RMAX = 4500, K = 6.5, pos = new Float32Array((NR + 1) * NA * 3), idx = [];
+  for (let i = 0, o = 0; i <= NR; i++) {
+    const r = RMAX * (Math.exp(K * i / NR) - 1) / (Math.exp(K) - 1);
+    for (let a = 0; a < NA; a++, o += 3) { const th = a / NA * Math.PI * 2; pos[o] = Math.cos(th) * r; pos[o + 2] = Math.sin(th) * r; }
+  }
+  for (let i = 0; i < NR; i++) for (let a = 0; a < NA; a++) {
+    const p0 = i * NA + a, p1 = i * NA + (a + 1) % NA, q0 = p0 + NA, q1 = p1 + NA;
+    idx.push(p0, q1, q0, p0, p1, q1);
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array((NR + 1) * NA * 2), 2)); g.setIndex(idx);
+  const m = new THREE.Mesh(g, waterMat); m.frustumCulled = false; m.renderOrder = -1; scene.add(m); return m;
+})();
+const fountainWater = []; // Wasserflächen der Brunnen (werden nach dem Batching zu einem Mesh)
+// Unterwasser: blaugrüner Farbstich + dichter Nebel
+const uwTint = document.createElement('div');
+uwTint.style.cssText = 'position:fixed;inset:0;pointer-events:none;display:none;background:radial-gradient(ellipse at 50% 35%,rgba(30,150,150,.18),rgba(2,40,60,.62))';
+renderer.domElement.after(uwTint);
+function waterLevelAt(x, z) {
+  const t = envU.time.value, a = waterMat.defines.WATER_Q > 1 ? waterMat.uniforms.uAmp.value : 0;
+  return a * (0.55 * Math.sin((x * 0.62 + z * 0.78) * 0.42 + t * 1.25) + 0.30 * Math.sin((-x * 0.85 + z * 0.52) * 0.71 + t * 1.7) + 0.15 * Math.sin((x * 0.2 - z * 0.98) * 1.13 + t * 2.1));
+}
+function updateWater(dt) {
+  envU.time.value += dt;
+  const cp = camera.position; waterMesh.position.set(Math.round(cp.x), 0, Math.round(cp.z));
+  const under = !player.inside && cp.y < waterLevelAt(cp.x, cp.z) - 0.02;
+  uwTint.style.display = under ? 'block' : 'none';
+  skyDome.visible = !under;
+  if (under) {
+    const f = scene.fog; f.color.setRGB(0.03, 0.26, 0.29).multiplyScalar(0.25 + 0.75 * (1 - nightF));
+    if (f.isFogExp2) f.density = 0.045; else { f.near = 0; f.far = 55; }
+    scene.background.copy(f.color);
+  }
 }
 
 // =====================================================================
@@ -1069,8 +1436,10 @@ function storefront(f, y0, accent) {
 function solid(geo, mat, x, y, z, rot, hx, hz, y0, y1) { addGeo(geo, mat, x, y, z, rot || 0); if (hx) addCollider(x, z, hx, hz, rot || 0, y0, y1); }
 function box3(w, h, d, mat, x, y, z, rot = 0) { addGeo(new THREE.BoxGeometry(w, h, d), mat, x, y, z, rot); }
 function fountain(x, z, y) {
-  addGeo(new THREE.CylinderGeometry(4, 4.3, 0.8, 20), stoneMat, x, y + 0.4, z);
-  addGeo(new THREE.CylinderGeometry(3.5, 3.5, 0.1, 20), waterMat2, x, y + 0.7, z);
+  // Becken als Drehkörper (innen hohl), Wasserfläche eigenes Mesh (siehe WASSER)
+  const prof = [[0, 0.35], [3.5, 0.35], [3.56, 0.6], [3.66, 0.8], [4.05, 0.8], [4.3, 0.55], [4.3, 0]].reverse().map(([r, h]) => new THREE.Vector2(r, h));
+  addGeo(new THREE.LatheGeometry(prof, 24), stoneMat, x, y, z);
+  fountainWater.push(new THREE.CircleGeometry(3.56, 28).rotateX(-Math.PI / 2).translate(x, y + 0.72, z));
   addGeo(new THREE.CylinderGeometry(0.5, 0.7, 2.4, 10), stoneMat, x, y + 1.2, z);
   addGeo(new THREE.CylinderGeometry(1.5, 1.2, 0.3, 14), stoneMat, x, y + 2.4, z);
   addCollider(x, z, 3.6, 3.6, 0, y, y + 3);
@@ -1935,6 +2304,7 @@ if (BAR) { // BEACH BAR
   }
 }
 flushBatches();
+if (fountainWater.length) scene.add(new THREE.Mesh(mergeGeometries(fountainWater), waterMat2));
 // night stars
 const starsMat = new THREE.PointsMaterial({ color: 0xffffff, size: 2, fog: false, transparent: true, opacity: 0 });
 {
@@ -4370,8 +4740,7 @@ function updateGang(dt) {
 // =====================================================================
 let dayTime = 0.79; const DAY_LEN = 600;
 let nightF = 0;
-// Himmelskuppel mit Farbverlauf
-const skyU = { top: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, glow: { value: new THREE.Color() }, sunDir: { value: new THREE.Vector3(0, 1, 0) } };
+// Himmelskuppel mit Farbverlauf (skyU: siehe RENDERER)
 const skyDome = new THREE.Mesh(new THREE.SphereGeometry(2900, 32, 16), new THREE.ShaderMaterial({
   uniforms: skyU, side: THREE.BackSide, depthWrite: false, fog: false,
   vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
@@ -4424,6 +4793,10 @@ function updateSky(dt, target) {
   if (window.bulbMat) bulbMat.emissiveIntensity = nightF * 2.6;
   if (window.poolMat) poolMat.opacity = nightF * 0.55;
   starsMat.opacity = nightF; if (lighthouseBeam) lighthouseBeam.material.opacity = nightF * 0.25;
+  // Werte für Wasser, Gelände und Vegetation
+  envU.sunCol.value.copy(sun.color).multiplyScalar(sun.intensity);
+  envU.amb.value.copy(hemi.color).multiplyScalar(hemi.intensity);
+  envU.lightDir.value.copy(ld); envU.night.value = nightF;
 }
 
 // =====================================================================
@@ -5118,7 +5491,7 @@ function loop(now) {
   if (live) { update(dt); updateHUD(realDt); updateBubbles(realDt); }
   if (mapOpen) { drawFullMap(); return; }
   if (running) updateCamera(live ? dt : realDt * 0.2); else menuCamera(realDt);
-  if (!player.inside) updateLOD();
+  if (!player.inside) { updateLOD(); updateWater(realDt); }
   renderer.render(player.inside ? iScene : scene, camera);
 }
 camera.position.set(START.x, CITY_H + 30, START.z - 40);
@@ -5139,7 +5512,10 @@ function menuCamera(dt) {
 // =====================================================================
 // EINSTELLUNGEN ANWENDEN
 // =====================================================================
-const QUALITY = { low: { pr: 0.75, sh: 0 }, mid: { pr: 1, sh: 1024 }, high: { pr: 1.5, sh: 2048 }, ultra: { pr: 2, sh: 4096 } };
+// wq = Wasser/Gelände-Effekte (0 einfach, 1 mittel, 2 voll)
+const QUALITY = { low: { pr: 0.75, sh: 0, wq: 0 }, mid: { pr: 1, sh: 1024, wq: 1 }, high: { pr: 1.5, sh: 2048, wq: 2 }, ultra: { pr: 2, sh: 4096, wq: 2 } };
+// Shader-Stufe setzen (Neukompilierung nur bei Änderung)
+function setDefine(mat, k, v) { if (mat.defines[k] !== v) { mat.defines[k] = v; mat.needsUpdate = true; } }
 window.bcApplySettings = function () {
   const q = QUALITY[BC_SET.quality] || QUALITY.high;
   renderer.setPixelRatio(Math.min(devicePixelRatio, q.pr) * BC_SET.res);
@@ -5147,6 +5523,7 @@ window.bcApplySettings = function () {
   const wantShadow = q.sh > 0;
   if (sun.castShadow !== wantShadow) sun.castShadow = wantShadow;
   if (wantShadow && sun.shadow.mapSize.x !== q.sh) { sun.shadow.mapSize.set(q.sh, q.sh); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }
+  setDefine(waterMat, 'WATER_Q', q.wq); setDefine(waterMat2, 'WATER_Q', q.wq); setDefine(terrainMat, 'TERR_Q', Math.min(q.wq, 1) + (q.wq > 1 ? 1 : 0));
   audio.muted = !!BC_SET.muted; if (audio.master) audio.master.gain.value = audio.muted ? 0 : BC_SET.vol;
   $('mmWrap').style.display = BC_SET.minimap ? '' : 'none'; $('area').style.display = BC_SET.minimap ? '' : 'none';
   $('fpsBox').style.display = BC_SET.fps ? 'block' : 'none';
