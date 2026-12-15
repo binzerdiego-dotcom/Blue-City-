@@ -2521,8 +2521,9 @@ const VEG_PROJECT = `
 #endif
 #ifdef VEG_BB
   // Billboard: dreht sich um die Hochachse zur Kamera, gespiegelt passend zur Neigung des Modells
+  // (uVegCam statt cameraPosition: Lambert-Materialien bekommen in r128 keine aktuelle Kameraposition)
   vec3 ax = instanceMatrix[0].xyz; float sx = length(ax), sy = length(instanceMatrix[1].xyz);
-  vec2 tc = normalize(cameraPosition.xz - ip.xz + vec2(1e-4, 0.0));
+  vec2 tc = normalize(uVegCam.xz - ip.xz + vec2(1e-4, 0.0));
   vec3 rgt = vec3(tc.y, 0.0, -tc.x);
   float flip = dot(ax, rgt) < 0.0 ? -1.0 : 1.0;
   mvPosition.xyz = ip + rgt * (transformed.x * sx * flip) + vec3(0.0, transformed.y * sy, 0.0);
@@ -2540,7 +2541,7 @@ const VEG_PROJECT = `
   if (vFade <= 0.0) mvPosition.xyz = ip - vec3(0.0, 80.0, 0.0);
 #endif
 #ifdef VEG_LEAF
-  vTransl = aW.z * pow(max(dot(normalize(mvPosition.xyz - cameraPosition), normalize(uLightDir)), 0.0), 5.0) * 0.55;
+  vTransl = aW.z * pow(max(dot(normalize(mvPosition.xyz - uVegCam), normalize(uLightDir)), 0.0), 5.0) * 0.55;
 #endif
 #endif
   mvPosition = modelViewMatrix * mvPosition;
