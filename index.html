@@ -2013,17 +2013,21 @@ function instChunks(geo, mat, items, mk, opts = {}) {
   for (const it of items) { const k = Math.floor(it[0] / cell) * 4096 + Math.floor(it[2] / cell); let l = groups.get(k); if (!l) groups.set(k, l = []); l.push(it); }
   for (const list of groups.values()) {
     const g = new THREE.BufferGeometry(); for (const n in geo.attributes) g.setAttribute(n, geo.attributes[n]); g.setIndex(geo.index);
+    if (opts.attr) { const a = new Float32Array(list.length); list.forEach((it, i) => a[i] = opts.attr(it)); g.setAttribute(opts.attrName, new THREE.InstancedBufferAttribute(a, 1)); }
     let cx = 0, cy = 0, cz = 0; for (const it of list) { cx += it[0]; cy += it[1]; cz += it[2]; } cx /= list.length; cy /= list.length; cz /= list.length;
     let r = 0; for (const it of list) r = Math.max(r, Math.hypot(it[0] - cx, it[2] - cz));
     g.boundingSphere = new THREE.Sphere(new THREE.Vector3(cx, cy + (opts.h || 4), cz), r + (opts.pad || 14));
     const im = new THREE.InstancedMesh(g, mat, list.length);
     list.forEach((it, i) => { mk(it, m4, col); im.setMatrixAt(i, m4); if (opts.color) im.setColorAt(i, col); });
     if (opts.color) im.instanceColor.needsUpdate = true;
-    im.castShadow = !!opts.shadow; im.receiveShadow = !!opts.recv; scene.add(im);
-    lodChunks.push({ m: im, x: cx, z: cz, r, far: opts.far || 700 });
+    im.castShadow = !!opts.shadow; im.receiveShadow = !!opts.recv; if (opts.depth) im.customDepthMaterial = opts.depth; scene.add(im);
+    lodChunks.push({ m: im, x: cx, z: cz, r, far: opts.far || 700, near: !!opts.near });
   }
 }
-function updateLOD() { const cp = camera.position, lm = BC_SET.view * (running && player.air && !player.air.ground ? 1.8 : 1); for (const c of lodChunks) c.m.visible = Math.hypot(c.x - cp.x, c.z - cp.z) - c.r < c.far * lm; }
+function updateLOD() {
+  const cp = camera.position, lm = BC_SET.view * (running && player.air && !player.air.ground ? 1.8 : 1); vegCamU.value.copy(cp);
+  for (const c of lodChunks) c.m.visible = Math.hypot(c.x - cp.x, c.z - cp.z) - c.r < (c.near ? vegLodU.value + 4 : c.far * lm); // near: Detailmodelle nur bis zur LOD-Grenze
+}
 function mergeGeometries(list) {
   let nv = 0, ni = 0; for (const g of list) { nv += g.attributes.position.count; ni += g.index ? g.index.count : g.attributes.position.count; }
   const pos = new Float32Array(nv * 3), nor = new Float32Array(nv * 3), uv = new Float32Array(nv * 2), idx = new Uint32Array(ni); let vo = 0, io = 0;
@@ -2139,7 +2143,7 @@ function updateLampLights(dt, tgt) {
 }
 
 // =====================================================================
-// BÄUME / WÄLDER (Instancing, mehrere Kronen, Wind)
+// BÄUME / WÄLDER (Blatt-Karten, Rinden-Texturen, Wind, LOD-Billboards)
 // =====================================================================
 for (let t = 0; t < 16000 && treesD.length + treesC.length < 4200; t++) {
   const x = srand(-1150, 1150), z = srand(-1150, 1150), h = heightAt(x, z);
@@ -2151,35 +2155,434 @@ for (let t = 0; t < 16000 && treesD.length + treesC.length < 4200; t++) {
   if (h > 32 || SR() < 0.3) treesC.push([x, h, z, s]); else treesD.push([x, h, z, s]);
   addCollider(x, z, 0.45, 0.45, 0, h - 1, h + 8);
 }
-const windU = { value: 0 };
-function windify(mat, k = 0.05) {
-  mat.onBeforeCompile = sh => {
-    sh.uniforms.uWind = windU;
-    sh.vertexShader = 'uniform float uWind;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+// windU = Zeit, gustU = (Windrichtung x/z, Böenstärke, -), vegLodU = Distanz Detailmodell -> Billboard
+const windU = { value: 0 }, gustU = { value: new THREE.Vector4(0.8, 0.6, 0.5, 0) }, vegLodU = { value: 130 }, vegCamU = { value: new THREE.Vector3() };
+// --- Atlas 1024² mit 4x4 Kacheln, alles mit Canvas gezeichnet ---
+const VA = 256;
+const vegAtlas = (() => {
+  const cv = document.createElement('canvas'); cv.width = cv.height = VA * 4; const g = cv.getContext('2d');
+  const RN = mulberry32(2024), rr = (a, b) => a + RN() * (b - a), rp = a => a[Math.floor(RN() * a.length)];
+  const hsl = (h0, h1, s0, s1, l0, l1) => 'hsl(' + rr(h0, h1).toFixed(0) + ',' + rr(s0, s1).toFixed(0) + '%,' + rr(l0, l1).toFixed(0) + '%)';
+  const tile = (c, r, fn) => { g.save(); g.translate(c * VA, r * VA); g.beginPath(); g.rect(0, 0, VA, VA); g.clip(); fn(); g.restore(); };
+  const line = (x0, y0, x1, y1, w, col) => { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); };
+  const leaf = (x, y, len, wid, ang, col) => {
+    g.save(); g.translate(x, y); g.rotate(ang);
+    g.fillStyle = col; g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(len * 0.35, -wid, len, 0); g.quadraticCurveTo(len * 0.35, wid, 0, 0); g.fill();
+    g.fillStyle = 'rgba(0,0,0,.2)'; g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(len * 0.35, wid, len, 0); g.closePath(); g.fill();
+    g.strokeStyle = 'rgba(255,255,220,.16)'; g.lineWidth = 1; g.beginPath(); g.moveTo(len * 0.05, 0); g.lineTo(len * 0.85, 0); g.stroke();
+    g.restore();
+  };
+  // Blattbüschel: Zweige vom Zentrum, Blätter entlang der Zweige
+  const cluster = (n, lmin, lmax, wr, pal, spread, droop) => {
+    g.lineCap = 'round'; const tw = [];
+    for (let k = 0; k < 8; k++) { const a = rr(0, 6.283), L = rr(spread * 0.55, spread); tw.push([a, L]); line(128, 128, 128 + Math.cos(a) * L, 128 + Math.sin(a) * L + droop * L * 0.35, rr(1.5, 3), '#4a3a28'); }
+    for (let k = 0; k < n; k++) {
+      const [a, L] = rp(tw), f = rr(0.2, 1.05), x = 128 + Math.cos(a) * L * f + rr(-9, 9), y = 128 + Math.sin(a) * L * f + droop * L * f * 0.35 + rr(-9, 9), len = rr(lmin, lmax);
+      leaf(x, y, len, len * wr, a + rr(-1.3, 1.3) + droop * 0.6, pal());
+    }
+  };
+  tile(0, 0, () => cluster(130, 20, 32, 0.42, () => hsl(80, 110, 40, 60, 30, 47), 84, 0));          // Eiche/Buche
+  tile(1, 0, () => cluster(150, 13, 21, 0.55, () => hsl(68, 92, 45, 65, 36, 54), 86, 1));           // Birke (hängend)
+  tile(2, 0, () => cluster(180, 11, 19, 0.5, () => hsl(86, 118, 35, 55, 26, 41), 88, 0.3));          // Busch
+  tile(3, 0, () => { // Nadelzweig: Achse von links (Stamm) nach rechts (Spitze)
+    g.lineCap = 'round';
+    const twig = (x0, y0, x1, y1, nl, w) => {
+      line(x0, y0, x1, y1, w, '#3b2a1c'); const dx = x1 - x0, dy = y1 - y0, dl = Math.hypot(dx, dy), da = Math.atan2(dy, dx);
+      for (let t = 0; t < 1; t += 6 / dl) for (const sd of [-1, 1]) { const px = x0 + dx * t, py = y0 + dy * t, an = da + sd * rr(0.7, 1.15), L = nl * (1 - 0.45 * t) * rr(0.7, 1.1); line(px, py, px + Math.cos(an) * L, py + Math.sin(an) * L, rr(1.3, 2.1), hsl(128, 155, 28, 46, 21, 36)); }
+    };
+    for (let k = 0; k < 7; k++) { const x = 26 + k * 30, sd = k % 2 ? 1 : -1; twig(x, 128, x + rr(45, 75), 128 + sd * rr(40, 70), 20, 1.6); }
+    twig(6, 128, 246, 128, 30, 3);
+  });
+  tile(0, 1, () => { // Palmwedel: Mittelrippe unten (Ansatz) -> oben (Spitze), Fiederblättchen schräg nach außen
+    for (let y = 246; y > 10; y -= 4.2) {
+      const t = (246 - y) / 236, L = 112 * Math.pow(Math.sin(Math.PI * (0.1 + 0.88 * t)), 0.55) + 8;
+      for (const sd of [-1, 1]) leaf(128, y, L * rr(0.85, 1.05), rr(3.5, 5.5), sd > 0 ? -0.62 + rr(-0.08, 0.08) : Math.PI + 0.62 + rr(-0.08, 0.08), hsl(84, 104, 42, 60, 30, 44));
+    }
+    g.lineCap = 'round'; for (let y = 246; y > 10; y -= 6) line(128, y, 128, y - 7, 3.2 - (246 - y) / 100, '#8c8a4c');
+  });
+  const noiseFill = (base, n, cols, w0, w1, h0, h1) => { g.fillStyle = base; g.fillRect(0, 0, VA, VA); for (let i = 0; i < n; i++) { g.fillStyle = rp(cols); g.fillRect(rr(0, VA), rr(0, VA), rr(w0, w1), rr(h0, h1)); } };
+  tile(1, 1, () => { // Rinde Laubbaum: Längsfurchen
+    noiseFill('#7d6852', 1400, ['rgba(50,36,24,.3)', 'rgba(150,130,104,.3)'], 1, 4, 2, 10);
+    for (let x = 0; x < VA; x += rr(6, 11)) { const ph = rr(0, 6); g.strokeStyle = 'rgba(40,28,18,.65)'; g.lineWidth = rr(1.5, 3.5); g.beginPath(); for (let y = 0; y <= VA; y += 8) g.lineTo(x + Math.sin(y * 0.045 + ph) * 3, y); g.stroke(); }
+  });
+  tile(2, 1, () => { // Birkenrinde: weiß mit dunklen Querstrichen, unten rau
+    noiseFill('#e4e0d6', 900, ['rgba(160,150,140,.25)', 'rgba(255,255,255,.4)'], 2, 10, 1, 3);
+    for (let i = 0; i < 150; i++) { g.fillStyle = 'rgba(35,30,26,' + rr(0.5, 0.9).toFixed(2) + ')'; g.fillRect(rr(0, VA), rr(0, VA), rr(6, 30), rr(1.2, 3.2)); }
+    for (let i = 0; i < 70; i++) { g.fillStyle = 'rgba(40,34,30,.75)'; g.fillRect(rr(0, VA), rr(205, VA), rr(8, 40), rr(3, 12)); }
+  });
+  tile(3, 1, () => { // Palmenstamm: Ringe
+    noiseFill('#a08a6c', 900, ['rgba(60,45,30,.3)', 'rgba(170,145,110,.25)'], 1, 5, 1, 4);
+    for (let y = 0; y < VA; y += VA / 26) { line(0, y, VA, y + rr(-1.5, 1.5), rr(2, 3.2), 'rgba(70,54,38,.9)'); line(0, y + 3, VA, y + 3, 1.4, 'rgba(176,150,112,.6)'); }
+  });
+  tile(0, 3, () => { // Rinde Nadelbaum: rötliche Schuppen
+    noiseFill('#76553e', 700, ['rgba(150,110,80,.55)', 'rgba(46,32,22,.45)'], 6, 18, 4, 12);
+  });
+  tile(1, 3, () => { g.fillStyle = '#fff'; g.fillRect(0, 0, VA, VA); }); // einfarbig (Kokosnüsse, Wedelansatz)
+  // Halm von unten (x0, 256) nach oben, leicht gebogen, spitz zulaufend
+  const blade = (x0, h, bend, w, col) => { g.fillStyle = col; g.beginPath(); g.moveTo(x0 - w, 256); g.quadraticCurveTo(x0 - w * 0.4 + bend * 0.3, 256 - h * 0.55, x0 + bend, 256 - h); g.quadraticCurveTo(x0 + w * 0.4 + bend * 0.3, 256 - h * 0.55, x0 + w, 256); g.fill(); };
+  tile(0, 2, () => { // Gras (hell/neutral, wird im Shader mit der Bodenfarbe eingefärbt)
+    for (let i = 0; i < 95; i++) { const x = rr(20, 236), h = rr(90, 245) * (1 - Math.abs(x - 128) / 300); blade(x, h, rr(-40, 40), rr(2.2, 4.2), hsl(70, 95, 25, 45, 52, 82)); }
+  });
+  tile(1, 2, () => { // Wildblumen: drei Spalten (weiß, gelb, lila)
+    const cols = [['#f4f4ee', '#ffffff', '#e8e6f0'], ['#ffd21e', '#ffe04a', '#f2b90c'], ['#9a62d8', '#b07ae6', '#7d4fc0']];
+    for (let c = 0; c < 3; c++) {
+      const x0 = c * 85.3;
+      for (let i = 0; i < 16; i++) blade(x0 + rr(10, 75), rr(60, 160), rr(-15, 15), rr(1.6, 2.6), hsl(85, 110, 40, 55, 26, 38));
+      for (let i = 0; i < 9; i++) {
+        const x = x0 + rr(14, 71), y = rr(70, 180); line(x, 256, x + rr(-6, 6), y, 1.6, '#4c7a30');
+        const r = rr(5, 9); for (let k = 0; k < 6; k++) { const a = k / 6 * 6.283; g.fillStyle = rp(cols[c]); g.beginPath(); g.ellipse(x + Math.cos(a) * r * 0.7, y + Math.sin(a) * r * 0.7, r * 0.55, r * 0.35, a, 0, 6.283); g.fill(); }
+        g.fillStyle = c === 1 ? '#c07a10' : '#f2cc30'; g.beginPath(); g.arc(x, y, r * 0.35, 0, 6.283); g.fill();
+      }
+    }
+  });
+  tile(2, 2, () => { // Schilf mit Kolben
+    for (let i = 0; i < 34; i++) blade(rr(30, 226), rr(150, 250), rr(-30, 30), rr(2, 3.6), hsl(65, 90, 30, 45, 30, 46));
+    for (let i = 0; i < 6; i++) { const x = rr(50, 206), y = rr(15, 60); line(x, 256, x, y, 2, '#6a7a3a'); g.fillStyle = '#5a3a20'; g.beginPath(); g.ellipse(x, y + 18, 5, 18, 0, 0, 6.283); g.fill(); }
+  });
+  tile(3, 2, () => { // Dünengras: dünn, blass, weit überhängend
+    for (let i = 0; i < 55; i++) { const x = rr(40, 216); blade(x, rr(110, 240), rr(-90, 90), rr(1.4, 2.6), hsl(48, 75, 25, 45, 48, 70)); }
+  });
+  tile(2, 3, () => { // Farn: gefiederte Wedel, von unten nach außen gebogen
+    for (let k = 0; k < 9; k++) {
+      const a = -Math.PI / 2 + (k - 4) * 0.3 + rr(-0.08, 0.08), L = rr(150, 235); let x = 128, y = 256, ang = a;
+      for (let s2 = 0; s2 < 26; s2++) {
+        const t = s2 / 26, st = L / 26, nx = x + Math.cos(ang) * st, ny = y + Math.sin(ang) * st;
+        line(x, y, nx, ny, 2.2 * (1 - t) + 0.6, '#3f6a24');
+        const lw = 22 * Math.sin(Math.PI * Math.min(1, t * 1.1 + 0.08)) + 2;
+        if (t > 0.08) for (const sd of [-1, 1]) leaf(nx, ny, lw, 3.2, ang + sd * 1.15, hsl(88, 110, 45, 62, 26, 40));
+        x = nx; y = ny; ang += (a < -Math.PI / 2 ? -1 : 1) * 0.035 + 0.01 * (k - 4);
+      }
+    }
+  });
+  // transparente Pixel bekommen die Durchschnittsfarbe ihrer Kachel -> keine dunklen Säume in den Mipmaps
+  const N = VA * 4, id = g.getImageData(0, 0, N, N).data, out = new Uint8Array(N * N * 4);
+  for (let ty = 0; ty < 4; ty++) for (let tx = 0; tx < 4; tx++) {
+    let r = 0, gg = 0, b = 0, n = 0;
+    for (let y = ty * VA; y < ty * VA + VA; y += 2) for (let x = tx * VA; x < tx * VA + VA; x += 2) { const i = (y * N + x) * 4; if (id[i + 3] > 128) { r += id[i]; gg += id[i + 1]; b += id[i + 2]; n++; } }
+    if (n) { r /= n; gg /= n; b /= n; }
+    for (let y = ty * VA; y < ty * VA + VA; y++) for (let x = tx * VA; x < tx * VA + VA; x++) {
+      const i = (y * N + x) * 4, o = ((N - 1 - y) * N + x) * 4, k = id[i + 3] / 255;
+      out[o] = id[i] * k + r * (1 - k); out[o + 1] = id[i + 1] * k + gg * (1 - k); out[o + 2] = id[i + 2] * k + b * (1 - k); out[o + 3] = id[i + 3];
+    }
+  }
+  const t = new THREE.DataTexture(out, N, N, THREE.RGBAFormat);
+  t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.needsUpdate = true; return t;
+})();
+// Atlas-Koordinaten: Kachel (c, r), u/v innerhalb der Kachel (v = 0 unten)
+const TUV = (c, r, u, v) => [(c + 0.015 + u * 0.97) / 4, 1 - (r + 1 - (0.015 + v * 0.97)) / 4];
+
+// --- Geometrie-Baukasten (Position, Normale, UV, Farbe = Licht/AO, aW = Schwanken/Flattern/Blatt) ---
+class VegGeo {
+  constructor() { this.p = []; this.n = []; this.u = []; this.c = []; this.w = []; this.i = []; }
+  vert(x, y, z, nx, ny, nz, u, v, r, gg, b, w0, w1, w2) { this.p.push(x, y, z); this.n.push(nx, ny, nz); this.u.push(u, v); this.c.push(r, gg, b); this.w.push(w0, w1, w2); return this.p.length / 3 - 1; }
+  build() {
+    const g = new THREE.BufferGeometry(), F = (a, n) => new THREE.Float32BufferAttribute(a, n);
+    g.setAttribute('position', F(this.p, 3)); g.setAttribute('normal', F(this.n, 3)); g.setAttribute('uv', F(this.u, 2)); g.setAttribute('color', F(this.c, 3)); g.setAttribute('aW', F(this.w, 3));
+    g.setIndex(this.i); g.computeBoundingBox(); g.computeBoundingSphere(); return g;
+  }
+}
+// Röhre entlang eines Pfads [[x, y, z, r], ...]; sw(y) = Schwankgewicht
+function vTube(G, pts, sides, tile, vSpan, col, sw) {
+  const n = pts.length, base = G.p.length / 3, cum = [0];
+  for (let i = 1; i < n; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1], pts[i][2] - pts[i - 1][2]));
+  const tot = cum[n - 1] || 1;
+  for (let i = 0; i < n; i++) {
+    const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)], p = pts[i];
+    let tx = b[0] - a[0], ty = b[1] - a[1], tz = b[2] - a[2]; const tl = Math.hypot(tx, ty, tz) || 1; tx /= tl; ty /= tl; tz /= tl;
+    const rx = Math.abs(tx) > 0.9 ? 0 : 1, rz = Math.abs(tx) > 0.9 ? 1 : 0;
+    let ax = ty * rz, ay = tz * rx - tx * rz, az = -ty * rx; const al = Math.hypot(ax, ay, az) || 1; ax /= al; ay /= al; az /= al;
+    const bx = ty * az - tz * ay, by = tz * ax - tx * az, bz = tx * ay - ty * ax;
+    const ao = 0.7 + 0.3 * Math.min(1, Math.max(0, p[1]) / 2.5), w = sw(p[1]);
+    for (let s = 0; s <= sides; s++) {
+      const th = s / sides * Math.PI * 2, c = Math.cos(th), sn = Math.sin(th), nx = ax * c + bx * sn, ny = ay * c + by * sn, nz = az * c + bz * sn;
+      const [u, v] = TUV(tile[0], tile[1], s / sides, cum[i] / tot * vSpan);
+      G.vert(p[0] + nx * p[3], p[1] + ny * p[3], p[2] + nz * p[3], nx, ny, nz, u, v, col[0] * ao, col[1] * ao, col[2] * ao, w, 0, 0);
+    }
+  }
+  for (let i = 0; i < n - 1; i++) for (let s = 0; s < sides; s++) { const a = base + i * (sides + 1) + s, b = a + sides + 1; G.i.push(a, b, a + 1, a + 1, b, b + 1); }
+}
+// Fremde Geometrie (z. B. Kokosnüsse) einfarbig übernehmen
+function vMesh(G, geo, col, sw) {
+  const p = geo.attributes.position, n = geo.attributes.normal, base = G.p.length / 3, [u, v] = TUV(1, 3, 0.5, 0.5);
+  for (let i = 0; i < p.count; i++) G.vert(p.getX(i), p.getY(i), p.getZ(i), n.getX(i), n.getY(i), n.getZ(i), u, v, col[0], col[1], col[2], sw(p.getY(i)), 0, 0);
+  if (geo.index) for (const k of geo.index.array) G.i.push(base + k); else for (let i = 0; i < p.count; i++) G.i.push(base + i);
+}
+// Blatt-Karte: Quad mit "kugeligen" Normalen (Krone wirkt wie ein Volumen) und Helligkeit nach Lage in der Krone
+function vCard(G, cx, cy, cz, w, h, yaw, pitch, roll, tile, C, R, sw, shade) {
+  let fx = Math.sin(yaw) * Math.cos(pitch), fy = Math.sin(pitch), fz = Math.cos(yaw) * Math.cos(pitch);
+  if ((cx - C[0]) * fx + (cy - C[1]) * fy + (cz - C[2]) * fz < 0) { fx = -fx; fy = -fy; fz = -fz; }
+  let rx = fz, ry = 0, rz = -fx; const rl = Math.hypot(rx, rz) || 1; rx /= rl; rz /= rl;
+  let ux = fy * rz - fz * ry, uy = fz * rx - fx * rz, uz = fx * ry - fy * rx;
+  const cr = Math.cos(roll), sr = Math.sin(roll), Rx = rx * cr + ux * sr, Ry = ry * cr + uy * sr, Rz = rz * cr + uz * sr, Ux = ux * cr - rx * sr, Uy = uy * cr - ry * sr, Uz = uz * cr - rz * sr;
+  const base = G.p.length / 3;
+  for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+    const x = cx + Rx * a * w / 2 + Ux * b * h / 2, y = cy + Ry * a * w / 2 + Uy * b * h / 2, z = cz + Rz * a * w / 2 + Uz * b * h / 2;
+    const ex = (x - C[0]) / R[0], ey = (y - C[1]) / R[1], ez = (z - C[2]) / R[2], el = Math.hypot(ex, ey, ez) || 1;
+    let nx = ex / el * 0.75 + fx * 0.25, ny = ey / el * 0.75 + fy * 0.25 + 0.15, nz = ez / el * 0.75 + fz * 0.25; const nl = Math.hypot(nx, ny, nz); nx /= nl; ny /= nl; nz /= nl;
+    const ao = clamp((0.55 + 0.45 * smooth(0.15, 1.05, el) + 0.12 * ey) * shade, 0.4, 1.2), [u, v] = TUV(tile[0], tile[1], (a + 1) / 2, (b + 1) / 2);
+    G.vert(x, y, z, nx, ny, nz, u, v, ao, ao, ao, sw(y), 1, 1);
+  }
+  G.i.push(base, base + 1, base + 2, base, base + 2, base + 3);
+}
+// Krone aus Blatt-Karten: um Astspitzen und in der Kronenschale verteilt
+function vCrown(G, RN, n, tips, C, R, smin, smax, tile, sw, pitchR) {
+  const rr = (a, b) => a + RN() * (b - a);
+  for (let k = 0; k < n; k++) {
+    let x, y, z;
+    if (k < n * 0.6 && tips.length) { const t = tips[Math.floor(RN() * tips.length)], a = rr(0, 6.283), e = rr(-1, 1), d = rr(0.2, 1.2); x = t[0] + Math.cos(a) * Math.sqrt(1 - e * e) * d; y = t[1] + e * d * 0.8; z = t[2] + Math.sin(a) * Math.sqrt(1 - e * e) * d; }
+    else { const a = rr(0, 6.283), e = rr(-0.85, 1), u = Math.pow(rr(0.3, 1), 0.5); x = C[0] + Math.cos(a) * Math.sqrt(1 - e * e) * R[0] * u; y = C[1] + e * R[1] * u; z = C[2] + Math.sin(a) * Math.sqrt(1 - e * e) * R[2] * u; }
+    const q = Math.hypot((x - C[0]) / R[0], (y - C[1]) / R[1], (z - C[2]) / R[2]); if (q > 1.05) { x = C[0] + (x - C[0]) / q * 1.05; y = C[1] + (y - C[1]) / q * 1.05; z = C[2] + (z - C[2]) / q * 1.05; }
+    const s = rr(smin, smax);
+    vCard(G, x, y, z, s, s, rr(0, 6.283), rr(pitchR[0], pitchR[1]), rr(0, 6.283), tile, C, R, sw, rr(0.88, 1.1));
+  }
+}
+// Ast mit leichter Aufwärtskrümmung; liefert die Spitze
+function vBranch(G, x0, y0, z0, a, e, L, r0, curve, col, sw, sides = 5) {
+  const pts = [], dx = Math.cos(a) * Math.cos(e), dy = Math.sin(e), dz = Math.sin(a) * Math.cos(e);
+  for (let i = 0; i <= 4; i++) { const t = i / 4; pts.push([x0 + dx * L * t, y0 + dy * L * t + curve * t * t, z0 + dz * L * t, r0 * (1 - t * 0.75)]); }
+  vTube(G, pts, sides, [1, 1], 0.25, col, sw); return pts;
+}
+// --- Laubbäume ---
+function buildDeciduous(kind, seed) {
+  const RN = mulberry32(seed), rr = (a, b) => a + RN() * (b - a), G = new VegGeo(), tips = [];
+  if (kind === 'oak') {
+    const H = 8, sw = y => 0.6 * Math.pow(Math.max(0, y) / H, 2), bark = [0.9, 0.82, 0.74], lx = rr(-0.15, 0.15), lz = rr(-0.15, 0.15);
+    vTube(G, [[-0.3, 0.62], [0, 0.56], [0.25, 0.4], [0.8, 0.33], [1.6, 0.31], [2.4, 0.29], [3.1, 0.26], [3.7, 0.19]].map(([y, r]) => [lx * y / 3.7, y, lz * y / 3.7, r]), 9, [1, 1], 0.9, bark, sw);
+    for (let k = 0; k < 5; k++) { const a = k / 5 * 6.283 + rr(-0.3, 0.3), L = rr(0.75, 1.1); vTube(G, [[0, 0.4, 0, 0.17], [Math.cos(a) * L * 0.6, 0.08, Math.sin(a) * L * 0.6, 0.1], [Math.cos(a) * L, -0.18, Math.sin(a) * L, 0.03]], 5, [1, 1], 0.15, bark, sw); }
+    for (let k = 0; k < 6; k++) {
+      const a = k / 6 * 6.283 + rr(-0.35, 0.35), e = rr(0.45, 0.95), L = rr(2.1, 2.9), y0 = rr(2.5, 3.5), p = vBranch(G, lx * y0 / 3.7, y0, lz * y0 / 3.7, a, e, L, 0.15, 0.5, bark, sw);
+      tips.push(p[4], p[2]);
+      for (const sd of [-1, 1]) { const q = vBranch(G, p[2][0], p[2][1], p[2][2], a + sd * rr(0.5, 0.9), e + 0.25, L * rr(0.4, 0.55), 0.06, 0.3, bark, sw, 4); tips.push(q[4]); }
+    }
+    tips.push(vBranch(G, lx, 3.4, lz, 0, 1.45, 2.8, 0.13, 0, bark, sw)[4]);
+    vCrown(G, RN, 150, tips, [0, 5.4, 0], [3.0, 2.3, 3.0], 1.5, 2.15, [0, 0], sw, [-0.5, 1.0]);
+  } else if (kind === 'birch') {
+    const H = 8.5, sw = y => 0.75 * Math.pow(Math.max(0, y) / H, 2), bark = [1, 1, 1], b1 = rr(-0.25, 0.25), b2 = rr(-0.25, 0.25);
+    vTube(G, [[-0.3, 0.28], [0, 0.24], [0.6, 0.2], [2, 0.18], [3.5, 0.15], [5, 0.11], [6.4, 0.07], [7.4, 0.03]].map(([y, r]) => [Math.sin(y * 0.6) * b1 * 0.4, y, Math.sin(y * 0.5 + 1) * b2 * 0.4, r]), 7, [2, 1], 1, bark, sw);
+    for (let k = 0; k < 14; k++) {
+      const y0 = rr(2.8, 6.6), a = k * 2.4 + rr(-0.3, 0.3), L = rr(1.2, 2.1) * (1.2 - (y0 - 2.8) / 7), p = vBranch(G, Math.sin(y0 * 0.6) * b1 * 0.4, y0, Math.sin(y0 * 0.5 + 1) * b2 * 0.4, a, rr(0.75, 1.15), L, 0.06, -0.25, [0.45, 0.4, 0.36], sw, 4);
+      tips.push(p[4], p[3]);
+    }
+    vCrown(G, RN, 125, tips, [0, 5.5, 0], [2.1, 2.7, 2.1], 1.15, 1.6, [1, 0], sw, [-0.35, 0.35]);
+  } else if (kind === 'shrub') { // Strauch (Wald- und Wegränder)
+    const sw = y => 0.12 * Math.pow(Math.max(0, y) / 1.8, 2), bark = [0.8, 0.75, 0.68];
+    for (let k = 0; k < 6; k++) tips.push(vBranch(G, 0, -0.1, 0, k / 6 * 6.283 + rr(-0.3, 0.3), rr(0.5, 1.1), rr(0.9, 1.4), 0.035, 0.15, bark, sw, 3)[4]);
+    vCrown(G, RN, 48, tips, [0, 0.85, 0], [1.25, 0.85, 1.25], 0.8, 1.15, [2, 0], sw, [-0.3, 1.0]);
+  } else { // buschiger kleiner Baum (mehrstämmig)
+    const H = 4.6, sw = y => 0.45 * Math.pow(Math.max(0, y) / H, 2), bark = [0.85, 0.8, 0.72];
+    for (let k = 0; k < 4; k++) { const a = k / 4 * 6.283 + rr(-0.4, 0.4); const p = vBranch(G, 0, -0.2, 0, a, rr(1.05, 1.3), rr(2.2, 2.8), 0.1, 0.2, bark, sw); tips.push(p[4], p[3]); for (const sd of [-1, 1]) tips.push(vBranch(G, p[2][0], p[2][1], p[2][2], a + sd * 0.8, 0.7, 1.1, 0.04, 0.2, bark, sw, 4)[4]); }
+    vCrown(G, RN, 100, tips, [0, 2.7, 0], [2.4, 1.7, 2.4], 1.25, 1.8, [2, 0], sw, [-0.4, 0.9]);
+  }
+  return G.build();
+}
+// --- Nadelbäume: Stamm + unregelmäßige Etagen aus hängenden Zweigen (je zwei Karten als "V") ---
+function buildConifer(seed, H, Lmax, levels, nb) {
+  const RN = mulberry32(seed), rr = (a, b) => a + RN() * (b - a), G = new VegGeo(), sw = y => 0.38 * Math.pow(Math.max(0, y) / H, 2);
+  vTube(G, [[0, -0.3, 0, 0.36], [0, 0, 0, 0.3], [0, H * 0.3, 0, 0.22], [0, H * 0.7, 0, 0.1], [0, H, 0, 0.02]], 7, [0, 3], 1, [0.95, 0.9, 0.85], sw);
+  const [tu0, tv0] = TUV(3, 0, 0, 0), base0 = () => G.p.length / 3;
+  for (let lv = 0; lv < levels; lv++) {
+    const t = lv / (levels - 1), y = 1.0 + (H - 1.5) * t + rr(-0.2, 0.2), Lv = Lmax * Math.pow(1 - t, 0.85) + 0.4;
+    for (let b = 0; b < nb; b++) {
+      if (RN() < 0.12) continue;
+      const a = lv * 2.4 + b / nb * 6.283 + rr(-0.3, 0.3), L = Lv * rr(0.8, 1.12), dr = rr(0.18, 0.42) * (1 - t * 0.4);
+      const dx = Math.cos(a) * Math.cos(dr), dy = -Math.sin(dr), dz = Math.sin(a) * Math.cos(dr), px = -Math.sin(a), pz = Math.cos(a);
+      for (const tilt of [0.6, 0, -0.6]) {
+        // Seitenvektor = horizontale Senkrechte, um die Astachse gekippt
+        const c = Math.cos(tilt), s = Math.sin(tilt), sx = px * c + (dy * pz) * s, sy = (dz * px - dx * pz) * s, sz = pz * c + (-dy * px) * s;
+        const W0 = 0.2, W1 = L * 0.46 + 0.3, bs = base0();
+        for (const [ut, vs] of [[0, -1], [1, -1], [1, 1], [0, 1]]) {
+          const W = ut ? W1 : W0, x = dx * 0.1 + dx * L * ut + sx * W * vs, yy = y + dy * L * ut + sy * W * vs - (ut ? 0.15 * L : 0), z = dz * 0.1 + dz * L * ut + sz * W * vs;
+          let nx = dx, ny = 0.7, nz = dz; const nl = Math.hypot(nx, ny, nz);
+          const ao = clamp(0.62 + 0.38 * ut + 0.12 * t, 0.45, 1.15), [u, v] = TUV(3, 0, ut, (vs + 1) / 2);
+          G.vert(x, yy, z, nx / nl, ny / nl, nz / nl, u, v, ao, ao, ao, sw(yy), ut * 0.5, 1);
+        }
+        G.i.push(bs, bs + 1, bs + 2, bs, bs + 2, bs + 3);
+      }
+    }
+  }
+  // Spitze
+  for (const a of [0, Math.PI / 2]) { const bs = base0(), ca = Math.cos(a), sa = Math.sin(a); for (const [ut, vs] of [[0, -1], [1, -1], [1, 1], [0, 1]]) { const [u, v] = TUV(3, 0, ut, (vs + 1) / 2); G.vert(ca * vs * 0.35, H - 1.3 + ut * 1.6, sa * vs * 0.35, ca * 0.5, 0.8, sa * 0.5, u, v, 1, 1, 1, sw(H), 0.3, 1); } G.i.push(bs, bs + 1, bs + 2, bs, bs + 2, bs + 3); }
+  return G.build();
+}
+// --- Palme: gebogener Ringstamm, hängende gefiederte Wedel (V-förmig gefaltet), Kokosnüsse ---
+const PALM_LEAN = y => 0.034 * y * y, PALM_TH = 7.4;
+function buildPalm(seed) {
+  const RN = mulberry32(seed), rr = (a, b) => a + RN() * (b - a), G = new VegGeo(), TH = PALM_TH, tx = PALM_LEAN(TH);
+  const sw = y => 0.5 * Math.pow(Math.max(0, y) / TH, 2);
+  const tr = []; for (let i = -1; i <= 10; i++) { const y = Math.max(-0.3, i / 10 * TH); tr.push([PALM_LEAN(y), y, 0, 0.27 - 0.07 * (y / TH) + 0.16 * Math.max(0, 1 - y / 0.9)]); }
+  vTube(G, tr, 9, [3, 1], 1, [1, 1, 1], sw);
+  vTube(G, [[tx, TH - 0.45, 0, 0.24], [tx, TH, 0, 0.32], [tx, TH + 0.35, 0, 0.12]], 8, [1, 3], 1, [0.5, 0.44, 0.25], sw);
+  for (let k = 0; k < 3; k++) vMesh(G, new THREE.IcosahedronGeometry(0.17, 1).translate(tx + Math.cos(k * 2.1) * 0.27, TH - 0.3, Math.sin(k * 2.1) * 0.27), [0.4, 0.31, 0.13], sw);
+  const frond = (a, e0, L, bend, col, tint) => {
+    const S = 9, sx = -Math.sin(a), sz = Math.cos(a), base = G.p.length / 3; let x = tx, y = TH + 0.15, z = 0;
+    for (let i = 0; i <= S; i++) {
+      const t = i / S, e = e0 - bend * t * t, dx = Math.cos(a) * Math.cos(e), dy = Math.sin(e), dz = Math.sin(a) * Math.cos(e);
+      if (i) { x += dx * L / S; y += dy * L / S; z += dz * L / S; }
+      const w = 0.95 * Math.pow(Math.sin(Math.PI * Math.min(1, 0.08 + t * 0.94)), 0.6), dp = 0.38 * w;
+      // Normale ~ nach oben (quer zur Wedelrichtung)
+      const nx = -sz * dy, ny = sz * dx - sx * dz, nz = sx * dy; // = cross(Seite, Richtung)
+      const nl = Math.hypot(nx, ny, nz) || 1, ao = 0.62 + 0.38 * t;
+      for (const [s, u] of [[-1, 0], [0, 0.5], [1, 1]]) {
+        const [uu, vv] = TUV(0, 1, u, t), hx = sx * s * w / 2, hz = sz * s * w / 2;
+        G.vert(x + hx, y - (s ? dp : 0), z + hz, nx / nl + sx * s * 0.35, ny / nl, nz / nl + sz * s * 0.35, uu, vv, col[0] * ao, col[1] * ao, col[2] * ao, 0.12 + sw(y) + 0.3 * t, t, tint);
+      }
+    }
+    for (let i = 0; i < S; i++) { const a0 = base + i * 3, b0 = a0 + 3; G.i.push(a0, a0 + 1, b0, a0 + 1, b0 + 1, b0, a0 + 1, a0 + 2, b0 + 1, a0 + 2, b0 + 2, b0 + 1); }
+  };
+  for (let k = 0; k < 14; k++) frond(k / 14 * 6.283 + rr(-0.2, 0.2), rr(0.25, 0.9), rr(3.6, 4.6), rr(1.9, 2.7), [1, 1, 1], 1);
+  for (let k = 0; k < 3; k++) frond(rr(0, 6.283), rr(-0.9, -0.6), rr(2.4, 3.0), 0.3, [0.85, 0.66, 0.36], 0);
+  return G.build();
+}
+// --- Wind + LOD als Shader-Erweiterung (windify): Stamm schwankt langsam, Krone stärker, Blätter flattern, Böen laufen über die Insel ---
+const VEG_VS_HEAD = `
+uniform float uWind; uniform vec4 uGust; uniform float uLod; uniform vec3 uLightDir; uniform vec3 uVegCam;
+attribute vec3 aW;
+varying float vFade; varying float vTransl;
+vec3 windOff(vec3 wp, vec3 ip, vec3 aw) {
+  float t = uWind; vec2 dir = uGust.xy;
+  float gw = 0.5 + 0.5 * sin(dot(ip.xz, dir) * 0.021 - t * 0.9);
+  float g = uGust.z * (0.55 + 0.45 * gw * gw);
+  float ph = ip.x * 0.37 + ip.z * 0.21;
+  float osc = sin(t * 1.15 + ph) * 0.6 + sin(t * 2.3 + ph * 1.7) * 0.25;
+  vec2 bend = dir * aw.x * (g * 1.1 + osc * (0.35 + 0.5 * g));
+  vec2 side = vec2(-dir.y, dir.x) * aw.x * sin(t * 0.83 + ph * 1.3) * 0.3 * (0.4 + g);
+  vec3 fl = vec3(sin(t * 7.1 + wp.x * 1.9 + wp.y * 1.3), sin(t * 6.3 + wp.z * 2.1 + wp.x) * 0.6, cos(t * 8.3 + wp.z * 1.7 + wp.y * 2.0)) * aw.y * (0.025 + 0.055 * g);
+  return vec3(bend.x + side.x, 0.0, bend.y + side.y) + fl;
+}
+float lodFade(vec3 ip) { return 1.0 - smoothstep(uLod - 18.0, uLod, length(ip.xz - uVegCam.xz)); }
+`;
+const VEG_PROJECT = `
+  vFade = 1.0; vTransl = 0.0;
+  vec4 mvPosition = vec4(transformed, 1.0);
 #ifdef USE_INSTANCING
-  vec3 ip = vec3(instanceMatrix[3][0], instanceMatrix[3][1], instanceMatrix[3][2]);
+  vec3 ip = instanceMatrix[3].xyz;
 #else
   vec3 ip = vec3(0.0);
 #endif
-  float sw = max(0.0, transformed.y - 2.0) * ${k.toFixed(3)};
-  transformed.x += sin(uWind * 1.7 + ip.x * 0.37 + ip.z * 0.21 + transformed.y * 0.4) * sw;
-  transformed.z += cos(uWind * 1.3 + ip.z * 0.29 + ip.x * 0.11) * sw * 0.7;`);
+#ifdef VEG_BB
+  // Billboard: dreht sich um die Hochachse zur Kamera, gespiegelt passend zur Neigung des Modells
+  vec3 ax = instanceMatrix[0].xyz; float sx = length(ax), sy = length(instanceMatrix[1].xyz);
+  vec2 tc = normalize(cameraPosition.xz - ip.xz + vec2(1e-4, 0.0));
+  vec3 rgt = vec3(tc.y, 0.0, -tc.x);
+  float flip = dot(ax, rgt) < 0.0 ? -1.0 : 1.0;
+  mvPosition.xyz = ip + rgt * (transformed.x * sx * flip) + vec3(0.0, transformed.y * sy, 0.0);
+  mvPosition.xz += uGust.xy * uGust.z * transformed.y * transformed.y * 0.35 * (0.8 + 0.2 * sin(uWind * 1.1 + ip.x));
+  vFade = lodFade(ip);
+  if (vFade >= 1.0) mvPosition.xyz = ip - vec3(0.0, 80.0, 0.0);
+  transformedNormal = normalize(mat3(viewMatrix) * normalize(vec3(tc.x * 0.45, 1.0, tc.y * 0.45)));
+#else
+#ifdef USE_INSTANCING
+  mvPosition = instanceMatrix * mvPosition;
+#endif
+  mvPosition.xyz += windOff(mvPosition.xyz, ip, aW);
+#ifdef VEG_NEAR
+  vFade = lodFade(ip);
+  if (vFade <= 0.0) mvPosition.xyz = ip - vec3(0.0, 80.0, 0.0);
+#endif
+#ifdef VEG_LEAF
+  vTransl = aW.z * pow(max(dot(normalize(mvPosition.xyz - cameraPosition), normalize(uLightDir)), 0.0), 5.0) * 0.55;
+#endif
+#endif
+  mvPosition = modelViewMatrix * mvPosition;
+  gl_Position = projectionMatrix * mvPosition;
+`;
+const VEG_FS_TEST = `
+#ifdef VEG_AB
+  { vec2 dd = fwidth(vUv) * 1024.0; diffuseColor.a = min(1.0, diffuseColor.a * (1.0 + 0.35 * log2(max(max(dd.x, dd.y), 1.0)))); }
+#endif
+#include <alphatest_fragment>
+#if defined(VEG_NEAR) || defined(VEG_BB)
+  { float dh = fract(sin(dot(floor(gl_FragCoord.xy), vec2(12.9898, 78.233))) * 43758.5453);
+#ifdef VEG_NEAR
+    if (dh > vFade) discard;
+#else
+    if (dh < vFade) discard;
+#endif
+  }
+#endif`;
+// opts: near (LOD-Ausblendung), leaf (Durchscheinen), bb (Billboard), depth (Schattenmaterial)
+function windify(mat, opts = {}) {
+  mat.defines = mat.defines || {};
+  if (opts.near) mat.defines.VEG_NEAR = 1;
+  if (opts.leaf) mat.defines.VEG_LEAF = 1;
+  if (opts.bb) mat.defines.VEG_BB = 1;
+  if (opts.ab) mat.defines.VEG_AB = 1;
+  mat.extensions = { derivatives: true };
+  mat.onBeforeCompile = sh => {
+    Object.assign(sh.uniforms, { uWind: windU, uGust: gustU, uLod: vegLodU, uVegCam: vegCamU, uLightDir: envU.lightDir, uSunCol: envU.sunCol });
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + VEG_VS_HEAD).replace('#include <project_vertex>', VEG_PROJECT)
+      .replace('vColor.xyz *= instanceColor.xyz;', opts.bb ? 'vColor.xyz *= instanceColor.xyz;' : 'vColor.xyz *= mix(vec3(1.0), instanceColor.xyz, aW.z);');
+    if (opts.depth) return;
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vFade; varying float vTransl; uniform vec3 uSunCol;')
+      .replace('#include <alphatest_fragment>', VEG_FS_TEST)
+      .replace('( gl_FrontFacing ) ? vIndirectFront : vIndirectBack', 'vIndirectFront')
+      .replace('( gl_FrontFacing ) ? vLightFront : vLightBack', 'vLightFront + uSunCol * vTransl * 3.0');
   };
   return mat;
 }
-{
-  const trunkMat = M(0x5a4030), leafMat = windify(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85, flatShading: true })), pineMat = windify(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, flatShading: true }), 0.03);
-  const trunkG = mergeGeometries([new THREE.CylinderGeometry(0.2, 0.32, 3.6, 7).translate(0, 1.8, 0), new THREE.CylinderGeometry(0.07, 0.12, 1.6, 5).rotateZ(0.8).translate(0.5, 3.1, 0), new THREE.CylinderGeometry(0.07, 0.12, 1.5, 5).rotateZ(-0.9).translate(-0.45, 3.3, 0.2)]);
-  const jit = g => { const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), h = hash2(Math.round(x * 50), Math.round(z * 50), Math.round(y * 50)); const k = 1 + (h - 0.5) * 0.28; p.setXYZ(i, x * k, y * k, z * k); } g.computeVertexNormals(); return g; };
-  const blob = (r, x, y, z) => jit(new THREE.IcosahedronGeometry(r, 1)).scale(1, 0.82, 1).translate(x, y, z);
-  const crownG = mergeGeometries([blob(1.9, 0, 4.9, 0), blob(1.45, 1.1, 4.3, 0.4), blob(1.4, -1.0, 4.5, -0.5), blob(1.3, 0.2, 5.9, -0.3), blob(1.2, -0.3, 4.1, 1.0)]);
-  const pineG = mergeGeometries([new THREE.ConeGeometry(2.3, 3.6, 8).translate(0, 3.6, 0), new THREE.ConeGeometry(1.8, 3.0, 8).translate(0, 5.3, 0), new THREE.ConeGeometry(1.2, 2.5, 8).translate(0, 6.9, 0)]);
-  const greens = [0x2f6e3a, 0x3d7f3a, 0x4d8a45, 0x2a5e40, 0x5a8f3e, 0x3a7048].map(c => new THREE.Color(c)), pines = [0x1f5a32, 0x24603a, 0x1a4e36].map(c => new THREE.Color(c));
-  const mk = (t, m4) => { const s = t[3]; placeM(m4, t[0], t[1] - 0.2, t[2], t[0] * 7.3, s * (0.9 + hash2(t[0] | 0, 1, 2) * 0.25), s, s * (0.9 + hash2(t[2] | 0, 3, 4) * 0.25)); };
-  const all = treesD.concat(treesC);
-  instChunks(trunkG, trunkMat, all, mk, { cell: 260, far: 700, shadow: true });
-  instChunks(crownG, leafMat, treesD, (t, m4, c) => { mk(t, m4); c.copy(greens[Math.floor(hash2(t[0] | 0, t[2] | 0, 7) * greens.length)]); }, { cell: 260, far: 700, shadow: true, color: true, h: 5 });
-  instChunks(pineG, pineMat, treesC, (t, m4, c) => { mk(t, m4); c.copy(pines[Math.floor(hash2(t[0] | 0, t[2] | 0, 9) * pines.length)]); }, { cell: 260, far: 700, shadow: true, color: true, h: 5 });
+const vegMat = windify(new THREE.MeshLambertMaterial({ map: vegAtlas, vertexColors: true, alphaTest: 0.5, side: THREE.DoubleSide }), { near: true, leaf: true, ab: true });
+const vegDepthMat = windify(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: vegAtlas, alphaTest: 0.5 }), { near: true, depth: true });
+const SHADOW_MATS = [vegDepthMat]; // für das Vorkompilieren im Ladebildschirm
+// --- Modelle (fest per Seed) ---
+const VEG_MODELS = { oak: buildDeciduous('oak', 11), birch: buildDeciduous('birch', 12), bush: buildDeciduous('bush', 13), spruce: buildConifer(14, 10, 2.2, 15, 7), fir: buildConifer(15, 8.2, 3.0, 12, 8), palm: buildPalm(16) };
+const VEG_KINDS = Object.keys(VEG_MODELS);
+// --- Billboards: jedes Modell einmal von der Seite in eine Textur rendern ---
+const vegImp = (() => {
+  const rt = new THREE.WebGLRenderTarget(1024, 512, { minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: true });
+  rt.texture.generateMipmaps = true;
+  const sc = new THREE.Scene(), oc = new THREE.OrthographicCamera(-1, 1, 1, -1, -60, 60), frames = {};
+  const mat = new THREE.MeshBasicMaterial({ map: vegAtlas, vertexColors: true, alphaTest: 0.5, side: THREE.DoubleSide, toneMapped: false });
+  mat.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <alphatest_fragment>', 'diffuseColor.a = min(1.0, diffuseColor.a * 1.7);\n#include <alphatest_fragment>'); };
+  const pc = renderer.getClearColor(new THREE.Color()), pa = renderer.getClearAlpha();
+  renderer.setRenderTarget(rt); renderer.setClearColor(0x3c5a2a, 0); renderer.clear();
+  VEG_KINDS.forEach((k, i) => {
+    const bb = VEG_MODELS[k].boundingBox, y0 = Math.max(bb.min.y, -0.3), hw = Math.max(-bb.min.x, bb.max.x, -bb.min.z, bb.max.z), hh = (bb.max.y - y0) / 2, hs = Math.max(hw, hh) * 1.02, cy = y0 + hh;
+    oc.left = -hs; oc.right = hs; oc.top = cy + hs; oc.bottom = cy - hs; oc.position.set(0, 0, 40); oc.updateProjectionMatrix();
+    const m = new THREE.Mesh(VEG_MODELS[k], mat); sc.add(m);
+    rt.viewport.set((i % 4) * 256 + 8, Math.floor(i / 4) * 256 + 8, 240, 240); rt.scissor.copy(rt.viewport); rt.scissorTest = true;
+    renderer.setRenderTarget(rt); renderer.autoClear = false; renderer.render(sc, oc); renderer.autoClear = true; sc.remove(m);
+    frames[k] = { tile: i, size: hs * 2, y0: cy - hs };
+  });
+  rt.scissorTest = false; rt.viewport.set(0, 0, 1024, 512);
+  renderer.setRenderTarget(null); renderer.setClearColor(pc, pa);
+  return { rt, frames };
+})();
+const vegBBMat = windify(new THREE.MeshLambertMaterial({ map: vegImp.rt.texture, alphaTest: 0.45, side: THREE.DoubleSide }), { bb: true, ab: false });
+vegBBMat.onBeforeCompile = (f => sh => { f(sh); sh.vertexShader = sh.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n  vUv = (vec2(mod(aTile, 4.0), floor(aTile / 4.0)) + 0.03125 + uv * 0.9375) * vec2(0.25, 0.5);').replace('attribute vec3 aW;', 'attribute vec3 aW; attribute float aTile;'); })(vegBBMat.onBeforeCompile);
+const vegBBGeo = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0);
+const vegBBItems = []; // [x, y, z, rot, sx, sy, tile, r, g, b]
+// Pflanzen setzen: Detailmodell (Chunks, nah) + Billboard-Eintrag (fern). it = [x, y, z, rot, sx, sy, sz], tint = THREE.Color
+function vegPlace(kind, items) {
+  const fr = vegImp.frames[kind];
+  instChunks(VEG_MODELS[kind], vegMat, items, (it, m4, c) => { placeM(m4, it[0], it[1], it[2], it[3], it[4], it[5], it[6]); c.copy(it[7]); }, { cell: 200, near: true, shadow: true, color: true, h: 7, pad: 16, depth: vegDepthMat });
+  for (const it of items) vegBBItems.push([it[0], it[1] + fr.y0 * it[5], it[2], it[3], fr.size * (it[4] + it[6]) / 2, fr.size * it[5], fr.tile, it[7]]);
+}
+function vegBillboards() {
+  instChunks(vegBBGeo, vegBBMat, vegBBItems, (it, m4, c) => { placeM(m4, it[0], it[1], it[2], it[3], it[4], it[5], it[4]); c.copy(it[7]); }, { cell: 260, far: 700, color: true, h: 6, pad: 18, attrName: 'aTile', attr: it => it[6] });
+}
+// Farbabweichung je Pflanze (deterministisch aus der Position)
+const VEG_TINTS = {
+  oak: [0xeaffdc, 0xfff6d8, 0xd2f0cc, 0xfff0b0, 0xe6e8c8, 0xdcffe0].map(c => new THREE.Color(c)),
+  birch: [0xffffe0, 0xfff4c0, 0xf0ffd8].map(c => new THREE.Color(c)),
+  bush: [0xe0ffd8, 0xffffff, 0xd8f0d0, 0xf0f0c8].map(c => new THREE.Color(c)),
+  spruce: [0xe6fff0, 0xffffff, 0xd8f0f0].map(c => new THREE.Color(c)),
+  fir: [0xf0ffe8, 0xe0f8f0, 0xffffff].map(c => new THREE.Color(c)),
+  palm: [0xffffe8, 0xf0ffd8, 0xfff0c0, 0xe8f8e0].map(c => new THREE.Color(c)),
+};
+function vegTint(kind, x, z) { const l = VEG_TINTS[kind], h = hash2(x | 0, z | 0, 71); return l[Math.floor(h * l.length)].clone().multiplyScalar(0.9 + hash2(z | 0, x | 0, 72) * 0.2); }
+
+{ // Laubbäume: Art aus der Position (Straßenbäume eher Eiche/Busch); Nadelbäume: Fichte/Tanne, schmal oder breit, unterschiedlich hoch
+  const by = { oak: [], birch: [], bush: [], spruce: [], fir: [] };
+  const add = (k, t, rot, sx, sy, sz) => by[k].push([t[0], t[1] - 0.15, t[2], rot, sx, sy, sz, vegTint(k, t[0], t[2])]);
+  for (const t of treesD) {
+    const h = hash2(t[0] | 0, t[2] | 0, 61), s = t[3], k = t[4] ? (h < 0.7 ? 'oak' : 'bush') : (h < 0.45 ? 'oak' : h < 0.75 ? 'birch' : 'bush');
+    add(k, t, t[0] * 7.3, s * (0.9 + hash2(t[0] | 0, 1, 2) * 0.25), s * (k === 'bush' ? 1.2 : 1), s * (0.9 + hash2(t[2] | 0, 3, 4) * 0.25));
+  }
+  for (const t of treesC) {
+    const k = hash2(t[0] | 0, t[2] | 0, 62) < 0.55 ? 'spruce' : 'fir', s = t[3], hy = 0.8 + hash2(t[0] | 0, t[2] | 0, 63) * 0.5, wf = 0.75 + hash2(t[2] | 0, t[0] | 0, 64) * 0.5;
+    add(k, t, t[0] * 7.3, s * wf, s * hy, s * wf);
+  }
+  for (const k in by) if (by[k].length) vegPlace(k, by[k]);
 }
 // =====================================================================
 // STRAND: Beach Bar, Palmen, Badeplätze
@@ -2266,31 +2669,7 @@ if (BAR) { // BEACH BAR
     addCollider(x, z, 0.3, 0.3, 0, h - 1, h + 9);
   }
   if (BAR) for (const [u, v] of [[-8.5, -3], [8.8, -1], [-9.5, 3.5], [10, 4.5], [-3, -8.5], [5, -9]]) { const [x, z] = BAR.L(u, v), h = heightAt(x, z); palms.push([x, h, z, BAR.rot - Math.PI / 2 + u * 0.06, 0.9 + Math.abs(u) * 0.02]); addCollider(x, z, 0.3, 0.3, 0, h - 1, h + 9); }
-  const lean = y => 0.034 * y * y, TH = 7.4, NS = 7, parts = [];
-  for (let i = 0; i < NS; i++) {
-    const y0 = i * TH / NS, y1 = (i + 1) * TH / NS, x0 = lean(y0), x1 = lean(y1), len = Math.hypot(x1 - x0, y1 - y0);
-    parts.push(new THREE.CylinderGeometry(0.25 - i * 0.012, (i ? 0.27 : 0.4) - i * 0.012, len * 1.04, 7).rotateZ(-Math.atan2(x1 - x0, y1 - y0)).translate((x0 + x1) / 2, (y0 + y1) / 2, 0));
-  }
-  const tx = lean(TH), ty = TH;
-  for (let k = 0; k < 3; k++) parts.push(new THREE.IcosahedronGeometry(0.17, 0).translate(tx + Math.cos(k * 2.1) * 0.25, ty - 0.3, Math.sin(k * 2.1) * 0.25));
-  const trunkG = mergeGeometries(parts);
-  const fr = [];
-  for (let k = 0; k < 9; k++) {
-    const a = k / 9 * Math.PI * 2 + (k % 2) * 0.25, d = (k % 3) * 0.12;
-    const segs = [[2.0, 0.8, 0.3 - d], [2.0, 0.62, -0.45 - d], [1.4, 0.36, -1.05 - d]];
-    let px = 0, py = 0;
-    for (const [L, W, ang] of segs) {
-      fr.push(new THREE.BoxGeometry(L, 0.05, W).translate(L / 2, 0, 0).rotateZ(ang).translate(px, py, 0).rotateY(a).translate(tx, ty, 0));
-      px += Math.cos(ang) * L; py += Math.sin(ang) * L;
-    }
-  }
-  const frondG = mergeGeometries(fr);
-  const trunkMat = new THREE.MeshStandardMaterial({ color: 0x8b7152, roughness: 0.95, flatShading: true });
-  const frondMat = windify(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.8, flatShading: true }), 0.025);
-  const greens = [0x3f8f3a, 0x4f9a35, 0x5aa040, 0x3a7f30, 0x67a83c].map(c => new THREE.Color(c));
-  const mk = (t, m4) => placeM(m4, t[0], t[1] - 0.25, t[2], t[3], t[4]);
-  instChunks(trunkG, trunkMat, palms, mk, { cell: 260, far: 700, shadow: true, h: 4 });
-  instChunks(frondG, frondMat, palms, (t, m4, c) => { mk(t, m4); c.copy(greens[Math.floor(hash2(t[0] | 0, t[2] | 0, 11) * greens.length)]); }, { cell: 260, far: 700, shadow: true, color: true, h: 7 });
+  vegPlace('palm', palms.map(t => [t[0], t[1] - 0.25, t[2], t[3], t[4], t[4], t[4], vegTint('palm', t[0], t[2])]));
   // Badeplätze: Handtuch-Position auf dem Sand + Weg ins schwimmtiefe Wasser
   for (let t = 0; t < 50000 && beachSpots.length < 1500; t++) {
     const th = PR() * Math.PI * 2, r = coastR(th) * prand(0.84, 1.04), x = Math.cos(th) * r, z = Math.sin(th) * r, h = heightAt(x, z);
@@ -2303,6 +2682,7 @@ if (BAR) { // BEACH BAR
     beachSpots.push({ x, z, wx, wz, face: Math.atan2(f0[0], f0[1]), slope: clamp(slope, -0.3, 0.3), used: false });
   }
 }
+vegBillboards(); // ferne Bäume/Palmen als Billboards
 flushBatches();
 if (fountainWater.length) scene.add(new THREE.Mesh(mergeGeometries(fountainWater), waterMat2));
 // night stars
@@ -5432,7 +5812,9 @@ function update(dt) {
   for (const f of animated) f(dt, gameT);
   updateSignals();
   updateLampLights(dt, player.car ? player.car.pos : player.pos);
-  windU.value = gameT;
+  windU.value = gameT; // Wind: langsam drehende Richtung, Grundstärke + gelegentliche Böen
+  { const gs = Math.max(0, Math.sin(gameT * 0.23) * Math.sin(gameT * 0.061 + 1.3)), wa = 0.7 + 0.35 * Math.sin(gameT * 0.013);
+    gustU.value.set(Math.cos(wa), Math.sin(wa), 0.32 + 0.12 * Math.sin(gameT * 0.11) + 1.1 * gs * gs, 0); }
   if (spire) spire.material.emissiveIntensity = 0.7 + Math.sin(gameT * 2) * 0.3;
   sirenPhase += dt;
   const on = Math.floor(sirenPhase * 5) % 2; sirenRed.emissiveIntensity = on ? 3 : 0.1; sirenBlue.emissiveIntensity = on ? 0.1 : 3;
@@ -5513,7 +5895,7 @@ function menuCamera(dt) {
 // EINSTELLUNGEN ANWENDEN
 // =====================================================================
 // wq = Wasser/Gelände-Effekte (0 einfach, 1 mittel, 2 voll)
-const QUALITY = { low: { pr: 0.75, sh: 0, wq: 0 }, mid: { pr: 1, sh: 1024, wq: 1 }, high: { pr: 1.5, sh: 2048, wq: 2 }, ultra: { pr: 2, sh: 4096, wq: 2 } };
+const QUALITY = { low: { pr: 0.75, sh: 0, wq: 0, vl: 70 }, mid: { pr: 1, sh: 1024, wq: 1, vl: 100 }, high: { pr: 1.5, sh: 2048, wq: 2, vl: 130 }, ultra: { pr: 2, sh: 4096, wq: 2, vl: 170 } };
 // Shader-Stufe setzen (Neukompilierung nur bei Änderung)
 function setDefine(mat, k, v) { if (mat.defines[k] !== v) { mat.defines[k] = v; mat.needsUpdate = true; } }
 window.bcApplySettings = function () {
@@ -5523,7 +5905,7 @@ window.bcApplySettings = function () {
   const wantShadow = q.sh > 0;
   if (sun.castShadow !== wantShadow) sun.castShadow = wantShadow;
   if (wantShadow && sun.shadow.mapSize.x !== q.sh) { sun.shadow.mapSize.set(q.sh, q.sh); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }
-  setDefine(waterMat, 'WATER_Q', q.wq); setDefine(waterMat2, 'WATER_Q', q.wq); setDefine(terrainMat, 'TERR_Q', Math.min(q.wq, 1) + (q.wq > 1 ? 1 : 0));
+  vegLodU.value = q.vl; setDefine(waterMat, 'WATER_Q', q.wq); setDefine(waterMat2, 'WATER_Q', q.wq); setDefine(terrainMat, 'TERR_Q', Math.min(q.wq, 1) + (q.wq > 1 ? 1 : 0));
   audio.muted = !!BC_SET.muted; if (audio.master) audio.master.gain.value = audio.muted ? 0 : BC_SET.vol;
   $('mmWrap').style.display = BC_SET.minimap ? '' : 'none'; $('area').style.display = BC_SET.minimap ? '' : 'none';
   $('fpsBox').style.display = BC_SET.fps ? 'block' : 'none';
@@ -5534,7 +5916,13 @@ requestAnimationFrame(loop);
 // Ladebildschirm: Shader vorkompilieren, dann fertig
 bcLoader.set(72, 'Kompiliere Shader');
 setTimeout(() => {
-  try { updateSky(0, menuTgt); menuCamera(0); renderer.compile(scene, camera); renderer.compile(iScene, camera); } catch (e) { }
+  try {
+    updateSky(0, menuTgt); menuCamera(0);
+    // Schatten-Materialien (customDepthMaterial) kurz an Platzhalter hängen, damit sie mitkompiliert werden
+    const tmp = SHADOW_MATS.map(m => { const o = new THREE.InstancedMesh(VEG_MODELS.oak, m, 1); o.frustumCulled = false; scene.add(o); return o; });
+    renderer.compile(scene, camera); renderer.compile(iScene, camera);
+    tmp.forEach(o => scene.remove(o));
+  } catch (e) { }
   bcLoader.set(90, 'Schalte Straßenlaternen ein');
   setTimeout(() => bcLoader.done(), 450);
 }, 60);
