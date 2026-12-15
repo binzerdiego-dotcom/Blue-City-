@@ -479,8 +479,35 @@ renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 document.body.prepend(renderer.domElement);
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.1, 3200);
-scene.fog = new THREE.Fog(0x9cc8ff, 260, 1150);
+scene.fog = new THREE.FogExp2(0x9cc8ff, 0.0014);
 scene.background = new THREE.Color(0x9cc8ff);
+// --- Nebel für alle Materialien: exponentiell (Entfernung²), Talnebel am Morgen, bläuliche Luftperspektive ---
+// FOGX/FOGB sind einfache Objekte (keine Vektoren): beim Klonen der Uniforms bleibt die Referenz erhalten,
+// so wirkt eine Änderung sofort in jedem Material. FOGX = (Talnebel-Dichte, 1/Höhe, Blaustich, Kamerahöhe über dem Talgrund)
+// Gerechnet wird mit dem Sehstrahl in Weltrichtung (ohne cameraPosition: das bekommen Lambert/Basic in r128 nicht aktuell)
+const FOGX = { x: 0, y: 1 / 11, z: 0.4, w: 2 }, FOGB = { x: 0.6, y: 0.72, z: 0.95 };
+const FOG_GLSL = `
+vec3 bcFog(vec3 col, vec3 fr, float a) {
+  float fd = length(fr);
+#ifdef FOG_EXP2
+  float ff = 1.0 - exp(-fogDensity * fogDensity * fd * fd);
+#else
+  float ff = smoothstep(fogNear, fogFar, fd);
+#endif
+  if (fogX.x > 0.0) { // Talnebel: Dichte fällt mit der Höhe exponentiell ab (entlang des Sehstrahls integriert)
+    float dk = fr.y * fogX.y, ex = abs(dk) > 1e-3 ? (1.0 - exp(-dk)) / dk : 1.0;
+    ff = 1.0 - (1.0 - ff) * exp(-fogX.x * exp(-fogX.w * fogX.y) * fd * ex);
+  }
+  vec3 fc = mix(fogColor, fogB, smoothstep(220.0, 1300.0, fd) * (1.0 - smoothstep(1500.0, 2700.0, fd)) * fogX.z);
+  return mix(col, fc * a, ff);
+}`;
+for (const k in THREE.ShaderLib) { const u = THREE.ShaderLib[k].uniforms; if (u && u.fogColor) { u.fogX = { value: FOGX }; u.fogB = { value: FOGB }; } }
+Object.assign(THREE.ShaderChunk, {
+  fog_pars_vertex: '#ifdef USE_FOG\n varying float fogDepth; varying vec3 vFogWP;\n#endif',
+  fog_vertex: '#ifdef USE_FOG\n fogDepth = -mvPosition.z;\n vFogWP = vec3(dot(viewMatrix[0].xyz, mvPosition.xyz), dot(viewMatrix[1].xyz, mvPosition.xyz), dot(viewMatrix[2].xyz, mvPosition.xyz));\n#endif',
+  fog_pars_fragment: '#ifdef USE_FOG\n uniform vec3 fogColor; uniform vec4 fogX; uniform vec3 fogB; varying float fogDepth; varying vec3 vFogWP;\n#ifdef FOG_EXP2\n uniform float fogDensity;\n#else\n uniform float fogNear; uniform float fogFar;\n#endif\n' + FOG_GLSL + '\n#endif',
+  fog_fragment: '#ifdef USE_FOG\n gl_FragColor.rgb = bcFog(gl_FragColor.rgb, vFogWP, 1.0);\n#endif',
+});
 const hemi = new THREE.HemisphereLight(0xcfe4ff, 0x30402a, 0.6); scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xffffff, 1);
 sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
@@ -986,7 +1013,11 @@ terrainMat.onBeforeCompile = sh => {
   // Fels an steilen Hängen und in Hochlagen, mit Gesteinsschichten
   float tRw = max(smoothstep(0.84, 0.7, tN.y + (n2 - 0.5) * 0.12), smoothstep(66.0, 90.0, tY + (n2 - 0.5) * 12.0)) * (1.0 - tSw * 0.7);
   float tStr = 0.8 + 0.2 * sin(tY * 2.3 + n2 * 6.0 + n1 * 9.0) + 0.08 * sin(tY * 7.1 + n3 * 3.0);
+#if TERR_Q > 0
   float tCrk = texture2D(uNoise, rP * 0.09).g;
+#else
+  float tCrk = 1.0;
+#endif
   vec3 tRock = mix(vec3(0.42, 0.41, 0.41), vec3(0.55, 0.52, 0.48), n1) * tStr * (0.78 + 0.4 * n3) * mix(0.7, 1.0, smoothstep(0.0, 0.12, tCrk));
   tCol = mix(tCol, tRock, tRw);
   // Schnee (rutscht an steilen Stellen ab)
@@ -995,7 +1026,9 @@ terrainMat.onBeforeCompile = sh => {
   // Sonderflächen (Stadt, Feldwege, Felder) behalten ihre Farbe, mit Detail und ausgefransten Rändern
   float tKw = smoothstep(0.3, 0.7, vASp + (n2 - 0.5) * 0.45 + (n3 - 0.5) * 0.25);
   vec3 tSp = diffuseColor.rgb * (0.82 + 0.3 * n3);
+#if TERR_Q > 0
   tSp *= mix(1.0, 0.82, smoothstep(0.6, 0.75, texture2D(uNoise, tP * 0.43).g) * step(diffuseColor.r, 0.6) * step(0.4, diffuseColor.r)); // Steinchen/Spuren im Feldweg
+#endif
   diffuseColor.rgb = mix(tCol, tSp, tKw);
   float tRough = mix(0.95, 0.82, tRw) - tSn * 0.25;
   if (tY < 1.4) {
@@ -1163,12 +1196,13 @@ uniform vec3 uSunCol, uAmb, uLightDir, top, hor, glow, sunDir, uCity;
 uniform sampler2D uWave, uNoise, uInfo;
 uniform vec2 uInfoT;
 #ifdef USE_FOG
-uniform vec3 fogColor;
+uniform vec3 fogColor; uniform vec4 fogX; uniform vec3 fogB;
 #ifdef FOG_EXP2
 uniform float fogDensity;
 #else
 uniform float fogNear; uniform float fogFar;
 #endif
+${FOG_GLSL}
 #endif
 varying vec3 vWP; varying float vFogD; varying vec2 vUv;
 ${WAVE_GLSL}
@@ -1267,12 +1301,7 @@ void main() {
     col = mix(vec3(0.02, 0.2, 0.22) * (uAmb + uSunCol * 0.4), skyCol(vec3(-V.x, 1.0, -V.z)) * 1.1, win); a = 1.0;
   }
 #ifdef USE_FOG
-#ifdef FOG_EXP2
-  float ff = 1.0 - exp(-fogDensity * fogDensity * vFogD * vFogD);
-#else
-  float ff = smoothstep(fogNear, fogFar, vFogD);
-#endif
-  col = mix(col, fogColor * a, ff);
+  col = bcFog(col, vWP - cameraPosition, a);
 #endif
   gl_FragColor = vec4(col, a);
   #include <tonemapping_fragment>
@@ -1280,7 +1309,7 @@ void main() {
 }`;
 function makeWaterMat(fountain) {
   const u = THREE.UniformsUtils.merge([THREE.UniformsLib.fog]);
-  Object.assign(u, {
+  Object.assign(u, { fogX: { value: FOGX }, fogB: { value: FOGB },
     uTime: envU.time, uSunCol: envU.sunCol, uAmb: envU.amb, uLightDir: envU.lightDir, uNight: envU.night,
     top: skyU.top, hor: skyU.hor, glow: skyU.glow, sunDir: skyU.sunDir,
     uWave: { value: waveTex }, uNoise: { value: noiseTex }, uInfo: { value: infoTex },
@@ -1321,12 +1350,14 @@ function waterLevelAt(x, z) {
 function updateWater(dt) {
   envU.time.value += dt;
   const cp = camera.position; waterMesh.position.set(Math.round(cp.x), 0, Math.round(cp.z));
+  FOGX.w = cp.y - 2; // Talnebel: Kamerahöhe über dem Talgrund
   const under = !player.inside && cp.y < waterLevelAt(cp.x, cp.z) - 0.02;
   uwTint.style.display = under ? 'block' : 'none';
   skyDome.visible = !under;
   if (under) {
     const f = scene.fog; f.color.setRGB(0.03, 0.26, 0.29).multiplyScalar(0.25 + 0.75 * (1 - nightF));
     if (f.isFogExp2) f.density = 0.045; else { f.near = 0; f.far = 55; }
+    FOGX.x = 0; FOGX.z = 0;
     scene.background.copy(f.color);
   }
 }
@@ -5379,14 +5410,44 @@ function updateGang(dt) {
 let dayTime = 0.79; const DAY_LEN = 600;
 let nightF = 0;
 // Himmelskuppel mit Farbverlauf (skyU: siehe RENDERER)
-const skyDome = new THREE.Mesh(new THREE.SphereGeometry(2900, 32, 16), new THREE.ShaderMaterial({
-  uniforms: skyU, side: THREE.BackSide, depthWrite: false, fog: false,
+// Wolken: zwei Lagen prozedurales Rauschen auf einer gedachten Wolkendecke, ziehen mit dem Wind,
+// werden von der Sonne beleuchtet (Rand hell, Unterseite grau) und färben sich morgens/abends
+const skyMat = new THREE.ShaderMaterial({
+  uniforms: Object.assign({ uNoise: { value: noiseTex }, uTime: envU.time, uSunCol: envU.sunCol, uAmb: envU.amb, uNight: envU.night, uCloud: { value: new THREE.Vector2(0.5, 1) } }, skyU),
+  side: THREE.BackSide, depthWrite: false, fog: false, defines: { SKY_Q: 2 },
   vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-  fragmentShader: 'uniform vec3 top; uniform vec3 hor; uniform vec3 glow; uniform vec3 sunDir; varying vec3 vP;' +
-    'void main(){ float h = clamp(vP.y, -0.2, 1.0); vec3 c = mix(hor, top, pow(max(h,0.0), 0.55)); if (h < 0.0) c = hor * (1.0 + h * 2.0);' +
-    'float s = max(dot(normalize(vP), normalize(sunDir)), 0.0); c += glow * (pow(s, 6.0) * 0.55 + pow(s, 300.0) * 1.5) * (1.0 - smoothstep(0.0, 0.6, h) * 0.5);' +
-    'gl_FragColor = vec4(c, 1.0); }'
-}));
+  fragmentShader: `uniform vec3 top; uniform vec3 hor; uniform vec3 glow; uniform vec3 sunDir; uniform vec3 uSunCol; uniform vec3 uAmb; uniform float uNight; uniform float uTime;
+uniform sampler2D uNoise; uniform vec2 uCloud; varying vec3 vP;
+void main() {
+  vec3 d = normalize(vP); float h = clamp(d.y, -0.2, 1.0);
+  vec3 c = mix(hor, top, pow(max(h, 0.0), 0.55)); if (h < 0.0) c = hor * (1.0 + h * 2.0);
+  vec3 sd = normalize(sunDir); float s = max(dot(d, sd), 0.0);
+  c += glow * (pow(s, 6.0) * 0.55 + pow(s, 300.0) * 1.5) * (1.0 - smoothstep(0.0, 0.6, h) * 0.5);
+  // Sonnenscheibe mit Randverdunkelung (nachts zeigt sunDir zum Mond: dort keine Scheibe)
+  float disc = smoothstep(0.99976, 0.99986, s);
+  c += mix(vec3(1.0, 0.85, 0.6), vec3(1.0, 0.98, 0.92), smoothstep(0.0, 0.25, sd.y)) * disc * (0.7 + 0.3 * smoothstep(0.99976, 1.0, s)) * 6.0 * (1.0 - uNight);
+#if SKY_Q > 0
+  if (d.y > 0.0) {
+    vec2 cp = d.xz / (d.y + 0.12) * 0.11 + uTime * vec2(0.0016, 0.0007);
+    float n = texture2D(uNoise, cp).r * 0.62 + texture2D(uNoise, cp * 2.7 + 0.37).r * 0.26;
+#if SKY_Q > 1
+    n += texture2D(uNoise, cp * 7.3 + uTime * vec2(0.003, -0.001)).b * 0.12;
+#endif
+    float cov = uCloud.x, dens = smoothstep(1.0 - cov, 1.18 - cov * 0.7, n) * smoothstep(0.0, 0.12, d.y);
+    // Beleuchtung: zur Sonne hin heller Rand, dickere Stellen dunkler
+    float thick = smoothstep(1.0 - cov, 1.35 - cov * 0.5, n);
+    vec3 lit = uSunCol * (0.55 + 0.6 * pow(s, 4.0)) + uAmb * 0.9;
+    vec3 cc = mix(vec3(1.0), vec3(0.62, 0.66, 0.74), thick * 0.75) * lit;
+    cc += glow * pow(s, 3.0) * (1.0 - thick) * 0.9 * (1.0 - smoothstep(0.1, 0.5, sd.y)); // Morgen-/Abendrot
+    cc = mix(cc, hor * 1.15, smoothstep(0.25, 0.02, d.y) * 0.6);                        // Dunst am Horizont
+    cc = mix(cc, hor * 0.7 + top * 0.3, uNight * 0.75);
+    c = mix(c, cc, dens * uCloud.y);
+  }
+#endif
+  gl_FragColor = vec4(c, 1.0);
+}`
+});
+const skyDome = new THREE.Mesh(new THREE.SphereGeometry(2900, 32, 16), skyMat);
 skyDome.renderOrder = -10; skyDome.frustumCulled = false; scene.add(skyDome);
 const moonMesh = new THREE.Mesh(new THREE.SphereGeometry(38, 16, 12), new THREE.MeshBasicMaterial({ color: 0xdfe8ff, fog: false }));
 scene.add(moonMesh);
@@ -5414,7 +5475,12 @@ function updateSky(dt, target) {
   const ang = (dayTime - 0.25) * Math.PI * 2, elev = Math.sin(ang);
   nightF = clamp((0.16 - elev) / 0.3, 0, 1);
   const airV = running && player.air && !player.air.ground ? 1.8 : 1;
-  scene.fog.near = lerp(240, 120, nightF) * BC_SET.view * airV; scene.fog.far = lerp(1150, 820, nightF) * BC_SET.view * airV;
+  // exponentieller Nebel (bei "far" ca. 92 %), Talnebel in den Morgenstunden, Luftperspektive tagsüber
+  scene.fog.density = 1.6 / (lerp(1150, 820, nightF) * BC_SET.view * airV);
+  const morning = smooth(0.2, 0.27, dayTime) * (1 - smooth(0.31, 0.4, dayTime));
+  skyMat.uniforms.uCloud.value.x = 0.46 + 0.14 * Math.sin(dayTime * 12.566 + 1.1); // Bewölkung ändert sich im Tagesverlauf
+  FOGX.x = 0.009 * morning * (BC_SET.quality === 'low' ? 0 : 1); FOGX.z = 0.45 * (1 - nightF);
+  FOGB.x = lerp(fogCol.r, skyU.top.value.r, 0.45) * 0.92; FOGB.y = lerp(fogCol.g, skyU.top.value.g, 0.45) * 0.95; FOGB.z = lerp(fogCol.b, skyU.top.value.b, 0.45);
   // Sonne tagsüber, Mond nachts als Lichtquelle
   const sd = new THREE.Vector3(Math.cos(ang), elev, 0.35).normalize();
   skyU.sunDir.value.copy(elev > -0.15 ? sd : sd.clone().negate());
@@ -6164,7 +6230,7 @@ window.bcApplySettings = function () {
   const wantShadow = q.sh > 0;
   if (sun.castShadow !== wantShadow) sun.castShadow = wantShadow;
   if (wantShadow && sun.shadow.mapSize.x !== q.sh) { sun.shadow.mapSize.set(q.sh, q.sh); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }
-  vegLodU.value = q.vl; setDefine(waterMat, 'WATER_Q', q.wq); setDefine(waterMat2, 'WATER_Q', q.wq); setDefine(terrainMat, 'TERR_Q', Math.min(q.wq, 1) + (q.wq > 1 ? 1 : 0));
+  vegLodU.value = q.vl; setDefine(skyMat, 'SKY_Q', Math.max(1, q.wq)); setDefine(waterMat, 'WATER_Q', q.wq); setDefine(waterMat2, 'WATER_Q', q.wq); setDefine(terrainMat, 'TERR_Q', Math.min(q.wq, 1) + (q.wq > 1 ? 1 : 0));
   audio.muted = !!BC_SET.muted; if (audio.master) audio.master.gain.value = audio.muted ? 0 : BC_SET.vol;
   $('mmWrap').style.display = BC_SET.minimap ? '' : 'none'; $('area').style.display = BC_SET.minimap ? '' : 'none';
   $('fpsBox').style.display = BC_SET.fps ? 'block' : 'none';
