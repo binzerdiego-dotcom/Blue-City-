@@ -948,16 +948,56 @@ const noiseTex = (() => {
 // =====================================================================
 const C = h => new THREE.Color(h);
 const COL = { asphalt: C(0x2d323b), sand: C(0xe3d39c), wetSand: C(0xb8a674), dirt: C(0x7a6a50), grassA: C(0x4f8f3a), grassB: C(0x6aa84f), grassC: C(0x3d7a2f), farm: C(0x8fbf5a), rock: C(0x6f7075), rock2: C(0x8a8580), snow: C(0xf4f6fa) };
-const tcol = new Float32Array(GN * GN * 3), _apC = new THREE.Color();
-// Gelände-Shader: nasser Sand + auflaufende Wellen an der Wasserlinie, Kaustiken und Lichtabsorption unter Wasser
+const tcol = new Float32Array(GN * GN * 3), _apC = new THREE.Color(), _gr = new THREE.Color();
+// tgr = Grasfarbe (großflächig) an jedem Gitterpunkt, tsp = Anteil Sonderflächen (Stadt, Feldweg, Feld)
+const tgr = new Float32Array(GN * GN * 3), tsp = new Float32Array(GN * GN);
+// Gelände-Shader: Detail-Texturen (Gras, Waldboden, Sand, Fels mit Schichten, Schnee), weiche Übergänge,
+// nasser Sand + auflaufende Wellen an der Wasserlinie, Kaustiken und Lichtabsorption unter Wasser
 const terrainMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 });
 terrainMat.defines.TERR_Q = 2;
 terrainMat.onBeforeCompile = sh => {
-  Object.assign(sh.uniforms, { uTime: envU.time, uNoise: { value: noiseTex }, uSunCol: envU.sunCol, uLightDir: envU.lightDir });
-  sh.vertexShader = 'varying vec3 vTWP;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vTWP = (modelMatrix * vec4(transformed, 1.0)).xyz;');
-  sh.fragmentShader = 'uniform float uTime; uniform sampler2D uNoise; uniform vec3 uSunCol; uniform vec3 uLightDir; varying vec3 vTWP;\n' + sh.fragmentShader
+  Object.assign(sh.uniforms, { uTime: envU.time, uNoise: { value: noiseTex }, uSunCol: envU.sunCol, uLightDir: envU.lightDir, uMask: { value: vegMaskTex },
+    uMaskT: { value: new THREE.Vector2(1 / (MRES * MN), (HW / MRES + 0.5) / MN) } });
+  sh.vertexShader = 'varying vec3 vTWP; varying vec3 vTWN; varying vec3 vAGr; varying float vASp; attribute vec3 aGr; attribute float aSp;\n' + sh.vertexShader
+    .replace('#include <begin_vertex>', '#include <begin_vertex>\n  vTWP = (modelMatrix * vec4(transformed, 1.0)).xyz; vTWN = objectNormal; vAGr = aGr; vASp = aSp;');
+  sh.fragmentShader = 'uniform float uTime; uniform sampler2D uNoise; uniform vec3 uSunCol; uniform vec3 uLightDir; uniform sampler2D uMask; uniform vec2 uMaskT;\nvarying vec3 vTWP; varying vec3 vTWN; varying vec3 vAGr; varying float vASp;\n' + sh.fragmentShader
     .replace('#include <color_fragment>', `#include <color_fragment>
   float tY = vTWP.y; vec2 tP = vTWP.xz; float tWetGloss = 0.0;
+  // --- Materialien mischen ---
+  vec3 tN = normalize(vTWN);
+  vec4 vm = texture2D(uMask, tP * uMaskT.x + uMaskT.y);
+  float n1 = texture2D(uNoise, tP * 0.0037).r, n2 = texture2D(uNoise, tP * 0.029 + 0.31).r;
+  vec2 rP = mix(tP, vec2((tP.x - tP.y) * 0.7, tY), smoothstep(0.95, 0.6, tN.y)); // an Steilhängen seitlich projizieren
+#if TERR_Q > 0
+  float n3 = texture2D(uNoise, rP * 0.23).b * 0.6 + texture2D(uNoise, mat2(0.8, 0.6, -0.6, 0.8) * rP * 0.61).b * 0.4;
+#else
+  float n3 = 0.5;
+#endif
+  // Gras mit Flecken, trockene Stellen
+  vec3 tGr = vAGr * (0.8 + 0.3 * n3 + 0.2 * (n2 - 0.5));
+  tGr = mix(tGr, tGr * vec3(1.15, 1.02, 0.7), smoothstep(0.55, 0.8, n1) * 0.45);
+  // Waldboden unter dichten Baumgruppen: Laub, Nadeln, Moos
+  float tFw = smoothstep(0.25, 0.75, vm.b * (1.0 - vm.g) + (n2 - 0.5) * 0.3);
+  vec3 tLit = mix(vec3(0.34, 0.26, 0.15), vec3(0.24, 0.29, 0.13), smoothstep(0.45, 0.75, n2)) * (0.7 + 0.6 * n3);
+  vec3 tCol = mix(tGr, tLit, tFw * 0.85);
+  // Sand: unregelmäßige Grenze
+  float tSw = smoothstep(0.42, 0.58, vm.a + (n2 - 0.5) * 0.35 + (n3 - 0.5) * 0.14);
+  tCol = mix(tCol, vec3(0.8, 0.72, 0.53) * (0.9 + 0.14 * n3 + 0.08 * (n1 - 0.5)), tSw);
+  // Fels an steilen Hängen und in Hochlagen, mit Gesteinsschichten
+  float tRw = max(smoothstep(0.84, 0.7, tN.y + (n2 - 0.5) * 0.12), smoothstep(66.0, 90.0, tY + (n2 - 0.5) * 12.0)) * (1.0 - tSw * 0.7);
+  float tStr = 0.8 + 0.2 * sin(tY * 2.3 + n2 * 6.0 + n1 * 9.0) + 0.08 * sin(tY * 7.1 + n3 * 3.0);
+  float tCrk = texture2D(uNoise, rP * 0.09).g;
+  vec3 tRock = mix(vec3(0.42, 0.41, 0.41), vec3(0.55, 0.52, 0.48), n1) * tStr * (0.78 + 0.4 * n3) * mix(0.7, 1.0, smoothstep(0.0, 0.12, tCrk));
+  tCol = mix(tCol, tRock, tRw);
+  // Schnee (rutscht an steilen Stellen ab)
+  float tSn = smoothstep(90.0, 101.0, tY + (n2 - 0.5) * 10.0) * smoothstep(0.45, 0.7, tN.y + (n3 - 0.5) * 0.2);
+  tCol = mix(tCol, vec3(0.94, 0.96, 1.0) * (0.9 + 0.1 * n3), tSn);
+  // Sonderflächen (Stadt, Feldwege, Felder) behalten ihre Farbe, mit Detail und ausgefransten Rändern
+  float tKw = smoothstep(0.3, 0.7, vASp + (n2 - 0.5) * 0.45 + (n3 - 0.5) * 0.25);
+  vec3 tSp = diffuseColor.rgb * (0.82 + 0.3 * n3);
+  tSp *= mix(1.0, 0.82, smoothstep(0.6, 0.75, texture2D(uNoise, tP * 0.43).g) * step(diffuseColor.r, 0.6) * step(0.4, diffuseColor.r)); // Steinchen/Spuren im Feldweg
+  diffuseColor.rgb = mix(tCol, tSp, tKw);
+  float tRough = mix(0.95, 0.82, tRw) - tSn * 0.25;
   if (tY < 1.4) {
     float tn = texture2D(uNoise, tP * 0.017).r;
     float wet = (1.0 - smoothstep(0.25 + tn * 0.35, 0.7 + tn * 0.45, tY)) * smoothstep(-0.7, -0.15, tY);
@@ -974,7 +1014,20 @@ terrainMat.onBeforeCompile = sh => {
     tWetGloss = max(tWetGloss, film);
 #endif
   }`)
-    .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n  roughnessFactor = mix(roughnessFactor, 0.2, tWetGloss);')
+    .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n  roughnessFactor = mix(tRough, 0.2, tWetGloss);')
+    .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+#if TERR_Q > 0
+  { // feine Detail-Normalen: Rauschen, Sandrippel, Gesteinsschichten
+    float e = 0.12, b0 = texture2D(uNoise, rP * 0.23).b, bx = texture2D(uNoise, (rP + vec2(e, 0.0)) * 0.23).b, bz = texture2D(uNoise, (rP + vec2(0.0, e)) * 0.23).b;
+    vec2 gq = vec2(bx - b0, bz - b0) / e;
+    float k = mix(0.35, 1.1, tRw) * (1.0 - tSn * 0.6) * (1.0 - tKw * 0.3);
+    vec3 bw = vec3(-gq.x, 0.0, -gq.y) * k * 0.18;
+    float rip = sin(dot(tP, vec2(0.6, 0.8)) * 5.0 + n2 * 9.0) * tSw * (1.0 - smoothstep(0.6, 1.4, tY)) * step(0.0, tY);
+    bw.xz += vec2(0.6, 0.8) * rip * 0.06;
+    bw.y += cos(tY * 2.3 + n2 * 6.0 + n1 * 9.0) * 0.12 * tRw;
+    normal = normalize(normal + mat3(viewMatrix) * bw);
+  }
+#endif`)
     .replace('#include <aomap_fragment>', `#include <aomap_fragment>
   if (tY < 0.05) {
     float dw = max(-tY, 0.0);
@@ -999,6 +1052,13 @@ terrainMat.onBeforeCompile = sh => {
     const sz = (H[i + Math.min(GN - 1, j + 1) * GN] - H[i + Math.max(0, j - 1) * GN]) / (2 * RES);
     const slope = Math.hypot(sx, sz), n1 = fbm(x / 90, z / 90, 3, 21);
     const apd = x > AP.x0 - 200 && x < AP.x1 + 200 && z > AP.z0 - 200 && z < AP.z1 + 200 ? apSD(x, z) : 1e9;
+    // Grasfarbe für den Shader (überall, auch unter Sand: die Sandgrenze verläuft dort weich mit Rauschen)
+    _gr.copy(COL.grassA).lerp(COL.grassB, n1).lerp(COL.grassC, smooth(0.5, 0.8, fbm(x / 30, z / 30, 2, 8)) * 0.5);
+    if (farmMask(x, z) > 0.2) _gr.lerp(COL.farm, farmMask(x, z) * 0.5);
+    if (h > 45) _gr.lerp(COL.grassC, smooth(45, 70, h));
+    if (apd < 30) { _apC.copy(COL.grassA).lerp(COL.grassB, 0.3 + 0.35 * n1).multiplyScalar(0.98 + 0.025 * Math.sin(z * 0.21)); _gr.lerp(_apC, 1 - smooth(-15, 30, apd + (n1 - 0.5) * 20)); }
+    tgr[k * 3] = _gr.r; tgr[k * 3 + 1] = _gr.g; tgr[k * 3 + 2] = _gr.b;
+    tsp[k] = h >= -0.3 && (cityE(x, z) < 1.045 || (h >= 2.6 && ((roadMask[k] && apd > 8) || fieldAt(x, z)))) ? 1 : 0;
     if (h < -0.3) c.copy(COL.wetSand).multiplyScalar(0.8);
     else if (cityE(x, z) < 1.045) c.copy(COL.asphalt);
     else if (h < 2.6) c.copy(COL.sand);
@@ -1025,7 +1085,7 @@ terrainMat.onBeforeCompile = sh => {
   }
   const g = new THREE.PlaneGeometry(SIZE, SIZE, GN - 1, GN - 1); g.rotateX(-Math.PI / 2);
   const pos = g.attributes.position; for (let k = 0; k < pos.count; k++) pos.setY(k, H[k]);
-  g.setAttribute('color', new THREE.BufferAttribute(tcol, 3)); g.computeVertexNormals();
+  g.setAttribute('color', new THREE.BufferAttribute(tcol, 3)); g.setAttribute('aGr', new THREE.BufferAttribute(tgr, 3)); g.setAttribute('aSp', new THREE.BufferAttribute(tsp, 1)); g.computeVertexNormals();
   const terrain = new THREE.Mesh(g, terrainMat);
   terrain.receiveShadow = true; scene.add(terrain);
 }
@@ -2748,10 +2808,10 @@ const vegMaskData = new Uint8Array(MN * MN * 4), forestD = new Float32Array(GN *
 }
 const vegMaskTex = new THREE.DataTexture(vegMaskData, MN, MN, THREE.RGBAFormat);
 vegMaskTex.magFilter = vegMaskTex.minFilter = THREE.LinearFilter; vegMaskTex.needsUpdate = true;
-// Bodenfarbe (wie Minimap/Vertexfarben) als Textur für das Gras
+// Grasfarbe des Bodens als Textur für den Gras-Ring
 const groundColTex = (() => {
   const d = new Uint8Array(GN * GN * 4);
-  for (let k = 0; k < GN * GN; k++) { d[k * 4] = Math.min(255, tcol[k * 3] * 255); d[k * 4 + 1] = Math.min(255, tcol[k * 3 + 1] * 255); d[k * 4 + 2] = Math.min(255, tcol[k * 3 + 2] * 255); d[k * 4 + 3] = 255; }
+  for (let k = 0; k < GN * GN; k++) { d[k * 4] = Math.min(255, tgr[k * 3] * 255); d[k * 4 + 1] = Math.min(255, tgr[k * 3 + 1] * 255); d[k * 4 + 2] = Math.min(255, tgr[k * 3 + 2] * 255); d[k * 4 + 3] = 255; }
   const t = new THREE.DataTexture(d, GN, GN, THREE.RGBAFormat); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; return t;
 })();
 const maskAtV = (x, z, ch) => { const i = clamp(Math.round((x + HW) / MRES), 0, MN - 1), j = clamp(Math.round((z + HW) / MRES), 0, MN - 1); return vegMaskData[(i + j * MN) * 4 + ch] / 255; };
