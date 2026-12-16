@@ -95,3 +95,11 @@ Hier stehen alle Updates untereinander. **Das neueste Update steht immer ganz un
 
 ### Update 19 – 16.12.2026 – Update-Liste
 - Diese Liste: alle Updates untereinander, das neueste immer ganz unten
+
+### Update 20 – 16.12.2026 – Schutzweste
+- Die Schutzweste ist jetzt am Spieler zu sehen (dunkelblau mit Taschen und Brustschild)
+- Neu im Waffenladen: **Schwere Schutzweste** für 650 $ – oliv mit Kragen und Schulterschutz, fängt 90 % des Schadens ab (normale Weste: 75 %)
+- Treffer auf die Weste: Funken, Klick-Geräusch und die Westenleiste blitzt auf
+- Geht die Weste kaputt, erscheint „Schutzweste kaputt!“
+- Westenleiste ist bei der schweren Weste goldfarben
+- Neuer Ladebildschirm-Tipp zur schweren Weste
