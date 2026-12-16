@@ -1,6 +1,14 @@
 # Blue City
 
-Open-World-Spiel im Browser. Das ganze Spiel steckt in `index.html` – einfach im Browser öffnen.
+Open-World-Spiel im Browser. Das ganze Spiel steckt in einer einzigen Datei – einfach herunterladen und im Browser öffnen.
+
+## Spiel-Dateien
+
+Jedes Update gibt es als eigene Datei auf der Startseite, alle untereinander:
+`Blue-City-Update-01-….html`, `Blue-City-Update-02-….html` und so weiter.
+**Die Datei mit der höchsten Nummer (ganz unten) ist immer die neueste.**
+
+`index.html` ist ebenfalls immer die neueste Version.
 
 ## Alle Updates
 
@@ -103,3 +111,10 @@ Hier stehen alle Updates untereinander. **Das neueste Update steht immer ganz un
 - Geht die Weste kaputt, erscheint „Schutzweste kaputt!“
 - Westenleiste ist bei der schweren Weste goldfarben
 - Neuer Ladebildschirm-Tipp zur schweren Weste
+
+### Update 21 – 16.12.2026 – Lenkung viel schneller und eigene Datei für jedes Update
+- Autos lenken bei Tempo viel schneller ein – fast so direkt wie ganz früher
+- Bei 90 km/h fährt man jetzt eine Kurve mit ca. 12 m statt 62 m Radius, bei 144 km/h mit ca. 23 m statt 160 m
+- Weiche Übergänge: der Einschlag gleitet hinein und wieder heraus, nichts ruckt
+- Regler **Einschlagwinkel** auf 150 % = fast genau so scharf wie ganz früher
+- Neu: Jedes Update liegt jetzt als eigene Datei auf der Startseite (`Blue-City-Update-01` bis `Blue-City-Update-21`), das neueste ganz unten
