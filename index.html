@@ -1405,19 +1405,30 @@ if (BAR) {
   }
 }
 
-// --- Felder ---
-const fields = [];
-const fieldCols = [0xd8c060, 0x7fb24a, 0x7a5a3a, 0xe8d840, 0x9a80c8, 0xa8c858];
-for (let t = 0; t < 400 && fields.length < 28; t++) {
-  const ang = SR() * 6.283, r = Math.sqrt(SR()) * FR * 1.05, x = FX + Math.cos(ang) * r, z = FZ + Math.sin(ang) * r;
-  const f = { x, z, hw: srand(22, 42), hd: srand(15, 30), rot: SR() * Math.PI, col: new THREE.Color(spick(fieldCols)), stripe: SR() < 0.6 };
-  f.c = Math.cos(f.rot); f.s = Math.sin(f.rot);
-  let ok = fields.every(o => Math.hypot(o.x - x, o.z - z) > Math.max(o.hw, o.hd) + Math.max(f.hw, f.hd) + 4);
-  for (let a = -1; ok && a <= 1; a += 0.5) for (let b = -1; ok && b <= 1; b += 0.5) {
-    const lx = a * f.hw, lz = b * f.hd, wx = x + lx * f.c + lz * f.s, wz = z - lx * f.s + lz * f.c;
-    if (maskAt(wx, wz) || heightAt(wx, wz) < 3 || cityE(wx, wz) < 1.2) ok = false;
+// --- Felder: Raster aus Äckern (Weizen, Gerste, junges Grün, abgeerntet) mit Feldwegen dazwischen ---
+const fields = [], fieldPaths = [];
+const FIELD_GRID = { A: 0.42, W: 56, D: 40, P: 5 };
+{
+  const FRr = mulberry32(2207), G = FIELD_GRID, c = Math.cos(G.A), sn = Math.sin(G.A), cropCol = { wheat: 0x9a7c4a, barley: 0xa48a58, young: 0x6f6a3c, stubble: 0xcdb27a };
+  const ok = (x, z, hw, hd) => { let mn = 1e9, mx = -1e9; for (let a = -1; a <= 1; a += 0.5) for (let b = -1; b <= 1; b += 0.5) { const lx = a * hw, lz = b * hd, wx = x + lx * c + lz * sn, wz = z - lx * sn + lz * c, h = heightAt(wx, wz); if (maskAt(wx, wz) || h < 3 || cityE(wx, wz) < 1.2 || apSD(wx, wz) < 30) return false; mn = Math.min(mn, h); mx = Math.max(mx, h); } return mx - mn < 9; };
+  const cells = new Map();
+  for (let i = -9; i <= 9; i++) for (let j = -9; j <= 9; j++) {
+    const lx = i * (G.W + G.P), lz = j * (G.D + G.P), x = FX + lx * c + lz * sn, z = FZ - lx * sn + lz * c;
+    if (Math.hypot(x - FX, z - FZ) > FR * 1.12) continue;
+    let hw = G.W / 2, hd = G.D / 2;
+    if (!ok(x, z, hw, hd)) { hw *= 0.62; hd *= 0.7; if (!ok(x, z, hw, hd)) continue; }
+    const r = FRr(), crop = r < 0.68 ? 'wheat' : r < 0.82 ? 'barley' : r < 0.93 ? 'young' : 'stubble';
+    const f = { x, z, hw, hd, rot: G.A, c, s: sn, col: new THREE.Color(cropCol[crop]), stripe: false, crop, i, j };
+    fields.push(f); cells.set(i * 100 + j, f);
   }
-  if (ok) fields.push(f);
+  // Feldwege: entlang der Feldränder (jede Kante einmal), 3,4 m breit
+  for (const f of fields) for (const [di, dj] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) {
+    const nb = cells.get((f.i + di) * 100 + f.j + dj); if (nb && (di < 0 || dj < 0)) continue;
+    const off = di ? (G.W + G.P) / 2 : (G.D + G.P) / 2, len = di ? G.D / 2 + G.P / 2 : G.W / 2 + G.P / 2;
+    const ex = di ? di * off : 0, ez = dj ? dj * off : 0, a = [], N = Math.ceil(len * 2 / 4);
+    for (let k = 0; k <= N; k++) { const t = -len + 2 * len * k / N, lx = di ? ex : t, lz = dj ? ez : t, x = f.x + lx * c + lz * sn, z = f.z - lx * sn + lz * c; a.push({ x, z, y: heightAt(x, z) }); }
+    if (a.every(p => !maskAt(p.x, p.z))) fieldPaths.push(a);
+  }
 }
 function fieldAt(x, z) {
   for (const f of fields) { const dx = x - f.x, dz = z - f.z; if (Math.abs(dx) > 60 || Math.abs(dz) > 60) continue; const lx = dx * f.c - dz * f.s, lz = dx * f.s + dz * f.c; if (Math.abs(lx) < f.hw && Math.abs(lz) < f.hd) return { f, lx, lz }; }
@@ -4966,6 +4977,138 @@ function updateGrass() {
   grassU.cam.value.copy(camera.position);
 }
 
+// =====================================================================
+// KORNFELDER: Ähren-Oberfläche mit Windwellen (Ferne), dichte Weizenhalme mit Ähren um die Kamera (Nähe), Feldwege, Strohballen
+// =====================================================================
+const CROP = { wheat: { code: 1, h: 1.0, tint: [1.18, 0.98, 0.62] }, barley: { code: 2, h: 0.88, tint: [1.15, 1.06, 0.78] }, young: { code: 3, h: 0.58, tint: [0.52, 0.8, 0.3] } };
+const wheatCardTex = (() => {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 256; const g = c.getContext('2d'), WR = mulberry32(515);
+  for (let k = 0; k < 18; k++) {
+    const x0 = 8 + WR() * 240, lean = (WR() - 0.5) * 26, top = 6 + WR() * 46, earL = 46 + WR() * 14, ex = x0 + lean, ey = top + earL;
+    const gr = g.createLinearGradient(0, 256, 0, top); gr.addColorStop(0, '#6f6a3a'); gr.addColorStop(0.5, '#b49a58'); gr.addColorStop(1, '#e2c27c');
+    g.strokeStyle = gr; g.lineWidth = 2.4; g.beginPath(); g.moveTo(x0, 258); g.quadraticCurveTo(x0 + lean * 0.2, (256 + ey) / 2, ex, ey); g.stroke();
+    // Ähre: zwei Reihen Körner, Grannen
+    for (let m = 0; m < 9; m++) {
+      const t = m / 8, y = ey - t * earL, side = m % 2 ? 1 : -1, x = ex + lean * 0.04 * t + side * 3.2;
+      g.fillStyle = m % 3 ? '#e8c46e' : '#d6a854'; g.beginPath(); g.ellipse(x, y, 3.6, 6.4, side * 0.35, 0, 7); g.fill();
+      g.fillStyle = 'rgba(120,80,30,.35)'; g.beginPath(); g.ellipse(x + side * 1.4, y + 1.5, 1.6, 4, side * 0.35, 0, 7); g.fill();
+      g.strokeStyle = 'rgba(245,222,160,.85)'; g.lineWidth = 0.9; g.beginPath(); g.moveTo(x, y - 4); g.lineTo(x + side * (5 + WR() * 6), y - 18 - WR() * 10); g.stroke();
+    }
+    g.fillStyle = '#f2d58e'; g.beginPath(); g.ellipse(ex, ey - earL - 2, 2.6, 5, 0, 0, 7); g.fill();
+  }
+  const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return t;
+})();
+const wheatTopTex = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'), WR = mulberry32(616);
+  g.fillStyle = '#9c7a40'; g.fillRect(0, 0, 256, 256);
+  for (let k = 0; k < 2600; k++) {
+    const x = WR() * 256, y = WR() * 256, a = 0.4 + (WR() - 0.5) * 1.4, l = 0.6 + WR() * 0.6, v = WR();
+    g.fillStyle = 'rgba(60,40,15,.35)'; g.beginPath(); g.ellipse(x + 1.5, y + 1.5, 2.4 * l, 6.5 * l, a, 0, 7); g.fill();
+    g.fillStyle = v < 0.5 ? '#e7c475' : v < 0.8 ? '#d3a95a' : '#f6dc96'; g.beginPath(); g.ellipse(x, y, 2.4 * l, 6.5 * l, a, 0, 7); g.fill();
+  }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t;
+})();
+// Feldmaske (1 m): Kultur je Meter für die Halme
+const FMASK = (() => {
+  let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const f of fields) { const r = Math.hypot(f.hw, f.hd); x0 = Math.min(x0, f.x - r); x1 = Math.max(x1, f.x + r); z0 = Math.min(z0, f.z - r); z1 = Math.max(z1, f.z + r); }
+  if (!fields.length) { x0 = z0 = 0; x1 = z1 = 1; }
+  const W = Math.ceil(x1 - x0) + 2, Hh = Math.ceil(z1 - z0) + 2, d = new Uint8Array(W * Hh * 4);
+  for (let j = 0; j < Hh; j++) for (let i = 0; i < W; i++) { const f = fieldAt(x0 + i, z0 + j); if (!f || !CROP[f.f.crop]) continue; const o = (i + j * W) * 4, edge = Math.min(f.f.hw - Math.abs(f.lx), f.f.hd - Math.abs(f.lz)); d[o] = CROP[f.f.crop].code * 60; d[o + 1] = Math.min(255, edge * 60); }
+  const t = new THREE.DataTexture(d, W, Hh, THREE.RGBAFormat); t.magFilter = t.minFilter = THREE.NearestFilter; t.needsUpdate = true;
+  return { tex: t, x0, z0, W, H: Hh };
+})();
+const wheatU = { cam: grassU.cam, R: { value: 30 } };
+// Ähren-Oberfläche + Seitenwände je Feld (weich ausgeblendet nahe der Kamera, dort übernehmen die Halme)
+{
+  const geos = { wheat: [], barley: [], young: [] }, sides = { wheat: [], barley: [], young: [] };
+  for (const f of fields) {
+    const cr = CROP[f.crop]; if (!cr) continue;
+    const nx = Math.max(2, Math.ceil(f.hw * 2 / 4)), nz = Math.max(2, Math.ceil(f.hd * 2 / 4)), pos = [], uv = [], idx = [];
+    const W = (lx, lz) => [f.x + lx * f.c + lz * f.s, f.z - lx * f.s + lz * f.c];
+    for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) { const lx = -f.hw + 2 * f.hw * i / nx, lz = -f.hd + 2 * f.hd * j / nz, [x, z] = W(lx, lz); pos.push(x, heightAt(x, z) + cr.h * (0.94 + 0.06 * hash2(i, j, 5)), z); uv.push(x / 1.6, z / 1.6); }
+    for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const a = i + j * (nx + 1), b = a + nx + 1; idx.push(a, b, a + 1, a + 1, b, b + 1); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); geos[f.crop].push(g);
+    // Seiten: Halme als Wand (Alpha-Textur)
+    const sp = [], su = [], si = []; const ring = [[-f.hw, -f.hd], [f.hw, -f.hd], [f.hw, f.hd], [-f.hw, f.hd], [-f.hw, -f.hd]]; let d = 0;
+    for (let k = 0; k < 4; k++) { const [ax, az] = ring[k], [bx, bz] = ring[k + 1], L = Math.hypot(bx - ax, bz - az), n = Math.ceil(L / 3); for (let m = 0; m <= n; m++) { const lx = lerp(ax, bx, m / n), lz = lerp(az, bz, m / n), [x, z] = W(lx, lz), h = heightAt(x, z), b = sp.length / 3; sp.push(x, h - 0.1, z, x, h + cr.h * 1.04, z); su.push((d + L * m / n) / 1.0, 0, (d + L * m / n) / 1.0, 1); if (m) si.push(b - 2, b, b - 1, b - 1, b, b + 1); } d += L; }
+    const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute(sp, 3)); sg.setAttribute('uv', new THREE.Float32BufferAttribute(su, 2)); sg.setIndex(si); sg.computeVertexNormals(); sides[f.crop].push(sg);
+  }
+  for (const k in geos) {
+    if (!geos[k].length) continue; const cr = CROP[k];
+    const top = new THREE.MeshLambertMaterial({ map: wheatTopTex, color: new THREE.Color(...cr.tint) });
+    top.onBeforeCompile = sh => {
+      Object.assign(sh.uniforms, { uCamW: wheatU.cam, uWindT: windU, uGustW: gustU, uFA: { value: new THREE.Vector4(Math.cos(FIELD_GRID.A), Math.sin(FIELD_GRID.A), FX, FZ) }, uNz: { value: noiseTex } });
+      sh.vertexShader = 'varying vec3 vWW;\n' + sh.vertexShader.replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\n vWW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+      sh.fragmentShader = 'uniform vec3 uCamW; uniform float uWindT; uniform vec4 uGustW; uniform vec4 uFA; uniform sampler2D uNz; varying vec3 vWW;\n' + sh.fragmentShader
+        .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
+  { float dc = length(vWW.xz - uCamW.xz); float dith = fract(sin(dot(floor(gl_FragCoord.xy), vec2(12.9898, 78.233))) * 43758.5453); if (dc < 18.0 + 12.0 * dith) discard; }`)
+        .replace('#include <map_fragment>', `#include <map_fragment>
+  { float w1 = sin(dot(vWW.xz, uGustW.xy) * 0.075 - uWindT * 1.7), w2 = sin(dot(vWW.xz, vec2(-uGustW.y, uGustW.x)) * 0.031 + uWindT * 0.6);
+    float wave = smoothstep(0.2, 1.0, w1) * (0.55 + 0.45 * w2) * (0.4 + uGustW.z);
+    diffuseColor.rgb *= 0.86 + 0.34 * wave;
+    // große Helligkeitsflecken + Fahrgassen alle 20 m (wie bei echten Feldern)
+    vec2 fd = vWW.xz - uFA.zw; float flx = fd.x * uFA.x - fd.y * uFA.y;
+    float tram = 1.0 - 0.32 * (1.0 - smoothstep(0.25, 0.9, abs(fract(flx / 20.0) - 0.5) * 20.0 - 0.0)) * smoothstep(8.0, 30.0, length(vWW.xz - uCamW.xz));
+    float big = texture2D(uNz, vWW.xz * 0.004).r;
+    diffuseColor.rgb *= tram * (0.88 + 0.24 * big); }`);
+    };
+    const m = new THREE.Mesh(mergeGeometries(geos[k]), top); m.receiveShadow = true; scene.add(m);
+    const side = new THREE.MeshLambertMaterial({ map: wheatCardTex, alphaTest: 0.45, side: THREE.DoubleSide, color: new THREE.Color(...cr.tint) });
+    const sm = new THREE.Mesh(mergeGeometries(sides[k]), side); sm.castShadow = true; sm.receiveShadow = true; scene.add(sm);
+  }
+  // Feldwege (Erde mit Fahrspuren)
+  const pathTex = (() => { const c = document.createElement('canvas'); c.width = 64; c.height = 256; const g = c.getContext('2d'); g.fillStyle = '#7c6446'; g.fillRect(0, 0, 64, 256); for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(${R() < 0.5 ? '40,28,15' : '200,180,140'},${0.08 + R() * 0.12})`; g.fillRect(R() * 64, R() * 256, 1 + R() * 3, 1 + R() * 3); } g.fillStyle = 'rgba(40,28,14,.35)'; g.fillRect(14, 0, 9, 256); g.fillRect(41, 0, 9, 256); g.fillStyle = 'rgba(110,140,60,.45)'; g.fillRect(27, 0, 10, 256); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; })();
+  const pathM = new THREE.MeshStandardMaterial({ map: pathTex, roughness: 1, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  const S = new Strip(); for (const a of fieldPaths) S.sweep(pathFrames(a.map(p => ({ ...p, y: p.y + 0.04 }))), [[-1.7, 0], [1.7, 0]], 3.4); S.build(pathM, false);
+  // Strohballen auf abgeernteten Feldern
+  const strawTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); g.fillStyle = '#d7b66c'; g.fillRect(0, 0, 128, 128); for (let i = 0; i < 700; i++) { g.strokeStyle = `rgba(${R() < 0.5 ? '120,90,40' : '250,230,170'},.5)`; g.beginPath(); const x = R() * 128, y = R() * 128; g.moveTo(x, y); g.lineTo(x + (R() - 0.5) * 20, y + 2); g.stroke(); } const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; })();
+  const strawM = new THREE.MeshStandardMaterial({ map: strawTex, roughness: 1 }), BR = mulberry32(99);
+  for (const f of fields) if (f.crop === 'stubble') for (let k = 0; k < 9; k++) {
+    const lx = (BR() - 0.5) * f.hw * 1.6, lz = (BR() - 0.5) * f.hd * 1.6, x = f.x + lx * f.c + lz * f.s, z = f.z - lx * f.s + lz * f.c, h = heightAt(x, z), rot = BR() * 3;
+    const g = new THREE.CylinderGeometry(0.78, 0.78, 1.25, 18); g.rotateZ(Math.PI / 2); addGeo(g, strawM, x, h + 0.74, z, rot); addCollider(x, z, 0.65, 0.8, rot, h - 1, h + 1.5);
+  }
+}
+// Halme in Kameranähe (wie der Gras-Ring: feste Weltpositionen, die um die Kamera umklappen)
+const WHEAT_MAX = 36000, WHEAT_Q = { low: [0, 0], mid: [14000, 24], high: [30000, 30], ultra: [36000, 34] };
+const wheatMesh = (() => {
+  const g = new THREE.InstancedBufferGeometry(), P = [], U = [], I = [];
+  for (let q = 0; q < 3; q++) { const a = q / 3 * Math.PI + 0.2, c = Math.cos(a) * 0.55, s = Math.sin(a) * 0.55, b = P.length / 3; P.push(-c, 0, -s, c, 0, s, c, 1, s, -c, 1, -s); U.push(0, 0, 1, 0, 1, 1, 0, 1); I.push(b, b + 1, b + 2, b, b + 2, b + 3); }
+  g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setAttribute('normal', new THREE.Float32BufferAttribute(P.map((v, i) => i % 3 === 1 ? 1 : 0), 3)); g.setIndex(I);
+  const WR = mulberry32(8080), off = new Float32Array(WHEAT_MAX * 4); for (let i = 0; i < WHEAT_MAX; i++) { off[i * 4] = WR(); off[i * 4 + 1] = WR(); off[i * 4 + 2] = WR() * 6.283; off[i * 4 + 3] = WR(); }
+  g.setAttribute('aOff', new THREE.InstancedBufferAttribute(off, 4)); g.instanceCount = WHEAT_Q.high[0];
+  const mat = new THREE.MeshLambertMaterial({ map: wheatCardTex, alphaTest: 0.45, side: THREE.DoubleSide });
+  mat.defines = { GN_: GN + '.0', HW_: HW + '.0', RES_: RES + '.0' };
+  mat.onBeforeCompile = sh => {
+    Object.assign(sh.uniforms, { uCamG: wheatU.cam, uR: wheatU.R, uInfo: { value: infoTex }, uFM: { value: FMASK.tex }, uFMT: { value: new THREE.Vector4(FMASK.x0, FMASK.z0, FMASK.W, FMASK.H) }, uWind: windU, uGust: gustU });
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>
+uniform vec3 uCamG; uniform float uR; uniform sampler2D uInfo; uniform sampler2D uFM; uniform vec4 uFMT; uniform float uWind; uniform vec4 uGust;
+attribute vec4 aOff; varying vec3 vTint;
+float gH(vec2 ij) { return texture2D(uInfo, (clamp(ij, 0.0, GN_ - 1.0) + 0.5) / GN_).r; }
+float terrH(vec2 p) { vec2 gq = clamp((p + HW_) / RES_, 0.0, GN_ - 1.001), i = floor(gq), f = gq - i; float h00 = gH(i), h10 = gH(i + vec2(1.0, 0.0)), h01 = gH(i + vec2(0.0, 1.0)), h11 = gH(i + 1.0);
+  return (f.x + f.y <= 1.0) ? h00 + (h10 - h00) * f.x + (h01 - h00) * f.y : h11 + (h01 - h11) * (1.0 - f.x) + (h10 - h11) * (1.0 - f.y); }`)
+      .replace('#include <begin_vertex>', `
+  vec2 bp = uCamG.xz - uR + mod(aOff.xy * 2.0 * uR - uCamG.xz + uR, 2.0 * uR);
+  vec4 m = texture2D(uFM, (bp - uFMT.xy + 0.5) / uFMT.zw); float code = floor(m.r * 255.0 / 60.0 + 0.5);
+  float dist = length(bp - uCamG.xz), fade = 1.0 - smoothstep(uR * 0.7, uR, dist), edge = smoothstep(0.0, 0.5, m.g * 255.0 / 60.0);
+  float hgt = code < 1.5 ? 1.0 : code < 2.5 ? 0.88 : 0.58;
+  vTint = code < 1.5 ? vec3(1.18, 0.98, 0.62) : code < 2.5 ? vec3(1.15, 1.06, 0.78) : vec3(0.52, 0.8, 0.3);
+  vTint *= (0.82 + 0.3 * fract(aOff.w * 13.7)) * mix(0.55, 1.1, position.y);
+  float hy = terrH(bp), sz = hgt * (0.86 + 0.24 * fract(aOff.w * 7.3)) * (0.55 + 0.45 * fade) * (0.75 + 0.25 * edge);
+  float gw = 0.5 + 0.5 * sin(dot(bp, uGust.xy) * 0.075 - uWind * 1.7);
+  vec2 wd = uGust.xy * ((0.05 + 0.24 * uGust.z * gw * gw) + 0.05 * sin(uWind * 2.1 + bp.x * 0.6 + bp.y * 0.4)) * position.y * position.y * sz;
+  float ca = cos(aOff.z), sa = sin(aOff.z);
+  vec3 transformed = vec3(bp.x + (position.x * ca - position.z * sa) + wd.x, hy - 0.05 + position.y * sz, bp.y + (position.x * sa + position.z * ca) + wd.y);
+  if (code < 0.5 || code > 3.5) transformed = vec3(bp.x, hy - 50.0, bp.y);`);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vTint;').replace('#include <color_fragment>', '#include <color_fragment>\n  diffuseColor.rgb *= vTint;')
+      .replace('( gl_FrontFacing ) ? vIndirectFront : vIndirectBack', 'vIndirectFront').replace('( gl_FrontFacing ) ? vLightFront : vLightBack', 'vLightFront');
+  };
+  const m = new THREE.Mesh(g, mat); m.frustumCulled = false; m.receiveShadow = true; scene.add(m); return m;
+})();
+function updateWheat() {
+  const q = WHEAT_Q[BC_SET.quality] || WHEAT_Q.high, cp = camera.position;
+  const nearField = cp.x > FMASK.x0 - 40 && cp.x < FMASK.x0 + FMASK.W + 40 && cp.z > FMASK.z0 - 40 && cp.z < FMASK.z0 + FMASK.H + 40 && cp.y < 120;
+  wheatMesh.visible = q[0] > 0 && !player.inside && nearField; wheatMesh.geometry.instanceCount = q[0]; wheatU.R.value = q[1];
+}
 // --- Sträucher an Wald- und Straßenrändern (ohne Kollision) ---
 {
   const BR = mulberry32(7301), items = [], shrubG = buildDeciduous('shrub', 17);
@@ -9359,6 +9502,61 @@ animated.push(dt => { for (const c of dealerShow) if (!c.dealerHit && player.car
 for (const s of villaCarSpots) { const k = s.kind === 'hyper' ? pick(CAR_CLASS.hyper) : s.kind === 'mid' ? pick(CAR_CLASS.mid) : s.kind === 'normal' ? pick(CAR_CLASS.normal) : pick(['bastion', 'terra', 'regent']); const c = new Car(null, k); c.place(s.x, s.z, s.h); c.locked = R() < 0.5; }
 for (let i = 0; i < 2; i++) { const c = new Car(0, 'police'); c.place(policeB.x0 + 8 + i * 4, policeB.z1 - 6, Math.PI); }
 { const c = new Car({ c: 0x0c2656, f: 'metal', name: 'Royalblau', rim: RIM.silver, cal: 0xc8101a }, 'strada'); c.place(START.x + 5, START.z - 4.5, Math.PI / 2); c.owned = true; }
+// Traktoren an den Bauernhöfen (grün und rot): fahrbar, langsam, aber geländegängig
+const tractorMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.45, metalness: 0.25 });
+const tractorLamp = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff2d0, emissiveIntensity: 0.6 });
+function tractorWheelGeo(r, w, rim) {
+  const B = [], g = new THREE.CylinderGeometry(r, r, w, 30, 1); g.rotateZ(Math.PI / 2); paint(g, 0x1b1b1c); B.push(g);
+  for (let k = 0; k < 22; k++) { const a = k / 22 * Math.PI * 2; for (const sd of [-1, 1]) { const lg = new THREE.BoxGeometry(w * 0.48, 0.07, r * 0.32); lg.rotateY(sd * 0.5); lg.translate(sd * w * 0.25, r + 0.01, 0); lg.rotateX(a + sd * 0.07); paint(lg, 0x141415); B.push(lg); } }
+  const rm = new THREE.CylinderGeometry(r * 0.56, r * 0.56, w + 0.03, 24, 1); rm.rotateZ(Math.PI / 2); paint(rm, rim); B.push(rm);
+  const hb = new THREE.CylinderGeometry(r * 0.18, r * 0.18, w + 0.12, 12, 1); hb.rotateZ(Math.PI / 2); paint(hb, 0x3a3a3c); B.push(hb);
+  return mergeColored(B);
+}
+function makeTractor(body, rim, name, roofCol) {
+  const c = new Car({ c: body, f: 'solid', name }, 'terra');
+  const keep = new Set(c.wheels.map(w => w.parent));
+  for (const ch of c.mesh.children) if (!keep.has(ch) && ch.geometry !== carShadowGeo && ch.geometry !== carBeamGeo && ch !== c.driverMesh) ch.visible = false;
+  const B = [], dark = 0x2a2b2e, blk = 0x111214;
+  cbox(B, 0.72, 0.5, 3.1, dark, 0, 0.78, 0.45);                       // Rahmen
+  cbox(B, 1.02, 0.86, 2.25, body, 0, 1.46, 1.32);                      // Motorhaube
+  cbox(B, 1.06, 0.1, 2.3, body, 0, 1.92, 1.32);
+  cbox(B, 0.96, 0.74, 0.08, blk, 0, 1.4, 2.47);                        // Kühlergrill
+  for (let k = 0; k < 6; k++) cbox(B, 0.9, 0.04, 0.09, 0x55575c, 0, 1.12 + k * 0.11, 2.5);
+  cbox(B, 0.9, 0.35, 0.5, dark, 0, 0.75, 2.62);                        // Frontgewicht
+  cbox(B, 1.7, 0.1, 1.95, dark, 0, 1.12, -0.6);                        // Kabinenboden
+  for (const [x, z] of [[-0.74, 0.3], [0.74, 0.3], [-0.74, -1.5], [0.74, -1.5]]) cbox(B, 0.08, 1.75, 0.08, blk, x, 2.0, z);
+  cbox(B, 1.66, 0.14, 2.05, roofCol, 0, 2.93, -0.6);                   // Dach
+  cbox(B, 1.5, 0.06, 1.85, blk, 0, 2.85, -0.6);
+  for (const sx of [-1, 1]) { cbox(B, 0.6, 0.1, 1.9, body, sx * 0.98, 1.76, -0.75); cbox(B, 0.05, 0.5, 1.9, body, sx * 1.26, 1.52, -0.75); cbox(B, 0.5, 0.06, 0.6, body, sx * 0.82, 1.08, 1.75); } // Kotflügel
+  cbox(B, 0.5, 0.42, 0.5, blk, 0, 1.4, -0.8); cbox(B, 0.5, 0.5, 0.12, blk, 0, 1.75, -1.05); // Sitz
+  cbox(B, 0.06, 0.06, 0.5, blk, 0, 1.85, -0.2, -0.6);
+  cbox(B, 0.12, 1.35, 0.12, blk, 0.36, 2.25, 0.85); cbox(B, 0.16, 0.12, 0.16, 0xb8bcc2, 0.36, 2.95, 0.85); // Auspuff
+  cbox(B, 0.9, 0.15, 0.25, dark, 0, 0.9, -1.75); for (const sx of [-1, 1]) cbox(B, 0.08, 0.5, 0.5, dark, sx * 0.4, 0.7, -1.9, 0.5); // Dreipunkt-Hydraulik
+  cbox(B, 0.3, 0.06, 0.25, 0x888a8e, 0.72, 0.62, -0.1); cbox(B, 0.3, 0.06, 0.25, 0x888a8e, 0.72, 0.92, -0.1); // Trittstufen
+  const m = new THREE.Mesh(mergeColored(B), tractorMat); m.castShadow = m.receiveShadow = true; c.mesh.add(m);
+  const G = []; for (const [x, z] of [[-0.74, -0.6], [0.74, -0.6]]) G.push(new THREE.BoxGeometry(0.03, 1.5, 1.7).translate(x, 2.02, z));
+  G.push(new THREE.BoxGeometry(1.42, 1.4, 0.03).translate(0, 2.05, 0.3), new THREE.BoxGeometry(1.42, 1.4, 0.03).translate(0, 2.05, -1.5));
+  c.mesh.add(new THREE.Mesh(mergeGeometries(G), carGlassMat));
+  for (const sx of [-0.32, 0.32]) { const l = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.12, 0.05), tractorLamp); l.position.set(sx, 1.62, 2.52); c.mesh.add(l); }
+  const rearG = tractorWheelGeo(0.86, 0.5, rim), frontG = tractorWheelGeo(0.52, 0.32, rim);
+  c.wheels.forEach((w, i) => { const front = i < 2, piv = w.parent; w.geometry = front ? frontG : rearG; w.material = tractorMat; piv.position.set((i % 2 ? -1 : 1) * (front ? 0.84 : 1.0), front ? 0.52 : 0.86, front ? 1.75 : -0.75); for (const ch of piv.children) if (ch !== w) ch.visible = false; });
+  c.driverMesh.position.set(0, 1.5, -0.75);
+  c.T = Object.assign({}, c.T, { name, max: 11.5, acc: c.T.acc * 0.75, wr: 0.86, len: 4.6, w: 2.4 }); c.maxSpeed = 11.5; c.tractor = true; c.locked = false;
+  return c;
+}
+{
+  const barns = houses.filter(h => h.col === '#a8322a');
+  barns.forEach((b, i) => {
+    const fx = Math.sin(b.rot), fz = Math.cos(b.rot), rx = Math.cos(b.rot), rz = -Math.sin(b.rot);
+    for (const [fo, ro] of [[b.d / 2 + 6, 4], [b.d / 2 + 6, -4], [0, b.w / 2 + 4.5], [0, -b.w / 2 - 4.5]]) {
+      const x = b.x + fx * fo + rx * ro, z = b.z + fz * fo + rz * ro;
+      if (pushOut(x, z, 2.6) || maskAt(x, z) || fieldAt(x, z)) continue;
+      const green = i % 2 === 0, c = green ? makeTractor(0x2f7d32, 0xf2c230, 'Traktor (grün)', 0x2f7d32) : makeTractor(0xb3201c, 0xd9dcdf, 'Traktor (rot)', 0xf2f2f2);
+      c.place(x, z, b.rot + Math.PI / 2 + (R() - 0.5) * 0.4); break;
+    }
+  });
+}
+
 for (let i = 0; i < 52; i++) { const p = new Ped(); p.placeNear(0, 200); }
 // Leute auf Bänken (nahe Start)
 benchSpots.slice().sort((a, b) => Math.hypot(a.x - START.x, a.z - START.z) - Math.hypot(b.x - START.x, b.z - START.z)).slice(0, 10).forEach(b => {
@@ -9902,7 +10100,7 @@ function loop(now) {
   if (live) { update(dt); updateHUD(realDt); updateBubbles(realDt); }
   if (mapOpen) { drawFullMap(); return; }
   if (running) updateCamera(live ? dt : realDt * 0.2); else menuCamera(realDt);
-  updateGrass();
+  updateGrass(); updateWheat();
   if (!player.inside) { updateLOD(); updateWater(realDt); }
   renderer.render(player.inside ? iScene : scene, camera);
 }
