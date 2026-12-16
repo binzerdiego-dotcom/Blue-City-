@@ -6506,12 +6506,15 @@ function updatePlayerCar(dt) {
   if (c.dead) thr = 0;
   const hb = keys.Space, road = onRoadAt(c.pos.x, c.pos.z, c.pos.y), grounded = !c.air;
   const av = Math.abs(c.speed);
-  // Lenkung: Einschlag baut sich auf (nicht ruckartig), bei hohem Tempo weniger Lenkwinkel, Zurückstellen geht schneller
+  // Lenkung: Einschlag folgt der Taste schnell, aber weich (gleitet hinein statt zu springen) – kein Ruck.
+  // Bei Tempo wird der Lenkwinkel kleiner, aber nur so weit, dass das Auto immer noch zügig in die Kurve geht:
+  // yawMax = Drehgeschwindigkeit bei vollem Einschlag (rad/s), nimmt mit dem Tempo nur langsam ab.
   // sw = Einschlagwinkel aus den Einstellungen (1 = Standard): mehr = schneller und stärker einlenken
   const sw = clamp(+BC_SET.steer || 1, 0.5, 1.5);
-  const maxSt = Math.min(0.78, T.steer * sw / (1 + av * 0.036)), back = st === 0 || st * c.steer < 0;
-  const rate = (back ? 3.6 : (2.05 + 0.75 / (1 + av * 0.1)) * sw) * T.steer;
-  c.steer += clamp(st * maxSt - c.steer, -rate * dt, rate * dt);
+  const yawMax = 3.2 * sw * Math.pow(T.grip / 7, 0.6) * (road ? 1 : 0.8) / (1 + av * 0.02);
+  const maxSt = Math.min(0.78, T.steer * sw, Math.atan(yawMax * T.wb / Math.max(1, av)));
+  const back = st === 0 || st * c.steer < 0;
+  c.steer += (st * maxSt - c.steer) * (1 - Math.exp(-(back ? 12 : 9.5 + 1.5 * sw) * dt));
   // Antrieb, Bremse, Roll- und Luftwiderstand, Hangabtrieb (in moveCar)
   const max = c.maxSpeed * (0.45 + 0.55 * c.health / 100) * (road ? 1 : 0.72);
   let a = 0;
@@ -6526,13 +6529,12 @@ function updatePlayerCar(dt) {
     c.speed = clamp(c.speed + a * dt, -12, c.maxSpeed * 1.08);
   }
   c.acc = lerp(c.acc, a, Math.min(1, dt * 6));
-  // Gieren: Ziel-Gierrate aus Lenkwinkel und Radstand, begrenzt durch die Haftung – das Auto dreht mit Trägheit ein
+  // Gieren: Ziel-Gierrate aus Lenkwinkel und Radstand (die Haftung steckt schon in yawMax) – das Auto dreht mit
+  // etwas Trägheit ein, dadurch gehen Ein- und Auslenken weich ineinander über
   if (grounded) {
-    const mu = T.grip * 1.3 * (road ? 1 : 0.72);
     let yr = c.speed * Math.tan(c.steer) / T.wb;
     if (hb && av > 6) yr = yr * 1.75 + c.steer * 0.6 * Math.sign(c.speed);
-    else { const cap = mu * (0.85 + 0.25 * sw) / Math.max(4, av); yr = clamp(yr, -cap, cap); }
-    const k = hb ? 3.2 : (5.5 + T.grip * 0.55) * (0.6 + 0.4 * sw);
+    const k = hb ? 3.2 : 10 + T.grip * 0.3;
     c.yawRate += (yr - c.yawRate) * (1 - Math.exp(-k * dt));
   } else { c.yawRate = lerp(c.yawRate, st * 0.5, Math.min(1, dt * 0.8)); } // etwas Luftkontrolle
   const vx = c.fx * c.speed - c.fz * c.lat, vz = c.fz * c.speed + c.fx * c.lat;

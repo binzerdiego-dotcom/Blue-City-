@@ -103,3 +103,9 @@ Hier stehen alle Updates untereinander. **Das neueste Update steht immer ganz un
 - Geht die Weste kaputt, erscheint „Schutzweste kaputt!“
 - Westenleiste ist bei der schweren Weste goldfarben
 - Neuer Ladebildschirm-Tipp zur schweren Weste
+
+### Update 21 – 16.12.2026 – Lenkung viel schneller
+- Autos lenken bei Tempo viel schneller ein – fast so direkt wie ganz früher
+- Bei 90 km/h fährt man jetzt eine Kurve mit ca. 12 m statt 62 m Radius, bei 144 km/h mit ca. 23 m statt 160 m
+- Weiche Übergänge: der Einschlag gleitet hinein und wieder heraus, nichts ruckt
+- Regler **Einschlagwinkel** auf 150 % = fast genau so scharf wie ganz früher
