@@ -118,3 +118,19 @@ Hier stehen alle Updates untereinander. **Das neueste Update steht immer ganz un
 - Weiche Übergänge: der Einschlag gleitet hinein und wieder heraus, nichts ruckt
 - Regler **Einschlagwinkel** auf 150 % = fast genau so scharf wie ganz früher
 - Neu: Jedes Update liegt jetzt als eigene Datei auf der Startseite (`Blue-City-Update-01` bis `Blue-City-Update-21`), das neueste ganz unten
+
+### Update 22 – 16.12.2026 – Ringbahn, U-Bahn, Autobahn-Anschlüsse, Villen und Kornfelder
+- **Autohaus „Sunset Motors“ und die Villen sind zurück**: 24 Villen – ein paar oben am Hang („Sunset Hills“, auf weißem Sockel mit Glasgeländer), die meisten am Meer („Ocean Drive“, Pool zum Strand) und ein paar dazwischen
+- **Autobahn ohne Kreuzungen**: kreuzt eine Straße, fährt die Autobahn auf einer Brücke darüber
+- **5 echte Anschlussstellen** mit Ab- und Auffahrten (Einbahn-Rampen): an beiden Stadtenden (mit Hochrampen direkt von der Hochstraße), in Westbucht, Seedorf und Windhügel
+- KI-Verkehr: Rampen nur in Fahrtrichtung, keine Wenden auf der Autobahn, Einfädeln nur bei freier Lücke, kein gegenseitiges Blockieren an Kreuzungen
+- **Kreisverkehr in Bergheim**, an Einmündungen „Vorfahrt achten“-Markierungen und Schilder, Randlinien an Einmündungen unterbrochen
+- **Ringbahn** einmal um die Insel (zweigleisige Hochbahn): Tunnel durch den Berg, Brücke über ein neues Tal, mitten durch die Stadt über der Hochstraße
+- 3 Bahnhöfe: **Flughafen**, **Hauptbahnhof** (Glashalle mit Aufzug zum Bahnsteig) und **Westbucht** – mit Dach, Bänken, Schildern und Treppen
+- Züge halten **15 Sekunden**, Türen gehen auf, mit **E** einsteigen und am nächsten Halt aussteigen
+- **U-Bahn** unter der Innenstadt (fährt im Kreis): Stationen **Kanalviertel**, **Neonmeile** und **Hauptbahnhof**, Eingänge mit blauem U-Schild, Bahnsteigtüren aus Glas, 15 s Halt
+- Neues **Tal mit Bach** unter der Bahnbrücke – und gut versteckt hinter Felsen eine **Höhle** (mehr dazu in einem späteren Update)
+- Kleiner **See** („Kristallsee“) am Ende des Tals
+- **Realistische Kornfelder**: goldener Weizen, Gerste und junges Grün mit einzelnen Halmen und Ähren, die sich im Wind wiegen, Windwellen über dem Feld, Fahrgassen, **Feldwege** zwischen den Feldern, Strohballen auf abgeernteten Feldern
+- **Traktoren** an den Bauernhöfen – grün und rot, fahrbar
+- Karte: Ringbahn, U-Bahn, Bahnhöfe, See und Feldwege; neue Ladebildschirm-Tipps
