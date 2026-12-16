@@ -134,3 +134,25 @@ Hier stehen alle Updates untereinander. **Das neueste Update steht immer ganz un
 - **Realistische Kornfelder**: goldener Weizen, Gerste und junges Grün mit einzelnen Halmen und Ähren, die sich im Wind wiegen, Windwellen über dem Feld, Fahrgassen, **Feldwege** zwischen den Feldern, Strohballen auf abgeernteten Feldern
 - **Traktoren** an den Bauernhöfen – grün und rot, fahrbar
 - Karte: Ringbahn, U-Bahn, Bahnhöfe, See und Feldwege; neue Ladebildschirm-Tipps
+
+### Update 23 – 16.12.2026 – Bayside, Radio BLUE MUSIC, B Phone und viele Verbesserungen
+- **Insel nach Osten erweitert** (wie eingezeichnet): neue Ostküste rund um den Flughafen mit Wäldern, Stränden und Palmen, dazu eine **Küstenstraße** von Bayside bis Fischerhafen
+- **Neues Viertel „Bayside“** im Südosten: Glastürme, weiße Wohntürme mit Balkonen und Dachpools, Art-Déco-Hotels an der Strandseite (Miami-Stil), mit dem Palmenring verbunden
+- Der **Leuchtturm** steht jetzt am neuen Südostkap
+- **Autos:** keine Schäden mehr bei Landungen (egal wie hoch), allgemein halten sie doppelt so viel aus
+- **Kein Ruckeln mehr an Hügelstraßen:** die Straßenhöhe war wie eine Treppe berechnet – jetzt glatt
+- **Bis an die Wand laufen:** Gebäude haben ihre echte Form als Kollision (runde Türme, zurückgesetzte Glas-Lobbys), runde Brückenpfeiler, Platz unter Brücken
+- **Schleichen** mit **Strg** oder **C** (an/aus) – geduckt passt man unter niedrigere Stellen
+- **Radio BLUE MUSIC:** im Auto mit **F** an/aus, mit eigenem Logo (Seifenblasen in Blau)
+- **Motorgeräusche** realistischer und leiser: Drehzahl, Gangwechsel, Auspuffrauschen
+- **Pistole ab Start** mit etwas Munition
+- **B Phone** (Taste **P**): Kamera mit Selfie-Modus, Galerie (Fotos bleiben gespeichert), Telefon mit Tastenfeld, Nachrichten – Kontakte und Chats kommen später
+- **Ladenüberfall:** Mit einer Waffe auf den Verkäufer zielen – er hat Angst, fleht und gibt das Geld aus der Kasse. Ist der Verkäufer tot, kann man die Kasse mit **E** selbst leeren
+- **Schwimmen & Tauchen:** Kraulen, Wassertreten, Abtauchen mit **C** (Brustschwimmen unter Wasser, Luftanzeige), Meer und Kristallsee zur Mitte hin viel tiefer
+- **Passanten** stehen in Gruppen zusammen, unterhalten sich (Sprechblasen, Gesten, Lachen) und ziehen ab und zu zur nächsten Gruppe weiter
+- **Verkehr:** KI-Autos wollen unter der Hochstraße nicht mehr hochfahren; der „Autobahn-Hügel“ in der Stadt ist weg (schiefe Parkplätze behoben)
+- Palmen wachsen nicht mehr in Häuser, unter der Hochstraße stehen jetzt Büsche
+- **Autobahn:** statt Betonwand in der Mitte **Leitpfosten**, die man umfahren kann; Rampen münden sauber in die Querstraßen
+- **Ringbahn:** kräftige Pfeiler mit Pfeilerkopf und Lagern tragen den Trog, über Straßen Portalrahmen
+- **U-Bahn:** Station war quer zum Gleis gebaut – jetzt richtig, alle Wände geschlossen; neue **Treppenabgänge** auf eigenen Plätzen (Glasdach, U-Pylon), Treppe runter und unten durch das Tor in die Station
+- **Im Zug** (U-Bahn und Ringbahn) sitzt man jetzt im Wagen und sieht sich selbst – mit Sitzbänken, Haltestangen und Blick aus dem Fenster
