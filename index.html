@@ -582,7 +582,11 @@ const pick = arr => arr[Math.floor(R() * arr.length)];
 const $ = id => document.getElementById(id);
 const smooth = (e0, e1, x) => { const t = clamp((x - e0) / (e1 - e0), 0, 1); return t * t * (3 - 2 * t); };
 function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-const SR = mulberry32(90210); // fester Seed: die Insel sieht immer gleich aus
+// fester Seed: die Insel sieht immer gleich aus. srSync(n) stellt den Zufall auf den Stand nach n Aufrufen –
+// so bleiben Stadt, Dörfer und Wälder gleich, auch wenn sich vorher (z. B. am Straßennetz) etwas ändert
+let _srA = 90210;
+const SR = () => { _srA = _srA + 0x6D2B79F5 | 0; let t = Math.imul(_srA ^ _srA >>> 15, 1 | _srA); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const srSync = n => { _srA = 90210 + Math.imul(n, 0x6D2B79F5) | 0; };
 const srand = (a, b) => a + SR() * (b - a), spick = arr => arr[Math.floor(SR() * arr.length)];
 function hash2(i, j, s) { let h = (Math.imul(i, 374761393) + Math.imul(j, 668265263) + Math.imul(s, 1442695041)) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); h ^= h >>> 16; return (h >>> 0) / 4294967296; }
 function vnoise(x, z, s = 0) {
@@ -711,7 +715,7 @@ function finishEdge(e) {
   e.minZ = Math.min(...pts.map(p => p.z)); e.maxZ = Math.max(...pts.map(p => p.z));
 }
 // o: zusätzliche Eigenschaften (hw = halbe Breite, hwy = Autobahn, ring = Palmenring, link = Zubringer, sub = Vorstadtstraße)
-const EDGE_PROPS = ['hw', 'hwy', 'ring', 'link', 'sub', 'noAI'];
+const EDGE_PROPS = ['hw', 'hwy', 'ring', 'link', 'sub', 'noAI', 'ramp', 'ow', 'fixY', 'farm'];
 function mkEdge(a, b, pts, city, o) {
   const e = { a, b, pts, city, hw: city ? CROAD / 2 : 5 };
   if (o) for (const k of EDGE_PROPS) if (o[k] !== undefined) e[k] = o[k];
@@ -721,7 +725,7 @@ function removeEdge(e) { const r = (l, x) => { const i = l.indexOf(x); if (i >= 
 // Kante an Punkt P (auf Segment i) teilen -> neuer Knoten (Kreuzung)
 function splitEdge(e, i, P, node) {
   removeEdge(e);
-  const n = node || mkNode(P.x, P.z, P.y, false, null), q = { x: P.x, z: P.z, y: P.y };
+  const n = node || mkNode(P.x, P.z, P.y, false, null), q = { x: P.x, z: P.z, y: P.y }; if (P.el) q.el = true; if (P.hi !== undefined) q.hi = P.hi;
   const p1 = e.pts.slice(0, i + 1), p2 = e.pts.slice(i + 1);
   while (p1.length > 1 && Math.hypot(p1[p1.length - 1].x - q.x, p1[p1.length - 1].z - q.z) < 1.5) p1.pop();
   while (p2.length > 1 && Math.hypot(p2[0].x - q.x, p2[0].z - q.z) < 1.5) p2.shift();
@@ -905,7 +909,7 @@ for (const [n, rn, d] of subLinks) {
 }
 // --- Autobahn: geschlossene Schleife um das Inselinnere, mitten durch die Stadt als Hochstraße über dem Boulevard ---
 const cityLine = nodes.filter(n => n.city && n.gi === iS), zCityN = Math.min(...cityLine.map(n => n.z)), zCityS = Math.max(...cityLine.map(n => n.z));
-const HWY = { hw: 10 };
+const HWY = { hw: 10 }, HW_X = []; // HW_X: Stellen, an denen eine Straße unter der Autobahn durchführt
 const hwLoop = (() => {
   const C = [
     [X_S, zCityS + 170], [X_S, zCityS + 60], [X_S, CZ], [X_S, zCityN - 60], [X_S, zCityN - 170],
@@ -915,6 +919,38 @@ const hwLoop = (() => {
   const c = new THREE.CatmullRomCurve3(C, true, 'centripetal'), n = Math.ceil(c.getLength() / 4);
   return c.getSpacedPoints(n).slice(0, n).map(v => ({ x: v.x, z: v.z, y: 0 }));
 })();
+const IC_SPECS = [
+  { name: 'Westbucht', x: -676, z: -43, dt: 46 },
+  { name: 'Seedorf', x: -542, z: 386, dt: 46 },
+  { name: 'Windhügel', x: 77, z: -575, dt: 46 },
+  { name: 'Blue City Nord', x: X_S, z: zCityN - 120, dt: 44, city: true, L: { [-1]: 165 } },
+  { name: 'Blue City Süd', x: X_S, z: zCityS + 90, dt: 38, city: true, L: { 1: 165 } },
+];
+// Spitzwinklige Kreuzungen begradigen: die Querstraße unterquert die Autobahn im rechten Winkel
+for (const sp of IC_SPECS) {
+  if (sp.city) continue;
+  const N = hwLoop.length; let best = null;
+  for (const e of edges) { if (e.city) continue; for (let j = 0; j < e.pts.length - 1; j++) { const r = e.pts[j], u = e.pts[j + 1]; for (let i = 0; i < N; i++) {
+    const p = hwLoop[i], q = hwLoop[(i + 1) % N], d1x = q.x - p.x, d1z = q.z - p.z, d2x = u.x - r.x, d2z = u.z - r.z, den = d1x * d2z - d1z * d2x; if (Math.abs(den) < 1e-6) continue;
+    const t = ((r.x - p.x) * d2z - (r.z - p.z) * d2x) / den, w = ((r.x - p.x) * d1z - (r.z - p.z) * d1x) / den; if (t < 0 || t > 1 || w < 0 || w > 1) continue;
+    const X = p.x + d1x * t, Z = p.z + d1z * t, dd = Math.hypot(X - sp.x, Z - sp.z); if (dd < 120 && (!best || dd < best.dd)) best = { e, j, i, X, Z, dd, tx: d1x / Math.hypot(d1x, d1z), tz: d1z / Math.hypot(d1x, d1z), s: e.cum[j] + w * Math.hypot(d2x, d2z) };
+  } } }
+  if (!best) continue;
+  const e = best.e, ct = edgeSample(e, best.s), sinA = Math.abs(ct.tx * best.tz - ct.tz * best.tx); sp.x = best.X; sp.z = best.Z;
+  if (sinA > 0.85) continue;
+  const nx = -best.tz, nz = best.tx, sA = Math.max(12, best.s - 190), sB = Math.min(e.len - 12, best.s + 190);
+  const A = edgeSample(e, sA), B = edgeSample(e, sB), sgA = Math.sign((A.x - best.X) * nx + (A.z - best.Z) * nz) || 1;
+  let iA = 0; while (iA < e.pts.length - 1 && e.cum[iA + 1] < sA) iA++;
+  let iB = e.pts.length - 1; while (iB > 0 && e.cum[iB - 1] > sB) iB--;
+  const ctrl = [e.pts[Math.max(0, iA - 1)], e.pts[iA], { x: best.X + nx * sgA * 62, z: best.Z + nz * sgA * 62 }, { x: best.X + nx * sgA * 25, z: best.Z + nz * sgA * 25 }, { x: best.X - nx * sgA * 25, z: best.Z - nz * sgA * 25 }, { x: best.X - nx * sgA * 62, z: best.Z - nz * sgA * 62 }, e.pts[iB], e.pts[Math.min(e.pts.length - 1, iB + 1)]];
+  const cv = new THREE.CatmullRomCurve3(ctrl.map(p => new THREE.Vector3(p.x, 0, p.z)), false, 'centripetal'), L = cv.getLength();
+  const mid = cv.getSpacedPoints(Math.max(4, Math.ceil(L / 4))).map(v => ({ x: v.x, z: v.z, y: 0 }));
+  // nur den Teil zwischen pts[iA] und pts[iB] ersetzen
+  const k0 = mid.reduce((b, p, k) => Math.hypot(p.x - e.pts[iA].x, p.z - e.pts[iA].z) < Math.hypot(mid[b].x - e.pts[iA].x, mid[b].z - e.pts[iA].z) ? k : b, 0);
+  const k1 = mid.reduce((b, p, k) => Math.hypot(p.x - e.pts[iB].x, p.z - e.pts[iB].z) < Math.hypot(mid[b].x - e.pts[iB].x, mid[b].z - e.pts[iB].z) ? k : b, mid.length - 1);
+  e.pts = [...e.pts.slice(0, iA + 1), ...mid.slice(k0 + 1, k1), ...e.pts.slice(iB)];
+  finishEdge(e); sp.x = best.X; sp.z = best.Z;
+}
 {
   const N = hwLoop.length, P = hwLoop;
   // Deckzone: gerader Abschnitt über der Stadt (+ Rampen), Gelände-Höhe als Grundprofil
@@ -927,9 +963,30 @@ const hwLoop = (() => {
   for (let it = 0; it < 2; it++) for (let i = 0; i < 2 * N; i++) { const a = i % N, b = (i + 1) % N; dd[b] = Math.min(dd[b], dd[a] + 4); }
   for (let it = 0; it < 2; it++) for (let i = 2 * N; i > 0; i--) { const a = i % N, b = (i - 1 + N) % N; dd[b] = Math.min(dd[b], dd[a] + 4); }
   ys = ys.map((y, i) => lerp(y, DECK_Y, 1 - smooth(0, 300, dd[i])));
+  // Überführungen: wo eine andere Straße die Autobahn kreuzt, steigt die Autobahn auf eine Brücke (keine Kreuzung auf gleicher Höhe)
+  const bump = new Float32Array(N).fill(-1e9);
+  for (const e of edges) {
+    if (e.city) continue;
+    for (let j = 0; j < e.pts.length - 1; j++) {
+      const r = e.pts[j], u = e.pts[j + 1];
+      for (let i = 0; i < N; i++) {
+        const p = P[i], q = P[(i + 1) % N];
+        if (Math.max(p.x, q.x) < Math.min(r.x, u.x) || Math.min(p.x, q.x) > Math.max(r.x, u.x) || Math.max(p.z, q.z) < Math.min(r.z, u.z) || Math.min(p.z, q.z) > Math.max(r.z, u.z)) continue;
+        const d1x = q.x - p.x, d1z = q.z - p.z, d2x = u.x - r.x, d2z = u.z - r.z, den = d1x * d2z - d1z * d2x; if (Math.abs(den) < 1e-6) continue;
+        const t = ((r.x - p.x) * d2z - (r.z - p.z) * d2x) / den, w = ((r.x - p.x) * d1z - (r.z - p.z) * d1x) / den;
+        if (t < 0 || t > 1 || w < 0 || w > 1) continue;
+        const X = p.x + d1x * t, Z = p.z + d1z * t, yc = Math.max(2.5, heightAt(X, Z)) + 7.9;
+        HW_X.push({ i, x: X, z: Z, e }); if (dd[i] === 0) continue;
+        for (let k = -80; k <= 80; k++) { const ii = (i + k + N) % N, env = yc - Math.max(0, Math.abs(k) * 4 - 26) * 0.046; if (env > bump[ii]) bump[ii] = env; }
+      }
+    }
+  }
+  const base = ys.slice();
+  ys = ys.map((y, i) => Math.max(y, bump[i]));
+  for (let pass = 0; pass < 2; pass++) { const o = ys.slice(); for (let i = 0; i < N; i++) { let s = 0; for (let k = -2; k <= 2; k++) s += o[(i + k + N) % N]; ys[i] = Math.max(s / 5, base[i]); } }
   // Steigung begrenzen (max. 5 %)
   for (let it = 0; it < 3; it++) { for (let i = 0; i < 2 * N; i++) { const a = i % N, b = (i + 1) % N; ys[b] = clamp(ys[b], ys[a] - 0.2, ys[a] + 0.2); } for (let i = 2 * N; i > 0; i--) { const a = i % N, b = (i - 1 + N) % N; ys[b] = clamp(ys[b], ys[a] - 0.2, ys[a] + 0.2); } }
-  P.forEach((p, i) => { p.y = dd[i] === 0 ? DECK_Y : ys[i]; p.el = dd[i] === 0 || p.y - heightAt(p.x, p.z) > 4.2; });
+  P.forEach((p, i) => { p.y = dd[i] === 0 ? DECK_Y : ys[i]; const ag = p.y - heightAt(p.x, p.z); p.el = dd[i] === 0 || ag > 4.2 || (ys[i] > base[i] + 0.4 && ag > 1.3); p.hi = i; });
   // als zwei Kanten zwischen zwei Knoten weit weg von der Stadt anlegen; Kreuzungen teilen sie später auf
   let iw = 0; P.forEach((p, i) => { if (p.x < P[iw].x) iw = i; });
   const ia = iw, ib = (iw + Math.floor(N / 2)) % N;
@@ -966,32 +1023,137 @@ function findCrossing() {
 }
 function splitCrossings() { for (let g = 0; g < 120; g++) { const c = findCrossing(); if (!c) break; const n = splitEdge(c.A, c.i, c.P); splitEdge(c.B, c.j, c.P, n); n.junction = true; } }
 splitCrossings();
-// Zubringer: die Autobahn bekommt nördlich und südlich der Stadt je eine Auffahrt zum Palmenring
-{
-  const hw = edges.filter(e => e.hwy);
-  for (const side of [-1, 1]) {
-    const zEnd = side < 0 ? zCityN : zCityS; let best = null;
-    for (const e of hw) for (let i = 2; i < e.pts.length - 2; i++) {
-      const p = e.pts[i]; if (p.el) continue;
-      const d = Math.hypot(p.x - X_S, p.z - zEnd), dn = Math.min(Math.hypot(p.x - e.a.x, p.z - e.a.z), Math.hypot(p.x - e.b.x, p.z - e.b.z));
-      if (d < 330 || d > 700 || dn < 40) continue;
-      if (!best || d < best.d) best = { e, i, d, p };
-    }
-    if (!best) continue;
-    const H0 = splitEdge(best.e, best.i, { x: best.p.x, z: best.p.z, y: best.p.y }); H0.junction = true;
-    // nächster Punkt auf dem Palmenring (nicht zu nah an dessen Knoten)
-    let rb = null;
-    for (const e of edges) if (e.ring) for (let i = 3; i < e.pts.length - 3; i++) { const p = e.pts[i], d = Math.hypot(p.x - H0.x, p.z - H0.z); if (!rb || d < rb.d) rb = { e, i, d, p }; }
-    if (!rb) continue;
-    const RN = splitEdge(rb.e, rb.i, { x: rb.p.x, z: rb.p.z, y: heightAt(rb.p.x, rb.p.z) }); RN.junction = true;
-    const mx = (H0.x + RN.x) / 2, mz = (H0.z + RN.z) / 2, ox = -(RN.z - H0.z), oz = RN.x - H0.x, ol = Math.hypot(ox, oz) || 1;
-    ruralRoad(H0, RN, [{ x: mx + ox / ol * 25 * side, z: mz + oz / ol * 25 * side }], { hw: 6, link: true });
-  }
-  splitCrossings();
+// =====================================================================
+// AUTOBAHN-ANSCHLUSSSTELLEN (Raute): je zwei Ausfahrten und zwei Auffahrten als Einbahn-Rampen,
+// die Autobahn führt auf einer Brücke über die Querstraße. An den Stadtenden kommen die inneren Rampen
+// als Hochrampen direkt von der Hochstraße.
+// =====================================================================
+const HW_N = hwLoop.length, hwCum = new Float32Array(HW_N + 1);
+for (let i = 1; i <= HW_N; i++) { const a = hwLoop[i - 1], b = hwLoop[i % HW_N]; hwCum[i] = hwCum[i - 1] + Math.hypot(b.x - a.x, b.z - a.z); }
+const HW_LEN = hwCum[HW_N];
+// Punkt auf der Autobahn bei Bogenlänge s (+ Seitenversatz v, positiv = rechts in Richtung steigender Indizes)
+function hwAt(s, v = 0) {
+  s = ((s % HW_LEN) + HW_LEN) % HW_LEN; let lo = 0, hi = HW_N; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (hwCum[m] <= s) lo = m; else hi = m; }
+  const a = hwLoop[lo], b = hwLoop[(lo + 1) % HW_N], L = hwCum[lo + 1] - hwCum[lo] || 1, t = (s - hwCum[lo]) / L, tx = (b.x - a.x) / L, tz = (b.z - a.z) / L;
+  return { x: lerp(a.x, b.x, t) - tz * v, z: lerp(a.z, b.z, t) + tx * v, y: lerp(a.y, b.y, t), el: a.el || b.el, i: lo, tx, tz };
 }
+function hwProject(x, z) { let best = 1e18, bs = 0; for (let i = 0; i < HW_N; i++) { const a = hwLoop[i], b = hwLoop[(i + 1) % HW_N], vx = b.x - a.x, vz = b.z - a.z, L2 = vx * vx + vz * vz || 1, t = clamp(((x - a.x) * vx + (z - a.z) * vz) / L2, 0, 1), px = a.x + vx * t - x, pz = a.z + vz * t - z, d = px * px + pz * pz; if (d < best) { best = d; bs = hwCum[i] + t * Math.sqrt(L2); } } return { s: bs, d: Math.sqrt(best) }; }
+// Kante finden, die durch einen Punkt läuft (Index des Segments)
+function edgeThrough(x, z, f, tol = 3) { let best = null; for (const e of edges) { if (f && !f(e)) continue; if (x < e.minX - tol || x > e.maxX + tol || z < e.minZ - tol || z > e.maxZ + tol) continue; const pr = projectEdgeG(e, x, z); if (pr.d2 < tol * tol && (!best || pr.d2 < best.d2)) best = { e, ...pr }; } return best; }
+function projectEdgeG(e, x, z) { let best = 1e18, bs = 0, bi = 0, bp = null; for (let i = 0; i < e.pts.length - 1; i++) { const a = e.pts[i], b = e.pts[i + 1], vx = b.x - a.x, vz = b.z - a.z, L2 = vx * vx + vz * vz || 1, t = clamp(((x - a.x) * vx + (z - a.z) * vz) / L2, 0, 1), px = a.x + vx * t, pz = a.z + vz * t, d = (px - x) ** 2 + (pz - z) ** 2; if (d < best) { best = d; bi = i; bs = e.cum[i] + t * Math.sqrt(L2); bp = { x: px, z: pz, y: lerp(a.y, b.y, t) }; } } return { d2: best, seg: bi, s: bs, p: bp }; }
+// Knoten auf der Autobahn bei Bogenlänge s
+function hwNodeAt(s) {
+  const h = hwAt(s), f = edgeThrough(h.x, h.z, e => e.hwy, 2); if (!f) return null;
+  const P = f.e.pts[f.seg], Q = f.e.pts[f.seg + 1], useI = Math.hypot(P.x - h.x, P.z - h.z) < Math.hypot(Q.x - h.x, Q.z - h.z) ? f.seg : f.seg + 1, pt = f.e.pts[useI];
+  if (f.e.a && Math.hypot(f.e.a.x - pt.x, f.e.a.z - pt.z) < 3) return f.e.a; if (Math.hypot(f.e.b.x - pt.x, f.e.b.z - pt.z) < 3) return f.e.b;
+  const n = splitEdge(f.e, useI, { x: pt.x, z: pt.z, y: pt.y });
+  n.hwR = true; n.el = !!pt.el; return n;
+}
+const INTERCHANGES = [];
+function buildInterchange(spec) {
+  // Kreuzungspunkt (Straße unter der Autobahn) in der Nähe suchen
+  let X = null; for (const c of HW_X) { const d = Math.hypot(c.x - spec.x, c.z - spec.z); if (d < 120 && (!X || d < X.d)) X = { ...c, d }; }
+  if (!X) return null;
+  const pj = hwProject(X.x, X.z), s0 = pj.s;
+  const cr = edgeThrough(X.x, X.z, e => !e.hwy && !e.city, 4); if (!cr) return null;
+  // Querstraße: Richtung am Kreuzungspunkt, Anschlusspunkte links/rechts der Autobahn
+  const ce = cr.e, cs = cr.s, ct = edgeSample(ce, cs), h0 = hwAt(s0), rx = -h0.tz, rz = h0.tx; // rechts (in Richtung +s)
+  const sinA = Math.abs(ct.tx * h0.tz - ct.tz * h0.tx), along = clamp(spec.dt / Math.max(0.35, sinA), 30, 95);
+  const term = {};
+  // Stadtenden: Straßen, die direkt unter der Hochstraße auf den Palmenring treffen, weiter außen anschließen
+  if (spec.city) {
+    for (const J of nodes.slice()) {
+      if (J.city || J.hwR || J.edges.length < 3 || Math.hypot(J.x - X.x, J.z - X.z) > 110 || hwProject(J.x, J.z).d > 48) continue;
+      for (const E of J.edges.filter(e => !e.ring && !e.hwy && !e.ramp)) {
+        const far = E.a === J ? E.b : E.a, fs = edgeSample(E, E.a === J ? Math.min(E.len, 70) : Math.max(0, E.len - 70));
+        const side = Math.sign((fs.x - X.x) * rx + (fs.z - X.z) * rz) || 1;
+        // neuer Anschluss auf dem Ring, 40 m weiter außen als die Rampen
+        let rp = null, NN = null; const want = along + 42;
+        // lieber an einen vorhandenen Ring-Knoten etwas weiter außen anschließen
+        for (const n of nodes) { if (n === J || n.city || n.hwR || !n.edges.some(e => e.ring)) continue; const off = ((n.x - X.x) * rx + (n.z - X.z) * rz) * side; if (off < along + 18 || off > along + 70 || Math.hypot(n.x - X.x, n.z - X.z) > 130) continue; if (!NN || off < ((NN.x - X.x) * rx + (NN.z - X.z) * rz) * side) NN = n; }
+        if (!NN) {
+          for (const re of edges) if (re.ring) for (let i = 0; i < re.pts.length; i++) { const q = re.pts[i], off = (q.x - X.x) * rx + (q.z - X.z) * rz; if (off * side < want - 6) continue; const d = Math.abs(off * side - want) + Math.hypot(q.x - X.x, q.z - X.z) * 0.2; if (!rp || d < rp.d) rp = { re, i, d, q }; }
+          if (!rp) continue;
+          NN = splitEdge(rp.re, rp.i, { x: rp.q.x, z: rp.q.z, y: Math.max(2.5, heightAt(rp.q.x, rp.q.z)) });
+        }
+        NN.junction = true;
+        // Kante umhängen: alter Verlauf bis 70 m vor J, dann sanft zum neuen Knoten
+        const fromFar = E.a === J ? E.pts.slice().reverse() : E.pts.slice(); let cut = fromFar.length - 1, acc = 0;
+        while (cut > 1 && acc < 70) { acc += Math.hypot(fromFar[cut].x - fromFar[cut - 1].x, fromFar[cut].z - fromFar[cut - 1].z); cut--; }
+        const keep = fromFar.slice(0, cut + 1), P0 = keep[keep.length - 1];
+        const cv = new THREE.CatmullRomCurve3([keep[Math.max(0, keep.length - 3)], P0, { x: lerp(P0.x, NN.x, 0.5), z: lerp(P0.z, NN.z, 0.5) }, NN].map(p => new THREE.Vector3(p.x, 0, p.z)), false, 'centripetal');
+        const add = cv.getSpacedPoints(Math.max(3, Math.ceil(cv.getLength() / 4))).map(v => ({ x: v.x, z: v.z, y: 0 }));
+        const k0 = add.reduce((b, p, k) => Math.hypot(p.x - P0.x, p.z - P0.z) < Math.hypot(add[b].x - P0.x, add[b].z - P0.z) ? k : b, 0);
+        const np = [...keep, ...add.slice(k0 + 1)]; np[np.length - 1] = { x: NN.x, z: NN.z, y: 0 };
+        const iJ = J.edges.indexOf(E); J.edges.splice(iJ, 1);
+        removeEdge(E); mkEdge(far, NN, np, false, { hw: E.hw, sub: E.sub, ring: E.ring, link: E.link, farm: E.farm });
+      }
+    }
+  }
+  const ce2 = edgeThrough(X.x, X.z, e => !e.hwy && !e.city, 4); if (ce2) { cr.e = ce2.e; cr.s = ce2.s; }
+  for (const side of [1, -1]) {
+    let T = null;
+    for (const a2 of [along, along - 8, along - 16, along + 12, along + 24, along + 36].filter(v => v >= 30)) {
+      const c2 = edgeThrough(X.x, X.z, e => !e.hwy && !e.city, 4) || cr, ce3 = c2.e, ct3 = edgeSample(ce3, c2.s), dir = (ct3.tx * rx + ct3.tz * rz) * side > 0 ? 1 : -1;
+      // entlang der Querstraße laufen (auch über Knoten hinweg)
+      let e3 = ce3, s3 = c2.s, need = a2, fwd = dir > 0, guard = 0;
+      while (guard++ < 6) { const rem = fwd ? e3.len - s3 : s3; if (need <= rem - 8 || e3.len < 20) { s3 = clamp(fwd ? s3 + need : s3 - need, 8, e3.len - 8); break; } need -= rem; const nd = fwd ? e3.b : e3.a; const nx2 = nd.edges.filter(o => o !== e3 && !o.hwy && !o.ramp).sort((p, q) => (q.ring ? 1 : 0) - (p.ring ? 1 : 0))[0]; if (!nx2) { s3 = fwd ? e3.len - 8 : 8; break; } fwd = nx2.a === nd; s3 = fwd ? 0 : nx2.len; e3 = nx2; }
+      T = { e: e3, s: s3, ...edgeSample(e3, s3) };
+      if (!nodes.some(n => !n.city && !n.hwR && (n.edges.length >= 3 || n.edges.some(e => e.sub)) && Math.hypot(n.x - T.x, n.z - T.z) < 20)) break;
+    }
+    term[side] = T;
+  }
+  // Wo zweigen die Rampen ab? Vor/hinter der Brücke dort, wo die Autobahn wieder auf dem Boden ist (Stadt: von der Hochstraße)
+  const Ldiv = sg => { if (spec.L && spec.L[sg]) return spec.L[sg]; for (let L = 130; L < 330; L += 4) { const h = hwAt(s0 + sg * L); if (h.y - heightAt(h.x, h.z) < 3.2) return L + 8; } return 200; };
+  const Lp = Ldiv(1), Lm = Ldiv(-1);
+  // Anschlussknoten auf der Querstraße
+  const tn = {};
+  for (const side of [1, -1]) {
+    const t = term[side], f = edgeThrough(t.x, t.z, e => !e.hwy && !e.city && !e.ramp, 3); if (!f) return null;
+    const n = splitEdge(f.e, f.seg, { x: f.p.x, z: f.p.z, y: Math.max(2.5, heightAt(f.p.x, f.p.z)) }); n.junction = true; n.icTerm = true; tn[side] = n;
+  }
+  const hn = { 1: hwNodeAt(s0 + Lp), [-1]: hwNodeAt(s0 - Lm) }; if (!hn[1] || !hn[-1]) return null;
+  const ramps = [];
+  // d = Fahrtrichtung auf der Autobahn (+1 = steigende Bogenlänge); Rampen liegen immer rechts der Fahrtrichtung (Seite = d)
+  for (const d of [1, -1]) for (const kind of ['off', 'on']) {
+    const side = d, L = kind === 'off' ? (d > 0 ? Lm : Lp) : (d > 0 ? Lp : Lm), sg = kind === 'off' ? -d : d, T = tn[side];
+    const ctrl = [hwAt(s0 + sg * L, side * 6.6), hwAt(s0 + sg * (L - 22), side * 9.2), hwAt(s0 + sg * (L - 62), side * 16.5)];
+    if (L - 62 > 92) ctrl.push(hwAt(s0 + sg * 70, side * 19.5));
+    const raw = kind === 'off' ? [...ctrl, T] : [T, ...ctrl.slice().reverse()];
+    const curve = new THREE.CatmullRomCurve3(raw.map(p => new THREE.Vector3(p.x, 0, p.z)), false, 'centripetal');
+    const pts = curve.getSpacedPoints(Math.max(4, Math.ceil(curve.getLength() / 4))).map(v => ({ x: v.x, z: v.z, y: 0 }));
+    const a = kind === 'off' ? hn[sg] : T, b = kind === 'off' ? T : hn[sg];
+    ramps.push({ a, b, pts, kind, d, side });
+  }
+  // Höhenprofil: am Abzweig wie die Autobahn, am Ende wie die Querstraße, über Straßen genug Durchfahrtshöhe, max. ~7 % Steigung
+  for (const r of ramps) {
+    const n = r.pts.length, cum = [0]; for (let i = 1; i < n; i++) cum.push(cum[i - 1] + Math.hypot(r.pts[i].x - r.pts[i - 1].x, r.pts[i].z - r.pts[i - 1].z));
+    const Lr = cum[n - 1], hwEnd = r.kind === 'off' ? 0 : n - 1, yA = r.a.y, yB = r.b.y;
+    const info = r.pts.map(p => { const q = hwProject(p.x, p.z); return { v: q.d, y: hwAt(q.s).y, el: hwAt(q.s).el }; });
+    let y = r.pts.map((p, i) => lerp(yA, yB, cum[i] / Lr));
+    // neben der Autobahn: gleiche Höhe wie die Fahrbahn (sauberes Ausfädeln)
+    y = y.map((v, i) => lerp(v, info[i].y, 1 - smooth(11, 17, info[i].v)));
+    const need = r.pts.map((p, i) => { const ci = cityE(p.x, p.z) < 1.03 && !cityBlockAt(p.x, p.z) ? CITY_H + 6.2 : -1e9, rs = roadSurf0(p.x, p.z, r); return Math.max(ci, rs === rs ? rs + 6.2 : -1e9); });
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (need[j] > -1e8) y[i] = Math.max(y[i], need[j] - Math.abs(cum[i] - cum[j]) * 0.07);
+    for (let pass = 0; pass < 4; pass++) { const o = y.slice(); for (let i = 2; i < n - 2; i++) y[i] = (o[i - 2] + o[i - 1] + o[i] + o[i + 1] + o[i + 2]) / 5; }
+    y[0] = yA; y[n - 1] = yB;
+    r.pts.forEach((p, i) => { p.y = y[i]; p.hv = info[i].v; p.el = (info[i].el && info[i].v < 16) || y[i] - heightAt(p.x, p.z) > 1.6; });
+    const e = mkEdge(r.a, r.b, r.pts, false, { hw: 4.6, ramp: true, link: true, ow: 1, fixY: true });
+    e.ic = spec.name; e.rkind = r.kind;
+  }
+  const ic = { name: spec.name, x: X.x, z: X.z, s0, term: tn, hn }; INTERCHANGES.push(ic); return ic;
+}
+// Straßenhöhe unter einem Punkt (nur Landstraßen, ohne Rampen dieser Anschlussstelle)
+function roadSurf0(x, z, r) {
+  let best = NaN;
+  for (const e of edges) { if (e.city || e.ramp || e.hwy || x < e.minX - 8 || x > e.maxX + 8 || z < e.minZ - 8 || z > e.maxZ + 8) continue; if (e.a === r.a || e.b === r.a || e.a === r.b || e.b === r.b) continue; const pr = projectEdgeG(e, x, z); if (pr.d2 < (e.hw + 5) ** 2) { const y = Math.max(2.5, heightAt(pr.p.x, pr.p.z)); if (!(best >= y)) best = y; } }
+  return best;
+}
+for (const spec of IC_SPECS) buildInterchange(spec);
+splitCrossings();
 // --- Straßenhöhen glätten und ins Gelände einarbeiten (Autobahn hat ihr eigenes Profil) ---
 for (const e of edges) {
-  if (e.city || e.hwy) continue;
+  if (e.city || e.hwy || e.fixY) continue;
   const n = e.pts.length; let ys = e.pts.map(p => Math.max(1.8, heightAt(p.x, p.z)));
   for (let pass = 0; pass < 4; pass++) { const o = ys.slice(); for (let i = 0; i < n; i++) { let s = 0, c = 0; for (let k = -7; k <= 7; k++) { const q = i + k; if (q >= 0 && q < n) { s += o[q]; c++; } } ys[i] = s / c; } }
   const K = Math.min(12, Math.floor(n / 2));
@@ -999,6 +1161,17 @@ for (const e of edges) {
   e.pts.forEach((p, i) => p.y = Math.max(1.8, ys[i]));
 }
 for (const n of nodes) n.r = Math.max(6, ...n.edges.map(e => e.city ? boxExt(n, e) : e.hw)) + (n.city ? 0 : 1);
+// Kreisverkehr statt Sternkreuzung: Knoten mit 5 und mehr Straßen
+for (const n of nodes) if (!n.city && !n.hwR && n.edges.length >= 5 && !n.edges.some(e => e.hwy || e.ramp)) { n.round = true; n.r = 16; }
+// Hauptrichtung an Kreuzungen: das geradeste Straßenpaar (Palmenring und Landstraßen vor Rampen und Stichstraßen); die anderen Zufahrten müssen Vorfahrt achten
+const depDir = (n, e) => { const p = edgeSample(e, e.a === n ? Math.min(e.len, 10) : Math.max(0, e.len - 10)); const l = Math.hypot(p.x - n.x, p.z - n.z) || 1; return [(p.x - n.x) / l, (p.z - n.z) / l]; };
+const roadRank = (n, e) => e.ring ? 1.2 : e.ramp ? -2 : e.sub ? 0.2 : (e.a === n ? e.b : e.a).spur ? -0.5 : 0.7;
+for (const n of nodes) {
+  if (n.city || n.edges.length < 3) continue;
+  let best = null, bs = -1e9;
+  for (let i = 0; i < n.edges.length; i++) for (let j = i + 1; j < n.edges.length; j++) { const a = depDir(n, n.edges[i]), b = depDir(n, n.edges[j]), sc = -(a[0] * b[0] + a[1] * b[1]) + 0.5 * (roadRank(n, n.edges[i]) + roadRank(n, n.edges[j])); if (sc > bs) { bs = sc; best = [n.edges[i], n.edges[j]]; } }
+  n.major = n.round ? [] : best;
+}
 const wBest = new Float32Array(GN * GN), hTgt = new Float32Array(GN * GN), roadMask = new Uint8Array(GN * GN), dirtMask = new Uint8Array(GN * GN);
 for (let j = 0; j < GN; j++) for (let i = 0; i < GN; i++) if (apSD(-HW + i * RES, -HW + j * RES) < 8) roadMask[i + j * GN] = 1; // Flughafen: keine Bäume/Häuser
 function stamp(x, z, y, inner, outer, maskOnly, dirtR = 0) {
@@ -1892,6 +2065,12 @@ class Strip {
     for (const q of pts) for (let k = 0; k < m; k++) { const [u, v] = prof[k]; this.p.push(q.x + q.nx * u, q.y + v, q.z + q.nz * u); this.u.push(pu[k] / uvS, q.d / uvS); }
     for (let i = 0; i < pts.length - 1; i++) for (let k = 0; k < m - 1; k++) { const a = vo + i * m + k, b = a + m; this.i.push(a, b, a + 1, a + 1, b, b + 1); }
   }
+  // Band mit veränderlicher Breite: lo[i]..hi[i] (seitlich) je Pfadpunkt
+  sweepVar(pts, lo, hi, uvS = 8) {
+    const vo = this.p.length / 3;
+    pts.forEach((q, k) => { for (const u of [lo[k], hi[k]]) { this.p.push(q.x + q.nx * u, q.y, q.z + q.nz * u); this.u.push(u / uvS, q.d / uvS); } });
+    for (let i = 0; i < pts.length - 1; i++) { const a = vo + i * 2, b = a + 2; if (hi[i] - lo[i] < 0.05 && hi[i + 1] - lo[i + 1] < 0.05) continue; this.i.push(a, b, a + 1, a + 1, b, b + 1); }
+  }
   build(mat, shadow = true) {
     if (!this.i.length) return null;
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(this.u, 2)); g.setIndex(this.i); g.computeVertexNormals();
@@ -1904,31 +2083,62 @@ function pathFrames(P) {
   for (let i = 0; i < n; i++) {
     const a = P[Math.max(0, i - 1)], b = P[Math.min(n - 1, i + 1)], l = Math.hypot(b.x - a.x, b.z - a.z) || 1;
     if (i) d += Math.hypot(P[i].x - P[i - 1].x, P[i].z - P[i - 1].z);
-    out.push({ x: P[i].x, y: P[i].y, z: P[i].z, nx: (b.z - a.z) / l, nz: -(b.x - a.x) / l, d, el: P[i].el });
+    out.push({ x: P[i].x, y: P[i].y, z: P[i].z, nx: (b.z - a.z) / l, nz: -(b.x - a.x) / l, d, el: P[i].el, hi: P[i].hi, hv: P[i].hv });
   }
   return out;
 }
 const roadS = new Strip(), conS = new Strip(), lineWS = new Strip(), lineYS = new Strip(), gravS = new Strip();
 const gravelMat = new THREE.MeshStandardMaterial({ color: 0x8a8274, map: concreteTex, roughness: 1, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
-const nearJunction = (q, e) => [e.a, e.b].some(n => n.edges.length >= 3 && Math.hypot(n.x - q.x, n.z - q.z) < n.r + 7);
-const pillarItems = [];
+const nearJunction = (q, e) => [e.a, e.b].some(n => n.edges.length >= 3 && !n.hwR && Math.hypot(n.x - q.x, n.z - q.z) < n.r + 7);
+const pillarItems = [], roundPalms = [];
+// Ausfädelbereiche: dort, wo eine Rampe neben der Autobahn läuft, fehlt die Brüstung (Index = Autobahnpunkt; L = links, R = rechts in +s-Richtung)
+const goreL = new Uint8Array(HW_N), goreR = new Uint8Array(HW_N);
+for (const e of edges) if (e.ramp) for (const p of e.pts) {
+  if (!(p.hv < 16.8)) continue;
+  const h = hwAt(hwProject(p.x, p.z).s), right = (p.x - h.x) * -h.tz + (p.z - h.z) * h.tx > 0;
+  for (let k = -2; k <= 3; k++) (right ? goreR : goreL)[(h.i + k + HW_N) % HW_N] = 1;
+}
+// Randlinie an Einmündungen unterbrechen: dort, wo auf dieser Seite eine andere Straße abgeht (Kreisverkehr: ganz)
+function mouthGap(e, q, sgn) {
+  for (const n of [e.a, e.b]) {
+    if (n.city || n.hwR || n.edges.length < 3) continue;
+    const d = Math.hypot(q.x - n.x, q.z - n.z); if (d > n.r + e.hw + 4) continue;
+    if (n.round) return true;
+    const sx = q.nx * sgn, sz = q.nz * sgn;
+    for (const o of n.edges) { if (o === e) continue; const [dx, dz] = depDir(n, o); if (dx * sx + dz * sz > 0.25) return true; }
+  }
+  return false;
+}
+// Abschnitte eines Pfads mit gleichem Merkmal (Überlappung um einen Punkt), je nach Merkmal mit Profil A oder B (null = nichts)
+function sweepSplit(S, run, flag, profA, profB, uvS = 4) {
+  let j0 = 0;
+  while (j0 < run.length - 1) { const f = !!flag(run[j0]); let j1 = j0 + 1; while (j1 < run.length - 1 && !!flag(run[j1]) === f) j1++; const pr = f ? profB : profA; if (pr) S.sweep(run.slice(j0, j1 + 1), pr, uvS); j0 = j1; }
+}
 for (const e of edges) {
   if (e.city) continue;
   const F = pathFrames(e.pts), hw = e.hw;
+  // Rampen: auf welcher Seite liegt die Autobahn? (dort wird die Fahrbahn nicht doppelt gezeichnet)
+  if (e.ramp) for (const q of F) { q.hu = 0; if (!(q.hv < 24)) continue; const h = hwAt(hwProject(q.x, q.z).s); q.hu = Math.sign((h.x - q.x) * q.nx + (h.z - q.z) * q.nz) || 1; }
+  const gl = q => e.hwy ? goreL[q.hi] : e.ramp ? q.hu > 0 && q.hv < 17.5 : false, gr = q => e.hwy ? goreR[q.hi] : e.ramp ? q.hu < 0 && q.hv < 17.5 : false;
   // Abschnitte: Boden (Band) bzw. Brücke (Deck mit Brüstung, Kastenträger, Pfeiler)
   let i0 = 0;
   while (i0 < F.length - 1) {
     const deck = !!(F[i0].el || F[i0 + 1].el); let i1 = i0 + 1;
     while (i1 < F.length - 1 && !!(F[i1].el || F[i1 + 1].el) === deck) i1++;
     const run = F.slice(i0, i1 + 1).map(q => ({ ...q, y: q.y + ROAD_DY }));
-    roadS.sweep(run, [[-hw, 0], [hw, 0]], hw * 2);
+    if (e.ramp) {
+      const lo = run.map(q => (q.hu < 0 && q.hv < 10 + hw + 0.3) ? Math.min(hw, -(q.hv - 10.05)) : -hw), hi = run.map((q, k) => (q.hu > 0 && q.hv < 10 + hw + 0.3) ? Math.max(lo[k], q.hv - 10.05) : hw);
+      roadS.sweepVar(run, lo.map((v, k) => Math.min(v, hi[k])), hi, hw * 2);
+    } else roadS.sweep(run, [[-hw, 0], [hw, 0]], hw * 2);
     if (deck) {
       const W = hw + 0.7;
-      conS.sweep(run, [[hw, 0.02], [hw, 1.05], [W, 1.05], [W, -0.6], [W - 2.4, -1.9], [-W + 2.4, -1.9], [-W, -0.6], [-W, 1.05], [-hw, 1.05], [-hw, 0.02]], 4);
-      // Brüstungen als Kollision (nur auf Deckhöhe)
+      conS.sweep(run, [[W, -0.6], [W - 2.4, -1.9], [-W + 2.4, -1.9], [-W, -0.6]], 4);
+      sweepSplit(conS, run, gl, [[hw, 0.02], [hw, 1.05], [W, 1.05], [W, -0.6]], [[hw, 0.02], [W, 0.02], [W, -0.6]]);
+      sweepSplit(conS, run, gr, [[-W, -0.6], [-W, 1.05], [-hw, 1.05], [-hw, 0.02]], [[-W, -0.6], [-W, 0.02], [-hw, 0.02]]);
+      // Brüstungen als Kollision (nur auf Deckhöhe, nicht im Ausfädelbereich)
       for (let k = 0; k < run.length - 1; k += 2) {
         const a = run[k], b = run[Math.min(run.length - 1, k + 2)], mx = (a.x + b.x) / 2, mz = (a.z + b.z) / 2, rot = Math.atan2(b.x - a.x, b.z - a.z), L = Math.hypot(b.x - a.x, b.z - a.z) / 2 + 0.3, y = (a.y + b.y) / 2;
-        for (const sd of [-1, 1]) addCollider(mx + a.nx * sd * (hw + 0.35), mz + a.nz * sd * (hw + 0.35), 0.35, L, rot, y - 0.8, y + 1.4, true);
+        for (const sd of [-1, 1]) { if (sd > 0 ? (gl(a) || gl(b)) : (gr(a) || gr(b))) continue; addCollider(mx + a.nx * sd * (hw + 0.35), mz + a.nz * sd * (hw + 0.35), 0.35, L, rot, y - 0.8, y + 1.4, true); }
       }
       // Pfeiler (in der Stadt nur zwischen den Kreuzungen, im Mittelstreifen des Boulevards)
       for (let k = 0; k < run.length; k++) {
@@ -1940,12 +2150,14 @@ for (const e of edges) {
       }
     } else {
       // Bankett (Kies/Gras-Schulter) leicht unter der Fahrbahn
-      gravS.sweep(run, [[-hw - 1.1, -0.2], [-hw, -0.03]], 2); gravS.sweep(run, [[hw, -0.03], [hw + 1.1, -0.2]], 2);
+      const ok = q => !(e.ramp && q.hv < 18) && !gl(q) && !gr(q);
+      sweepSplit(gravS, run, q => !ok(q), [[-hw - 1.1, -0.2], [-hw, -0.03]], null, 2); sweepSplit(gravS, run, q => !ok(q), [[hw, -0.03], [hw + 1.1, -0.2]], null, 2);
     }
     // Markierungen
-    const yl = 0.015, line = (S, off, w) => S.sweep(run.map(q => ({ ...q, y: q.y + yl })), [[off - w / 2, 0], [off + w / 2, 0]], 4);
-    if (e.hwy) {
-      line(lineWS, -hw + 0.6, 0.22); line(lineWS, hw - 0.6, 0.22); line(lineYS, -1.0, 0.16); line(lineYS, 1.0, 0.16);
+    const yl = 0.015, runL = run.map(q => ({ ...q, y: q.y + yl })), line = (S, off, w, flag) => flag ? sweepSplit(S, runL, flag, [[off - w / 2, 0], [off + w / 2, 0]], null) : S.sweep(runL, [[off - w / 2, 0], [off + w / 2, 0]], 4);
+    if (e.ramp) { line(lineWS, -hw + 0.35, 0.16, q => q.hv < 16.5 || mouthGap(e, q, -1)); line(lineWS, hw - 0.35, 0.16, q => q.hv < 16.5 || mouthGap(e, q, 1)); }
+    else if (e.hwy) {
+      line(lineWS, -hw + 0.6, 0.22, gr); line(lineWS, hw - 0.6, 0.22, gl); line(lineYS, -1.0, 0.16); line(lineYS, 1.0, 0.16);
       // Mittelleitplanke (Beton), Lücken an Kreuzungen
       let j0 = -1;
       for (let k = 0; k <= run.length; k++) {
@@ -1959,7 +2171,7 @@ for (const e of edges) {
           j0 = -1;
         }
       }
-    } else if (!e.sub) { line(lineWS, -hw + 0.35, 0.14); line(lineWS, hw - 0.35, 0.14); }
+    } else if (!e.sub) { line(lineWS, -hw + 0.35, 0.14, q => mouthGap(e, q, -1)); line(lineWS, hw - 0.35, 0.14, q => mouthGap(e, q, 1)); }
     i0 = i1;
   }
 }
@@ -1967,7 +2179,7 @@ for (const e of edges) {
 {
   const S = new Strip();
   for (const n of nodes) {
-    if (n.city || n.edges.length < 2 || n.edges.some(e => e.pts.some(p => p.el && Math.hypot(p.x - n.x, p.z - n.z) < 20))) continue;
+    if (n.city || n.hwR || n.edges.length < 2 || n.edges.some(e => e.pts.some(p => p.el && Math.hypot(p.x - n.x, p.z - n.z) < 20))) continue;
     const r = n.r + 0.5, ring = [];
     for (let k = 0; k <= 24; k++) { const a = k / 24 * Math.PI * 2; ring.push({ x: n.x, y: n.y + ROAD_DY - 0.004, z: n.z, nx: Math.cos(a), nz: Math.sin(a), d: k }); }
     // Fächer als Band von innen (u=0) nach außen (u=r)
@@ -2001,9 +2213,10 @@ for (const [S, m] of [[roadS, asphaltMat], [conS, concreteMat], [lineWS, markW],
   const dash = [], cw = [];
   for (const e of edges) {
     if (e.hwy) {
-      for (let s = 6; s < e.len - 6; s += 12) { const p = edgeSample(e, s); if (nearJunction(p, e)) continue; for (const sd of [-1, 1]) { const o = sd * e.hw * 0.46; dash.push([p.x - p.tz * o, p.y + ROAD_DY + 0.02, p.z + p.tx * o, Math.atan2(-p.tz, p.tx), 0, Math.atan2(edgeSample(e, s + 1.5).y - edgeSample(e, s - 1.5).y, 3)]); } }
+      for (let s = 6; s < e.len - 6; s += 12) { const p = edgeSample(e, s); if (nearJunction(p, e)) continue; const hp = hwProject(p.x, p.z), hi = hwAt(hp.s).i; for (const sd of [-1, 1]) { if (sd > 0 ? goreR[hi] : goreL[hi]) { const o = sd * (e.hw - 0.6); dash.push([p.x - p.tz * o, p.y + ROAD_DY + 0.02, p.z + p.tx * o, Math.atan2(-p.tz, p.tx), 0, 0]); } } for (const sd of [-1, 1]) { const o = sd * e.hw * 0.46; dash.push([p.x - p.tz * o, p.y + ROAD_DY + 0.02, p.z + p.tx * o, Math.atan2(-p.tz, p.tx), 0, Math.atan2(edgeSample(e, s + 1.5).y - edgeSample(e, s - 1.5).y, 3)]); } }
       continue;
     }
+    if (e.ramp) continue;
     const sa = e.city ? boxExt(e.a, e) + 3 : 6, sb = e.city ? boxExt(e.b, e) + 3 : 6, step = e.city ? 6 : 8;
     for (let s = sa; s < e.len - sb; s += step) { const p = edgeSample(e, s); if (!e.city && nearJunction(p, e)) continue; dash.push([p.x, e.city ? CITY_H + 0.035 : p.y + ROAD_DY + 0.02, p.z, Math.atan2(-p.tz, p.tx), e.city || e.sub || e.ring ? 0 : 1, e.city ? 0 : Math.atan2(edgeSample(e, s + 1.5).y - edgeSample(e, s - 1.5).y, 3)]); }
   }
@@ -2017,8 +2230,45 @@ for (const [S, m] of [[roadS, asphaltMat], [conS, concreteMat], [lineWS, markW],
   inst(dashG, markW, dash.filter(d => !d[4]));
   inst(dashG, markY, dash.filter(d => d[4]));
   const cwG = new THREE.PlaneGeometry(0.7, 2.8); cwG.rotateX(-Math.PI / 2); inst(cwG, markW, cw);
+  // Vorfahrt achten: Haifischzähne über der Zufahrt + Schild rechts; Kreisverkehr: Insel mit Bordstein, Rasen und Palme
+  const teeth = [], signs = [], poles = [];
+  for (const n of nodes) {
+    if (n.city || n.hwR || n.edges.length < 3) continue;
+    for (const e of n.edges) {
+      if (n.major && n.major.includes(e)) continue;
+      if (e.ow && e.a === n) continue; // Auffahrt: nur wegfahrend
+      const sm = n.r + 1.6; if (e.len < sm + 4) continue;
+      const s0 = e.a === n ? sm : e.len - sm, p = edgeSample(e, s0), tx = (e.a === n ? -p.tx : p.tx), tz = (e.a === n ? -p.tz : p.tz); // Fahrtrichtung zum Knoten
+      const rx = -tz, rz = tx, y = p.y + ROAD_DY + 0.022, yaw = Math.atan2(tx, tz), lanes = e.ow ? [-e.hw + 0.7, e.hw - 0.7] : [0.4, e.hw - 0.6];
+      for (let u = lanes[0]; u <= lanes[1] + 0.01; u += 0.75) teeth.push([p.x + rx * u, y, p.z + rz * u, yaw, 0, 0]);
+      const sx = p.x + rx * (e.hw + 1.3) - tx * 1.5, sz = p.z + rz * (e.hw + 1.3) - tz * 1.5, gy = heightAt(sx, sz);
+      poles.push([sx, gy + 1.2, sz, 0, 0, 0]); signs.push([sx, gy + 2.15, sz, yaw + Math.PI, 0, 0]);
+    }
+  }
+  const toothG = new THREE.BufferGeometry(); toothG.setAttribute('position', new THREE.Float32BufferAttribute([-0.25, 0, 0.3, 0.25, 0, 0.3, 0, 0, -0.3], 3)); toothG.setAttribute('normal', new THREE.Float32BufferAttribute([0, 1, 0, 0, 1, 0, 0, 1, 0], 3)); toothG.setIndex([0, 1, 2]);
+  inst(toothG, markW, teeth);
+  const poleG = new THREE.CylinderGeometry(0.035, 0.035, 2.4, 6), signTex = (() => {
+    const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d');
+    g.beginPath(); g.moveTo(8, 14); g.lineTo(120, 14); g.lineTo(64, 116); g.closePath(); g.fillStyle = '#d0141e'; g.fill();
+    g.beginPath(); g.moveTo(30, 27); g.lineTo(98, 27); g.lineTo(64, 90); g.closePath(); g.fillStyle = '#f4f4f2'; g.fill();
+    return new THREE.CanvasTexture(c);
+  })();
+  const signG = new THREE.PlaneGeometry(0.85, 0.85);
+  inst(poleG, new THREE.MeshStandardMaterial({ color: 0x9aa0a6, roughness: 0.5, metalness: 0.6 }), poles);
+  inst(signG, new THREE.MeshLambertMaterial({ map: signTex, alphaTest: 0.5, side: THREE.DoubleSide }), signs);
+  for (const p of poles) addCollider(p[0], p[2], 0.08, 0.08, 0, p[1] - 1.3, p[1] + 1.2);
+  for (const n of nodes) if (n.round) {
+    const y = n.y + ROAD_DY;
+    addGeo(new THREE.CylinderGeometry(7.2, 7.4, 0.32, 40), concreteMat, n.x, y + 0.16, n.z);
+    addGeo(new THREE.CylinderGeometry(6.8, 6.8, 0.34, 40), grassMat, n.x, y + 0.18, n.z);
+    addCollider(n.x, n.z, 5.2, 5.2, 0, y - 1, y + 2); addCollider(n.x, n.z, 5.2, 5.2, Math.PI / 4, y - 1, y + 2);
+    const ringL = (r, w) => { const S = new Strip(), pts = []; for (let k = 0; k <= 64; k++) { const a = k / 64 * Math.PI * 2; pts.push({ x: n.x + Math.cos(a) * r, y: y + 0.016, z: n.z + Math.sin(a) * r, nx: Math.cos(a), nz: Math.sin(a), d: k }); } S.sweep(pts, [[-w / 2, 0], [w / 2, 0]], 4); S.build(markW, false); };
+    ringL(15.2, 0.16); ringL(7.8, 0.14);
+    roundPalms.push([n.x, y + 0.3, n.z]);
+  }
 }
 
+srSync(2890); // Zufall wie vor Update 22
 // =====================================================================
 // STADT-INHALT: VIERTEL, GEBÄUDE, LÄDEN, TÜREN
 // =====================================================================
@@ -2921,6 +3171,7 @@ for (const b of blocks) {
   fillLots({ x0: b.x0 + 1, z0: b.z0 + 1, x1: b.x1 - 1, z1: b.z1 - 1 }, b);
 }
 
+srSync(5913); // Zufall wie vor Update 22
 // =====================================================================
 // LAND: DÖRFER, HÖFE, WINDRÄDER, LEUCHTTURM, HAFEN
 // =====================================================================
@@ -3001,6 +3252,7 @@ for (const v of villages) {
     }
   }
 }
+srSync(7419); // Zufall wie vor Update 22
 { // Bauernhöfe mit Scheunen und Silos
   const farmEdges = edges.filter(e => !e.city && !e.hwy && !e.link && farmMask((e.a.x + e.b.x) / 2, (e.a.z + e.b.z) / 2) > 0.05);
   let barns = 0;
@@ -3019,6 +3271,7 @@ for (const v of villages) {
     }
   }
 }
+srSync(7571); // Zufall wie vor Update 22
 { // Windräder auf den Hügeln
   const v = ring[1], inx = -v.x / Math.hypot(v.x, v.z), inz = -v.z / Math.hypot(v.x, v.z);
   const bladeMat = M(0xf4f6f8);
@@ -3197,6 +3450,7 @@ let lighthouseBeam;
   footprints.push({ x: (AP.ax0 + AP.ax1) / 2 + 8, z: (AP.az0 + AP.az1) / 2, w: AP.ax1 - AP.ax0 + 16, d: AP.az1 - AP.az0, rot: 0, col: '#9aa0a8' });
   pois.push({ x: 790, z: tcz, icon: 'airport', name: 'Flughafen' });
 }
+srSync(7585); // Zufall wie vor Update 22
 { // Hafen mit Steg und Booten
   const v = ring[0], ox = v.x / Math.hypot(v.x, v.z), oz = v.z / Math.hypot(v.x, v.z); let ts = 0;
   for (let t = 0; t < 400; t += 2) if (heightAt(v.x + ox * t, v.z + oz * t) < 0.3) { ts = t; break; }
@@ -3254,6 +3508,7 @@ function mergeGeometries(list) {
 const _q = new THREE.Quaternion(), _up = new THREE.Vector3(0, 1, 0), _v = new THREE.Vector3(), _sc = new THREE.Vector3();
 const placeM = (m4, x, y, z, rot, sx = 1, sy = sx, sz = sx) => { _q.setFromAxisAngle(_up, rot); m4.compose(_v.set(x, y, z), _q, _sc.set(sx, sy, sz)); };
 
+srSync(7605); // Zufall wie vor Update 22
 // =====================================================================
 // AMPELN, LATERNEN, STRASSENMÖBEL
 // =====================================================================
@@ -3360,6 +3615,7 @@ function updateLampLights(dt, tgt) {
   lampLights.forEach((l, i) => { const p = best[i]; if (p) { l.position.set(p[1].x, p[1].y - 0.4, p[1].z); l.intensity = nightF * 1.6; } else l.intensity = 0; });
 }
 
+srSync(9970); // Zufall wie vor Update 22
 // =====================================================================
 // BÄUME / WÄLDER (Blatt-Karten, Rinden-Texturen, Wind, LOD-Billboards)
 // =====================================================================
@@ -3806,6 +4062,7 @@ function vegTint(kind, x, z) { const l = VEG_TINTS[kind], h = hash2(x | 0, z | 0
   }
   for (const k in by) if (by[k].length) vegPlace(k, by[k]);
 }
+srSync(48189); // Zufall wie vor Update 22
 // =====================================================================
 // STRAND: Beach Bar, Palmen, Badeplätze
 // =====================================================================
@@ -4142,6 +4399,7 @@ let DEALER = null;
 // PALMENHAIN (Vorstadt): moderne Einfamilienhäuser an Palmenring und Vorstadtstraßen
 for (const L of villaLots) if (L.kind === 'sub') miamiHouse(L.x, L.z, L.rot, L.y, { w: arand(9.5, 12), d: arand(8, 9.5), front: 6 });
 vegPlace('palm', cityPalms.map(t => [t[0], t[1] - 0.1, t[2], t[3], t[4], t[4], t[4], vegTint('palm', t[0], t[2])]));
+vegPlace('palm', roundPalms.map(t => [t[0], t[1], t[2], 0.7, 1.25, 1.25, 1.25, vegTint('palm', t[0], t[2])]));
 vegBillboards(); // ferne Bäume/Palmen als Billboards
 // =====================================================================
 // BODENBEWUCHS: Masken, Gras-Ring um die Kamera, Sträucher, Felsen
@@ -5551,24 +5809,32 @@ function driveAI(c, ax, az, targetSpeed, dt) {
   else if (Math.abs(c.speed) > 2) c.stuck = 0;
   moveCar(c, dt);
 }
-const laneOff = (c, e) => e.hwy ? (c.lane ? e.hw * 0.66 : e.hw * 0.26) : e.hw * 0.48;
+const laneOff = (c, e) => e.hwy ? (c.lane ? e.hw * 0.66 : e.hw * 0.26) : e.ramp ? 0 : e.hw * 0.48;
 function setAIFromEdge(c, e, dir, seg) { if (c.ai && c.ai.res) releaseRes(c); c.ai = { e, dir, seg: seg !== undefined ? seg : (dir > 0 ? 0 : e.pts.length - 2), next: null, res: null, resOut: 0 }; }
 function resetAI(c) {
   const ne = nearestEdge(c.pos.x, c.pos.z, e => !e.noAI && (!e.elev || Math.abs(edgeSample(e, 0).y - c.pos.y) < 40)); if (!ne) return;
-  const p = edgeSample(ne.e, ne.s), dir = (p.tx * c.fx + p.tz * c.fz) >= 0 ? 1 : -1;
+  const p = edgeSample(ne.e, ne.s), dir = ne.e.ow ? 1 : (p.tx * c.fx + p.tz * c.fz) >= 0 ? 1 : -1;
   setAIFromEdge(c, ne.e, dir, ne.seg);
 }
 const aiNode = a => a.dir > 0 ? a.e.b : a.e.a;
 // nächste Kante wählen: lieber geradeaus/Hauptstraßen, selten in Sackgassen; Polizei nimmt den kürzesten Weg zum Ziel
 function pickNext(c, police) {
   const a = c.ai, node = aiNode(a);
-  let opts = node.edges.filter(x => x !== a.e && !x.noAI); if (!opts.length) opts = [a.e];
+  // Einbahn-Rampen nur in Fahrtrichtung, an Autobahn-Abzweigen keine Wende
+  const ina0 = edgeSample(a.e, a.dir > 0 ? a.e.len : 0), ix0 = ina0.tx * a.dir, iz0 = ina0.tz * a.dir;
+  let opts = node.edges.filter(x => {
+    if (x === a.e || x.noAI || (x.ow && x.a !== node)) return false;
+    if (node.hwR) { const od = x.a === node ? 1 : -1, p = edgeSample(x, od > 0 ? 0 : x.len); if (ix0 * p.tx * od + iz0 * p.tz * od < 0.3) return false; }
+    return true;
+  });
+  if (!opts.length) opts = node.edges.filter(x => x !== a.e && !(x.ow && x.a !== node));
+  if (!opts.length) opts = [a.e];
   let ne = opts[0];
   if (police) { let bd = 1e18; for (const o of opts) { const other = o.a === node ? o.b : o.a, v = o.len + other.dist; if (v < bd) { bd = v; ne = o; } } }
   else if (opts.length > 1) {
     const ina = edgeSample(a.e, a.dir > 0 ? a.e.len : 0), ix = ina.tx * a.dir, iz = ina.tz * a.dir;
     let tot = 0; const w = opts.map(o => { const od = o.a === node ? 1 : -1, p = edgeSample(o, od > 0 ? 0 : o.len), dot = ix * p.tx * od + iz * p.tz * od, other = o.a === node ? o.b : o.a;
-      let k = 0.6 + Math.max(0, dot) * 1.2; if (other.spur) k *= 0.3; if (o.hwy) k *= a.e.hwy ? 2.2 : 0.9; if (o.ramp && !a.e.hwy) k *= 0.8; tot += k; return k; });
+      let k = 0.6 + Math.max(0, dot) * 1.2; if (other.spur) k *= 0.3; if (o.hwy) k *= a.e.hwy ? 2.2 : 0.9; if (o.ramp && !a.e.hwy) k *= 0.8; if (o.ramp && a.e.ramp) k *= 0.08; if (o.ramp && a.e.hwy) k *= 0.5; tot += k; return k; });
     let r = R() * tot; for (let i = 0; i < opts.length; i++) { r -= w[i]; if (r <= 0) { ne = opts[i]; break; } }
   }
   a.next = { e: ne, dir: ne.a === node ? 1 : -1 };
@@ -5591,7 +5857,11 @@ function aiPath(c, st, maxD, step, offK = 1) {
   const al = Math.hypot(cx - P0.x, cz - P0.z) + Math.hypot(P2.x - cx, P2.z - cz), ns = Math.max(2, Math.ceil(al / step));
   let px = P0.x, pz = P0.z;
   if (s >= sEnter) { PX[n] = px; PZ[n] = pz; PS[n] = d; n++; }
-  for (let i = 1; i <= ns && n < 90 && d <= maxD; i++) {
+  if (node.round) { // Kreisverkehr: gegen den Uhrzeigersinn um die Insel
+    const r0 = Math.hypot(P0.x - node.x, P0.z - node.z), r2 = Math.hypot(P2.x - node.x, P2.z - node.z), th0 = Math.atan2(P0.z - node.z, P0.x - node.x), dl = roundDelta(th0, Math.atan2(P2.z - node.z, P2.x - node.x));
+    const m = Math.max(4, Math.ceil(dl * 11 / step));
+    for (let i = 1; i <= m && n < 90 && d <= maxD; i++) { const t = i / m, th = th0 - dl * t, r = 11.3 + (r0 - 11.3) * (1 - smooth(0, 0.3, t)) + (r2 - 11.3) * smooth(0.7, 1, t), x = node.x + Math.cos(th) * r, z = node.z + Math.sin(th) * r; d += Math.hypot(x - px, z - pz); px = x; pz = z; PX[n] = x; PZ[n] = z; PS[n] = d; n++; }
+  } else for (let i = 1; i <= ns && n < 90 && d <= maxD; i++) {
     const t = i / ns, u = 1 - t, x = u * u * P0.x + 2 * u * t * cx + t * t * P2.x, z = u * u * P0.z + 2 * u * t * cz + t * t * P2.z;
     d += Math.hypot(x - px, z - pz); px = x; pz = z; PX[n] = x; PZ[n] = z; PS[n] = d; n++;
   }
@@ -5648,8 +5918,11 @@ function segD2(ax, az, bx, bz, cx, cz, dx, dz) {
   if (d1 * d2 < 0 && d3 * d4 < 0) return 0;
   return Math.min(f(ax, az, cx, cz, dx, dz), f(bx, bz, cx, cz, dx, dz), f(cx, cz, ax, az, bx, bz), f(dx, dz, ax, az, bx, bz));
 }
+// Kreisverkehr: Winkel, den man gegen den Uhrzeigersinn (auf der Karte) von th0 bis th2 fährt
+const roundDelta = (th0, th2) => { let dl = ((th0 - th2) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI); if (dl < 0.25) dl += 2 * Math.PI; return dl; };
 function movesConflict(m1, m2) {
   if (m1.inE === m2.inE && m1.inDir === m2.inDir) return false; // gleiche Zufahrt: hintereinander (IDM regelt den Abstand)
+  if (m1.round) { for (let k = 0; k <= 8; k++) { const th = m1.th0 - m1.dl * k / 8; if (((m2.th0 - th) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) <= m2.dl) return true; } return false; }
   const A = m1.g, B = m2.g, T2 = 3.3 * 3.3;
   for (let i = 0; i < 4; i += 2) for (let j = 0; j < 4; j += 2) if (segD2(A[i], A[i + 1], A[i + 2], A[i + 3], B[j], B[j + 1], B[j + 2], B[j + 3]) < T2) return true;
   return false;
@@ -5661,10 +5934,13 @@ function tryReserve(c, node) {
   node.resv = node.resv.filter(r => r.car.ai && r.car.ai.res === node && r.car.mode === 'traffic' && cars.includes(r.car) && gameT - r.t < 14);
   const m = { car: c, inE: a.e, inDir: a.dir, outE: nx.e, outDir: nx.dir, t: gameT };
   m.g = moveGeom(node, a.e, a.dir, nx.e, nx.dir, c);
+  if (node.round) { m.round = true; m.th0 = Math.atan2(m.g[1] - node.z, m.g[0] - node.x); m.dl = roundDelta(m.th0, Math.atan2(m.g[5] - node.z, m.g[4] - node.x)); }
   for (const r of node.resv) if (r.car !== c && movesConflict(m, r)) return false;
   // Kreuzung nicht blockieren: auf der Ausfahrt muss Platz sein
   const ex = m.g[4], ez = m.g[5];
-  for (const o of cars) if (o !== c && Math.abs(o.speed) < 2.5 && Math.abs(o.pos.y - c.pos.y) < 3 && (o.pos.x - ex) ** 2 + (o.pos.z - ez) ** 2 < 30) return false;
+  if (!c.resW0 || c.resWN !== node) { c.resW0 = gameT; c.resWN = node; }
+  if (gameT - c.resW0 < 4) for (const o of cars) if (o !== c && Math.abs(o.speed) < 2.5 && Math.abs(o.pos.y - c.pos.y) < 3 && (o.pos.x - ex) ** 2 + (o.pos.z - ez) ** 2 < 30) return false; // nach 4 s Warten: gegenseitiges Blockieren auflösen
+  c.resW0 = 0;
   node.resv.push(m); a.res = node; a.resOut = 0; return true;
 }
 const nodeR = n => n.r || (n.r = Math.max(6, ...n.edges.map(e => e.hw)) + (n.city ? 0 : 1));
@@ -5689,7 +5965,7 @@ function updateTraffic(c, dt) {
   const look = Math.max(26, v * 3.2 + 14), offK = c.ovT > 0 ? -0.9 : 1;
   const n = aiPath(c, st + c.T.len * 0.3, look, 3, offK);
   // Wunschtempo + Kurven: Tempo so wählen, dass in jeder Kurve vor uns max. ~3.2 m/s² Querbeschleunigung entsteht
-  let v0 = (e.hwy ? 27 : e.city ? 13.5 : 20) * (c.kind === 'prarie' || c.kind === 'terra' ? 0.94 : 1) * (c.drvK || 1);
+  let v0 = (e.hwy ? 27 : e.ramp ? 17 : e.city ? 13.5 : 20) * (c.kind === 'prarie' || c.kind === 'terra' ? 0.94 : 1) * (c.drvK || 1);
   if (c.panicT > 0) { c.panicT -= dt; v0 *= 1.3; }
   for (let i = 1; i < n - 1; i++) {
     const ax = PX[i] - PX[i - 1], az = PZ[i] - PZ[i - 1], bx = PX[i + 1] - PX[i], bz = PZ[i + 1] - PZ[i];
@@ -5704,7 +5980,13 @@ function updateTraffic(c, dt) {
   // Ampeln und Vorfahrt
   c.waitLight = false; c.waitRes = false;
   const node = aiNode(a), rem = e.len - st, R0 = nodeR(node), stopAt = rem - (e.city ? boxExt(node, e) + 4.2 : R0 + 2.5);
-  if (node.edges.length >= 3 && rem < Math.max(30, v * v / 5 + R0 + 10)) {
+  if (node.hwR) {
+    // Autobahn-Abzweig: wer auf der Autobahn bleibt oder abfährt, hat Vorfahrt; wer von der Rampe kommt, fädelt in eine Lücke ein
+    if (e.ramp && rem < Math.max(34, v * v / 5 + R0 + 12)) {
+      if (!a.next) pickNext(c, false);
+      if (!mergeClear(c, node, a.next)) { c.waitRes = true; const stopAt2 = rem - (R0 + 1.5); if (stopAt2 > -1.5) acc = Math.min(acc, idmAcc(v, v0, Math.max(0.1, stopAt2 + 2.6), v)); }
+    }
+  } else if (node.edges.length >= 3 && rem < Math.max(30, v * v / 5 + R0 + 10)) {
     let mustStop = false;
     if (e.city && node.light && c.panicT <= 0) {
       const ls = lightState(node, edgeAxis(e));
@@ -5722,7 +6004,7 @@ function updateTraffic(c, dt) {
   if (blocked) {
     c.blockT += dt;
     if ((L.o === 'player' || L.o === player.car) && c.blockT > 1.4 && !c.honked) { c.honked = true; hornSound(c.pos.x, c.pos.z, 0.06); if (R() < 0.5 && L.o === 'player') npcShout(c, 'honk'); }
-    if (staticObs && c.blockT > 3 && !(c.ovT > 0) && !e.hwy && oncomingClear(c, st)) c.ovT = 7;
+    if (staticObs && c.blockT > 3 && !(c.ovT > 0) && !e.hwy && !e.ramp && oncomingClear(c, st)) c.ovT = 7;
     if (c.blockT > 16 && Math.hypot(c.pos.x - player.pos.x, c.pos.z - player.pos.z) > 110) { spawnTrafficCar(c); return; }
   } else if (v > 2) { c.blockT = 0; c.honked = false; }
   if (c.ovT > 0) { c.ovT -= dt; acc = Math.min(acc, idmAcc(v, 6, 1e9, 0)); }
@@ -5735,6 +6017,20 @@ function updateTraffic(c, dt) {
   aiSteer(c, PX[k], PZ[k], dt);
   aiSpeed(c, clamp(acc, -9, 3.2), dt);
   moveCar(c, dt);
+}
+// Einfädeln: auf der Autobahn darf in Fahrtrichtung bis 70 m vor dem Abzweig kein schnelles Auto kommen
+function mergeClear(c, node, nx) {
+  if (!nx) return true;
+  const p = edgeSample(nx.e, nx.dir > 0 ? 0 : nx.e.len), fx = p.tx * nx.dir, fz = p.tz * nx.dir;
+  for (const o of cars) {
+    if (o === c || Math.abs(o.pos.y - node.y) > 3) continue;
+    const dx = o.pos.x - node.x, dz = o.pos.z - node.z, along = dx * fx + dz * fz, side = Math.abs(dx * fz - dz * fx);
+    if (along > 12 || along < -70 || side > 11) continue;
+    if (o.fx * fx + o.fz * fz < 0.5) continue; // Gegenrichtung
+    const sp = Math.max(0, o.speed);
+    if (along > -8 || -along < sp * 2.6 + 8) return false;
+  }
+  return true;
 }
 // Gegenspur frei? (für das Umfahren von Hindernissen)
 function oncomingClear(c, st) {
@@ -5781,7 +6077,7 @@ function randomEdgePoint(minD, maxD, ruralProb = 1, filter) {
 function spawnTrafficCar(car, minD = 130, maxD = 300) {
   const r = randomEdgePoint(minD, maxD, 0.55, e => !e.noAI && e.len > 30); if (!r) return null;
   const R0 = Math.max(nodeR(r.e.a), nodeR(r.e.b)) + 8; if (r.s < R0 || r.s > r.e.len - R0) return null; // nicht mitten in eine Kreuzung
-  const dir = R() < 0.5 ? 1 : -1, st = dir > 0 ? r.s : r.e.len - r.s, lane = r.e.hwy && R() < 0.45 ? 1 : 0, lp = lanePoint(r.e, dir, st, r.e.hwy ? (lane ? r.e.hw * 0.66 : r.e.hw * 0.26) : r.e.hw * 0.48);
+  const dir = r.e.ow || R() < 0.5 ? 1 : -1, st = dir > 0 ? r.s : r.e.len - r.s, lane = r.e.hwy && R() < 0.45 ? 1 : 0, lp = lanePoint(r.e, dir, st, r.e.hwy ? (lane ? r.e.hw * 0.66 : r.e.hw * 0.26) : r.e.ramp ? 0 : r.e.hw * 0.48);
   if (cars.some(o => o !== car && Math.hypot(o.pos.x - lp.x, o.pos.z - lp.z) < 16 && Math.abs(o.pos.y - lp.y) < 4)) return null;
   const kind = randomKind(lp.x, lp.z, !r.e.city);
   if (car && car.kind !== kind && car.mode === 'traffic' && R() < 0.75) { car.remove(); car = null; } // passend zur Gegend neu besetzen
