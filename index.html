@@ -1341,7 +1341,7 @@ const VALLEY = { pts: [[426, -298], [412, -340], [400, -370], [393, -405], [380,
   for (let k = 0; k < H.length; k++) if (W[k] > 0) H[k] = lerp(H[k], T[k], W[k]);
   // Löcher im Gelände-Shader: Tunnelportale (die Hangfläche vor der Öffnung wird nicht gezeichnet)
   for (const q of RAIL.portals) RAIL.holes.push({ x: q.x + q.dx * 5, z: q.z + q.dz * 5, dx: q.dx, dz: q.dz, hl: 7, hw: 5.6, y0: q.y - 1.5, y1: q.y + 7.2 });
-  const cv = VALLEY.cave; RAIL.holes.push({ x: cv.x + cv.dx * 4, z: cv.z + cv.dz * 4, dx: cv.dx, dz: cv.dz, hl: 6, hw: 3.4, y0: cv.y - 1.5, y1: cv.y + 4.4 });
+  const cv = VALLEY.cave; RAIL.holes.push({ x: cv.x + cv.dx * 4, z: cv.z + cv.dz * 4, dx: cv.dx, dz: cv.dz, hl: 6.5, hw: 3.3, y0: cv.y - 1.5, y1: cv.y + 2.9 });
 }
 // Weg-Flächen (Bahnsteige, Treppen, Viaduktdecks) und Tunnel-/Höhlenbereiche für die Bodenhöhe
 const WALK = new Map(), wKey = (i, j) => (i + 512) * 1024 + (j + 512), WC = 16;
@@ -1361,6 +1361,12 @@ function walkSurf(x, z, yRef, g) {
     else if (y <= yRef + 0.3 && y > deck) deck = y;
   }
   return zone > -1e9 ? Math.max(zone, deck) : Math.max(g, deck);
+}
+// Decke eines Tunnel-/Höhlenbereichs an x/z (wenn man sich darin befindet), sonst NaN
+function walkZoneTop(x, z, yRef) {
+  const l = WALK.get(wKey(Math.floor(x / WC), Math.floor(z / WC))); if (!l) return NaN;
+  for (const o of l) { if (o.kind !== 'zone') continue; const dx = x - o.x, dz = z - o.z, lx = dx * o.c - dz * o.s, lz = dx * o.s + dz * o.c; if (Math.abs(lx) > o.hx || Math.abs(lz) > o.hz) continue; const y = o.y0 + (o.y1 - o.y0) * (lz / o.hz * 0.5 + 0.5); if (yRef < o.top && yRef > y - 3) return o.top; }
+  return NaN;
 }
 // Bahn-Korridor sperren (keine Häuser, Bäume, Felder unter der Hochbahn), See und Talsohle frei halten
 for (const p of RAIL.P) { if (p.t === 'tun') continue; const r = p.st >= 0 ? 15 : p.t === 'gnd' ? 9 : 6.5; stamp(p.x, p.z, p.y, r, r + 1, true); }
@@ -3791,6 +3797,50 @@ RAILM.bed = new THREE.MeshStandardMaterial({ roughness: 0.95, map: (() => {
     addGeo(new THREE.BoxGeometry(16.6, 0.6, 2.2), RAILM.dark, q.x - q.dx * 0.4, q.y + 10.6, q.z - q.dz * 0.4, rot);
     for (const sd of [-1, 1]) { const ox = -q.dz * sd, oz = q.dx * sd; addGeo(new THREE.BoxGeometry(1.2, 9, 9), RAILM.conc, q.x + ox * 8.4 - q.dx * 4, q.y + 3, q.z + oz * 8.4 - q.dz * 4, rot); }
   }
+}
+// --- See + Bach im Tal, versteckte Höhle hinter Felsbrocken ---
+{
+  const V = VALLEY, L = V.lake;
+  const lake = new THREE.Mesh(new THREE.CircleGeometry(L.r * 1.35, 48).rotateX(-Math.PI / 2).translate(L.x, L.y, L.z), waterMat2); scene.add(lake);
+  // Bach: schmales Band auf der Talsohle bis in den See
+  const pts = []; for (let t = 0.04; t <= 1.0001; t += 0.01) { const a = V.at(0, 0); pts.push(t); }
+  const P = V.pts.map(([x, z]) => new THREE.Vector3(x, 0, z)); P.push(new THREE.Vector3(L.x, 0, L.z));
+  const cv = new THREE.CatmullRomCurve3(P, false, 'centripetal'), sp = cv.getSpacedPoints(80).map((v, k) => ({ x: v.x + Math.sin(k * 0.7) * 1.2, z: v.z, y: 0 }));
+  sp.forEach(p => p.y = heightAt(p.x, p.z) + 0.12);
+  const S = new Strip(); S.sweep(pathFrames(sp.slice(4)), [[-1.4, 0], [1.4, 0]], 4);
+  if (S.i.length) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(S.p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(S.u, 2)); g.setIndex(S.i); g.computeVertexNormals(); scene.add(new THREE.Mesh(g, waterMat2)); }
+  // Felsen-Geometrie (verformte Kugel)
+  const rockGeo = (seed, r, sq = 0.75) => { const g = new THREE.IcosahedronGeometry(r, 2), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = 1 + (hash2(Math.round(x * 7), Math.round(z * 7 + y * 3), seed) - 0.5) * 0.35; p.setXYZ(i, x * k, Math.max(y * k * sq, -r * 0.3), z * k); } g.computeVertexNormals(); return g; };
+  const rockM = new THREE.MeshStandardMaterial({ color: 0x77726a, map: concreteTex, roughness: 0.95 });
+  const caveM = new THREE.MeshStandardMaterial({ color: 0x4a443d, map: concreteTex, roughness: 1, side: THREE.DoubleSide });
+  const cr = V.cave, ex = cr.dx, ez = cr.dz, px = -ez, pz = ex, fl = cr.y;
+  // Gang: unregelmäßige Röhre 24 m in den Hang, dann eine Kammer
+  const ring = (t, w, h) => { const out = []; for (let k = 0; k <= 12; k++) { const a = Math.PI * k / 12, n = 1 + (hash2(k, Math.round(t), 77) - 0.5) * 0.3; out.push([Math.cos(a) * w * n, Math.sin(a) * h * n]); } return out; };
+  const pos = [], idx = [], NR = 13; let rows = 0;
+  for (let t = -1; t <= cr.len + 1; t += 2) { const w = 2.5 + Math.sin(t * 0.4) * 0.4, h = 3.2 + Math.sin(t * 0.3 + 1) * 0.3; const cx = cr.x + ex * t, cz = cr.z + ez * t; for (const [u, v] of ring(t, w, h)) pos.push(cx + px * u, fl - 0.2 + v, cz + pz * u); rows++; }
+  for (let r = 0; r < rows - 1; r++) for (let k = 0; k < NR - 1; k++) { const a = r * NR + k, b = a + NR; idx.push(a, b, a + 1, a + 1, b, b + 1); }
+  { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); g.setAttribute('uv', new THREE.Float32BufferAttribute(new Array(pos.length / 3 * 2).fill(0).map((_, i) => (i % 2 ? pos[Math.floor(i / 2) * 3 + 1] : pos[Math.floor(i / 2) * 3] + pos[Math.floor(i / 2) * 3 + 2]) / 4), 2)); scene.add(new THREE.Mesh(g, caveM)); }
+  // Kammer (oben offen zum Gang hin geschnitten)
+  const kx = cr.x + ex * (cr.len + cr.cr - 1.5), kz = cr.z + ez * (cr.len + cr.cr - 1.5);
+  { const g = rockGeo(91, cr.cr, 0.62).toNonIndexed(), p = g.attributes.position, keep = [];
+    for (let i = 0; i < p.count; i += 3) { let cx = 0, cy = 0, cz = 0; for (let j = 0; j < 3; j++) { cx += p.getX(i + j); cy += p.getY(i + j); cz += p.getZ(i + j); } cx /= 3; cy /= 3; cz /= 3; const back = -(cx * ex + cz * ez) / cr.cr; if (back > 0.75 && cy < 3.4 && Math.abs(cx * px + cz * pz) < 2.8) continue; for (let j = 0; j < 3; j++) keep.push(p.getX(i + j), p.getY(i + j), p.getZ(i + j)); }
+    const g2 = new THREE.BufferGeometry(); g2.setAttribute('position', new THREE.Float32BufferAttribute(keep, 3)); g2.computeVertexNormals(); g2.setAttribute('uv', new THREE.Float32BufferAttribute(keep.map((v, i) => v / 3).filter((_, i) => i % 3 !== 1), 2)); g2.translate(kx, fl + 0.6, kz); scene.add(new THREE.Mesh(g2, caveM)); }
+  // Boden, Begehbarkeit, Wände
+  walkAdd({ x: cr.x + ex * cr.len / 2, z: cr.z + ez * cr.len / 2, rot: Math.atan2(ex, ez), hx: 2.4, hz: cr.len / 2 + 2, y0: fl, kind: 'zone', top: fl + 3.4 });
+  walkAdd({ x: kx, z: kz, rot: 0, hx: cr.cr * 0.8, hz: cr.cr * 0.8, y0: fl, kind: 'zone', top: fl + 5.5 });
+  addGeo(new THREE.CircleGeometry(cr.cr * 0.95, 24).rotateX(-Math.PI / 2), caveM, kx, fl + 0.02, kz);
+  addGeo(new THREE.PlaneGeometry(4.6, cr.len + 3).rotateX(-Math.PI / 2), caveM, cr.x + ex * (cr.len / 2), fl + 0.02, cr.z + ez * (cr.len / 2), Math.atan2(ex, ez));
+  for (const sd of [-1, 1]) addCollider(cr.x + ex * (cr.len / 2 + 1) + px * sd * 2.7, cr.z + ez * (cr.len / 2 + 1) + pz * sd * 2.7, 0.3, cr.len / 2 + 1, Math.atan2(ex, ez), fl - 1, fl + 4);
+  for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2; if (Math.cos(a) * -ex + Math.sin(a) * -ez > 0.8) continue; addCollider(kx + Math.cos(a) * cr.cr * 0.92, kz + Math.sin(a) * cr.cr * 0.92, 0.6, 2.6, -a, fl - 1, fl + 6); }
+  // Leuchtende Kristalle in der Kammer (das Geheimnis geht in einem späteren Update weiter …)
+  const crys = new THREE.MeshStandardMaterial({ color: 0x8ff6ff, emissive: 0x2ad8ff, emissiveIntensity: 1.4, roughness: 0.2, metalness: 0.1 }), crysV = new THREE.MeshStandardMaterial({ color: 0xd9a8ff, emissive: 0xa040ff, emissiveIntensity: 1.3, roughness: 0.2 });
+  for (let k = 0; k < 14; k++) { const a = k * 2.399, r = 3 + (k % 4), x = kx + Math.cos(a) * r, z = kz + Math.sin(a) * r, h = 0.6 + (k % 5) * 0.35; const g = new THREE.ConeGeometry(0.22 + (k % 3) * 0.08, h, 5); g.rotateZ((hash2(k, 3, 5) - 0.5) * 0.7); addGeo(g, k % 3 ? crys : crysV, x, fl + h / 2, z, a); }
+  // Felsbrocken vor dem Eingang (nur ein schmaler Spalt bleibt frei)
+  for (const [u, t, r] of [[-3.6, -2.5, 2.6], [3.4, -3.2, 2.9], [-1.4, -5.5, 1.9], [4.4, 0.3, 2.2], [-4.6, 0.2, 2.4]]) {
+    const x = cr.x + px * u + ex * t, z = cr.z + pz * u + ez * t, g = rockGeo(13 + Math.round(u * 10), r);
+    addGeo(g, rockM, x, fl + r * 0.25, z, u); addCollider(x, z, r * 0.85, r * 0.8, u, fl - 1, fl + r * 1.4);
+  }
+  stamp(cr.x - ex * 4, cr.z - ez * 4, fl, 6, 7, true);
 }
 // --- Bahnhöfe: Seitenbahnsteige mit Glas-Windschutz, geschwungenes weißes Dach mit Oberlicht, LED-Kanten, Bänke, Schilder, Treppen bzw. Aufzüge ---
 function stationSignTex(name, sub) {
@@ -9662,6 +9712,7 @@ function update(dt) {
 }
 function camBlocked(x, y, z) {
   if (player.inside) return iBlocked(x, y, z) || y > interior.floorY + interior.H - 0.3;
+  const zt = walkZoneTop(x, z, player.pos.y + 0.7); if (zt === zt) return y > zt - 0.3 || y < groundAt(x, z, y) + 0.3 || insideBuilding(x, y, z);
   return insideBuilding(x, y, z) || y < groundAt(x, z) + 0.4;
 }
 function updateCamera(dt, snap) {
@@ -9680,7 +9731,7 @@ function updateCamera(dt, snap) {
     if (camBlocked(x, y, z)) { dd = Math.max(player.inside ? 0.6 : 1.2, f - (player.inside ? 0.4 : 0.8)); break; }
   }
   camPos.set(camTarget.x + ox * dd, camTarget.y + oy * dd, camTarget.z + oz * dd);
-  if (!player.inside) camPos.y = Math.max(camPos.y, groundAt(camPos.x, camPos.z) + 0.4, 0.4);
+  if (!player.inside && !(walkZoneTop(camTarget.x, camTarget.z, player.pos.y + 0.7) === walkZoneTop(camTarget.x, camTarget.z, player.pos.y + 0.7))) camPos.y = Math.max(camPos.y, groundAt(camPos.x, camPos.z) + 0.4, 0.4);
   if (snap) camera.position.copy(camPos); else camera.position.lerp(camPos, Math.min(1, dt * 14));
   if (camera.position.distanceTo(camPos) > (player.inside ? 3 : 30)) camera.position.copy(camPos);
   camera.lookAt(camTarget);
