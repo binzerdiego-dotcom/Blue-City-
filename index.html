@@ -1259,6 +1259,7 @@ function onRoadAt(x, z, y) {
 // Tal mit Brücke und versteckter Höhle, kleiner See. Bahnhöfe: Flughafen, Hauptbahnhof, Westbucht.
 // =====================================================================
 const RAIL = { hw: 4.9, tr: 2.15, cityY: 26.5, P: null, cum: null, len: 0, st: [], portals: [], holes: [] };
+const RAIL_LIFTS = []; // Aufzüge: unten (x, z, y) <-> oben auf dem Bahnsteig (px, pz, py)
 const ZR = zs.reduce((b, z) => Math.abs(z - 292) < Math.abs(b - 292) ? z : b, zs[0]); // Straße, über der die Hochbahn durch die Stadt fährt
 {
   const C = [[760, -40], [768, 15], [768, 135], [752, 182], [690, 232], [620, 272], [575, ZR], [500, ZR], [-150, ZR], [-185, ZR], [-260, ZR - 14], [-340, ZR - 42], [-430, ZR - 87], [-505, 152], [-560, 98], [-592, 42], [-600, -50], [-605, -150], [-597, -232],
@@ -1294,6 +1295,7 @@ const ZR = zs.reduce((b, z) => Math.abs(z - 292) < Math.abs(b - 292) ? z : b, zs
   const type = P.map((p, i) => tg[i] > y[i] + 7.5 ? 'tun' : y[i] - tg[i] > 2.4 || city[i] || stOf[i] >= 0 ? 'via' : 'gnd');
   for (let i = 0; i < n; i++) if (type[i] === 'gnd' && type[(i - 1 + n) % n] === 'via' && type[(i + 1) % n] === 'via') type[i] = 'via';
   P.forEach((p, i) => { p.y = y[i]; p.t = type[i]; p.st = stOf[i]; p.tg = tg[i]; });
+  for (const st of RAIL.st) { const c = P[st.i]; Object.assign(st, { y: c.y, yP: c.y + 1.05, s: cum[st.i], x: c.x, z: c.z, tx: c.tx, tz: c.tz }); }
   // Tunnelportale (Übergang Einschnitt/Viadukt -> Tunnel)
   for (let i = 0; i < n; i++) { const a = P[i], b = P[(i + 1) % n]; if ((a.t === 'tun') !== (b.t === 'tun')) { const inside = b.t === 'tun' ? 1 : -1, q = inside > 0 ? b : a; RAIL.portals.push({ i: inside > 0 ? (i + 1) % n : i, x: q.x, z: q.z, y: q.y, dx: q.tx * inside, dz: q.tz * inside }); } }
 }
@@ -1308,15 +1310,15 @@ const VALLEY = { pts: [[426, -298], [412, -340], [400, -370], [393, -405], [380,
 {
   const V = VALLEY, L = V.lake, P = V.pts.map(([x, z]) => ({ x, z }));
   let lakeMin = 1e9; for (let a = 0; a < 6.28; a += 0.3) lakeMin = Math.min(lakeMin, heightAt(L.x + Math.cos(a) * L.r * 1.3, L.z + Math.sin(a) * L.r * 1.3));
-  L.y = Math.max(4, lakeMin - 5.5);
-  const f0 = heightAt(P[0].x, P[0].z) - 4, f1 = L.y + 0.5; V.floor = t => lerp(f0, f1, Math.pow(t, 0.8));
+  L.y = Math.max(3.5, lakeMin - 8.5);
+  const f0 = heightAt(P[0].x, P[0].z) - 9, f1 = L.y + 0.5; V.floor = t => lerp(f0, f1, Math.pow(t, 0.8));
   const cum = [0]; for (let i = 1; i < P.length; i++) cum.push(cum[i - 1] + Math.hypot(P[i].x - P[i - 1].x, P[i].z - P[i - 1].z)); V.len = cum[cum.length - 1];
   V.at = (x, z) => { let best = { d: 1e9 }; for (let i = 0; i < P.length - 1; i++) { const a = P[i], b = P[i + 1], vx = b.x - a.x, vz = b.z - a.z, L2 = vx * vx + vz * vz, t = clamp(((x - a.x) * vx + (z - a.z) * vz) / L2, 0, 1), px = a.x + vx * t, pz = a.z + vz * t, d = Math.hypot(x - px, z - pz); if (d < best.d) best = { d, t: (cum[i] + t * Math.sqrt(L2)) / V.len, side: Math.sign((x - a.x) * vz - (z - a.z) * vx), tx: vx / Math.sqrt(L2), tz: vz / Math.sqrt(L2) }; } return best; };
   V.half = t => 13 + 5 * Math.sin(t * 9.3) * (1 - smooth(0.85, 1, t)); // Talsohle (halbe Breite)
   for (let j = 0; j < GN; j++) for (let i = 0; i < GN; i++) {
     const x = -HW + i * RES, z = -HW + j * RES; if (x < 230 || x > 520 || z < -620 || z > -250) continue;
     const k = i + j * GN, q = V.at(x, z), ends = smooth(0, 0.08, q.t), fl = V.floor(q.t), wf = V.half(q.t);
-    if (q.d < wf + 90) { const rough = (fbm(x / 14, z / 14, 3, 71) - 0.5) * 5, wall = fl + Math.max(0, q.d - wf) / 1.05 + Math.max(0, rough) * smooth(wf, wf + 8, q.d); const tgt = lerp(H[k], wall, ends); if (tgt < H[k]) H[k] = tgt; }
+    if (q.d < wf + 90) { const rough = (fbm(x / 14, z / 14, 3, 71) - 0.5) * 6, wall = fl + Math.max(0, q.d - wf) * 1.15 + Math.max(0, rough) * smooth(wf, wf + 8, q.d); const tgt = lerp(H[k], wall, ends); if (tgt < H[k]) H[k] = tgt; }
     const dl = Math.hypot(x - L.x, z - L.z) / L.r * (1 + (fbm(x / 40, z / 40, 2, 73) - 0.5) * 0.25);
     const bowl = dl < 1 ? L.y - 0.3 - 4 * (1 - dl * dl) : L.y + 0.4 + (dl - 1) * L.r * 0.22;
     if (bowl < H[k]) H[k] = bowl;
@@ -1363,6 +1365,7 @@ function walkSurf(x, z, yRef, g) {
 // Bahn-Korridor sperren (keine Häuser, Bäume, Felder unter der Hochbahn), See und Talsohle frei halten
 for (const p of RAIL.P) { if (p.t === 'tun') continue; const r = p.st >= 0 ? 15 : p.t === 'gnd' ? 9 : 6.5; stamp(p.x, p.z, p.y, r, r + 1, true); }
 { const L = VALLEY.lake; stamp(L.x, L.z, L.y, L.r + 3, L.r + 4, true); }
+for (const q of RAIL.portals) for (let t = -6; t <= 16; t += 3) stamp(q.x + q.dx * t, q.z + q.dz * t, q.y, 8, 9, true);
 // --- Beach Bar: Platz am breitesten Sandstrand rund um den Südstrand suchen und einebnen ---
 // (keine SR()-Aufrufe, damit die restliche Welt gleich bleibt)
 const BAR = (() => {
@@ -1769,7 +1772,12 @@ terrainMat.onBeforeCompile = sh => {
     uMaskT: { value: new THREE.Vector2(1 / (MRES * MN), (HW / MRES + 0.5) / MN) } });
   sh.vertexShader = 'varying vec3 vTWP; varying vec3 vTWN; varying vec3 vAGr; varying float vASp; attribute vec3 aGr; attribute float aSp;\n' + sh.vertexShader
     .replace('#include <begin_vertex>', '#include <begin_vertex>\n  vTWP = (modelMatrix * vec4(transformed, 1.0)).xyz; vTWN = objectNormal; vAGr = aGr; vASp = aSp;');
-  sh.fragmentShader = 'uniform float uTime; uniform sampler2D uNoise; uniform vec3 uSunCol; uniform vec3 uLightDir; uniform sampler2D uMask; uniform vec2 uMaskT;\nvarying vec3 vTWP; varying vec3 vTWN; varying vec3 vAGr; varying float vASp;\n' + sh.fragmentShader
+  // Löcher (Tunnelportale, Höhleneingang): Hangfläche vor der Öffnung nicht zeichnen
+  const hA = [], hB = []; for (let i = 0; i < 4; i++) { const h = RAIL.holes[i]; hA.push(h ? new THREE.Vector4(h.x, h.z, h.dx, h.dz) : new THREE.Vector4(1e5, 1e5, 1, 0)); hB.push(h ? new THREE.Vector4(h.hl, h.hw, h.y0, h.y1) : new THREE.Vector4(0, 0, 0, 0)); }
+  sh.uniforms.uHoleA = { value: hA }; sh.uniforms.uHoleB = { value: hB };
+  sh.fragmentShader = 'uniform float uTime; uniform sampler2D uNoise; uniform vec3 uSunCol; uniform vec3 uLightDir; uniform sampler2D uMask; uniform vec2 uMaskT; uniform vec4 uHoleA[4]; uniform vec4 uHoleB[4];\nvarying vec3 vTWP; varying vec3 vTWN; varying vec3 vAGr; varying float vASp;\n' + sh.fragmentShader
+    .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
+  for (int i = 0; i < 4; i++) { vec2 hd = vTWP.xz - uHoleA[i].xy; float ha = dot(hd, uHoleA[i].zw), hb = dot(hd, vec2(-uHoleA[i].w, uHoleA[i].z)); if (abs(ha) < uHoleB[i].x && abs(hb) < uHoleB[i].y && vTWP.y > uHoleB[i].z && vTWP.y < uHoleB[i].w) discard; }`)
     .replace('#include <color_fragment>', `#include <color_fragment>
   float tY = vTWP.y; vec2 tP = vTWP.xz; float tWetGloss = 0.0;
   // --- Materialien mischen ---
@@ -3205,6 +3213,33 @@ function buildCourt(b) {
   gangSpots.push({ x: cx, z: cz, n: 5, court: true }, { x: cx - w / 2 + 3, z: cz - d / 2 - 2, n: 2 });
   fillLots({ x0: b.x0 + 1, x1: b.x1 - 1, z0: cz + d / 2 + 3, z1: b.z1 - 1 }, b);
 }
+// --- Hauptbahnhof: Glashalle mit weißem Wellendach, Aufzugsturm zum Bahnsteig der Hochbahn, U-Bahn-Eingang ---
+function buildHbf(b) {
+  const st = RAIL.st[1], y0 = Y0, yP = st.yP, hz0 = b.z0 + 7, hz1 = b.z1 - 2, hx0 = b.x0 + 2, hx1 = b.x1 - 2, H = 13;
+  const glass = new THREE.MeshStandardMaterial({ color: 0x2b4f73, roughness: 0.08, metalness: 0.7, emissive: 0xffd9a0, emissiveIntensity: 0 }); nm(glass);
+  addGeo(new THREE.BoxGeometry(hx1 - hx0, H, hz1 - hz0), glass, (hx0 + hx1) / 2, y0 + H / 2, (hz0 + hz1) / 2);
+  for (let x = hx0; x <= hx1 + 0.01; x += (hx1 - hx0) / 8) for (const z of [hz0 - 0.05, hz1 + 0.05]) addGeo(new THREE.BoxGeometry(0.35, H, 0.35), whiteMat, x, y0 + H / 2, z);
+  // Wellendach mit Überstand
+  for (let k = 0; k < 6; k++) { const z = hz0 - 3 + k * (hz1 - hz0 + 6) / 6 + (hz1 - hz0 + 6) / 12; addGeo(new THREE.BoxGeometry(hx1 - hx0 + 8, 0.5, (hz1 - hz0 + 6) / 6 + 0.1), whiteMat, (hx0 + hx1) / 2, y0 + H + 0.6 + Math.sin(k / 5 * Math.PI) * 1.6, z); }
+  addCollider((hx0 + hx1) / 2, (hz0 + hz1) / 2, (hx1 - hx0) / 2, (hz1 - hz0) / 2, 0, y0 - 1, y0 + H + 3);
+  // Schriftzug
+  const tex = (() => { const c = document.createElement('canvas'); c.width = 1024; c.height = 160; const g = c.getContext('2d'); g.fillStyle = '#0b2a4a'; g.fillRect(0, 0, 1024, 160); g.fillStyle = '#fff'; g.font = '800 96px Rajdhani, Arial'; g.textBaseline = 'middle'; g.fillText('HAUPTBAHNHOF', 40, 84); g.fillStyle = '#ff3fa4'; g.beginPath(); g.arc(870, 80, 56, 0, 7); g.fill(); g.fillStyle = '#3f7fff'; g.fillRect(940, 26, 70, 108); g.fillStyle = '#fff'; g.font = '800 70px Rajdhani, Arial'; g.textAlign = 'center'; g.fillText('R', 870, 84); g.fillText('U', 975, 84); return new THREE.CanvasTexture(c); })();
+  const sg = new THREE.PlaneGeometry(24, 3.75); sg.rotateY(Math.PI); addGeo(sg, new THREE.MeshBasicMaterial({ map: tex }), (hx0 + hx1) / 2, y0 + H - 2.6, hz0 - 0.25);
+  // Aufzugsturm (Glas) zwischen Halle und Bahnsteig, Steg auf Bahnsteighöhe
+  const cx = clamp(st.x, hx0 + 6, hx1 - 6), cz0 = b.z0 + 0.6, cz1 = hz0;
+  addGeo(new THREE.BoxGeometry(9, yP + 4 - y0, cz1 - cz0), glass, cx, (y0 + yP + 4) / 2, (cz0 + cz1) / 2);
+  addGeo(new THREE.BoxGeometry(9.6, 0.5, cz1 - cz0 + 0.6), whiteMat, cx, yP + 4.25, (cz0 + cz1) / 2);
+  addCollider(cx, (cz0 + cz1) / 2, 4.5, (cz1 - cz0) / 2, 0, y0 - 1, yP + 4.5);
+  const doorM = new THREE.MeshStandardMaterial({ color: 0xc9d1d9, roughness: 0.25, metalness: 0.8 });
+  const lift = (dx, label, plat) => { const x = cx + dx; addGeo(new THREE.BoxGeometry(1.4, 2.3, 0.1), doorM, x, y0 + 1.15, cz0 - 0.06); RAIL_LIFTS.push({ x, z: cz0 - 1.2, y: y0, label, px: plat.x, pz: plat.z, py: yP }); };
+  // Gleis 1 (Nordseite): Richtung Westbucht; Gleis 2 (Südseite, direkt am Turm): Richtung Flughafen
+  lift(-2.2, 'Gleis 2 · Richtung Flughafen', { x: cx - 2.2, z: ZR + 6 }); lift(2.2, 'Gleis 1 · Richtung Westbucht', { x: cx + 2.2, z: ZR - 6 });
+  // Aufzugskabine auf dem Nordbahnsteig
+  addGeo(new THREE.BoxGeometry(3, 3, 2.2), glass, cx + 2.2, yP + 1.5, ZR - 7.0); addCollider(cx + 2.2, ZR - 7.0, 1.5, 1.1, 0, yP - 0.5, yP + 3);
+  for (const L2 of RAIL_LIFTS.slice(-2)) pois.push({ x: L2.x, z: L2.z, icon: 'train', name: 'Hauptbahnhof' });
+  footprints.push({ x: (hx0 + hx1) / 2, z: (hz0 + hz1) / 2, w: hx1 - hx0, d: hz1 - hz0, rot: 0, col: '#cfe6ff' });
+  RAIL.hbfB = { b, hx0, hx1, hz0, hz1, y0 };
+}
 // --- Viertel zuweisen und Spezialblöcke wählen ---
 const blockDist = (b, x, z) => Math.hypot(b.cx - x, b.cz - z);
 const landmarkB = blocks.reduce((a, b) => cityE(b.cx, b.cz) < cityE(a.cx, a.cz) ? b : a);
@@ -3212,6 +3247,8 @@ const hospB = blocks.filter(b => b !== landmarkB).reduce((a, b) => blockDist(b, 
 const policeB = blocks.filter(b => b !== landmarkB && b !== hospB).reduce((a, b) => blockDist(b, CX + 170, CZ - 90) < blockDist(a, CX + 170, CZ - 90) ? b : a);
 for (const b of blocks) b.dist = districtAt(b.cx, b.cz) || 'residential';
 const special = new Map([[landmarkB, 'landmark'], [hospB, 'hospital'], [policeB, 'police']]);
+// Hauptbahnhof: Block direkt südlich der Hochbahn am Bahnhof
+const hbfB = (() => { const st = RAIL.st[1]; let best = null; for (const b of blocks) { if (special.has(b) || b.z0 < ZR || b.z0 > ZR + 12) continue; const d = Math.abs(b.cx - st.x); if (!best || d < Math.abs(best.cx - st.x)) best = b; } if (best) special.set(best, 'hbf'); return best; })();
 function claim(kind, filter, tx, tz) {
   let best = null, bd = 1e9;
   for (const b of blocks) { if (special.has(b) || !filter(b)) continue; const d = blockDist(b, tx, tz); if (d < bd) { bd = d; best = b; } }
@@ -3296,6 +3333,7 @@ for (const b of blocks) {
     pois.push({ x: b.cx, z: b.z0 + 3, icon: 'police', name: 'Polizeirevier' });
     continue;
   }
+  if (kind === 'hbf') { buildHbf(b); continue; }
   if (kind === 'gunshop') { buildGunshop(b); continue; }
   if (kind === 'club') { buildClub(b); continue; }
   if (kind === 'bar1') { buildBar(b, 'Blaue Stunde'); continue; }
@@ -3651,6 +3689,182 @@ function mergeGeometries(list) {
 const _q = new THREE.Quaternion(), _up = new THREE.Vector3(0, 1, 0), _v = new THREE.Vector3(), _sc = new THREE.Vector3();
 const placeM = (m4, x, y, z, rot, sx = 1, sy = sx, sz = sx) => { _q.setFromAxisAngle(_up, rot); m4.compose(_v.set(x, y, z), _q, _sc.set(sx, sy, sz)); };
 
+// =====================================================================
+// BAHN: GEOMETRIE (Betontrog-Viadukt, Schienen auf fester Fahrbahn, Pfeiler, Tunnel mit Portalen, Bahnhöfe)
+// =====================================================================
+const railCols = []; // Pfeilerstandorte (für Laternen/Möbel in der Stadt)
+const railColNear = (x, z, r) => railCols.some(c => Math.abs(c[0] - x) < r && Math.abs(c[1] - z) < r);
+const RAILM = {
+  conc: new THREE.MeshStandardMaterial({ color: 0xe4e2dc, map: concreteTex, roughness: 0.82 }),
+  dark: new THREE.MeshStandardMaterial({ color: 0x6d7076, map: concreteTex, roughness: 0.9 }),
+  steel: new THREE.MeshStandardMaterial({ color: 0x9a9ea4, roughness: 0.32, metalness: 0.85 }),
+  tun: new THREE.MeshStandardMaterial({ color: 0x7a7c80, map: concreteTex, roughness: 0.95, side: THREE.DoubleSide }),
+  ballast: new THREE.MeshStandardMaterial({ color: 0x7d776e, map: concreteTex, roughness: 1 }),
+  white: new THREE.MeshStandardMaterial({ color: 0xf6f6f3, roughness: 0.5, side: THREE.DoubleSide }),
+  glass: new THREE.MeshStandardMaterial({ color: 0x9fd0ea, roughness: 0.05, metalness: 0.4, transparent: true, opacity: 0.28, depthWrite: false, side: THREE.DoubleSide }),
+  plat: new THREE.MeshStandardMaterial({ color: 0xc9c7c2, map: paveTex, roughness: 0.85 }),
+  yellow: new THREE.MeshStandardMaterial({ color: 0xf2c230, roughness: 0.7 }),
+  led: new THREE.MeshStandardMaterial({ color: 0x8af4ff, emissive: 0x3fe8ff, emissiveIntensity: 0.6 }),
+  ledP: new THREE.MeshStandardMaterial({ color: 0xff8fd0, emissive: 0xff3fa4, emissiveIntensity: 0.6 }),
+  lamp: new THREE.MeshStandardMaterial({ color: 0xfff4dc, emissive: 0xffe2a8, emissiveIntensity: 0.9 }),
+};
+neonMats.push(RAILM.led, RAILM.ledP);
+// Fahrbahn-Textur: Betonplatte mit Schwellen-Blöcken für zwei Gleise (quer 9,2 m, längs 14 Schwellen je Kachel)
+RAILM.bed = new THREE.MeshStandardMaterial({ roughness: 0.95, map: (() => {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 256; const g = c.getContext('2d');
+  g.fillStyle = '#55585d'; g.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 1400; i++) { g.fillStyle = `rgba(${R() < 0.5 ? '0,0,0' : '255,255,255'},${0.04 + R() * 0.05})`; g.fillRect(R() * 256, R() * 256, 2 + R() * 4, 2 + R() * 4); }
+  const tw = 256 / 9.2;
+  for (const tc of [-2.15, 2.15]) for (let k = 0; k < 14; k++) { const x0 = (tc + 4.6 - 1.35) * tw, y0 = k * 256 / 14 + 3; g.fillStyle = '#a7a7a3'; g.fillRect(x0, y0, 2.7 * tw, 256 / 14 * 0.42); g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(x0, y0 + 256 / 14 * 0.42, 2.7 * tw, 2); }
+  for (const tc of [-2.15, 2.15]) for (const r of [-0.75, 0.75]) { g.fillStyle = 'rgba(30,25,20,.55)'; g.fillRect((tc + r + 4.6 - 0.12) * tw, 0, 0.24 * tw, 256); }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t;
+})() });
+{
+  const P = RAIL.P, n = RAIL.n;
+  // Läufe gleicher Art (Viadukt / Bahnhof / ebenerdig / Tunnel), jeweils mit einem Punkt Überlappung
+  let s0 = 0; const key = p => p.t + (p.st >= 0 ? 'S' : '');
+  for (let i = 0; i < n; i++) if (key(P[i]) !== key(P[(i - 1 + n) % n])) { s0 = i; break; }
+  const runs = []; let cur = null;
+  for (let k = 0; k <= n; k++) { const p = P[(s0 + k) % n]; if (!cur || cur.key !== key(p)) { if (cur) cur.pts.push(p); if (k === n) break; cur = { key: key(p), t: p.t, st: p.st, pts: [] }; runs.push(cur); } else if (k === n) { cur.pts.push(p); break; } cur.pts.push(p); }
+  const bedS = new Strip(), concS = new Strip(), darkS = new Strip(), railS = new Strip(), tunS = new Strip(), balS = new Strip();
+  const tunProf = [[4.6, -0.4], [4.6, 4.2], [4.2, 5.6], [3.2, 6.6], [1.7, 7.1], [0, 7.25], [-1.7, 7.1], [-3.2, 6.6], [-4.2, 5.6], [-4.6, 4.2], [-4.6, -0.4]];
+  RAIL.tunProf = tunProf;
+  const tunLamps = [];
+  for (const r of runs) {
+    const F = pathFrames(r.pts);
+    if (r.t === 'tun') { bedS.sweep(F, [[-4.6, -0.35], [4.6, -0.35]], 9.2); tunS.sweep(F, tunProf, 6); for (let k = 2; k < F.length; k += 4) for (const sd of [-1, 1]) tunLamps.push([F[k].x + F[k].nx * sd * 4.45, F[k].y + 3.9, F[k].z + F[k].nz * sd * 4.45]); }
+    else if (r.t === 'gnd') { bedS.sweep(F, [[-4.6, -0.35], [4.6, -0.35]], 9.2); balS.sweep(F, [[4.6, -0.35], [5.9, -1.3]], 3); balS.sweep(F, [[-5.9, -1.3], [-4.6, -0.35]], 3); }
+    else if (r.st >= 0) { // Bahnhof: Gleisbett zwischen den Bahnsteigen, breiter Unterbau
+      bedS.sweep(F, [[-4.6, -0.35], [4.6, -0.35]], 9.2);
+      concS.sweep(F, [[3.75, -0.35], [3.75, 1.05]], 2); concS.sweep(F, [[-3.75, 1.05], [-3.75, -0.35]], 2);
+      concS.sweep(F, [[8.45, 1.05], [8.45, -0.9], [6, -2.3], [-6, -2.3], [-8.45, -0.9], [-8.45, 1.05]], 4);
+    } else {
+      bedS.sweep(F, [[-4.6, -0.35], [4.6, -0.35]], 9.2);
+      concS.sweep(F, [[4.6, -0.35], [4.6, 0.95], [4.98, 1.02], [5.05, -0.7], [3.4, -2.15], [-3.4, -2.15], [-5.05, -0.7], [-4.98, 1.02], [-4.6, 0.95], [-4.6, -0.35]], 4);
+      darkS.sweep(F, [[4.98, 1.02], [5.0, 0.7]], 1); darkS.sweep(F, [[-5.0, 0.7], [-4.98, 1.02]], 1);
+    }
+    // Schienen (je Gleis zwei)
+    for (const tc of [-2.15, 2.15]) for (const ro of [-0.75, 0.75]) { const u = tc + ro; railS.sweep(F, [[u - 0.04, -0.2], [u - 0.04, 0], [u + 0.04, 0], [u + 0.04, -0.2]], 1); }
+  }
+  bedS.build(RAILM.bed); concS.build(RAILM.conc); darkS.build(RAILM.dark); railS.build(RAILM.steel, false); tunS.build(RAILM.tun, false); balS.build(RAILM.ballast);
+  for (const l of tunLamps) addGeo(new THREE.BoxGeometry(0.25, 0.12, 0.9), RAILM.lamp, l[0], l[1], l[2]);
+  // Pfeiler: in der Stadt Portalrahmen auf den Gehwegen (nicht an Kreuzungen), sonst eine Stütze mit Hammerkopf (nicht auf Straßen)
+  for (let i = 0; i < n; i += 1) {
+    const p = P[i]; if (p.t !== 'via') continue;
+    const gy = heightAt(p.x, p.z), h = p.y - 2.2 - gy; if (h < 2.5) continue;
+    const rot = Math.atan2(p.tx, p.tz), inCity = cityE(p.x, p.z) < 1.02;
+    if (inCity) {
+      if (i % 10) continue;
+      if (xs.some((x, k) => Math.abs(p.x - x) < xw[k] / 2 + 6) || p.st >= 0 && i % 20) continue;
+      const y0 = CITY_H + 0.25;
+      for (const u of [-7.95, 7.95]) { const x = p.x - p.tz * u, z = p.z + p.tx * u; addGeo(new THREE.BoxGeometry(0.9, p.y - 2 - y0, 0.9), RAILM.conc, x, (y0 + p.y - 2) / 2, z, rot); addCollider(x, z, 0.5, 0.5, rot, y0 - 1, p.y - 2); railCols.push([x, z]); }
+      addGeo(new THREE.BoxGeometry(17.2, 1.1, 1.3), RAILM.conc, p.x, p.y - 2.6, p.z, rot + Math.PI / 2);
+      addGeo(new THREE.BoxGeometry(17.3, 0.08, 0.08), RAILM.led, p.x, p.y - 3.18, p.z + 0, rot + Math.PI / 2);
+    } else {
+      if (i % 8 !== 4) continue;
+      let blocked = false; for (const u of [-2, 0, 2]) { const x = p.x - p.tz * u, z = p.z + p.tx * u; const r = roadSurf(x, z), d = roadSurf(x, z, 1e9, true); if (r === r || d === d) blocked = true; }
+      if (blocked || heightAt(p.x, p.z) < -0.5) continue;
+      const hh = p.y - 2.1 - gy + 1;
+      addGeo(new THREE.CylinderGeometry(0.85, 1.05, hh, 14), RAILM.conc, p.x, gy - 1 + hh / 2, p.z);
+      addGeo(new THREE.BoxGeometry(7.2, 1.2, 2.2), RAILM.conc, p.x, p.y - 2.75, p.z, rot + Math.PI / 2);
+      addCollider(p.x, p.z, 1.0, 1.0, 0, gy - 1, p.y - 2.2);
+    }
+  }
+  // Weg-Flächen: Viaduktdeck und Gleisbett begehbar, Tunnel als Bereich unter dem Berg, Brüstungen als Kollision
+  for (let i = 0; i < n; i++) {
+    const a = P[i], b = P[(i + 1) % n], mx = (a.x + b.x) / 2, mz = (a.z + b.z) / 2, L = Math.hypot(b.x - a.x, b.z - a.z), rot = Math.atan2(b.x - a.x, b.z - a.z);
+    if (a.t === 'tun' || b.t === 'tun') {
+      walkAdd({ x: mx, z: mz, rot, hx: 4.6, hz: L / 2 + 0.15, y0: a.y - 0.3, y1: b.y - 0.3, kind: 'zone', top: Math.max(a.y, b.y) + 6.6 });
+      for (const sd of [-1, 1]) addCollider(mx + Math.cos(rot) * sd * 4.75, mz - Math.sin(rot) * sd * 4.75, 0.25, L / 2 + 0.2, rot, Math.min(a.y, b.y) - 1, Math.max(a.y, b.y) + 6.5);
+    } else if (a.st < 0 || b.st < 0) {
+      walkAdd({ x: mx, z: mz, rot, hx: 4.6, hz: L / 2 + 0.15, y0: a.y - 0.3, y1: b.y - 0.3, kind: 'deck' });
+      if (a.t === 'via' && b.t === 'via') for (const sd of [-1, 1]) addCollider(mx + Math.cos(rot) * sd * 4.8, mz - Math.sin(rot) * sd * 4.8, 0.22, L / 2 + 0.2, rot, Math.min(a.y, b.y) - 0.6, Math.max(a.y, b.y) + 1.0, true);
+    } else walkAdd({ x: mx, z: mz, rot, hx: 3.7, hz: L / 2 + 0.15, y0: a.y - 0.3, y1: b.y - 0.3, kind: 'deck' });
+  }
+  // Tunnelportale: Betonwand mit Öffnung in Form des Tunnelquerschnitts, Flügelmauern
+  for (const q of RAIL.portals) {
+    const sh = new THREE.Shape([[-8, -1.5], [8, -1.5], [8, 10.5], [-8, 10.5]].map(([x, y]) => new THREE.Vector2(x, y)));
+    sh.holes.push(new THREE.Path(tunProf.map(([u, v]) => new THREE.Vector2(u, v)).reverse()));
+    const g = new THREE.ExtrudeGeometry(sh, { depth: 1.4, bevelEnabled: false }); g.translate(0, 0, -1.4);
+    const rot = Math.atan2(-q.dx, -q.dz); // Vorderseite zeigt aus dem Tunnel heraus
+    addGeo(g, RAILM.conc, q.x, q.y, q.z, rot);
+    addGeo(new THREE.BoxGeometry(16.6, 0.6, 2.2), RAILM.dark, q.x - q.dx * 0.4, q.y + 10.6, q.z - q.dz * 0.4, rot);
+    for (const sd of [-1, 1]) { const ox = -q.dz * sd, oz = q.dx * sd; addGeo(new THREE.BoxGeometry(1.2, 9, 9), RAILM.conc, q.x + ox * 8.4 - q.dx * 4, q.y + 3, q.z + oz * 8.4 - q.dz * 4, rot); }
+  }
+}
+// --- Bahnhöfe: Seitenbahnsteige mit Glas-Windschutz, geschwungenes weißes Dach mit Oberlicht, LED-Kanten, Bänke, Schilder, Treppen bzw. Aufzüge ---
+function stationSignTex(name, sub) {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 128; const g = c.getContext('2d');
+  g.fillStyle = '#0b2a4a'; g.fillRect(0, 0, 512, 128); g.fillStyle = '#3fe8ff'; g.fillRect(0, 0, 512, 10);
+  g.fillStyle = '#fff'; g.font = '700 58px Rajdhani, Arial'; g.textBaseline = 'middle'; g.fillText(name, 26, 58);
+  g.fillStyle = '#9fdcff'; g.font = '600 26px Rajdhani, Arial'; g.fillText(sub, 28, 104);
+  g.fillStyle = '#ff3fa4'; g.beginPath(); g.arc(470, 58, 30, 0, 7); g.fill(); g.fillStyle = '#fff'; g.font = '800 40px Rajdhani, Arial'; g.textAlign = 'center'; g.fillText('R', 470, 60);
+  const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return new THREE.MeshBasicMaterial({ map: t });
+}
+{
+  const P = RAIL.P, n = RAIL.n;
+  RAIL.st.forEach((st, k) => {
+    const idx = []; for (let d = -14; d <= 14; d++) idx.push((st.i + d + n) % n);
+    const pts = idx.map(i => P[i]), F = pathFrames(pts), yP = P[st.i].y + 1.05, c = P[st.i];
+    Object.assign(st, { y: c.y, yP, s: RAIL.cum[st.i], x: c.x, z: c.z, tx: c.tx, tz: c.tz });
+    const stairs = []; // Bereiche ohne Windschutz (Treppenzugang): { side (Strip-u-Vorzeichen), k0, k1 }
+    // Treppen (wenn der Bahnsteig nicht zu hoch ist): parallel zum Gleis, vom Bahnsteigende nach außen hinab
+    if (yP - heightAt(c.x, c.z) < 16) for (const sd of [1, -1]) {
+      let best = null;
+      for (const e of [1, -1]) {
+        const fe = F[e > 0 ? F.length - 1 : 0], dx = c.tx * e, dz = c.tz * e, ox = fe.nx * sd, oz = fe.nz * sd;
+        let g = heightAt(fe.x + ox * 9.5 + dx * 14, fe.z + oz * 9.5 + dz * 14), Ls = 0;
+        for (let it = 0; it < 3; it++) { Ls = Math.max(6, (yP - g) / 0.62); g = heightAt(fe.x + ox * 9.5 + dx * Ls, fe.z + oz * 9.5 + dz * Ls); }
+        let bad = 0; for (let t = 0; t <= Ls; t += 3) { const x = fe.x + ox * 9.5 + dx * t, z = fe.z + oz * 9.5 + dz * t, r = roadSurf(x, z), d = roadSurf(x, z, 1e9, true); if (r === r || d === d || insideBuilding(x, heightAt(x, z) + 1, z)) bad++; }
+        if (!best || bad < best.bad) best = { e, fe, dx, dz, ox, oz, Ls, g, bad };
+      }
+      const b = best, x0 = b.fe.x + b.ox * 9.5, z0 = b.fe.z + b.oz * 9.5, rot = Math.atan2(b.dx, b.dz);
+      stairs.push({ sd, e: b.e });
+      // Podest (4 m, auf Bahnsteighöhe) + Treppe
+      const lx = x0 - b.dx * 2, lz = z0 - b.dz * 2;
+      addGeo(new THREE.BoxGeometry(2.6, 0.3, 4.2), RAILM.plat, lx, yP - 0.15, lz, rot);
+      walkAdd({ x: lx, z: lz, rot, hx: 1.4, hz: 2.1, y0: yP, kind: 'deck' });
+      const steps = Math.ceil((yP - b.g) / 0.18), run = b.Ls / steps, ang = Math.atan2(yP - b.g, b.Ls);
+      for (let s2 = 0; s2 < steps; s2++) { const t = (s2 + 0.5) * run, y = yP - (s2 + 1) * (yP - b.g) / steps; addGeo(new THREE.BoxGeometry(2.6, 0.2, run + 0.02), RAILM.plat, x0 + b.dx * t, y + 0.08, z0 + b.dz * t, rot); }
+      const sl = new THREE.BoxGeometry(2.8, 0.35, Math.hypot(b.Ls, yP - b.g)); sl.rotateX(ang); addGeo(sl, RAILM.conc, x0 + b.dx * b.Ls / 2, (yP + b.g) / 2 - 0.35, z0 + b.dz * b.Ls / 2, rot);
+      for (const u of [-1.38, 1.38]) {
+        const rg = new THREE.BoxGeometry(0.05, 1.0, Math.hypot(b.Ls, yP - b.g)); rg.rotateX(ang); addGeo(rg, RAILM.glass, x0 + b.dx * b.Ls / 2 + b.ox * u, (yP + b.g) / 2 + 0.55, z0 + b.dz * b.Ls / 2 + b.oz * u, rot);
+        const hr = new THREE.BoxGeometry(0.08, 0.06, Math.hypot(b.Ls, yP - b.g)); hr.rotateX(ang); addGeo(hr, RAILM.steel, x0 + b.dx * b.Ls / 2 + b.ox * u, (yP + b.g) / 2 + 1.08, z0 + b.dz * b.Ls / 2 + b.oz * u, rot);
+        addCollider(x0 + b.dx * (b.Ls / 2 - 2) + b.ox * (u * 1.06), z0 + b.dz * (b.Ls / 2 - 2) + b.oz * (u * 1.06), 0.2, b.Ls / 2 + 2.2, rot, b.g - 1, yP + 1.2);
+      }
+      addCollider(x0 - b.dx * 4.3, z0 - b.dz * 4.3, 1.4, 0.2, rot, yP - 0.6, yP + 1.2); // Podest-Ende
+      walkAdd({ x: x0 + b.dx * b.Ls / 2, z: z0 + b.dz * b.Ls / 2, rot, hx: 1.3, hz: b.Ls / 2, y0: yP, y1: b.g + 0.05, kind: 'deck' });
+    }
+    // Bahnsteige, gelbe Kante, Dach, LED-Kanten, Windschutz
+    const platS = new Strip(), yelS = new Strip(), roofS = new Strip(), glS = new Strip(), ledS = new Strip();
+    platS.sweep(F, [[3.75, 1.05], [8.05, 1.05]], 4); platS.sweep(F, [[-8.05, 1.05], [-3.75, 1.05]], 4);
+    yelS.sweep(F.map(q => ({ ...q, y: q.y + 0.012 })), [[3.78, 1.05], [4.25, 1.05]], 1); yelS.sweep(F.map(q => ({ ...q, y: q.y + 0.012 })), [[-4.25, 1.05], [-3.78, 1.05]], 1);
+    roofS.sweep(F, [[-8.2, 5.5], [-5.5, 6.05], [-2.6, 6.35]], 4); roofS.sweep(F, [[2.6, 6.35], [5.5, 6.05], [8.2, 5.5]], 4);
+    roofS.sweep(F, [[8.2, 5.5], [8.2, 5.25], [5.5, 5.75], [2.6, 6.05], [-2.6, 6.05], [-5.5, 5.75], [-8.2, 5.25], [-8.2, 5.5]], 4);
+    glS.sweep(F, [[-2.6, 6.35], [2.6, 6.35]], 4);
+    ledS.sweep(F, [[8.25, 5.22], [8.25, 5.36]], 1); ledS.sweep(F, [[-8.25, 5.36], [-8.25, 5.22]], 1);
+    const open = (q, kq, sd) => stairs.some(t => t.sd === sd && (t.e > 0 ? kq >= F.length - 2 : kq <= 1));
+    for (const sd of [1, -1]) {
+      const run = F.map((q, kq) => ({ ...q, open: open(q, kq, sd) }));
+      sweepSplit(glS, run, q => q.open, [[sd * 8.0, 1.05], [sd * 8.0, 3.1]], null, 4);
+      for (let kq = 0; kq < F.length - 1; kq++) {
+        const a = F[kq], b2 = F[kq + 1], mx = (a.x + b2.x) / 2, mz = (a.z + b2.z) / 2, L = Math.hypot(b2.x - a.x, b2.z - a.z), rot = Math.atan2(b2.x - a.x, b2.z - a.z);
+        walkAdd({ x: mx + a.nx * sd * 5.9, z: mz + a.nz * sd * 5.9, rot, hx: 2.2, hz: L / 2 + 0.1, y0: yP, kind: 'deck' });
+        if (!run[kq].open && !run[kq + 1].open) addCollider(mx + a.nx * sd * 8.15, mz + a.nz * sd * 8.15, 0.15, L / 2 + 0.1, rot, yP - 0.6, yP + 2.2);
+      }
+      // Stützen, Bänke, Schilder, Anzeigetafel
+      for (let kq = 2; kq < F.length; kq += 6) {
+        const q = F[kq], x = q.x + q.nx * sd * 7.3, z = q.z + q.nz * sd * 7.3, rot = Math.atan2(-q.nz * sd, -q.nx * sd);
+        addGeo(new THREE.CylinderGeometry(0.2, 0.24, 4.5, 12), RAILM.white, x, yP + 2.25, z); addCollider(x, z, 0.3, 0.3, 0, yP - 0.5, yP + 4.5);
+        const bx = q.x + q.nx * sd * 6.6, bz = q.z + q.nz * sd * 6.6, rb = Math.atan2(q.nx * sd, q.nz * sd) + Math.PI / 2;
+        if (kq % 12 === 8) { addGeo(new THREE.BoxGeometry(2.4, 0.08, 0.55), RAILM.white, bx, yP + 0.46, bz, rb); addGeo(new THREE.BoxGeometry(2.4, 0.5, 0.06), RAILM.white, bx - q.nx * sd * 0.27, yP + 0.7, bz - q.nz * sd * 0.27, rb); }
+      }
+      for (const kq of [6, 22]) { const q = F[kq], x = q.x + q.nx * sd * 7.15, z = q.z + q.nz * sd * 7.15, g = new THREE.PlaneGeometry(3.6, 0.9); g.rotateY(Math.atan2(-q.nx * sd, -q.nz * sd)); addGeo(g, stationSignTex(st.name, st.sub), x, yP + 3.4, z); }
+    }
+    platS.build(RAILM.plat); yelS.build(RAILM.yellow, false); roofS.build(RAILM.white); glS.build(RAILM.glass, false); ledS.build(RAILM.ledP, false);
+    pois.push({ x: c.x, z: c.z, icon: 'train', name: 'Bahnhof ' + st.name });
+  });
+}
 srSync(7605); // Zufall wie vor Update 22
 // =====================================================================
 // AMPELN, LATERNEN, STRASSENMÖBEL
@@ -6720,7 +6934,7 @@ const HOSPITAL = { ...blockSide(hospB), name: 'Krankenhaus' };
 const POLICE_HQ = { ...blockSide(policeB), name: 'Polizeirevier' };
 const player = {
   h: makeHuman({ shirt: 0xf0f0f0, pants: 0x1c2733, skin: 0xe0ac69, hair: 0x15100c, style: 'short', jacket: 0x0f5560, shoes: 0xf2f2f2, scale: 1 }),
-  pos: new THREE.Vector3(START.x, groundAt(START.x, START.z), START.z), vy: 0, yaw: Math.PI, phase: 0, car: null, air: null, roof: null,
+  pos: new THREE.Vector3(START.x, groundAt(START.x, START.z), START.z), vy: 0, yaw: Math.PI, phase: 0, car: null, air: null, roof: null, ride: null,
   health: 100, armor: 0, armorType: 'light', money: 0, punchT: 0, swingT: 0, hurtT: 0, state: 'alive', stateT: 0, swim: false, inside: false, action: null, aiming: false, fireT: 0
 };
 try { player.money = parseInt(localStorage.getItem('bluecity_money') || '400', 10); if (isNaN(player.money)) player.money = 400; } catch (e) { player.money = 400; }
@@ -6756,7 +6970,7 @@ const pPush = (x, z, r) => player.inside ? iPush(x, z, r) : player.roof ? roofPu
 const activePeds = () => player.inside && interior ? interior.peds : peds;
 
 function nearestCar(maxD) {
-  if (player.inside) return null;
+  if (player.inside || player.ride) return null;
   let best = null, bd = maxD;
   for (const c of cars) { if (c.exploded || c.mode === 'wreck' || c.burnT > 0) continue; const d = Math.hypot(c.pos.x - player.pos.x, c.pos.z - player.pos.z); if (d < bd && Math.abs(c.pos.y - player.pos.y) < 3) { bd = d; best = c; } }
   return best;
@@ -7084,7 +7298,7 @@ function respawn(at) {
   if (player.inside) leaveInteriorNow();
   if (player.car) { player.car.driver = 'none'; player.car.mode = 'parked'; player.car = null; }
   if (player.air) { player.air.mode = 'parked'; player.air = null; }
-  player.roof = null; player.action = null;
+  player.roof = null; player.action = null; player.ride = null;
   player.h.mesh.visible = true; player.h.body.rotation.set(0, 0, 0); player.h.body.position.y = 0;
   player.pos.set(at.x, groundAt(at.x, at.z), at.z); player.health = 100; player.armor = 0; player.state = 'alive'; wanted = 0; bustT = 0; player.vy = 0;
   for (const c of cars.filter(c => c.mode === 'police' || c.mode === 'policeStop')) c.remove();
@@ -7318,7 +7532,7 @@ function noticeGunfire(x, z, byPlayer) {
 function playerFire() {
   const t = arms.cur, w = WEAPONS[t];
   if (w.melee) { meleeAttack(); return; }
-  if (player.car || player.air || player.state !== 'alive' || player.swim || player.action || arms.cool > 0 || arms.reloadT > 0) return;
+  if (player.car || player.air || player.ride || player.state !== 'alive' || player.swim || player.action || arms.cool > 0 || arms.reloadT > 0) return;
   if (!(arms.clip[t] > 0)) { if (arms.ammo[t] > 0) startReload(); else { arms.cool = 0.35; beep(160, 0.05, 'square', 0.04); showMsg('Keine Munition – kauf welche im Waffenladen', 1.5); } return; }
   arms.clip[t]--; arms.cool = w.rate; player.fireT = 0.3; player.yaw = camYaw;
   camera.getWorldDirection(_d);
@@ -8212,6 +8426,7 @@ function updateContext() {
   ctxAct = null; let hint = '';
   talkTarget = null;
   if (player.state !== 'alive' || player.action || uiOpen) { setHint(''); hud.interact.style.display = 'none'; return; }
+  if (player.ride) { hud.interact.style.display = 'none'; setHint(rideHint()); return; }
   if (player.air) { hud.interact.style.display = 'none'; setHint(airHint()); return; }
   if (player.car) { hud.interact.style.display = 'none'; setHint(''); return; }
   if (player.inside && interior) {
@@ -8228,8 +8443,9 @@ function updateContext() {
     if (d) { ctxAct = () => enterBuilding(d); hint = '<b>[E]</b> Betreten' + (d.name ? ' · ' + d.name : ''); }
     else { const c = nearestCar(8); if (c) { ctxAct = () => startEnterCar(c); hint = '<b>[E]</b> ' + (c.driver === 'ai' ? (c.police ? 'Polizeiauto stehlen' : 'Fahrer rauszerren') : c.owned ? 'Einsteigen' : 'Auto stehlen') + ' · ' + c.T.name; } }
     if (BAR && BAR.tender && BAR.tender.alive && BAR.tender.state === 'idle') { const [u, v] = BAR.local(player.pos.x, player.pos.z); if (Math.abs(u) < 3.8 && v > -0.6 && v < 1.8) { ctxAct = beachBarBuy; hint = '<b>[E]</b> Cocktail kaufen ($15) · Beach Bar'; } }
-    const ac = nearestAir(), lf = liftNear();
-    if (lf) { ctxAct = lf.act; hint = lf.hint; }
+    const ac = nearestAir(), lf = liftNear(), tb = trainBoardTarget();
+    if (tb) { ctxAct = () => boardTrain(tb); hint = '<b>[E]</b> Einsteigen · Ringlinie Richtung ' + tb.tr.nextStation(tb.tr.s + tb.tr.dir * 5).name; }
+    else if (lf) { ctxAct = lf.act; hint = lf.hint; }
     else if (ac) { ctxAct = () => enterAir(ac); hint = '<b>[E]</b> ' + (ac.owned ? 'Einsteigen' : ac.heli ? 'Hubschrauber stehlen' : 'Flugzeug entführen') + ' · ' + ac.T.name; }
   }
   // NPC in der Nähe → Menü
@@ -8456,7 +8672,8 @@ addEventListener('keydown', e => {
   if (mapOpen || paused || e.repeat) return;
   if (e.code === 'KeyF') openWheel();
   if (e.code === 'KeyE') {
-    if (player.air) exitAir();
+    if (player.ride) { const tr = player.ride.tr; if (tr.state === 'dwell' && tr.doorA > 0.7) alightTrain(); }
+    else if (player.air) exitAir();
     else if (player.car) { if (!player.action) exitCar(); }
     else if (player.action) cancelAction();
     else if (ctxAct) ctxAct();
@@ -8910,6 +9127,10 @@ function liftNear() {
     if (Math.hypot(player.pos.x - Rf.liftDown.x, player.pos.z - Rf.liftDown.z) < 2.6) return { hint: '<b>[E]</b> Aufzug nach unten', act: () => fadeTo(() => { player.roof = null; player.pos.set(Rf.liftUp.x, groundAt(Rf.liftUp.x, Rf.liftUp.z - 1.5), Rf.liftUp.z - 1.5); player.vy = 0; }) };
     return null;
   }
+  for (const Lf of RAIL_LIFTS) {
+    if (Math.abs(player.pos.y - Lf.y) < 2.5 && Math.hypot(player.pos.x - Lf.x, player.pos.z - Lf.z) < 2.4) return { hint: '<b>[E]</b> Aufzug zum Bahnsteig · ' + Lf.label, act: () => fadeTo(() => { player.pos.set(Lf.px, Lf.py, Lf.pz); player.vy = 0; }) };
+    if (Math.abs(player.pos.y - Lf.py) < 2 && Math.hypot(player.pos.x - Lf.px, player.pos.z - Lf.pz) < 2.4) return { hint: '<b>[E]</b> Aufzug nach unten · Hauptbahnhof', act: () => fadeTo(() => { player.pos.set(Lf.x, Lf.y, Lf.z - 1); player.vy = 0; }) };
+  }
   for (const Rf of roofList()) if (player.pos.y < Rf.y - 5 && Math.hypot(player.pos.x - Rf.liftUp.x, player.pos.z - Rf.liftUp.z) < 2.6)
     return { hint: '<b>[E]</b> Aufzug zum Dach · Hubschrauber', act: () => fadeTo(() => { player.roof = Rf; player.pos.set(Rf.liftDown.x, Rf.y, Rf.liftDown.z + (Rf === HOSP_ROOF ? 1 : 0)); player.vy = 0; }) };
   return null;
@@ -9214,6 +9435,158 @@ function interactions(dt) {
 }
 
 // =====================================================================
+// BAHN: ZÜGE (Ringlinie, je 3 Wagen, beide Richtungen). Halten 15 s an jedem Bahnhof, Türen gehen auf,
+// mit [E] ein- und aussteigen.
+// =====================================================================
+const TRAIN = { carL: 20, gap: 0.7, vmax: 21, acc: 0.85, dec: 1.0, dwell: 15, u: 2.15 };
+const trainMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.32, metalness: 0.3 });
+const trainWin = new THREE.MeshStandardMaterial({ color: 0x16202a, roughness: 0.06, metalness: 0.7, emissive: 0xffeccc, emissiveIntensity: 0 });
+const trainLight = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff6e0, emissiveIntensity: 1.2 });
+const trainTail = new THREE.MeshStandardMaterial({ color: 0x400000, emissive: 0xff2020, emissiveIntensity: 0.9 });
+const TRAIN_GEO = (() => {
+  const mk = nose => { // nose: 0 Mittelwagen, 1 Kopf vorne (+z)
+    const B = [], W = [], L = [], T = [], hz = TRAIN.carL / 2 - 0.15, body = 0xf4f5f6, dark = 0x23272d;
+    const zb = nose ? hz - 2.2 : hz; // Wagenkasten (Kopf: vorne kürzer, dafür Bugnase)
+    cbox(B, 3.0, 3.1, zb + hz, body, 0, 2.1, (zb - hz) / 2);
+    cbox(B, 2.86, 0.3, zb + hz - 0.4, 0xdfe2e6, 0, 3.78, (zb - hz) / 2);
+    cbox(B, 2.9, 0.5, zb + hz - 0.2, dark, 0, 0.48, (zb - hz) / 2);
+    for (const sx of [-1, 1]) {
+      cbox(B, 0.03, 0.16, zb + hz, 0x22d3e8, sx * 1.515, 1.42, (zb - hz) / 2); cbox(B, 0.03, 0.07, zb + hz, 0xff3fa4, sx * 1.515, 3.28, (zb - hz) / 2);
+      for (const dz of [-5, 5]) cbox(B, 0.03, 2.1, 1.55, 0x0d1116, sx * 1.508, 2.12, dz); // Türöffnung (dunkel, sichtbar wenn offen)
+      // Fensterband zwischen den Türen
+      for (const [z0, z1] of [[-hz + 0.6, -5.95], [-4.05, 4.05], [5.95, zb - 0.4]]) if (z1 - z0 > 0.5) W.push(new THREE.BoxGeometry(0.04, 1.15, z1 - z0).translate(sx * 1.51, 2.4, (z0 + z1) / 2));
+    }
+    for (const bz of [-6.9, 6.9]) { cbox(B, 2.5, 0.55, 3.0, 0x2a2d33, 0, 0.28, bz); for (const wz of [-0.95, 0.95]) for (const sx of [-1, 1]) cbox(B, 0.18, 0.8, 0.8, 0x3a3d42, sx * 0.75, 0.42, bz + wz); }
+    cbox(B, 2.6, 0.42, 1.6, 0xc8ccd2, 0, 4.12, -3); cbox(B, 2.6, 0.42, 1.6, 0xc8ccd2, 0, 4.12, 4);
+    if (nose) { // Bug: geneigte Frontscheibe, Schürze, Scheinwerfer, Rücklichter
+      cbox(B, 3.0, 1.55, 2.2, body, 0, 1.33, zb + 1.1); cbox(B, 2.9, 0.5, 2.2, dark, 0, 0.48, zb + 1.0);
+      cbox(B, 2.96, 0.3, 1.2, body, 0, 3.66, zb + 0.5);
+      W.push(new THREE.BoxGeometry(2.8, 1.75, 0.08).rotateX(-0.62).translate(0, 2.88, zb + 1.32));
+      cbox(B, 3.0, 0.12, 2.25, 0x22d3e8, 0, 2.12, zb + 1.1);
+      for (const sx of [-1, 1]) { L.push(new THREE.BoxGeometry(0.55, 0.16, 0.05).translate(sx * 0.95, 1.55, zb + 2.22)); T.push(new THREE.BoxGeometry(0.3, 0.1, 0.05).translate(sx * 1.2, 1.32, zb + 2.22)); }
+    }
+    const g = { body: mergeColored(B), win: mergeGeometries(W) };
+    if (L.length) { g.light = mergeGeometries(L); g.tail = mergeGeometries(T); }
+    return g;
+  };
+  const door = new THREE.BoxGeometry(0.05, 2.06, 0.74); door.translate(0, 0, 0);
+  return { mid: mk(0), head: mk(1), door };
+})();
+const doorMatT = new THREE.MeshStandardMaterial({ color: 0xe9ecef, roughness: 0.3, metalness: 0.2 });
+class Train {
+  constructor(dir, s) {
+    this.dir = dir; this.s = s; this.v = 0; this.state = 'run'; this.t = 0; this.doorA = 0; this.cars = []; this.chimed = false;
+    // nächster Bahnhof in Fahrtrichtung
+    this.next = this.nextStation(s);
+    for (let k = 0; k < 3; k++) {
+      const g = new THREE.Group(), G = k === 0 || k === 2 ? TRAIN_GEO.head : TRAIN_GEO.mid;
+      const body = new THREE.Mesh(G.body, trainMat), win = new THREE.Mesh(G.win, trainWin); body.castShadow = true; body.receiveShadow = true;
+      const flip = k === 2; // letzter Wagen: Bug zeigt nach hinten
+      const inner = new THREE.Group(); inner.add(body, win); if (G.light) { inner.add(new THREE.Mesh(G.light, k === 0 ? trainLight : trainTail), new THREE.Mesh(G.tail, k === 0 ? trainTail : trainTail)); }
+      if (flip) inner.rotation.y = Math.PI;
+      g.add(inner);
+      const doors = [];
+      for (const dz of [-5, 5]) for (const sx of [-1, 1]) for (const lr of [-1, 1]) { const m = new THREE.Mesh(TRAIN_GEO.door, doorMatT); m.position.set(sx * 1.535, 2.12, dz + lr * 0.38); m.userData = { sx, lr, z0: dz + lr * 0.38 }; g.add(m); doors.push(m); }
+      scene.add(g); this.cars.push({ g, doors, pos: new THREE.Vector3(), fx: 0, fz: 1, y: 0 });
+    }
+    this.place();
+  }
+  nextStation(s) {
+    let best = null, bd = 1e9; for (const st of RAIL.st) { const d = ((this.dir > 0 ? st.s - s : s - st.s) % RAIL.len + RAIL.len) % RAIL.len; if (d > 1 && d < bd) { bd = d; best = st; } } return best;
+  }
+  distTo(st) { return ((this.dir > 0 ? st.s - this.s : this.s - st.s) % RAIL.len + RAIL.len) % RAIL.len; }
+  place() {
+    const u = this.dir * TRAIN.u;
+    this.cars.forEach((c, k) => {
+      const sc = this.s - this.dir * k * (TRAIN.carL + TRAIN.gap), f = railAt(sc + this.dir * 6.9, u), r = railAt(sc - this.dir * 6.9, u);
+      const dx = f.x - r.x, dz = f.z - r.z, l = Math.hypot(dx, dz) || 1;
+      c.pos.set((f.x + r.x) / 2, (f.y + r.y) / 2, (f.z + r.z) / 2); c.fx = dx / l; c.fz = dz / l; c.y = c.pos.y; c.tun = f.t === 'tun';
+      c.g.position.copy(c.pos); c.g.rotation.set(-Math.atan2(f.y - r.y, l), Math.atan2(dx, dz), 0, 'YXZ');
+    });
+  }
+  update(dt) {
+    const st = this.next;
+    if (this.state === 'run') {
+      const d = this.distTo(st), vt = Math.min(TRAIN.vmax, Math.sqrt(2 * TRAIN.dec * Math.max(0, d - 0.3)));
+      this.v = clamp(vt, this.v - TRAIN.dec * 1.6 * dt, this.v + TRAIN.acc * dt);
+      const step = Math.min(this.v * dt, d); this.s += this.dir * step;
+      if (d - step < 0.35 && this.v < 0.8) { this.state = 'dwell'; this.t = 0; this.v = 0; this.at = st; this.chimed = false; }
+    } else {
+      this.t += dt;
+      const open = this.t > 1.2 && this.t < TRAIN.dwell - 2.2;
+      this.doorA = clamp(this.doorA + (open ? dt : -dt) / 1.1, 0, 1);
+      const near = Math.hypot(this.cars[1].pos.x - player.pos.x, this.cars[1].pos.z - player.pos.z) < 70 || (player.ride && player.ride.tr === this);
+      if (near && this.t > 1.2 && !this.chimed) { this.chimed = true; beep(988, 0.14, 'sine', 0.05); setTimeout(() => beep(784, 0.22, 'sine', 0.05), 180); }
+      if (near && Math.abs(this.t - (TRAIN.dwell - 2.6)) < dt) { beep(659, 0.12, 'sine', 0.05); setTimeout(() => beep(659, 0.12, 'sine', 0.05), 220); }
+      if (this.t >= TRAIN.dwell) { this.state = 'run'; this.next = this.nextStation(this.s); this.at = null; if (player.ride && player.ride.tr === this) showMsg('Nächster Halt: ' + this.next.name, 2.6); }
+    }
+    this.place();
+    // Türen gleiten auseinander (nur auf der Bahnsteigseite = rechts in Fahrtrichtung, lokal -x des vorderen Wagens; hinterer Wagen ist gedreht)
+    for (const c of this.cars) for (const m of c.doors) { const side = m.userData.sx; m.position.z = m.userData.z0 + (side < 0 ? m.userData.lr * 0.72 * this.doorA : 0); }
+  }
+}
+// Türpunkte rechts in Fahrtrichtung (Bahnsteigseite)
+function trainDoors(tr) {
+  const out = [];
+  for (const c of tr.cars) { const rx = -c.fz, rz = c.fx; for (const dz of [-5, 5]) out.push({ c, x: c.pos.x + c.fx * dz + rx * 1.6, z: c.pos.z + c.fz * dz + rz * 1.6, y: c.pos.y, rx, rz }); }
+  return out;
+}
+const trains = [];
+{ const L = RAIL.len; trains.push(new Train(1, RAIL.st[0].s + 300), new Train(1, RAIL.st[0].s + 300 + L / 2), new Train(-1, RAIL.st[1].s - 260), new Train(-1, RAIL.st[1].s - 260 - L / 2)); }
+function updateTrains(dt) {
+  for (const tr of trains) tr.update(dt);
+  trainWin.emissiveIntensity = 0.15 + nightF * 0.9;
+  // Spieler auf den Gleisen: vom Zug erfasst bzw. zur Seite geschoben
+  if (player.ride || player.inside || player.air || player.state !== 'alive') return;
+  const pp = player.car ? player.car.pos : player.pos;
+  for (const tr of trains) for (const c of tr.cars) {
+    const dx = pp.x - c.pos.x, dz = pp.z - c.pos.z; if (Math.abs(dx) > 12 || Math.abs(dz) > 12 || pp.y < c.y - 1 || pp.y > c.y + 4) continue;
+    const lz = dx * c.fx + dz * c.fz, lx = dx * -c.fz + dz * c.fx; if (Math.abs(lz) > TRAIN.carL / 2 + 0.3 || Math.abs(lx) > 1.6 + (player.car ? 1 : 0.35)) continue;
+    const push = (Math.sign(lx) || 1) * (1.6 + (player.car ? 1.1 : 0.4) - Math.abs(lx));
+    if (player.car) { player.car.pos.x += -c.fz * push; player.car.pos.z += c.fx * push; if (tr.v > 3) { damageCar(player.car, tr.v * 4); player.car.speed *= 0.3; } }
+    else { player.pos.x += -c.fz * push; player.pos.z += c.fx * push; if (tr.v > 3 && player.hurtT <= 0) { damagePlayer(25 + tr.v * 4, 1, true); player.vy = 6; showMsg('Vom Zug erwischt!', 1.6); } }
+  }
+}
+// Ein- und Aussteigen
+function trainBoardTarget() {
+  if (player.car || player.air || player.inside || player.ride) return null;
+  let best = null, bd = 2.4;
+  for (const tr of trains) { if (tr.state !== 'dwell' || tr.doorA < 0.7) continue; for (const d of trainDoors(tr)) { const dd = Math.hypot(d.x - player.pos.x, d.z - player.pos.z); if (dd < bd && Math.abs(player.pos.y - (d.y + 1.05)) < 1.4) { bd = dd; best = { tr, d }; } } }
+  return best;
+}
+function boardTrain(t) {
+  player.ride = { tr: t.tr, car: t.tr.cars.indexOf(t.d.c), dz: Math.hypot(t.d.x - t.d.c.pos.x, t.d.z - t.d.c.pos.z) * Math.sign((t.d.x - t.d.c.pos.x) * t.d.c.fx + (t.d.z - t.d.c.pos.z) * t.d.c.fz) };
+  player.h.mesh.visible = false; player.aiming = false; cancelAction();
+  doorSound(true); showMsg('Ringlinie · Richtung ' + t.tr.nextStation(t.tr.s + t.tr.dir * 5).name, 2.4);
+}
+function alightTrain() {
+  const R0 = player.ride; if (!R0) return; const tr = R0.tr, c = tr.cars[R0.car], rx = -c.fz, rz = c.fx;
+  const x = c.pos.x + c.fx * R0.dz + rx * 3.1, z = c.pos.z + c.fz * R0.dz + rz * 3.1;
+  player.ride = null; player.pos.set(x, c.pos.y + 1.1, z); player.vy = 0; player.yaw = Math.atan2(rx, rz); camYaw = player.yaw; player.h.mesh.visible = true;
+  doorSound(false); if (tr.at) showMsg(tr.at.name, 1.6);
+}
+function updateRide(dt) {
+  const R0 = player.ride, tr = R0.tr, c = tr.cars[R0.car];
+  player.pos.set(c.pos.x + c.fx * R0.dz, c.pos.y + 1.1, c.pos.z + c.fz * R0.dz); player.vy = 0;
+}
+function rideHint() {
+  const tr = player.ride.tr;
+  if (tr.state === 'dwell' && tr.doorA > 0.7) return '<b>[E]</b> Aussteigen · ' + tr.at.name;
+  return 'Ringlinie · nächster Halt: <b>' + tr.next.name + '</b>' + (tr.state === 'dwell' ? ' · Türen schließen' : '');
+}
+// Kamera beim Mitfahren: hinter dem Zug auf der Strecke (passt auch in den Tunnel)
+const rideCam = { p: new THREE.Vector3(), t: new THREE.Vector3(), init: false };
+function rideCamera(dt) {
+  const tr = player.ride.tr, back = tr.dir * (2 * (TRAIN.carL + TRAIN.gap) + TRAIN.carL / 2 + 24), sc = tr.s - back, q = railAt(sc, tr.dir * TRAIN.u), tun = q.t === 'tun' || tr.cars[2].tun;
+  const side = tun ? 0 : 9;
+  const tgtP = new THREE.Vector3(q.x - q.tz * tr.dir * side, q.y + (tun ? 4.4 : 12), q.z + q.tx * tr.dir * side), mid = tr.cars[0].pos;
+  if (!rideCam.init) { rideCam.p.copy(tgtP); rideCam.init = true; } else rideCam.p.lerp(tgtP, Math.min(1, dt * (tun ? 8 : 3)));
+  rideCam.t.set(mid.x, mid.y + 2.4, mid.z);
+  camera.position.copy(rideCam.p); camera.lookAt(rideCam.t);
+  camera.fov = lerp(camera.fov, BC_SET.fov, Math.min(1, dt * 3)); camera.updateProjectionMatrix();
+  headlight.intensity = 0;
+}
+// =====================================================================
 // HAUPTSCHLEIFE
 // =====================================================================
 const camPos = new THREE.Vector3(), camTarget = new THREE.Vector3();
@@ -9221,9 +9594,9 @@ let last = performance.now(), sirenPhase = 0, gameT = 0;
 function update(dt) {
   gameT += dt;
   if (player.state === 'alive') {
-    if (player.air) updatePlayerAir(dt); else if (player.car) updatePlayerCar(dt); else updatePlayerFoot(dt);
+    if (player.ride) updateRide(dt); else if (player.air) updatePlayerAir(dt); else if (player.car) updatePlayerCar(dt); else updatePlayerFoot(dt);
     // Sicherheitsnetz: zu Fuß ist die Spielfigur immer sichtbar (außer in der ersten Aussteige-Phase, solange sie noch im Auto sitzt)
-    if (!player.car && !player.air && !player.h.mesh.visible && !(player.action && player.action.type === 'exit' && player.action.phase === 'open')) player.h.mesh.visible = true;
+    if (!player.car && !player.air && !player.ride && !player.h.mesh.visible && !(player.action && player.action.type === 'exit' && player.action.phase === 'open')) player.h.mesh.visible = true;
     if (player.hurtT > 0) player.hurtT -= dt;
     if (player.health < 60) player.health = Math.min(60, player.health + dt * 1.2);
   } else {
@@ -9244,6 +9617,7 @@ function update(dt) {
     if (c.talkCD > 0) c.talkCD -= dt;
   }
   updateAircraft(dt);
+  updateTrains(dt);
   updateBathers(dt, tgt);
   for (const p of peds) {
     if (p.beach) {
@@ -9291,6 +9665,8 @@ function camBlocked(x, y, z) {
   return insideBuilding(x, y, z) || y < groundAt(x, z) + 0.4;
 }
 function updateCamera(dt, snap) {
+  if (player.ride) { rideCamera(dt); updateSky(dt, player.pos); return; }
+  rideCam.init = false;
   const pv = player.car || player.air, inCar = !!pv, tgt = inCar ? pv.pos : player.pos;
   if (inCar && performance.now() - lastMouse > 1200 && (Math.abs(pv.speed) > 2 || player.air)) { camYaw = lerpAngle(camYaw, pv.heading, dt * 2.5); camPitch = lerp(camPitch, player.air ? 0.18 : 0.22, dt * 1.5); }
   aimF = lerp(aimF, !inCar && player.aiming && player.state === 'alive' ? 1 : 0, Math.min(1, dt * 10));
