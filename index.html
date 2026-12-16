@@ -715,7 +715,7 @@ function finishEdge(e) {
   e.minZ = Math.min(...pts.map(p => p.z)); e.maxZ = Math.max(...pts.map(p => p.z));
 }
 // o: zusätzliche Eigenschaften (hw = halbe Breite, hwy = Autobahn, ring = Palmenring, link = Zubringer, sub = Vorstadtstraße)
-const EDGE_PROPS = ['hw', 'hwy', 'ring', 'link', 'sub', 'noAI', 'ramp', 'ow', 'fixY', 'farm'];
+const EDGE_PROPS = ['hw', 'hwy', 'ring', 'link', 'sub', 'noAI', 'ramp', 'ow', 'fixY', 'farm', 'vr'];
 function mkEdge(a, b, pts, city, o) {
   const e = { a, b, pts, city, hw: city ? CROAD / 2 : 5 };
   if (o) for (const k of EDGE_PROPS) if (o[k] !== undefined) e[k] = o[k];
@@ -1150,6 +1150,27 @@ function roadSurf0(x, z, r) {
   return best;
 }
 for (const spec of IC_SPECS) buildInterchange(spec);
+// --- Villenstraßen in Westbucht: „Sunset Hills“ den Hang hinauf und „Ocean Drive“ an der Küste ---
+{
+  // Sunset Hills: zweigt östlich der Autobahn von der Straße nach Nordkap ab und windet sich den Berghang hinauf
+  const f = edgeThrough(-603, -112, e => !e.hwy && !e.ramp && !e.city, 30);
+  if (f) {
+    const J = splitEdge(f.e, f.seg, { x: f.p.x, z: f.p.z, y: heightAt(f.p.x, f.p.z) }); J.junction = true;
+    const top = mkNode(-536, -226, heightAt(-536, -226), false, null); top.spur = true;
+    ruralRoad(J, top, [{ x: J.x + 28, z: J.z + 5 }, { x: -553, z: -96 }, { x: -546, z: -128 }, { x: -543, z: -172 }], { vr: 'hill', hw: 4.6 });
+  }
+  // Ocean Drive: Küstenstraße ~70 m landeinwärts der Wasserlinie, vom Westbucht-Stich aus nach Norden und Süden
+  const coastX = z => { for (let x = -1150; x < -600; x += 2) if (heightAt(x, z) > 1.5) return x; return -900; };
+  const spur = nodes.filter(n => n.spur && Math.hypot(n.x - WB.x, n.z - WB.z) < 160).sort((a, b) => a.x - b.x)[0];
+  const odz = spur ? spur.z + 20 : WB.z, odx = coastX(odz) + 72, OD = mkNode(odx, odz, heightAt(odx, odz), false, null);
+  if (spur) { spur.spur = false; ruralRoad(spur, OD, [{ x: lerp(spur.x, OD.x, 0.5), z: lerp(spur.z, OD.z, 0.5) + 6 }], { vr: 'sea', hw: 4.8 }); }
+  else ruralRoad(WB, OD, [], { vr: 'sea', hw: 4.8 });
+  for (const dir of [-1, 1]) {
+    const ctrl = []; for (let k = 1; k <= 5; k++) { const z = odz + dir * k * 46; ctrl.push({ x: coastX(z) + 72, z }); }
+    const endP = ctrl.pop(), end = mkNode(endP.x, endP.z, heightAt(endP.x, endP.z), false, null); end.spur = true;
+    ruralRoad(OD, end, ctrl, { vr: 'sea', hw: 4.8 });
+  }
+}
 splitCrossings();
 // --- Straßenhöhen glätten und ins Gelände einarbeiten (Autobahn hat ihr eigenes Profil) ---
 for (const e of edges) {
@@ -1225,7 +1246,7 @@ function roadSurf(x, z, yRef, wantDeck) {
 function groundAt(x, z, yRef) {
   let g = heightAt(x, z) + (cityBlockAt(x, z) ? 0.25 : 0);
   const r = roadSurf(x, z); if (r === r) g = r;
-  if (yRef !== undefined) { const d = roadSurf(x, z, yRef, true); if (d === d && d > g) g = d; }
+  if (yRef !== undefined) { const d = roadSurf(x, z, yRef, true); if (d === d && d > g) g = d; if (WALK.size) g = walkSurf(x, z, yRef, g); }
   return g;
 }
 function onRoadAt(x, z, y) {
@@ -1233,6 +1254,115 @@ function onRoadAt(x, z, y) {
   const r = roadSurf(x, z); if (r === r) return true;
   return cityE(x, z) < 1.03 && !cityBlockAt(x, z);
 }
+// =====================================================================
+// BAHN-RINGLINIE (zweigleisige Hochbahn um die Insel): Strecke, Höhenprofil, Tunnel im Berg,
+// Tal mit Brücke und versteckter Höhle, kleiner See. Bahnhöfe: Flughafen, Hauptbahnhof, Westbucht.
+// =====================================================================
+const RAIL = { hw: 4.9, tr: 2.15, cityY: 26.5, P: null, cum: null, len: 0, st: [], portals: [], holes: [] };
+const ZR = zs.reduce((b, z) => Math.abs(z - 292) < Math.abs(b - 292) ? z : b, zs[0]); // Straße, über der die Hochbahn durch die Stadt fährt
+{
+  const C = [[760, -40], [768, 15], [768, 135], [752, 182], [690, 232], [620, 272], [575, ZR], [500, ZR], [-150, ZR], [-185, ZR], [-260, ZR - 14], [-340, ZR - 42], [-430, ZR - 87], [-505, 152], [-560, 98], [-592, 42], [-600, -50], [-605, -150], [-597, -232],
+    [-550, -292], [-440, -340], [-350, -385], [-250, -415], [-130, -436], [0, -442], [130, -434], [240, -414], [340, -386], [400, -366], [470, -341], [560, -296], [660, -226], [735, -136]];
+  const cv = new THREE.CatmullRomCurve3(C.map(p => new THREE.Vector3(p[0], 0, p[1])), true, 'centripetal'), N = Math.ceil(cv.getLength() / 4);
+  const P = cv.getSpacedPoints(N).slice(0, N).map(v => ({ x: v.x, z: v.z, y: 0 }));
+  for (const p of P) if (cityE(p.x, p.z) < 1.02 && Math.abs(p.z - ZR) < 3) p.z = ZR; // genau über der Straße
+  const n = P.length, cum = new Float32Array(n + 1);
+  for (let i = 1; i <= n; i++) { const a = P[i - 1], b = P[i % n]; cum[i] = cum[i - 1] + Math.hypot(b.x - a.x, b.z - a.z); }
+  for (let i = 0; i < n; i++) { const a = P[(i - 1 + n) % n], b = P[(i + 1) % n], l = Math.hypot(b.x - a.x, b.z - a.z) || 1; P[i].tx = (b.x - a.x) / l; P[i].tz = (b.z - a.z) / l; }
+  RAIL.P = P; RAIL.cum = cum; RAIL.len = cum[n]; RAIL.n = n;
+  const near = (x, z) => P.reduce((b, p, i) => Math.hypot(p.x - x, p.z - z) < Math.hypot(P[b].x - x, P[b].z - z) ? i : b, 0);
+  // Bahnhöfe (Mitte + halbe Länge in Punkten)
+  RAIL.st = [{ name: 'Flughafen', i: near(768, 78), sub: 'Airport · Terminal' }, { name: 'Hauptbahnhof', i: near(131, ZR), sub: 'Blue City Hbf · U-Bahn' }, { name: 'Westbucht', i: near(-597, 0), sub: 'Westbucht · Sunset Hills' }];
+  // --- Höhenprofil: ~9 m über Gelände, in der Stadt 26,5 m (über der Hochstraße), über Straßen mind. 7,4 m Durchfahrt
+  const tg = P.map(p => heightAt(p.x, p.z)), city = P.map(p => cityE(p.x, p.z) < 1.1), need = new Float32Array(n).fill(-1e9);
+  for (let i = 0; i < n; i++) { const p = P[i]; for (const u of [-6, 0, 6]) { const x = p.x - p.tz * u, z = p.z + p.tx * u, r = roadSurf(x, z), d = roadSurf(x, z, 1e9, true); if (r === r) need[i] = Math.max(need[i], r + 7.6); if (d === d) need[i] = Math.max(need[i], d + 7.6); } }
+  const stOf = new Int8Array(n).fill(-1); RAIL.st.forEach((s, k) => { for (let d = -14; d <= 14; d++) stOf[(s.i + d + n) % n] = k; });
+  let y = tg.map((h, i) => city[i] ? RAIL.cityY : clamp(h, 2, 34) + 9);
+  const avg = (a, w) => { const o = a.slice(); for (let i = 0; i < n; i++) { let s = 0; for (let k = -w; k <= w; k++) s += a[(i + k + n) % n]; o[i] = s / (2 * w + 1); } return o; };
+  for (let pass = 0; pass < 6; pass++) {
+    y = avg(y, 14);
+    for (let i = 0; i < n; i++) { if (city[i]) y[i] = RAIL.cityY; y[i] = Math.max(y[i], need[i], tg[i] < 34 ? tg[i] + 6.5 : -1e9); }
+    RAIL.st.forEach((s, k) => { let m = 0, c = 0; for (let i = 0; i < n; i++) if (stOf[i] === k) { m += y[i]; c++; } m /= c; for (let i = 0; i < n; i++) if (stOf[i] === k) y[i] = m; });
+  }
+  // Steigung begrenzen (max. 3,5 %), Stadt und Bahnhöfe bleiben fest
+  const pin = i => city[i] || stOf[i] >= 0;
+  for (let it = 0; it < 4; it++) {
+    for (let i = 0; i < 2 * n; i++) { const a = i % n, b = (i + 1) % n; if (!pin(b)) y[b] = clamp(y[b], y[a] - 0.14, y[a] + 0.14); }
+    for (let i = 2 * n; i > 0; i--) { const a = i % n, b = (i - 1 + n) % n; if (!pin(b)) y[b] = clamp(y[b], y[a] - 0.14, y[a] + 0.14); }
+  }
+  // Abschnitte: Tunnel (Gelände > 7,5 m über Schiene), Viadukt, sonst ebenerdig (Einschnitt/Damm)
+  const type = P.map((p, i) => tg[i] > y[i] + 7.5 ? 'tun' : y[i] - tg[i] > 2.4 || city[i] || stOf[i] >= 0 ? 'via' : 'gnd');
+  for (let i = 0; i < n; i++) if (type[i] === 'gnd' && type[(i - 1 + n) % n] === 'via' && type[(i + 1) % n] === 'via') type[i] = 'via';
+  P.forEach((p, i) => { p.y = y[i]; p.t = type[i]; p.st = stOf[i]; p.tg = tg[i]; });
+  // Tunnelportale (Übergang Einschnitt/Viadukt -> Tunnel)
+  for (let i = 0; i < n; i++) { const a = P[i], b = P[(i + 1) % n]; if ((a.t === 'tun') !== (b.t === 'tun')) { const inside = b.t === 'tun' ? 1 : -1, q = inside > 0 ? b : a; RAIL.portals.push({ i: inside > 0 ? (i + 1) % n : i, x: q.x, z: q.z, y: q.y, dx: q.tx * inside, dz: q.tz * inside }); } }
+}
+// Punkt + Richtung auf der Strecke bei Bogenlänge s (u = seitlicher Versatz, positiv rechts in +s-Richtung)
+function railAt(s, u = 0) {
+  const R0 = RAIL, n = R0.n; s = ((s % R0.len) + R0.len) % R0.len; let lo = 0, hi = n; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (R0.cum[m] <= s) lo = m; else hi = m; }
+  const a = R0.P[lo], b = R0.P[(lo + 1) % n], L = R0.cum[lo + 1] - R0.cum[lo] || 1, t = (s - R0.cum[lo]) / L, tx = (b.x - a.x) / L, tz = (b.z - a.z) / L;
+  return { x: lerp(a.x, b.x, t) - tz * u, z: lerp(a.z, b.z, t) + tx * u, y: lerp(a.y, b.y, t), tx, tz, i: lo, t: a.t };
+}
+// --- Tal mit Bach (quer unter der Bahnbrücke), versteckte Höhle in der Ostwand, kleiner See am Talende ---
+const VALLEY = { pts: [[426, -298], [412, -340], [400, -370], [393, -405], [380, -445], [364, -478]], lake: { x: 350, z: -512, r: 50, y: 0 } };
+{
+  const V = VALLEY, L = V.lake, P = V.pts.map(([x, z]) => ({ x, z }));
+  let lakeMin = 1e9; for (let a = 0; a < 6.28; a += 0.3) lakeMin = Math.min(lakeMin, heightAt(L.x + Math.cos(a) * L.r * 1.3, L.z + Math.sin(a) * L.r * 1.3));
+  L.y = Math.max(4, lakeMin - 5.5);
+  const f0 = heightAt(P[0].x, P[0].z) - 4, f1 = L.y + 0.5; V.floor = t => lerp(f0, f1, Math.pow(t, 0.8));
+  const cum = [0]; for (let i = 1; i < P.length; i++) cum.push(cum[i - 1] + Math.hypot(P[i].x - P[i - 1].x, P[i].z - P[i - 1].z)); V.len = cum[cum.length - 1];
+  V.at = (x, z) => { let best = { d: 1e9 }; for (let i = 0; i < P.length - 1; i++) { const a = P[i], b = P[i + 1], vx = b.x - a.x, vz = b.z - a.z, L2 = vx * vx + vz * vz, t = clamp(((x - a.x) * vx + (z - a.z) * vz) / L2, 0, 1), px = a.x + vx * t, pz = a.z + vz * t, d = Math.hypot(x - px, z - pz); if (d < best.d) best = { d, t: (cum[i] + t * Math.sqrt(L2)) / V.len, side: Math.sign((x - a.x) * vz - (z - a.z) * vx), tx: vx / Math.sqrt(L2), tz: vz / Math.sqrt(L2) }; } return best; };
+  V.half = t => 13 + 5 * Math.sin(t * 9.3) * (1 - smooth(0.85, 1, t)); // Talsohle (halbe Breite)
+  for (let j = 0; j < GN; j++) for (let i = 0; i < GN; i++) {
+    const x = -HW + i * RES, z = -HW + j * RES; if (x < 230 || x > 520 || z < -620 || z > -250) continue;
+    const k = i + j * GN, q = V.at(x, z), ends = smooth(0, 0.08, q.t), fl = V.floor(q.t), wf = V.half(q.t);
+    if (q.d < wf + 90) { const rough = (fbm(x / 14, z / 14, 3, 71) - 0.5) * 5, wall = fl + Math.max(0, q.d - wf) / 1.05 + Math.max(0, rough) * smooth(wf, wf + 8, q.d); const tgt = lerp(H[k], wall, ends); if (tgt < H[k]) H[k] = tgt; }
+    const dl = Math.hypot(x - L.x, z - L.z) / L.r * (1 + (fbm(x / 40, z / 40, 2, 73) - 0.5) * 0.25);
+    const bowl = dl < 1 ? L.y - 0.3 - 4 * (1 - dl * dl) : L.y + 0.4 + (dl - 1) * L.r * 0.22;
+    if (bowl < H[k]) H[k] = bowl;
+  }
+  // Höhle: Eingang am Fuß der Ostwand, etwas nördlich der Brücke, Gang führt nach Osten in den Hang
+  const t = 0.62, fl = V.floor(t); let px = 0, pz = 0, tx = 0, tz = 0;
+  { let acc = t * V.len; for (let i = 0; i < P.length - 1; i++) { const l = Math.hypot(P[i + 1].x - P[i].x, P[i + 1].z - P[i].z); if (acc <= l) { const f = acc / l; px = lerp(P[i].x, P[i + 1].x, f); pz = lerp(P[i].z, P[i + 1].z, f); tx = (P[i + 1].x - P[i].x) / l; tz = (P[i + 1].z - P[i].z) / l; break; } acc -= l; } }
+  let ex = -tz, ez = tx; if (ex < 0) { ex = -ex; ez = -ez; } // nach Osten in die Wand
+  const wf = V.half(t);
+  V.cave = { x: px + ex * (wf + 1.5), z: pz + ez * (wf + 1.5), y: fl, dx: ex, dz: ez, len: 24, cr: 7.5 };
+}
+// Gelände entlang der Strecke: Einschnitte/Dämme ebenerdig, Tunnelvoreinschnitte
+{
+  const W = new Float32Array(GN * GN), T = new Float32Array(GN * GN);
+  for (const p of RAIL.P) {
+    if (p.t !== 'gnd') continue;
+    const r = 22, i0 = Math.max(0, Math.floor((p.x - r + HW) / RES)), i1 = Math.min(GN - 1, Math.ceil((p.x + r + HW) / RES)), j0 = Math.max(0, Math.floor((p.z - r + HW) / RES)), j1 = Math.min(GN - 1, Math.ceil((p.z + r + HW) / RES));
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const d = Math.hypot(-HW + i * RES - p.x, -HW + j * RES - p.z), w = 1 - smooth(7.5, 7.5 + Math.abs(H[i + j * GN] - p.y) * 1.3 + 3, d), k = i + j * GN; if (w > W[k]) { W[k] = w; T[k] = p.y - 0.55; } }
+  }
+  for (let k = 0; k < H.length; k++) if (W[k] > 0) H[k] = lerp(H[k], T[k], W[k]);
+  // Löcher im Gelände-Shader: Tunnelportale (die Hangfläche vor der Öffnung wird nicht gezeichnet)
+  for (const q of RAIL.portals) RAIL.holes.push({ x: q.x + q.dx * 5, z: q.z + q.dz * 5, dx: q.dx, dz: q.dz, hl: 7, hw: 5.6, y0: q.y - 1.5, y1: q.y + 7.2 });
+  const cv = VALLEY.cave; RAIL.holes.push({ x: cv.x + cv.dx * 4, z: cv.z + cv.dz * 4, dx: cv.dx, dz: cv.dz, hl: 6, hw: 3.4, y0: cv.y - 1.5, y1: cv.y + 4.4 });
+}
+// Weg-Flächen (Bahnsteige, Treppen, Viaduktdecks) und Tunnel-/Höhlenbereiche für die Bodenhöhe
+const WALK = new Map(), wKey = (i, j) => (i + 512) * 1024 + (j + 512), WC = 16;
+function walkAdd(o) { // o: { x, z, c, s, hx, hz, y0, y1 (Rampe in lokaler z-Richtung), kind: 'deck' | 'zone', top (Decke bei 'zone') }
+  o.c = Math.cos(o.rot || 0); o.s = Math.sin(o.rot || 0); if (o.y1 === undefined) o.y1 = o.y0; const r = Math.hypot(o.hx, o.hz);
+  for (let i = Math.floor((o.x - r) / WC); i <= Math.floor((o.x + r) / WC); i++) for (let j = Math.floor((o.z - r) / WC); j <= Math.floor((o.z + r) / WC); j++) { const k = wKey(i, j); let l = WALK.get(k); if (!l) WALK.set(k, l = []); l.push(o); }
+  return o;
+}
+// Bodenhöhe aus Weg-Flächen: Decks zählen, wenn man darauf steht; in Tunnel/Höhle ersetzt der Boden das Gelände
+function walkSurf(x, z, yRef, g) {
+  const l = WALK.get(wKey(Math.floor(x / WC), Math.floor(z / WC))); if (!l) return g;
+  let deck = -1e9, zone = -1e9;
+  for (const o of l) {
+    const dx = x - o.x, dz = z - o.z, lx = dx * o.c - dz * o.s, lz = dx * o.s + dz * o.c; if (Math.abs(lx) > o.hx || Math.abs(lz) > o.hz) continue;
+    const y = o.y0 + (o.y1 - o.y0) * (lz / o.hz * 0.5 + 0.5);
+    if (o.kind === 'zone') { if (yRef < o.top && yRef > y - 3 && y > zone) zone = y; }
+    else if (y <= yRef + 0.3 && y > deck) deck = y;
+  }
+  return zone > -1e9 ? Math.max(zone, deck) : Math.max(g, deck);
+}
+// Bahn-Korridor sperren (keine Häuser, Bäume, Felder unter der Hochbahn), See und Talsohle frei halten
+for (const p of RAIL.P) { if (p.t === 'tun') continue; const r = p.st >= 0 ? 15 : p.t === 'gnd' ? 9 : 6.5; stamp(p.x, p.z, p.y, r, r + 1, true); }
+{ const L = VALLEY.lake; stamp(L.x, L.z, L.y, L.r + 3, L.r + 4, true); }
 // --- Beach Bar: Platz am breitesten Sandstrand rund um den Südstrand suchen und einebnen ---
 // (keine SR()-Aufrufe, damit die restliche Welt gleich bleibt)
 const BAR = (() => {
@@ -1300,19 +1430,23 @@ function inLot(x, z, pad = 0) {
   for (const L of villaLots) { if (Math.abs(x - L.x) > L.r + pad || Math.abs(z - L.z) > L.r + pad) continue; const [u, v] = lotLocal(L, x, z); if (Math.abs(u) < L.hw + pad && Math.abs(v) < L.hd + pad) return L; }
   return null;
 }
-function tryLot(e, sAlong, side, off, hw, hd, kind) {
+// o.minH: Mindesthöhe, o.maxDiff: erlaubter Höhenunterschied, o.area: 'hill' (Hanglage auf Sockel), 'sea' (am Meer), 'mid'
+function tryLot(e, sAlong, side, off, hw, hd, kind, o = {}) {
   const p = edgeSample0(e, sAlong), nx = -p.tz * side, nz = p.tx * side, x = p.x + nx * off, z = p.z + nz * off, rot = Math.atan2(-nx, -nz);
-  const L = { x, z, rot, c: Math.cos(rot), s: Math.sin(rot), hw, hd, kind, r: Math.hypot(hw, hd), road: p };
+  const L = { x, z, rot, c: Math.cos(rot), s: Math.sin(rot), hw, hd, kind, r: Math.hypot(hw, hd), road: p, area: o.area || 'mid' };
   let mn = 1e9, mx = -1e9, sum = 0, n = 0;
   for (let a = -1; a <= 1; a += 0.5) for (let b = -1; b <= 1; b += 0.5) {
     const [wx, wz] = lotW(L, a * hw, b * hd), h = heightAt(wx, wz);
-    if (h < 4.5 || maskAt(wx, wz) || fieldAt(wx, wz) || cityE(wx, wz) < 1.2 || signArea(wx, wz)) return null;
-    for (const o of villaLots) { const [u, v] = lotLocal(o, wx, wz); if (Math.abs(u) < o.hw + 4 && Math.abs(v) < o.hd + 4) return null; }
+    if (h < (o.minH || 4.5) || maskAt(wx, wz) || fieldAt(wx, wz) || cityE(wx, wz) < 1.2 || signArea(wx, wz)) return null;
+    for (const q of villaLots) { const [u, v] = lotLocal(q, wx, wz); if (Math.abs(u) < q.hw + 4 && Math.abs(v) < q.hd + 4) return null; }
     mn = Math.min(mn, h); mx = Math.max(mx, h); sum += h; n++;
   }
-  if (mx - mn > 7.5) return null;
-  for (const o of villaLots) if (Math.hypot(o.x - x, o.z - z) < Math.max(o.hw, o.hd) + Math.max(hw, hd) + 2) return null;
-  L.y = sum / n + 0.15; villaLots.push(L); return L;
+  if (mx - mn > (o.maxDiff || 7.5)) return null;
+  for (const q of villaLots) if (Math.hypot(q.x - x, q.z - z) < Math.max(q.hw, q.hd) + Math.max(hw, hd) + 2) return null;
+  // Hanglage: Sockel auf Höhe der Straßenseite (talseitig steht die Villa auf einem weißen Podest)
+  if (L.area === 'hill') { const [fx, fz] = lotW(L, 0, hd), [bx, bz] = lotW(L, 0, -hd); L.y = Math.max(heightAt(fx, fz), sum / n) + 0.3; L.lo = mn; L.downhill = heightAt(bx, bz) < heightAt(fx, fz); }
+  else L.y = sum / n + 0.15;
+  villaLots.push(L); return L;
 }
 // Punkt + Tangente entlang einer Kante (Bogenlänge)
 function edgeSample0(e, s) {
@@ -1321,17 +1455,22 @@ function edgeSample0(e, s) {
   return { x: lerp(a.x, b.x, t), z: lerp(a.z, b.z, t), tx: (b.x - a.x) / l, tz: (b.z - a.z) / l };
 }
 {
-  const wbE = edges.filter(e => !e.city && !e.hwy && !e.link && e.pts.some(p => Math.hypot(p.x - WB.x, p.z - WB.z) < 270));
-  // Autohaus: großes ebenes Grundstück an der Straße nach Seedorf, landeinwärts
-  const toSee = wbE.find(e => (e.a.name === 'Seedorf' || e.b.name === 'Seedorf'));
-  if (toSee) {
-    const fromWB = toSee.a === ring[3];
-    for (const sd of [110, 125, 95, 140, 80]) {
-      const sA = fromWB ? sd : toSee.len - sd, p = edgeSample0(toSee, sA), side = (-p.tz) > 0 ? 1 : -1;
-      if (tryLot(toSee, sA, side, toSee.hw + 31, 33, 25, 'dealer')) break;
+  const wbE = edges.filter(e => !e.city && !e.hwy && !e.link && !e.vr && e.pts.some(p => Math.hypot(p.x - WB.x, p.z - WB.z) < 270));
+  // Autohaus: großes ebenes Grundstück an der Straße nach Seedorf (gut sichtbar von der Autobahn), sonst an einer anderen Straße in Westbucht
+  {
+    let ok = null;
+    const toSee = edges.filter(e => !e.city && !e.hwy && !e.ramp && !e.vr && (e.a === ring[3] || e.b === ring[3]));
+    for (const e of toSee.sort((a, b) => { const sa = edgeSample(a, a.len / 2), sb = edgeSample(b, b.len / 2); return sb.z - sa.z; })) {
+      for (const sd of [110, 125, 95, 140, 80, 160, 65]) { if (sd > e.len - 30) continue; const fromWB = e.a === ring[3], sA = fromWB ? sd : e.len - sd;
+        for (const side of [1, -1]) if (!ok) ok = tryLot(e, sA, side, e.hw + 33, 33, 25, 'dealer'); }
+      if (ok) break;
     }
   }
-  // Villen beidseitig entlang der Straßen, Front zur Straße, Pool zum Garten
+  // Villen am Hang (Sunset Hills): beidseitig, auf weißem Sockel, Pool mit Blick übers Meer
+  for (const e of edges.filter(e => e.vr === 'hill')) for (let sA = 40; sA < e.len - 12; sA += 8) for (const side of [1, -1]) tryLot(e, sA, side, e.hw + 24, 16.5, 15, 'villa', { area: 'hill', maxDiff: 14, minH: 4 });
+  // Villen am Meer (Ocean Drive): Seeseite mit Pool zum Strand
+  for (const e of edges.filter(e => e.vr === 'sea')) for (let sA = 26; sA < e.len - 14; sA += 7) for (const side of [1, -1]) tryLot(e, sA, side, e.hw + 24.5, 17, 15.5, 'villa', { area: 'sea', minH: 2.6, maxDiff: 6 });
+  // Villen dazwischen: entlang der Straßen rund um Westbucht, Front zur Straße, Pool zum Garten
   for (const e of wbE) for (let sA = 22; sA < e.len - 18; sA += 7) {
     const p = edgeSample0(e, sA); if (Math.hypot(p.x - WB.x, p.z - WB.z) > 250) continue;
     for (const side of [1, -1]) tryLot(e, sA, side, e.hw + 23, 17, 15.5, 'villa');
@@ -1360,7 +1499,11 @@ function edgeSample0(e, s) {
   for (const L of villaLots) {
     const R0 = L.r + 14, i0 = Math.max(0, Math.floor((L.x - R0 + HW) / RES)), i1 = Math.min(GN - 1, Math.ceil((L.x + R0 + HW) / RES)), j0 = Math.max(0, Math.floor((L.z - R0 + HW) / RES)), j1 = Math.min(GN - 1, Math.ceil((L.z + R0 + HW) / RES));
     for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
-      const [u, v] = lotLocal(L, -HW + i * RES, -HW + j * RES), d = Math.hypot(Math.max(0, Math.abs(u) - L.hw), Math.max(0, Math.abs(v) - L.hd)), w = 1 - smooth(0, 11, d), k = i + j * GN;
+      const [u, v] = lotLocal(L, -HW + i * RES, -HW + j * RES), d = Math.hypot(Math.max(0, Math.abs(u) - L.hw), Math.max(0, Math.abs(v) - L.hd)), k = i + j * GN;
+      if (L.area === 'hill') { // Hang: nur bergseitig abtragen (talseitig trägt der Sockel)
+        if (H[k] < L.y - 0.4) continue; const w = 1 - smooth(1, 7, d); if (w > vW[k]) { vW[k] = w; vT[k] = L.y - 0.3; } continue;
+      }
+      const w = 1 - smooth(0, 11, d);
       if (w > vW[k]) { vW[k] = w; vT[k] = L.y; }
     }
   }
@@ -4192,6 +4335,15 @@ const villaCarSpots = [], villaClear = [];
     const led = pick([ledPink, ledCyan]), wood = VR() < 0.7, style = pick(['cant', 'cant', 'pav', 'tower']), mir = VR() < 0.5 ? 1 : -1, X = v => v * mir;
     const clr = (lx, lz, hx, hz) => { const [x, z] = lotW(L, lx, lz); villaClear.push([x, z, hx, hz, L.c, L.s]); };
     clr(0, -11.2, L.hw - 1, 4.2); // Pooldeck
+    if (L.area === 'hill') { // Hanglage: weißer Sockel mit Rasen oben und Glasgeländer zum Tal
+      const lo = Math.min(L.lo, Y - 1) - 1.5, hgt = Y - 0.3 - lo;
+      box(L.hw * 2 + 1.2, hgt, L.hd * 2 + 1.2, VM.white, 0, lo - Y, 0);
+      box(L.hw * 2 + 1.0, 0.3, L.hd * 2 + 1.0, VM.hedge, 0, -0.3, 0);
+      box(L.hw * 2 + 1.4, 0.18, L.hd * 2 + 1.4, VM.travertine, 0, -0.32, 0);
+      for (const [lx, lz, w, d] of [[0, -L.hd - 0.5, L.hw * 2 + 1, 0.06], [-L.hw - 0.5, -L.hd / 2, 0.06, L.hd], [L.hw + 0.5, -L.hd / 2, 0.06, L.hd]]) box(w, 1.05, d, glassDim, lx, 0, lz);
+      const [cx, cz] = lotW(L, 0, 0); addCollider(cx, cz, L.hw + 0.6, L.hd + 0.6, rot, lo - 2, Y - 0.6);
+      walkAdd({ x: cx, z: cz, rot, hx: L.hw + 0.6, hz: L.hd + 0.6, y0: Y - 0.02, kind: 'deck' });
+    }
     let gx = 0, gz = 0, body = [0, 0, 0, 0, 0];
     if (style === 'cant') {
       // EG: Glasfront + weiße Wandscheiben + Teak, Garage rechts; OG: auskragender weißer Kubus mit Fensterband
