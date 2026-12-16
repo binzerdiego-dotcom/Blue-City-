@@ -156,3 +156,19 @@ Hier stehen alle Updates untereinander. **Das neueste Update steht immer ganz un
 - **Ringbahn:** kräftige Pfeiler mit Pfeilerkopf und Lagern tragen den Trog, über Straßen Portalrahmen
 - **U-Bahn:** Station war quer zum Gleis gebaut – jetzt richtig, alle Wände geschlossen; neue **Treppenabgänge** auf eigenen Plätzen (Glasdach, U-Pylon), Treppe runter und unten durch das Tor in die Station
 - **Im Zug** (U-Bahn und Ringbahn) sitzt man jetzt im Wagen und sieht sich selbst – mit Sitzbänken, Haltestangen und Blick aus dem Fenster
+
+### Update 24 – 16.12.2026 – Echte Menschen, eigene Hauptfigur, schlauere Passanten und glatte Bergstraßen
+- **Menschen sehen jetzt aus wie echte Menschen** statt wie Klötzchen: echte Körpergröße (ca. 1,60–1,95 m), Frauen und Männer mit eigener Statur (schlank, normal, kräftig), Gesicht mit Augen, Lidern, Brauen, Nase, Lippen und Ohren, viele Frisuren (Fade, Locken, Pferdeschwanz, Dutt, Bob, Afro, Glatze …), Bärte, Brillen, Hände mit Daumen
+- **Kleidung:** T-Shirts, Hemden, Polos, Hoodies, offene Jacken, Anzüge mit Krawatte, Kleider, Röcke, Shorts, Gürtel und echte Schuhe; Badegäste in Badesachen; Polizisten mit Uniform, Dienstgürtel und Mütze; Gang mit lila Kleidung und Bandana
+- Köpfe drehen sich: Leute schauen dich an, wenn du nah bist, und schauen beim Reden den Sprecher an; natürlicherer Gang
+- Fahrer in den Autos sind jetzt auch echte Menschen mit Händen am Lenkrad
+- **Deine eigene Hauptfigur:** blaue Blue-City-Bomberjacke mit cyan Streifen und „BC“-Logo auf dem Rücken, weißes Shirt, dunkle Jeans mit Gürtel, weiße Sneaker mit cyan Streifen, Silberkette, Uhr, Fade-Frisur und Dreitagebart (die Schutzweste sitzt jetzt eng am neuen Körper)
+- **Natürliches Verhalten:** keine Spaziergänger mehr neben einsamen Landstraßen – Menschen sind nur noch in der Stadt, der Vorstadt, in Bayside und in den Dörfern unterwegs
+- Passanten haben **echte Ziele** und laufen den Weg dorthin über die Gehwege: gehen in Läden und Häuser (und kommen später wieder heraus), setzen sich auf Bänke, schauen in Schaufenster, treffen sich in Gruppen zum Reden
+- Viele sind **zu zweit** unterwegs (laufen nebeneinander und unterhalten sich), Bekannte bleiben auf der Straße stehen und plaudern, man weicht sich auf dem Gehweg aus
+- **Gedächtnis:** Wer geschlagen, beleidigt, angerempelt oder ausgeraubt wurde, ist nicht sofort wieder gut drauf – ein „Hallo“ hilft erst nach und nach, wer zuschaut merkt sich das auch, wütende Leute halten Abstand oder fangen Streit an
+- **Polizei nur nach Notruf:** Bei Mord, Schlägerei, Raub, Autodiebstahl oder Schüssen kommt die Polizei nicht mehr sofort – erst wenn ein **Zeuge sein Handy nimmt und anruft** (man sieht ihn telefonieren). Hältst du ihn auf, kommt keiner. Ohne Zeugen wird eine Leiche erst später von Passanten gefunden. Nur wenn Polizei direkt in der Nähe ist, sieht sie es selbst
+- **Kein Ruckeln mehr an den Bergstraßen:** Die Straßen folgten jeder Bodenwelle am Berg (Steigung sprang zwischen 10 % und 60 %), Autos hoben an jeder Kuppe ab – jetzt haben alle Landstraßen ein glattes Profil mit weichen Kuppen; zwei extrem steile Stichstraßen wurden flacher verlegt; auch in Kurven keine kleinen Stufen mehr in der Fahrbahn
+- **Inselerweiterung besser eingepasst:** alte Insel und neue Ostküste gehen weich ineinander über (keine spitzen Kerben mehr in der Küste), die neue Küste hat jetzt die gleichen flachen Strände und den gleichen sanften Meeresgrund wie der Rest der Insel
+- **Kristallsee wie das Meer:** gleicher Wasser-Shader (Farbe nach Tiefe, Wellen, Glitzern, Spiegelung, Schaum am Ufer); Autos und Flugzeuge gehen im See jetzt auch unter
+- Neue Karten „Neu in Blue City“ im Menü und neue Ladebildschirm-Tipps
