@@ -1464,7 +1464,9 @@ const VALLEY = { pts: [[426, -298], [412, -340], [400, -370], [393, -405], [380,
 }
 // Weg-Flächen (Bahnsteige, Treppen, Viaduktdecks) und Tunnel-/Höhlenbereiche für die Bodenhöhe
 const WALK = new Map(), wKey = (i, j) => (i + 512) * 1024 + (j + 512), WC = 16;
+let WALK_LOG = null;
 function walkAdd(o) { // o: { x, z, c, s, hx, hz, y0, y1 (Rampe in lokaler z-Richtung), kind: 'deck' | 'zone', top (Decke bei 'zone') }
+  if (WALK_LOG) WALK_LOG.push(o);
   o.c = Math.cos(o.rot || 0); o.s = Math.sin(o.rot || 0); if (o.y1 === undefined) o.y1 = o.y0; const r = Math.hypot(o.hx, o.hz);
   for (let i = Math.floor((o.x - r) / WC); i <= Math.floor((o.x + r) / WC); i++) for (let j = Math.floor((o.z - r) / WC); j <= Math.floor((o.z + r) / WC); j++) { const k = wKey(i, j); let l = WALK.get(k); if (!l) WALK.set(k, l = []); l.push(o); }
   return o;
@@ -1763,8 +1765,9 @@ function flushBatches() {
 // --- Kollision (gedrehte Boxen in einem Raster) ---
 const CELL = 32, colGrid = new Map();
 const cellKey = (gx, gz) => (gx + 512) * 1024 + (gz + 512);
+let COL_LOG = null;
 function addCollider(x, z, hx, hz, rot, y0, y1, hi) {
-  const o = { x, z, hx, hz, c: Math.cos(rot), s: Math.sin(rot), y0, y1, rr: hx + hz, hi: !!hi };
+  const o = { x, z, hx, hz, c: Math.cos(rot), s: Math.sin(rot), y0, y1, rr: hx + hz, hi: !!hi }; if (COL_LOG) COL_LOG.push(o);
   const r = Math.hypot(hx, hz);
   for (let gx = Math.floor((x - r) / CELL); gx <= Math.floor((x + r) / CELL); gx++)
     for (let gz = Math.floor((z - r) / CELL); gz <= Math.floor((z + r) / CELL); gz++) {
@@ -1940,11 +1943,11 @@ terrainMat.onBeforeCompile = sh => {
   sh.vertexShader = 'varying vec3 vTWP; varying vec3 vTWN; varying vec3 vAGr; varying float vASp; attribute vec3 aGr; attribute float aSp;\n' + sh.vertexShader
     .replace('#include <begin_vertex>', '#include <begin_vertex>\n  vTWP = (modelMatrix * vec4(transformed, 1.0)).xyz; vTWN = objectNormal; vAGr = aGr; vASp = aSp;');
   // Löcher (Tunnelportale, Höhleneingang): Hangfläche vor der Öffnung nicht zeichnen
-  const hA = [], hB = []; for (let i = 0; i < 4; i++) { const h = RAIL.holes[i]; hA.push(h ? new THREE.Vector4(h.x, h.z, h.dx, h.dz) : new THREE.Vector4(1e5, 1e5, 1, 0)); hB.push(h ? new THREE.Vector4(h.hl, h.hw, h.y0, h.y1) : new THREE.Vector4(0, 0, 0, 0)); }
+  const HL = RAIL.holes.concat(METRO_HOLES); const hA = [], hB = []; for (let i = 0; i < 8; i++) { const h = HL[i]; hA.push(h ? new THREE.Vector4(h.x, h.z, h.dx, h.dz) : new THREE.Vector4(1e5, 1e5, 1, 0)); hB.push(h ? new THREE.Vector4(h.hl, h.hw, h.y0, h.y1) : new THREE.Vector4(0, 0, 0, 0)); }
   sh.uniforms.uHoleA = { value: hA }; sh.uniforms.uHoleB = { value: hB };
-  sh.fragmentShader = 'uniform float uTime; uniform sampler2D uNoise; uniform vec3 uSunCol; uniform vec3 uLightDir; uniform sampler2D uMask; uniform vec2 uMaskT; uniform vec4 uHoleA[4]; uniform vec4 uHoleB[4];\nvarying vec3 vTWP; varying vec3 vTWN; varying vec3 vAGr; varying float vASp;\n' + sh.fragmentShader
+  sh.fragmentShader = 'uniform float uTime; uniform sampler2D uNoise; uniform vec3 uSunCol; uniform vec3 uLightDir; uniform sampler2D uMask; uniform vec2 uMaskT; uniform vec4 uHoleA[8]; uniform vec4 uHoleB[8];\nvarying vec3 vTWP; varying vec3 vTWN; varying vec3 vAGr; varying float vASp;\n' + sh.fragmentShader
     .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
-  for (int i = 0; i < 4; i++) { vec2 hd = vTWP.xz - uHoleA[i].xy; float ha = dot(hd, uHoleA[i].zw), hb = dot(hd, vec2(-uHoleA[i].w, uHoleA[i].z)); if (abs(ha) < uHoleB[i].x && abs(hb) < uHoleB[i].y && vTWP.y > uHoleB[i].z && vTWP.y < uHoleB[i].w) discard; }`)
+  for (int i = 0; i < 8; i++) { vec2 hd = vTWP.xz - uHoleA[i].xy; float ha = dot(hd, uHoleA[i].zw), hb = dot(hd, vec2(-uHoleA[i].w, uHoleA[i].z)); if (abs(ha) < uHoleB[i].x && abs(hb) < uHoleB[i].y && vTWP.y > uHoleB[i].z && vTWP.y < uHoleB[i].w) discard; }`)
     .replace('#include <color_fragment>', `#include <color_fragment>
   float tY = vTWP.y; vec2 tP = vTWP.xz; float tWetGloss = 0.0;
   // --- Materialien mischen ---
@@ -3451,8 +3454,48 @@ claim('kiosk', b => b.dist === 'industrial' && big(b), CX - CRX * 0.4, CZ - CRZ 
 claim('court', b => b.dist === 'gang' && big(b), CX - CRX * 0.7, CZ + 10);
 let spire, HOSP_ROOF = null, POLICE_ROOF = null;
 const roofList = () => [HOSP_ROOF, POLICE_ROOF].filter(Boolean);
+// U-Bahn-Eingänge: je Station ein Platz-Block mit großem Treppenabgang (die Häuser dort weichen einem Platz mit Palmen)
+const METRO_ST_XZ = [[18, 52], [482, 70], [131, 279]]; // Lage der Stationen Kanalviertel, Neonmeile, Hauptbahnhof (wie METRO.st)
+const metroPlazas = new Map(), METRO_ENTS = [], METRO_HOLES = [];
+// Materialien der Eingänge (Fliesen mit Welt-UV an den Wänden, Stufen aus hellem Stein, leuchtendes Tor, Schilder)
+function wallUV(mat, sc) {
+  mat.onBeforeCompile = sh => {
+    sh.vertexShader = 'varying vec2 vWUV;\n' + sh.vertexShader.replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\n { vec4 wp = modelMatrix * vec4(transformed, 1.0); vec3 wn = normalize(mat3(modelMatrix) * objectNormal); vWUV = (abs(wn.y) > 0.6 ? wp.xz : abs(wn.x) > abs(wn.z) ? wp.zy : wp.xy) * ' + sc.toFixed(4) + '; }');
+    sh.fragmentShader = 'varying vec2 vWUV;\n' + sh.fragmentShader.replace('#include <map_fragment>', 'vec4 texelColor = texture2D(map, vWUV); texelColor = mapTexelToLinear(texelColor); diffuseColor *= texelColor;');
+  };
+  return mat;
+}
+const ENT_MAT = (() => {
+  const cv = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return t; };
+  const tile = cv(256, 256, (g) => { g.fillStyle = '#eef1f4'; g.fillRect(0, 0, 256, 256); g.strokeStyle = 'rgba(0,0,0,.14)'; g.lineWidth = 2; for (let i = 0; i <= 256; i += 32) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, 256); g.moveTo(0, i); g.lineTo(256, i); g.stroke(); } g.fillStyle = '#2a64e0'; g.fillRect(0, 96, 256, 24); g.fillStyle = '#3ff0ff'; g.fillRect(0, 122, 256, 4); });
+  tile.wrapS = tile.wrapT = THREE.RepeatWrapping;
+  const sign = (txt, col) => new THREE.MeshBasicMaterial({ map: cv(512, 112, (g, w, h) => { g.fillStyle = '#0d1b33'; g.fillRect(0, 0, w, h); g.fillStyle = col; g.fillRect(0, 0, w, 8); g.fillStyle = '#2a64e0'; g.fillRect(14, 18, 76, 76); g.fillStyle = '#fff'; g.font = "800 62px 'Rajdhani', Arial"; g.textAlign = 'center'; g.fillText('U', 52, 78); g.textAlign = 'left'; g.font = "700 50px 'Rajdhani', Arial"; g.fillText(txt, 108, 74); }) });
+  const pyl = (txt, col) => new THREE.MeshStandardMaterial({ map: cv(128, 288, (g, w, h) => { g.fillStyle = '#0d1b33'; g.fillRect(0, 0, w, h); g.fillStyle = col; g.fillRect(0, 0, 10, h); g.save(); g.translate(w / 2 + 6, h / 2); g.rotate(-Math.PI / 2); g.fillStyle = '#fff'; g.font = "700 44px 'Rajdhani', Arial"; g.textAlign = 'center'; g.fillText(txt, 0, 14); g.restore(); }), emissive: 0xffffff, emissiveIntensity: 0.25 });
+  const uT = cv(128, 128, (g) => { g.fillStyle = '#2a64e0'; g.fillRect(0, 0, 128, 128); g.strokeStyle = '#fff'; g.lineWidth = 6; g.strokeRect(6, 6, 116, 116); g.fillStyle = '#fff'; g.font = "800 92px 'Rajdhani', Arial"; g.textAlign = 'center'; g.fillText('U', 64, 98); });
+  const gate = cv(256, 256, (g) => { const gr = g.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, '#bff6ff'); gr.addColorStop(1, '#2a7bff'); g.fillStyle = gr; g.fillRect(0, 0, 256, 256); g.fillStyle = 'rgba(255,255,255,.85)'; g.font = "800 110px 'Rajdhani', Arial"; g.textAlign = 'center'; g.fillText('U', 128, 150); g.font = "700 30px 'Rajdhani', Arial"; g.fillText('ZU DEN ZÜGEN', 128, 210); });
+  const names = [['Kanalviertel', '#a046ff'], ['Neonmeile', '#ff3fa4'], ['Hauptbahnhof', '#3f7fff']];
+  const m = {
+    tile: wallUV(new THREE.MeshStandardMaterial({ map: tile, roughness: 0.35 }), 1 / 4.8),
+    step: new THREE.MeshStandardMaterial({ color: 0xbfc2c8, map: concreteTex, roughness: 0.75 }),
+    dark: new THREE.MeshStandardMaterial({ color: 0x3a3f46, roughness: 0.8 }),
+    ceil: new THREE.MeshStandardMaterial({ color: 0xf2f3f5, roughness: 0.7 }),
+    gate: new THREE.MeshStandardMaterial({ map: gate, emissive: 0xffffff, emissiveMap: gate, emissiveIntensity: 0.9 }),
+    u: new THREE.MeshStandardMaterial({ map: uT, emissive: 0xffffff, emissiveMap: uT, emissiveIntensity: 0.6 }),
+    name: names.map(([t, c]) => sign(t, c)), pyl: names.map(([t, c]) => pyl(t, c)),
+    yellow: new THREE.MeshStandardMaterial({ color: 0xf2c230, roughness: 0.7 }),
+    steel: new THREE.MeshStandardMaterial({ color: 0xb8bdc4, roughness: 0.3, metalness: 0.8 }),
+    glass: new THREE.MeshStandardMaterial({ color: 0xbfe6ff, roughness: 0.05, metalness: 0.3, transparent: true, opacity: 0.3, depthWrite: false, side: THREE.DoubleSide }),
+    white: new THREE.MeshStandardMaterial({ color: 0xf6f6f3, roughness: 0.45 }),
+    led: new THREE.MeshStandardMaterial({ color: 0x8af4ff, emissive: 0x3fe8ff, emissiveIntensity: 0.8 }),
+    lamp: new THREE.MeshStandardMaterial({ color: 0xfff4dc, emissive: 0xffe2a8, emissiveIntensity: 1.0 }),
+  };
+  neonMats.push(m.led);
+  return m;
+})();
+METRO_ST_XZ.forEach(([sx, sz], k) => { let best = null, bd = 1e9; for (const b of blocks) { if (special.has(b) || metroPlazas.has(b) || b.w < 40 || b.d < 40) continue; const d = blockDist(b, sx, sz); if (d < bd) { bd = d; best = b; } } if (best) metroPlazas.set(best, k); });
 for (const b of blocks) {
   const y0 = Y0, kind = special.get(b);
+  if (metroPlazas.has(b)) { sandboxBlock(b); buildMetroPlaza(b, metroPlazas.get(b)); continue; }
   box3(b.w, 0.25, b.d, sidewalkMat, b.cx, CITY_H + 0.125, b.cz);
   if (kind === 'landmark') {
     // BLUE SPIRE: gedrehter Glasturm (230 m) auf leuchtendem Lobby-Sockel, Glaskrone mit LED-Ring, blaue Spitze
@@ -3526,14 +3569,89 @@ for (const b of blocks) {
   if (kind === 'gas') { buildGas(b); continue; }
   if (kind === 'kiosk') { buildKiosk(b); continue; }
   if (kind === 'court') { buildCourt(b); continue; }
+  regularBlock(b);
+}
+function regularBlock(b) {
   const dn = cityE(b.cx, b.cz);
-  if ((b.dist === 'downtown' || b.dist === 'residential') && SR() < (dn > 0.55 ? 0.12 : 0.06)) { makePark(b); continue; }
-  if (b.dist !== 'gang' && dn > 0.6 && SR() < 0.1) { makeParking(b); continue; }
+  if ((b.dist === 'downtown' || b.dist === 'residential') && SR() < (dn > 0.55 ? 0.12 : 0.06)) { makePark(b); return; }
+  if (b.dist !== 'gang' && dn > 0.6 && SR() < 0.1) { makeParking(b); return; }
   if (b.dist === 'gang' && SR() < 0.6) {
     const corners = [[b.x0 + 2.5, b.z0 + 2.5], [b.x1 - 2.5, b.z0 + 2.5], [b.x0 + 2.5, b.z1 - 2.5], [b.x1 - 2.5, b.z1 - 2.5]];
     const c = spick(corners); gangSpots.push({ x: c[0], z: c[1], n: randi(2, 4) });
   }
   fillLots({ x0: b.x0 + 1, z0: b.z0 + 1, x1: b.x1 - 1, z1: b.z1 - 1 }, b);
+}
+// Block „zur Probe“ bauen und alles wieder entfernen: so bleibt der Zufall für die übrige Stadt genau gleich
+function sandboxBlock(b) {
+  const arrs = [footprints, houses, doors, shops, pois, treesD, treesC, cityPalms, parkSpots, benchSpots, gangSpots, lampPts, animated, fountainWater, clubQueue];
+  const lens = arrs.map(a => a.length), bl = new Map([...batches].map(([m, l]) => [m, l.length])), sc = scene.children.length;
+  COL_LOG = []; WALK_LOG = [];
+  regularBlock(b);
+  arrs.forEach((a, i) => { a.length = lens[i]; });
+  for (const [m, l] of [...batches]) { if (!bl.has(m)) batches.delete(m); else l.length = bl.get(m); }
+  while (scene.children.length > sc) scene.remove(scene.children[scene.children.length - 1]);
+  for (const o of COL_LOG) { o.y0 = o.y1 = -1e5; }
+  for (const o of WALK_LOG) { o.y0 = o.y1 = -1e5; o.kind = 'deck'; }
+  COL_LOG = WALK_LOG = null; b.park = b.parking = false;
+}
+// Platz mit Treppenabgang: Treppe senkrecht zur Straße in den Block hinein, unten ein Absatz mit dem Tor zur Station
+function buildMetroPlaza(b, k) {
+  const Ys = CITY_H + 0.25, [sx, sz] = METRO_ST_XZ[k];
+  // Kante zur Station hin: dort beginnt die Treppe (4 m vom Blockrand)
+  const cand = [[b.x0, 1, 0, Math.abs(sx - b.x0)], [b.x1, -1, 0, Math.abs(sx - b.x1)], [b.z0, 0, 1, Math.abs(sz - b.z0)], [b.z1, 0, -1, Math.abs(sz - b.z1)]].sort((p, q) => p[3] - q[3])[0];
+  const nx = cand[1], nz = cand[2], tx = -nz, tz = nx, alongX = nx === 0;
+  const tc = alongX ? clamp(sx, b.x0 + 9, b.x1 - 9) : clamp(sz, b.z0 + 9, b.z1 - 9);
+  const ex = nx !== 0 ? cand[0] + nx * 4 : tc, ez = nz !== 0 ? cand[0] + nz * 4 : tc; // oberste Stufe (Straßenniveau)
+  const W = 4.0, NST = 32, RUN = 0.3, RISE = 0.16, L1 = NST * RUN, L2 = 5.2, DEP = NST * RISE, yL = Ys - DEP, rot = Math.atan2(nx, nz);
+  const P = (s, t) => [ex + nx * s + tx * t, ez + nz * s + tz * t];
+  const bx = (w, h, len, mat, s, t, y) => { const [x, z] = P(s, t); box3(w, h, len, mat, x, y, z, rot); };
+  // Gehwegplatten um das Loch herum (4 Rechtecke)
+  const hs0 = 0, hs1 = L1, hw = W / 2 + 0.3, [hx0, hz0] = P(hs0, -hw), [hx1, hz1] = P(hs1, hw);
+  const H = { x0: Math.min(hx0, hx1), x1: Math.max(hx0, hx1), z0: Math.min(hz0, hz1), z1: Math.max(hz0, hz1) };
+  const rect = (x0, x1, z0, z1) => { if (x1 - x0 > 0.05 && z1 - z0 > 0.05) box3(x1 - x0, 0.25, z1 - z0, sidewalkMat, (x0 + x1) / 2, CITY_H + 0.125, (z0 + z1) / 2); };
+  rect(b.x0, H.x0, b.z0, b.z1); rect(H.x1, b.x1, b.z0, b.z1); rect(H.x0, H.x1, b.z0, H.z0); rect(H.x0, H.x1, H.z1, b.z1);
+  METRO_HOLES.push({ x: (H.x0 + H.x1) / 2, z: (H.z0 + H.z1) / 2, dx: 1, dz: 0, hl: (H.x1 - H.x0) / 2 - 0.02, hw: (H.z1 - H.z0) / 2 - 0.02, y0: yL - 3, y1: Ys + 0.5 });
+  const tileM = ENT_MAT.tile, stepM = ENT_MAT.step, darkM = ENT_MAT.dark;
+  // Treppe: massive Stufen mit gelber Kante, Absatz, Wände, Decke über dem Absatz
+  for (let i = 0; i < NST; i++) { const top = Ys - RISE * (i + 1), h = top - (yL - 0.6); bx(W, h, RUN + 0.01, stepM, RUN * (i + 0.5), 0, yL - 0.6 + h / 2); bx(W, 0.02, 0.06, ENT_MAT.yellow, RUN * i + 0.05, 0, top + 0.01); }
+  bx(W, 0.6, L2 + 0.4, stepM, L1 + L2 / 2 + 0.2, 0, yL - 0.3);
+  for (const sd of [-1, 1]) {
+    bx(0.3, DEP + 0.9, L1 + L2 + 0.6, tileM, (L1 + L2) / 2, sd * (W / 2 + 0.15), yL - 0.6 + (DEP + 0.9) / 2);
+    const [cx, cz] = P((L1 + L2) / 2, sd * (W / 2 + 0.15)); addCollider(cx, cz, nx !== 0 ? (L1 + L2 + 0.6) / 2 : 0.2, nx !== 0 ? 0.2 : (L1 + L2 + 0.6) / 2, 0, yL - 1, Ys + 1.15);
+  }
+  // Handläufe als schräge Stangen
+  for (const sd of [-1, 1]) { const g = new THREE.CylinderGeometry(0.035, 0.035, Math.hypot(L1, DEP), 6); g.rotateX(-(Math.PI / 2 - Math.atan2(DEP, L1))); const [x, z] = P(L1 / 2, sd * (W / 2 - 0.12)); addGeo(g, ENT_MAT.steel, x, Ys - DEP / 2 + 0.95, z, rot); }
+  bx(W + 0.6, 0.5, L2 + 0.6, ENT_MAT.ceil, L1 + L2 / 2 + 0.3, 0, Ys - 0.55);                        // Decke über dem Absatz
+  for (let q = 0; q < 3; q++) bx(W - 1, 0.04, 0.3, ENT_MAT.lamp, L1 + 0.9 + q * 1.7, 0, Ys - 0.82);
+  bx(W + 0.6, DEP + 0.9, 0.3, tileM, L1 + L2 + 0.45, 0, yL - 0.6 + (DEP + 0.9) / 2);                // Stirnwand
+  { const [x, z] = P(L1 + L2 + 0.45, 0); addCollider(x, z, nx !== 0 ? 0.2 : (W + 0.6) / 2, nx !== 0 ? (W + 0.6) / 2 : 0.2, 0, yL - 1, Ys - 0.3); }
+  // Tor zur Station: leuchtende Glasfläche mit Rahmen und Schild
+  bx(3.0, 3.0, 0.08, ENT_MAT.gate, L1 + L2 + 0.27, 0, yL + 1.5); bx(3.3, 0.25, 0.2, ENT_MAT.steel, L1 + L2 + 0.25, 0, yL + 3.1);
+  for (const sd of [-1, 1]) bx(0.15, 3.2, 0.2, ENT_MAT.steel, L1 + L2 + 0.25, sd * 1.58, yL + 1.6);
+  { const sign = ENT_MAT.name[k]; bx(3.2, 0.7, 0.05, sign, L1 + L2 + 0.25, 0, yL + 3.6); }
+  // Glasgeländer an den Seiten und am hinteren Ende der Öffnung
+  for (const sd of [-1, 1]) { bx(0.05, 1.0, L1, ENT_MAT.glass, L1 / 2, sd * (W / 2 + 0.15), Ys + 0.55); bx(0.08, 0.06, L1 + 0.1, ENT_MAT.steel, L1 / 2, sd * (W / 2 + 0.15), Ys + 1.08); }
+  bx(W + 0.4, 1.0, 0.05, ENT_MAT.glass, L1, 0, Ys + 0.55); bx(W + 0.5, 0.06, 0.08, ENT_MAT.steel, L1, 0, Ys + 1.08);
+  { const [x, z] = P(L1, 0); addCollider(x, z, nx !== 0 ? 0.15 : W / 2 + 0.3, nx !== 0 ? W / 2 + 0.3 : 0.15, 0, Ys - 0.4, Ys + 1.15); }
+  // Vordach (Miami-Stil): weiße Stahlstützen, geschwungenes Glasdach mit LED-Kante
+  const roofY = Ys + 3.6;
+  for (const s2 of [0.4, L1 - 0.4]) for (const sd of [-1, 1]) { const [x, z] = P(s2, sd * (W / 2 + 0.55)); addGeo(new THREE.CylinderGeometry(0.1, 0.12, roofY - Ys, 10), ENT_MAT.white, x, Ys + (roofY - Ys) / 2, z); addCollider(x, z, 0.13, 0.13, 0, Ys - 0.5, roofY); }
+  for (let q = 0; q <= 8; q++) { const s2 = -0.6 + q * (L1 + 1.2) / 8, y = roofY + Math.sin(q / 8 * Math.PI) * 0.6; bx(W + 1.8, 0.08, (L1 + 1.2) / 8 + 0.05, ENT_MAT.glass, s2, 0, y); bx(W + 1.9, 0.12, 0.1, ENT_MAT.white, s2, 0, y - 0.06); }
+  for (const sd of [-1, 1]) for (let q = 0; q < 8; q++) { const s2 = -0.6 + (q + 0.5) * (L1 + 1.2) / 8, y = roofY + Math.sin((q + 0.5) / 8 * Math.PI) * 0.6; bx(0.08, 0.08, (L1 + 1.2) / 8 + 0.05, ENT_MAT.led, s2, sd * (W / 2 + 0.95), y - 0.1); }
+  // U-Pylon mit Stationsname an der Straße
+  { const [x, z] = P(-1.6, W / 2 + 1.6); addGeo(new THREE.BoxGeometry(0.7, 4.6, 0.7), ENT_MAT.white, x, Ys + 2.3, z, rot); addGeo(new THREE.BoxGeometry(0.74, 0.74, 0.74), ENT_MAT.u, x, Ys + 4.1, z, rot); addGeo(new THREE.BoxGeometry(0.72, 1.6, 0.72), ENT_MAT.pyl[k], x, Ys + 2.7, z, rot); addCollider(x, z, 0.4, 0.4, 0, Ys - 0.5, Ys + 4.6); }
+  // Laufflächen: Treppe als Rampe, Absatz mit Decke (Gelände zählt dort nicht)
+  { const [x, z] = P(L1 / 2, 0); walkAdd({ x, z, rot, hx: W / 2, hz: L1 / 2, y0: Ys, y1: yL, kind: 'zone', top: Ys + 1.3 }); }
+  { const [x, z] = P(L1 + L2 / 2 + 0.1, 0); walkAdd({ x, z, rot, hx: W / 2, hz: L2 / 2 + 0.1, y0: yL, y1: yL, kind: 'zone', top: Ys - 0.8 }); }
+  // Platz: Palmen in Pflanzkübeln, Bänke, kleiner Brunnen
+  const free = (x, z, r) => { const [a, t] = [(x - ex) * nx + (z - ez) * nz, (x - ex) * tx + (z - ez) * tz]; return !(a > -3 - r && a < L1 + L2 + 2 + r && Math.abs(t) < W / 2 + 3 + r); };
+  for (let i = 0; i < 14; i++) { const x = b.x0 + 4 + ((i * 37) % 97) / 97 * (b.w - 8), z = b.z0 + 4 + ((i * 59) % 89) / 89 * (b.d - 8); if (!free(x, z, 1.5)) continue; box3(1.6, 0.5, 1.6, ENT_MAT.white, x, Ys + 0.25, z); palmAt(x, Ys + 0.5, z, 0.95); }
+  for (const [fx, fz] of [[0.25, 0.3], [0.75, 0.7], [0.3, 0.75], [0.7, 0.25]]) { const x = b.x0 + b.w * fx, z = b.z0 + b.d * fz; if (free(x, z, 2)) bench(x, z, Ys + 0.13, Math.atan2(b.cx - x, b.cz - z)); }
+  { const x = b.cx - nx * 6 + tx * 9, z = b.cz - nz * 6 + tz * 9; if (free(x, z, 4)) fountain(x, z, Y0); }
+  const [px, pz] = P(-2, 0);
+  METRO_ENTS[k] = { x: ex, z: ez, nx, nz, tx, tz, Ys, yL, L1, L2, W, land: P(L1 + L2 - 1.6, 0), portal: P(L1 + L2, 0), street: [px, pz] };
+  pois.push({ x: px, z: pz, icon: 'ubahn', name: 'U-Bahn ' + ['Kanalviertel', 'Neonmeile', 'Hauptbahnhof'][k] });
+  footprints.push({ x: (H.x0 + H.x1) / 2, z: (H.z0 + H.z1) / 2, w: H.x1 - H.x0, d: H.z1 - H.z0, rot: 0, col: '#2a64e0' });
 }
 
 srSync(5913); // Zufall wie vor Update 22
@@ -7644,7 +7762,7 @@ const headlight = new THREE.SpotLight(0xfff3d6, 0, 80, 0.55, 0.5, 1.2); scene.ad
 let camYaw = Math.PI, camPitch = 0.25, lastMouse = -10, shake = 0;
 const keys = {};
 let running = false, paused = false, mapOpen = false;
-const pGround = (x, z) => player.inside ? interior.floorY : player.roof ? player.roof.y : groundAt(x, z, player.pos.y + 0.7);
+const pGround = (x, z) => player.inside ? (interior.metro ? metroFloor(x, z) : interior.floorY) : player.roof ? player.roof.y : groundAt(x, z, player.pos.y + 0.7);
 const pPush = (x, z, r) => player.inside ? iPush(x, z, r) : player.roof ? roofPush(x, z, r) : pushOut(x, z, r, player.pos.y + 0.2, player.crouch ? 1.35 : 1.95);
 // Höhe der Spielfigur (stehend 2,2 m, geduckt ca. 1,55 m) – bestimmt, wo man noch durchpasst
 const pHeight = () => player.crouch ? 1.55 : 2.15;
@@ -10582,12 +10700,31 @@ const TRAIN_GEO = (() => {
     }
     const g = { body: mergeColored(B), win: mergeGeometries(W) };
     if (L.length) { g.light = mergeGeometries(L); g.tail = mergeGeometries(T); }
+    // Innenraum (nur sichtbar, wenn man mitfährt): Boden, Wände mit Fensterband, Decke mit Lichtband, Sitzbänke, Haltestangen
+    const I = [], IL = [], zf = nose ? zb - 0.15 : hz - 0.05, zr = -hz + 0.05, len = zf - zr, zc = (zf + zr) / 2, wall = 0xe9edf2, seatA = 0x1fb3c8, seatB = 0xe8508e;
+    cbox(I, 2.86, 0.08, len, 0x343b49, 0, 1.06, zc); cbox(I, 2.86, 0.08, len, 0xf3f5f7, 0, 3.52, zc);
+    for (const sx of [-1, 1]) {
+      for (const [z0, z1] of [[zr, -5.9], [-4.1, 4.1], [5.9, zf]]) if (z1 - z0 > 0.3) { cbox(I, 0.06, 0.78, z1 - z0, wall, sx * 1.42, 1.49, (z0 + z1) / 2); }
+      cbox(I, 0.06, 0.6, len, wall, sx * 1.42, 3.2, zc);
+      for (const dz of [-5, 5]) for (const e of [-1, 1]) cbox(I, 0.08, 2.4, 0.12, 0xcfd6de, sx * 1.4, 2.3, dz + e * 0.86); // Türrahmen innen
+      for (let z = zr + 1.9; z < zf - 0.5; z += 1.9) if (Math.abs(Math.abs(z) - 5) > 1.1) cbox(I, 0.07, 1.12, 0.14, 0xd5dbe2, sx * 1.41, 2.42, z); // Fensterpfosten
+      // Längsbänke zwischen den Türen (Miami-Farben im Wechsel)
+      let n = 0; for (const [z0, z1] of [[zr + 0.4, -6.05], [-3.95, 3.95], [6.05, zf - 0.3]]) { if (z1 - z0 < 0.6) continue; const zm = (z0 + z1) / 2, L2 = z1 - z0, col = (n++ + (sx > 0 ? 1 : 0)) % 2 ? seatA : seatB;
+        cbox(I, 0.5, 0.42, L2, 0x2a2f38, sx * 1.15, 1.31, zm); cbox(I, 0.55, 0.1, L2, col, sx * 1.12, 1.57, zm); cbox(I, 0.1, 0.62, L2, col, sx * 1.36, 1.95, zm); }
+    }
+    for (const ez of [zr, zf]) { cbox(I, 2.86, 2.5, 0.08, 0xd8dde4, 0, 2.3, ez); cbox(I, 0.95, 2.1, 0.09, 0x56606e, 0, 2.15, ez); }
+    for (const dz of [-5, 5]) for (const e of [-1, 1]) { const g2 = new THREE.CylinderGeometry(0.03, 0.03, 2.42, 8); g2.translate(0.62 * e, 2.31, dz + e * 1.25); paint(g2, 0xb8bdc4); I.push(g2); }
+    for (const sx of [-1, 1]) { const g2 = new THREE.CylinderGeometry(0.022, 0.022, len - 0.4, 6); g2.rotateX(Math.PI / 2); g2.translate(sx * 0.78, 3.28, zc); paint(g2, 0xb8bdc4); I.push(g2); }
+    for (const sx of [-1, 1]) IL.push(new THREE.BoxGeometry(0.22, 0.03, len - 0.6).translate(sx * 0.62, 3.47, zc));
+    g.inner = mergeColored(I); g.innerL = mergeGeometries(IL);
     return g;
   };
   const door = new THREE.BoxGeometry(0.05, 2.06, 0.74); door.translate(0, 0, 0);
   return { mid: mk(0), head: mk(1), door };
 })();
 const doorMatT = new THREE.MeshStandardMaterial({ color: 0xe9ecef, roughness: 0.3, metalness: 0.2 });
+const trainInMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.05 }), trainInLight = new THREE.MeshBasicMaterial({ color: 0xf6fbff });
+const trainWinIn = new THREE.MeshStandardMaterial({ color: 0x9fd0ea, roughness: 0.05, metalness: 0.2, transparent: true, opacity: 0.12, depthWrite: false });
 // Linie: Oberirdische Ringbahn (RAIL) oder U-Bahn (METRO_LINE) – at(s, u), Bahnhöfe, Länge, Szene, Gleisversatz
 const RAIL_LINE = { at: (s, u) => railAt(s, u), get st() { return RAIL.st; }, get len() { return RAIL.len; }, scene: null, u: TRAIN.u, stopOff: TRAIN.carL + TRAIN.gap, metro: false };
 class Train {
@@ -10600,11 +10737,12 @@ class Train {
       const body = new THREE.Mesh(G.body, L.mat || trainMat), win = new THREE.Mesh(G.win, trainWin); body.castShadow = !L.metro; body.receiveShadow = !L.metro;
       const flip = k === 2; // letzter Wagen: Bug zeigt nach hinten
       const inner = new THREE.Group(); inner.add(body, win); if (G.light) { inner.add(new THREE.Mesh(G.light, k === 0 ? trainLight : trainTail), new THREE.Mesh(G.tail, k === 0 ? trainTail : trainTail)); }
+      const cabin = new THREE.Group(); cabin.add(new THREE.Mesh(G.inner, trainInMat), new THREE.Mesh(G.innerL, trainInLight)); cabin.visible = false; inner.add(cabin);
       if (flip) inner.rotation.y = Math.PI;
       g.add(inner);
       const doors = [];
       for (const dz of [-5, 5]) for (const sx of [-1, 1]) for (const lr of [-1, 1]) { const m = new THREE.Mesh(TRAIN_GEO.door, doorMatT); m.position.set(sx * 1.535, 2.12, dz + lr * 0.38); m.userData = { sx, lr, z0: dz + lr * 0.38 }; g.add(m); doors.push(m); }
-      (L.scene || scene).add(g); this.cars.push({ g, doors, pos: new THREE.Vector3(), fx: 0, fz: 1, y: 0 });
+      (L.scene || scene).add(g); this.cars.push({ g, doors, pos: new THREE.Vector3(), fx: 0, fz: 1, y: 0, win, cabin, flip });
     }
     this.place();
   }
@@ -10683,12 +10821,22 @@ const mW = (st, a, u) => [st.x + st.tx * a + st.rx * u, st.z + st.tz * a + st.rz
 const mL = (st, x, z) => { const dx = x - st.x, dz = z - st.z; return [dx * st.tx + dz * st.tz, dx * st.rx + dz * st.rz]; };
 const metroStationAt = (x, z) => { let best = null, bd = 1e9; for (const st of METRO.st) { const d = Math.hypot(x - st.x, z - st.z); if (d < bd) { bd = d; best = st; } } return best; };
 // Laufbereich: nur der Bahnsteig (Glastüren zum Gleis)
+// Treppenhaus zum Ausgang: a -8,6 … -5,4, u 7,4 … 15,3 (Stufen ab u 8,1, oben Absatz auf +3,2 m)
+const inMetroStair = (a, u, r = 0) => a > -8.6 + r && a < -5.4 - r && u > 7.0;
 function metroPush(x, z, r) {
   const st = metroStationAt(x, z), [a, u] = mL(st, x, z), h = METRO.SL / 2 - 1;
-  const ca = clamp(a, -h + r, h - r), cu = clamp(u, 1.95 + r, 7.6 - r); if (ca === a && cu === u) return null;
+  let ca, cu;
+  if (inMetroStair(a, u, r) || (u > 7.6 && a > -8.8 && a < -5.2)) { ca = clamp(a, -8.6 + r, -5.4 - r); cu = clamp(u, 2, 15.35 - r); }
+  else { ca = clamp(a, -h + r, h - r); cu = clamp(u, 1.95 + r, 7.6 - r); }
+  if (ca === a && cu === u) return null;
   const [nx, nz] = mW(st, ca, cu); return [nx - x, nz - z];
 }
-function metroBlocked(x, y, z) { const st = metroStationAt(x, z), [a, u] = mL(st, x, z); return Math.abs(a) > METRO.SL / 2 + 1 || u < -3.4 || u > 7.9 || y < METRO.Y - 1.4 || y > METRO.Y + METRO.H; }
+function metroFloor(x, z) { const st = metroStationAt(x, z), [a, u] = mL(st, x, z); return METRO.Y + (inMetroStair(a, u) ? clamp((u - 8.1) * 0.625, 0, 3.2) : 0); }
+function metroBlocked(x, y, z) {
+  const st = metroStationAt(x, z), [a, u] = mL(st, x, z);
+  if (a > -8.75 && a < -5.25 && u > 7.5 && u < 15.35) return y < metroFloor(x, z) - 0.1 || y > METRO.Y + METRO.H - 0.1;
+  return Math.abs(a) > METRO.SL / 2 - 0.3 || u < -3.25 || u > 7.75 || y < METRO.Y - 1.4 || y > METRO.Y + METRO.H - 0.1;
+}
 {
   const G = METRO.group, Y = METRO.Y, YR = Y - 1.05, M = METRO;
   G.add(new THREE.HemisphereLight(0xf4f8ff, 0x50505a, 1.05));
@@ -10708,7 +10856,8 @@ function metroBlocked(x, y, z) { const st = metroStationAt(x, z), [a, u] = mL(st
   for (const ro of [-0.75, 0.75]) rail.sweep(all, [[ro - 0.04, -0.2], [ro - 0.04, 0], [ro + 0.04, 0], [ro + 0.04, -0.2]], 1);
   mesh(tun, tunM); mesh(bed, bedM); mesh(rail, RAILM.steel);
   // Stationen
-  const box = (w, h, d, mat, st, a, y, u, rotY = 0) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); const [x, z] = mW(st, a, u); m.position.set(x, y, z); m.rotation.y = Math.atan2(st.tx, st.tz) + rotY; G.add(m); return m; };
+  // w = Länge entlang des Gleises (a), d = Tiefe quer dazu (u). (Früher fehlte die Vierteldrehung: die ganze Station lag quer zum Gleis.)
+  const box = (w, h, d, mat, st, a, y, u, rotY = 0) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); const [x, z] = mW(st, a, u); m.position.set(x, y, z); m.rotation.y = Math.atan2(st.tx, st.tz) + Math.PI / 2 + rotY; G.add(m); return m; };
   const L = M.SL, glassM = new THREE.MeshStandardMaterial({ color: 0xbfe6ff, roughness: 0.05, metalness: 0.3, transparent: true, opacity: 0.25, depthWrite: false });
   const floorM = new THREE.MeshStandardMaterial({ map: (() => { const t = tileTex('#3c3f46'); t.repeat.set(8, 2); return t; })(), roughness: 0.35, metalness: 0.1 });
   const ceilM = new THREE.MeshStandardMaterial({ color: 0xf0f1f3, roughness: 0.7 }), stripM = new THREE.MeshBasicMaterial({ color: 0xffffff });
@@ -10723,7 +10872,9 @@ function metroBlocked(x, y, z) { const st = metroStationAt(x, z), [a, u] = mL(st
     box(L, 1.35, 0.3, RAILM.dark, st, 0, Y - 0.7, 1.85);              // Bahnsteigkante
     box(L, 0.3, 6.6, bedM, st, 0, YR - 0.5, -1.4);                    // Gleiströge
     box(L, 7.4, 0.3, wallM, st, 0, Y + 2.4, -3.45);                   // Wand hinter dem Gleis
-    box(L, 6.2, 0.3, wallM, st, 0, Y + 3.0, 7.95);                    // Rückwand
+    // Rückwand mit Öffnung zum Treppenhaus (a -8.9 … -5.1)
+    box(L / 2 - 8.9, 6.2, 0.3, wallM, st, (-L / 2 - 8.9) / 2, Y + 3.0, 7.95); box(L / 2 - 5.1, 6.2, 0.3, wallM, st, (L / 2 - 5.1) / 2, Y + 3.0, 7.95);
+    box(3.8, 2.2, 0.3, wallM, st, -7, Y + 5.0, 7.95);
     box(L, 0.3, 11.7, ceilM, st, 0, Y + METRO.H, 2.2);                // Decke
     for (let a = -L / 2 + 4; a < L / 2 - 2; a += 6) box(0.25, 0.06, 9, stripM, st, a, Y + METRO.H - 0.17, 2.2);
     for (const sa of [-1, 1]) { // Stirnwände mit Tunnelöffnung
@@ -10741,47 +10892,61 @@ function metroBlocked(x, y, z) { const st = metroStationAt(x, z), [a, u] = mL(st
     for (const a of [-24, 0, 24]) { const m = box(5.2, 1.3, 0.05, nameM, st, a, Y + 2.8, -3.28); m.rotation.y += Math.PI; }
     for (const a of [-27, 13]) { const m = box(4.2, 1.05, 0.05, nameM, st, a, Y + 3.4, 7.78); }
     for (const a of [-16, -5, 16, 27]) { box(2.6, 0.08, 0.6, RAILM.steel, st, a, Y + 0.48, 6.9); box(2.6, 0.5, 0.06, RAILM.steel, st, a, Y + 0.75, 7.2); }
-    for (let k = 0; k < 14; k++) box(3.2, 0.18, 0.4, floorM, st, -7 + 0, Y + 0.09 + k * 0.2, 8.2 + k * 0.32 + 0.2); // Treppe (in die Wandnische)
-    box(3.6, 5, 0.25, RAILM.white, st, -7, Y + 2.5, 8.05); const ex = box(2.2, 0.55, 0.05, exitM, st, -7, Y + 3.3, 7.7); ex.rotation.y += Math.PI;
-    st.exit = { a: -7, u: 6.9 };
+    // Treppenhaus zum Ausgang: 16 massive Stufen nach oben (u 8,1 … 13,2), oberer Absatz, Wände, Decke, Licht
+    for (let k = 0; k < 16; k++) { const hh = (k + 1) * 0.2; box(3.6, hh, 0.33, floorM, st, -7, Y + hh / 2, 8.1 + k * 0.32 + 0.16); box(3.6, 0.02, 0.06, RAILM.yellow, st, -7, Y + hh + 0.01, 8.1 + k * 0.32 + 0.04); }
+    box(3.6, 3.2, 2.3, floorM, st, -7, Y + 1.6, 14.35);
+    for (const sa of [-8.95, -5.05]) { box(0.3, 7.2, 7.6, wallM, st, sa, Y + 2.9, 11.6); box(0.06, 0.06, 5.6, RAILM.steel, st, sa + (sa < -7 ? 0.2 : -0.2), Y + 2.4, 10.7); }
+    box(4.2, 7.2, 0.3, wallM, st, -7, Y + 2.9, 15.55);
+    box(4.2, 0.3, 7.6, ceilM, st, -7, Y + METRO.H + 0.15, 11.6);
+    for (let q = 0; q < 3; q++) box(2.4, 0.05, 0.25, stripM, st, -7, Y + METRO.H - 0.05, 9.2 + q * 2.2);
+    box(2.8, 2.6, 0.06, ENT_MAT.gate, st, -7, Y + 3.2 + 1.35, 15.36); // leuchtender Ausgang oben
+    const ex = box(2.2, 0.55, 0.05, exitM, st, -7, Y + 4.4, 7.75); ex.rotation.y += Math.PI;
+    st.exit = { a: -7, u: 11.5 };
   }
   // Türen der Bahnsteigtüren folgen dem haltenden Zug
   M.syncDoors = () => { for (const st of M.st) { let open = 0; for (const tr of trains) if (tr.L.metro && tr.state === 'dwell' && tr.at === st) open = tr.doorA; for (const m of st.psd) { const [x, z] = mW(st, m.userData.a + m.userData.lr * 0.85 * open, 1.92); m.position.x = x; m.position.z = z; } } };
 }
 // Züge der U-Bahn
 trains.push(new Train(1, METRO.st[0].s + 120, METRO_LINE), new Train(1, METRO.st[0].s + 120 + METRO.len / 2, METRO_LINE));
-// Eingänge: an Kanalviertel und Neonmeile die nächste Haustür mit U-Schild, am Hauptbahnhof eine Tür an der Halle
-{
-  const uTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); g.fillStyle = '#2a64e0'; g.fillRect(0, 0, 128, 128); g.strokeStyle = '#fff'; g.lineWidth = 6; g.strokeRect(6, 6, 116, 116); g.fillStyle = '#fff'; g.font = '800 96px Rajdhani, Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('U', 64, 70); return new THREE.CanvasTexture(c); })();
-  const uMat = new THREE.MeshStandardMaterial({ map: uTex, emissive: 0xffffff, emissiveMap: uTex, emissiveIntensity: 0.55 });
-  METRO.st.forEach((st, k) => {
-    let d = null;
-    if (st.name === 'Hauptbahnhof' && RAIL.hbfB) { const H = RAIL.hbfB, z = (H.hz0 + H.hz1) / 2; d = addDoor(H.hx1 + 0.05, z, H.y0, 1, 0, 'metro', { name: 'U-Bahn Hauptbahnhof' }); const dm = new THREE.Mesh(new THREE.BoxGeometry(1.4, 2.4, 0.14), doorMat); dm.position.set(H.hx1 + 0.09, H.y0 + 1.2, z); dm.rotation.y = Math.PI / 2; scene.add(dm); }
-    else { let bd = 1e9; for (const o of doors) { if (o.shop || o.metro !== undefined || ['gunshop', 'shop', 'kiosk', 'gas', 'bar', 'club', 'metro'].includes(o.kind) || cityE(o.fx, o.fz) > 1.0) continue; const dd = Math.hypot(o.fx - st.x, o.fz - st.z); if (dd < bd) { bd = dd; d = o; } } if (d) { d.kind = 'metro'; d.name = 'U-Bahn ' + st.name; d.locked = false; } }
-    if (!d) return;
-    d.metro = k; st.door = d;
-    const rot = Math.atan2(d.ox, d.oz), blade = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.1, 1.1), uMat); blade.position.set(d.fx + d.ox * 0.75 + d.oz * 1.3, d.y + 3.4, d.fz + d.oz * 0.75 - d.ox * 1.3); blade.rotation.y = rot + Math.PI / 2; scene.add(blade); neonMats.push(uMat);
-    pois.push({ x: d.x, z: d.z, icon: 'ubahn', name: 'U-Bahn ' + st.name });
-  });
-}
+// Eingänge: Treppenabgänge auf den U-Bahn-Plätzen (siehe buildMetroPlaza); am Hauptbahnhof zusätzlich eine Tür in der Halle
+METRO.st.forEach((st, k) => { st.ent = METRO_ENTS[k] || null; });
+if (RAIL.hbfB) { const H = RAIL.hbfB, z = (H.hz0 + H.hz1) / 2, st = METRO.st[2], d = addDoor(H.hx1 + 0.05, z, H.y0, 1, 0, 'metro', { name: 'U-Bahn Hauptbahnhof' }); d.metro = 2; st.door = d; flushBatches(); }
+let metroCD = 0;
+// über die Straßentreppe hinunter: am Tor unten automatisch in die Station
+function enterMetroStairs(k) { const st = METRO.st[k]; enterMetro(st.door || { metro: k, x: st.x, z: st.z, ox: 0, oz: 1, name: 'U-Bahn ' + st.name }); }
 function enterMetro(d) {
   if (fading || player.car || player.air) return;
   doorSound(true);
   fadeTo(() => {
     const st = METRO.st[d.metro]; player.inside = true; interior = METRO; METRO.door = d; METRO.group.visible = true; cancelAction();
     scene.remove(player.h.mesh); iScene.add(player.h.mesh);
-    const [x, z] = mW(st, st.exit.a, st.exit.u - 1.2); player.pos.set(x, METRO.Y, z); player.vy = 0; player.yaw = Math.atan2(-st.rx, -st.rz); camYaw = player.yaw; camPitch = 0.15;
-    updateCamera(0.016, true); showMsg('U-Bahn · ' + st.name, 1.8);
+    const [x, z] = mW(st, -7, 14.3); player.pos.set(x, METRO.Y + 3.2, z); player.vy = 0; player.yaw = Math.atan2(-st.rx, -st.rz); camYaw = player.yaw; camPitch = 0.2;
+    metroCD = 1.5; updateCamera(0.016, true); showMsg('U-Bahn · ' + st.name, 1.8);
   });
 }
 function leaveMetroNow(st) {
-  st = st || metroStationAt(player.pos.x, player.pos.z); const d = st.door || METRO.door;
+  st = st || metroStationAt(player.pos.x, player.pos.z); const d = st.door || METRO.door, E = st.ent;
   player.ride = null; player.h.mesh.visible = true;
   player.inside = false; interior = null; METRO.group.visible = false; iScene.remove(player.h.mesh); scene.add(player.h.mesh);
-  player.pos.set(d.x, groundAt(d.x, d.z), d.z); player.yaw = Math.atan2(d.ox, d.oz); camYaw = player.yaw; player.vy = 0;
+  if (E) { player.pos.set(E.land[0], E.yL, E.land[1]); player.yaw = Math.atan2(-E.nx, -E.nz); camPitch = 0.12; metroCD = 1.5; } // unten an der Straßentreppe, Blick nach oben
+  else player.pos.set(d.x, groundAt(d.x, d.z), d.z), player.yaw = Math.atan2(d.ox, d.oz);
+  camYaw = player.yaw; player.vy = 0;
   updateCamera(0.016, true); showMsg(st.name, 1.6);
 }
+function updateMetroPortals(dt) {
+  if (metroCD > 0) { metroCD -= dt; return; }
+  if (fading || player.state !== 'alive' || player.car || player.air || player.ride) return;
+  if (player.inside && interior && interior.metro) {
+    const st = metroStationAt(player.pos.x, player.pos.z), [a, u] = mL(st, player.pos.x, player.pos.z);
+    if (inMetroStair(a, u) && u > 14.6 && st.ent) { doorSound(true); fadeTo(() => leaveMetroNow(st)); }
+    return;
+  }
+  if (player.inside) return;
+  METRO.st.forEach((st, k) => { const E = st.ent; if (!E) return; const dx = player.pos.x - E.x, dz = player.pos.z - E.z, s1 = dx * E.nx + dz * E.nz, t1 = dx * E.tx + dz * E.tz;
+    if (s1 > E.L1 + E.L2 - 0.9 && s1 < E.L1 + E.L2 + 1 && Math.abs(t1) < 2.2 && Math.abs(player.pos.y - E.yL) < 1.5) enterMetroStairs(k); });
+}
 function updateTrains(dt) {
+  updateMetroPortals(dt);
   for (const tr of trains) tr.update(dt);
   METRO.syncDoors();
   trainWin.emissiveIntensity = 0.15 + nightF * 0.9;
@@ -10804,36 +10969,51 @@ function trainBoardTarget() {
   for (const tr of trains) { if (tr.state !== 'dwell' || tr.doorA < 0.7 || tr.L.metro !== inMetro) continue; for (const d of trainDoors(tr)) { const dd = Math.hypot(d.x - player.pos.x, d.z - player.pos.z); if (dd < bd && Math.abs(player.pos.y - (d.y + 1.05)) < 1.4) { bd = dd; best = { tr, d }; } } }
   return best;
 }
+// Mitfahren im Wagen: man sitzt auf der Bank gegenüber der Tür und sieht sich selbst (Kamera im Wageninneren)
+function trainCabin(tr, on) { for (const c of tr.cars) { c.cabin.visible = on; c.win.material = on ? trainWinIn : trainWin; } }
 function boardTrain(t) {
-  player.ride = { tr: t.tr, car: t.tr.cars.indexOf(t.d.c), dz: Math.hypot(t.d.x - t.d.c.pos.x, t.d.z - t.d.c.pos.z) * Math.sign((t.d.x - t.d.c.pos.x) * t.d.c.fx + (t.d.z - t.d.c.pos.z) * t.d.c.fz) };
-  player.h.mesh.visible = false; player.aiming = false; cancelAction();
+  const c = t.d.c, dz = Math.hypot(t.d.x - c.pos.x, t.d.z - c.pos.z) * Math.sign((t.d.x - c.pos.x) * c.fx + (t.d.z - c.pos.z) * c.fz);
+  player.ride = { tr: t.tr, car: t.tr.cars.indexOf(c), dz, seatZ: dz - Math.sign(dz || 1) * 1.55 + rand(-0.3, 0.3), seatX: 1.08 };
+  player.h.mesh.visible = true; player.aiming = false; player.crouch = false; cancelAction(); trainCabin(t.tr, true);
+  camYaw = Math.atan2(c.fx, c.fz) + (R() < 0.5 ? 0.5 : -0.5); camPitch = 0.25; rideCam.init = false;
   doorSound(true); showMsg((t.tr.L.metro ? 'U-Bahn' : 'Ringlinie') + ' · nächster Halt: ' + t.tr.nextStation(t.tr.s + t.tr.dir * 5).name, 2.4);
 }
 function alightTrain() {
   const R0 = player.ride; if (!R0) return; const tr = R0.tr, c = tr.cars[R0.car], rx = -c.fz, rz = c.fx;
   const x = c.pos.x + c.fx * R0.dz + rx * 3.1, z = c.pos.z + c.fz * R0.dz + rz * 3.1;
+  trainCabin(tr, false); player.h.body.position.y = 0; player.h.body.rotation.set(0, 0, 0);
   player.ride = null; player.pos.set(x, c.pos.y + 1.1, z); player.vy = 0; player.yaw = Math.atan2(rx, rz); camYaw = player.yaw; player.h.mesh.visible = true;
   doorSound(false); if (tr.at) showMsg(tr.at.name, 1.6);
 }
 function updateRide(dt) {
-  const R0 = player.ride, tr = R0.tr, c = tr.cars[R0.car];
-  player.pos.set(c.pos.x + c.fx * R0.dz, c.pos.y + 1.1, c.pos.z + c.fz * R0.dz); player.vy = 0;
+  const R0 = player.ride, tr = R0.tr, c = tr.cars[R0.car], ux = c.fz, uz = -c.fx; // Wagen-lokal +x
+  player.pos.set(c.pos.x + c.fx * R0.seatZ + ux * R0.seatX, c.pos.y + 1.1, c.pos.z + c.fz * R0.seatZ + uz * R0.seatX); player.vy = 0;
+  player.yaw = Math.atan2(-ux, -uz);
+  const h = player.h; animHuman(h, 0, 0); poseSit(h); player.gun.visible = false;
+  // leicht mitschwanken
+  h.body.rotation.z = Math.sin(gameT * 2.3) * 0.015 * Math.min(1, tr.v / 10);
+  h.mesh.position.copy(player.pos); h.mesh.rotation.y = player.yaw; h.mesh.visible = true;
 }
 function rideHint() {
   const tr = player.ride.tr;
   if (tr.state === 'dwell' && tr.doorA > 0.7) return '<b>[E]</b> Aussteigen · ' + tr.at.name;
   return (tr.L.metro ? 'U-Bahn' : 'Ringlinie') + ' · nächster Halt: <b>' + tr.next.name + '</b>' + (tr.state === 'dwell' ? ' · Türen schließen' : '');
 }
-// Kamera beim Mitfahren: hinter dem Zug auf der Strecke (passt auch in den Tunnel)
+// Kamera beim Mitfahren: im Wagen, mit der Maus frei drehbar, immer innerhalb des Wagenkastens
 const rideCam = { p: new THREE.Vector3(), t: new THREE.Vector3(), init: false };
 function rideCamera(dt) {
-  const tr = player.ride.tr, met = tr.L.metro, back = tr.dir * (2 * (TRAIN.carL + TRAIN.gap) + TRAIN.carL / 2 + (met ? 14 : 24)), sc = tr.s - back, q = tr.L.at(sc, tr.dir * tr.L.u), tun = met || q.t === 'tun' || tr.cars[2].tun;
-  const side = tun ? 0 : 9;
-  const tgtP = new THREE.Vector3(q.x - q.tz * tr.dir * side, q.y + (met ? 3.9 : tun ? 4.4 : 12), q.z + q.tx * tr.dir * side), mid = tr.cars[0].pos;
-  if (!rideCam.init) { rideCam.p.copy(tgtP); rideCam.init = true; } else rideCam.p.lerp(tgtP, Math.min(1, dt * (tun ? 8 : 3)));
-  rideCam.t.set(mid.x, mid.y + 2.4, mid.z);
-  camera.position.copy(rideCam.p); camera.lookAt(rideCam.t);
-  camera.fov = lerp(camera.fov, BC_SET.fov, Math.min(1, dt * 3)); camera.updateProjectionMatrix();
+  const R0 = player.ride, tr = R0.tr, c = tr.cars[R0.car], fx = c.fx, fz = c.fz, ux = fz, uz = -fx;
+  const head = new THREE.Vector3(player.pos.x, c.pos.y + 1.1 + 1.45, player.pos.z);
+  const cp = Math.cos(camPitch), dist = 2.7, ox = -Math.sin(camYaw) * cp * dist, oy = Math.sin(camPitch) * dist, oz = -Math.cos(camYaw) * cp * dist;
+  // in Wagen-Koordinaten begrenzen (Seitenwände, Decke, Stirnwände bzw. Führerstand)
+  const lx0 = (head.x - c.pos.x) * ux + (head.z - c.pos.z) * uz, lz0 = (head.x - c.pos.x) * fx + (head.z - c.pos.z) * fz;
+  let lx = lx0 + ox * ux + oz * uz, lz = lz0 + ox * fx + oz * fz, ly = head.y + oy - c.pos.y;
+  const k = R0.car, hz = TRAIN.carL / 2 - 0.5, zmin = k === 2 ? -hz + 2.2 : -hz, zmax = k === 0 ? hz - 2.2 : hz;
+  lx = clamp(lx, -1.2, 1.2); lz = clamp(lz, zmin, zmax); ly = clamp(ly, 1.45, 3.3);
+  const tgtP = new THREE.Vector3(c.pos.x + ux * lx + fx * lz, c.pos.y + ly, c.pos.z + uz * lx + fz * lz);
+  if (!rideCam.init) { rideCam.p.copy(tgtP); rideCam.init = true; } else rideCam.p.lerp(tgtP, Math.min(1, dt * 12));
+  camera.position.copy(rideCam.p); camera.lookAt(head);
+  camera.fov = lerp(camera.fov, Math.max(BC_SET.fov, 72), Math.min(1, dt * 3)); camera.updateProjectionMatrix();
   headlight.intensity = 0;
 }
 // =====================================================================
