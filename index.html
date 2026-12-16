@@ -382,7 +382,7 @@ function bcSaveSettings() { try { localStorage.setItem('bluecity_settings', JSON
 })();
 // ===================== LADEFORTSCHRITT =====================
 var bcLoader = (function () {
-  var TIPS = ['Im <span style="color:#ff3fa4">Kanalviertel</span> regiert die Gang – geh nur mit Waffe hin.', 'Halte <b style="margin:0">F</b> für das Waffenrad. Die Zeit verlangsamt sich dabei.', 'Die Polizei vergisst schneller, wenn du außer Sichtweite bist.', 'Mit <b style="margin:0">M</b> öffnest du die Karte und setzt Wegpunkte.', 'Läden ausrauben bringt Geld – aber auch Sterne.', 'Abends taucht die Stadt in violettes Licht – die schönste Stunde für eine Spritztour.', 'Dein blauer Sportwagen parkt direkt neben dem Start.', 'Bei <span style="color:#ff3f9e">Sunset Motors</span> in Westbucht stehen Hypercars – Klauen löst aber Alarm aus.', 'In <span style="color:#ffb26b">Westbucht</span> wohnen die Reichen. Dort parken die teuren Autos.', 'Auf dem Land fahren eher Pick-ups und Kombis, in der Stadt Limousinen und Kleinwagen.', 'Die <span style="color:#ffb347">Autobahn A1</span> führt einmal um die Insel – und als Hochstraße mitten über die Innenstadt.', 'Die <b style="margin:0">schwere Schutzweste</b> im Waffenladen fängt 90 % des Schadens ab.', 'Mit Tempo über eine Kuppe? Dann hebt dein Auto ab. Je schneller, desto weiter.', 'Handbremse (<b style="margin:0">Leertaste</b>) in der Kurve bringt das Heck zum Driften.', 'Bei 5 Sternen starten die <span style="color:#3fa9ff">Polizeihubschrauber</span> vom Revierdach – und sie schießen.', 'Das Flughafen-Terminal ist begehbar. Auf dem Vorfeld stehen kleine Propellerflugzeuge.', 'Verhaftet? Kostet nur 100 $ Kaution (unter 100 $ nur 20 $) – deine Waffen behältst du.'];
+  var TIPS = ['Im <span style="color:#ff3fa4">Kanalviertel</span> regiert die Gang – geh nur mit Waffe hin.', 'Halte <b style="margin:0">F</b> für das Waffenrad. Die Zeit verlangsamt sich dabei.', 'Die Polizei vergisst schneller, wenn du außer Sichtweite bist.', 'Mit <b style="margin:0">M</b> öffnest du die Karte und setzt Wegpunkte.', 'Läden ausrauben bringt Geld – aber auch Sterne.', 'Abends taucht die Stadt in violettes Licht – die schönste Stunde für eine Spritztour.', 'Dein blauer Sportwagen parkt direkt neben dem Start.', 'Bei <span style="color:#ff3f9e">Sunset Motors</span> in Westbucht stehen Hypercars – Klauen löst aber Alarm aus.', 'In <span style="color:#ffb26b">Westbucht</span> wohnen die Reichen. Dort parken die teuren Autos.', 'Auf dem Land fahren eher Pick-ups und Kombis, in der Stadt Limousinen und Kleinwagen.', 'Die <span style="color:#ffb347">Autobahn A1</span> führt einmal um die Insel – und als Hochstraße mitten über die Innenstadt.', 'Die <b style="margin:0">schwere Schutzweste</b> im Waffenladen fängt 90 % des Schadens ab.', 'Mit Tempo über eine Kuppe? Dann hebt dein Auto ab. Je schneller, desto weiter.', 'Handbremse (<b style="margin:0">Leertaste</b>) in der Kurve bringt das Heck zum Driften.', 'Bei 5 Sternen starten die <span style="color:#3fa9ff">Polizeihubschrauber</span> vom Revierdach – und sie schießen.', 'Das Flughafen-Terminal ist begehbar. Auf dem Vorfeld stehen kleine Propellerflugzeuge.', 'Verhaftet? Kostet nur 100 $ Kaution (unter 100 $ nur 20 $) – deine Waffen behältst du.', 'Die <span style="color:#ff3fa4">Ringbahn</span> fährt einmal um die Insel und hält am Flughafen, am Hauptbahnhof und in Westbucht – mit <b style="margin:0">E</b> einsteigen.', 'Die <span style="color:#3f7fff">U-Bahn</span> fährt unter der Innenstadt im Kreis. Eingänge haben ein blaues U-Schild.', 'Auf den Feldern bei Seedorf stehen grüne und rote <b style="margin:0">Traktoren</b> – langsam, aber sie kommen überall durch.', 'Autobahn-Ausfahrten gibt es an beiden Stadtenden, in Westbucht, Seedorf und Windhügel.', 'Neben der Bahnbrücke im Nordosten liegt ein stilles Tal … schau dich dort mal genauer um.'];
   var ti = Math.floor(Math.random() * TIPS.length), tipEl = document.getElementById('ldTip');
   function tip() { tipEl.style.opacity = 0; setTimeout(function () { tipEl.innerHTML = '<b>TIPP</b>' + TIPS[ti++ % TIPS.length]; tipEl.style.opacity = .85; }, 400); }
   tip(); var tipI = setInterval(tip, 4200);
@@ -5170,6 +5170,8 @@ const starsMat = new THREE.PointsMaterial({ color: 0xffffff, size: 2, fog: false
 
 // =====================================================================
 // KARTENBILD (für Minimap und große Karte)
+const METRO_PATH_PREVIEW = (() => { const C = [[482, 82], [456, 164], [437, 198], [407, 243], [359, 277], [299, 280], [250, 280], [176, 280], [120, 277], [75, 250], [34, 198], [7, 164], [7, 108], [19, 49], [52, 0], [116, -11], [157, -26], [198, -41], [247, -52], [292, -64], [344, -67], [404, -56], [445, -11], [471, 26]]; const cv = new THREE.CatmullRomCurve3(C.map(p => new THREE.Vector3(p[0], 0, p[1])), true, 'centripetal'); return cv.getSpacedPoints(160).map(v => [v.x, v.z]); })();
+// =====================================================================
 // =====================================================================
 const MAPPX = 2048, MK = MAPPX / SIZE;
 const mapImg = document.createElement('canvas'); mapImg.width = mapImg.height = MAPPX;
@@ -5213,6 +5215,16 @@ const mapImg = document.createElement('canvas'); mapImg.width = mapImg.height = 
     g.strokeStyle = pass === 0 ? '#2a2420' : pass === 1 ? '#ffb347' : '#fff1c9'; g.lineWidth = pass === 0 ? e.hw * 2 + 5 : pass === 1 ? e.hw * 2 : 2;
     g.beginPath(); e.pts.forEach((p, i) => i ? g.lineTo(p.x, p.z) : g.moveTo(p.x, p.z)); g.stroke();
   }
+  // See, Feldwege
+  { const L = VALLEY.lake; g.fillStyle = '#3f8fd0'; g.beginPath(); g.arc(L.x, L.z, L.r * 0.95, 0, 7); g.fill(); g.strokeStyle = '#3f8fd0'; g.lineWidth = 3; g.beginPath(); VALLEY.pts.forEach(([x, z], i) => i ? g.lineTo(x, z) : g.moveTo(x, z)); g.lineTo(L.x, L.z); g.stroke(); }
+  g.strokeStyle = '#a08a62'; g.lineWidth = 3; for (const a of fieldPaths) { g.beginPath(); a.forEach((p, i) => i ? g.lineTo(p.x, p.z) : g.moveTo(p.x, p.z)); g.stroke(); }
+  // Ringbahn (Tunnel gestrichelt) und Bahnhöfe
+  { const runs = []; let cur = null; RAIL.P.concat([RAIL.P[0]]).forEach(p => { const tun = p.t === 'tun'; if (!cur || cur.tun !== tun) { if (cur) cur.pts.push(p); cur = { tun, pts: [p] }; runs.push(cur); } else cur.pts.push(p); });
+    for (const pass of [0, 1]) for (const r of runs) { g.strokeStyle = pass ? (r.tun ? '#c070a0' : '#ff3fa4') : '#1a1020'; g.lineWidth = pass ? 4 : 8; g.setLineDash(r.tun && pass ? [8, 8] : []); if (r.tun && !pass) continue; g.beginPath(); r.pts.forEach((p, i) => i ? g.lineTo(p.x, p.z) : g.moveTo(p.x, p.z)); g.stroke(); }
+    g.setLineDash([]); }
+  for (const st of RAIL.st) { g.fillStyle = '#fff'; g.strokeStyle = '#ff3fa4'; g.lineWidth = 3; g.beginPath(); g.arc(st.x, st.z, 9, 0, 7); g.fill(); g.stroke(); }
+  // U-Bahn (unterirdisch, blau gestrichelt)
+  g.strokeStyle = 'rgba(63,127,255,.85)'; g.lineWidth = 4; g.setLineDash([10, 7]); g.beginPath(); METRO_PATH_PREVIEW.forEach(([x, z], i) => i ? g.lineTo(x, z) : g.moveTo(x, z)); g.closePath(); g.stroke(); g.setLineDash([]);
   g.setTransform(1, 0, 0, 1, 0, 0);
 }
 
@@ -8352,8 +8364,8 @@ function updateHUD(dt) {
 // =====================================================================
 // KARTEN-SYMBOLE (selbst gezeichnet)
 // =====================================================================
-const ICON_COL = { airport: '#9fd0ff', heli: '#ff3f5a', gun: '#ff9a3c', club: '#ff3fa4', shop: '#2ee07a', gas: '#ffd25c', kiosk: '#22c7b8', bar: '#ffb347', hospital: '#ff3f5a', police: '#3f7fff', dealer: '#ff5ab8' };
-const ICON_NAME = { airport: 'Flughafen', heli: 'Hubschrauber', gun: 'Waffenladen', club: 'Stripclub', shop: 'Supermarkt', gas: 'Tankstelle', kiosk: 'Kiosk', bar: 'Bar', hospital: 'Krankenhaus', police: 'Polizei', dealer: 'Autohaus' };
+const ICON_COL = { airport: '#9fd0ff', heli: '#ff3f5a', gun: '#ff9a3c', club: '#ff3fa4', shop: '#2ee07a', gas: '#ffd25c', kiosk: '#22c7b8', bar: '#ffb347', hospital: '#ff3f5a', police: '#3f7fff', dealer: '#ff5ab8', train: '#ff3fa4', ubahn: '#3f7fff' };
+const ICON_NAME = { airport: 'Flughafen', heli: 'Hubschrauber', gun: 'Waffenladen', club: 'Stripclub', shop: 'Supermarkt', gas: 'Tankstelle', kiosk: 'Kiosk', bar: 'Bar', hospital: 'Krankenhaus', police: 'Polizei', dealer: 'Autohaus', train: 'Bahnhof (Ringlinie)', ubahn: 'U-Bahn' };
 function drawIcon(g, type, x, y, r) {
   g.save(); g.translate(x, y);
   g.fillStyle = 'rgba(6,12,26,.92)'; g.beginPath(); g.arc(0, 0, r, 0, Math.PI * 2); g.fill();
@@ -8388,6 +8400,11 @@ function drawIcon(g, type, x, y, r) {
     const P = [[0, -6.5], [1.1, -4.5], [1.1, -1.2], [6.5, 1.8], [6.5, 3], [1.1, 1.4], [1.1, 4.2], [2.8, 5.6], [2.8, 6.5], [0, 5.7], [-2.8, 6.5], [-2.8, 5.6], [-1.1, 4.2], [-1.1, 1.4], [-6.5, 3], [-6.5, 1.8], [-1.1, -1.2], [-1.1, -4.5]];
     g.beginPath(); P.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.fill();
   } else if (type === 'heli') { g.font = '700 13px Rajdhani, Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('H', 0, 1);
+  } else if (type === 'train') { // Zug von vorne
+    g.beginPath(); g.moveTo(-4, 4); g.lineTo(-4.5, -3.5); g.quadraticCurveTo(0, -6.5, 4.5, -3.5); g.lineTo(4, 4); g.closePath(); g.fill();
+    g.fillStyle = ICON_COL.train; g.fillRect(-3, -3, 6, 2.6); g.fillStyle = '#0a1020'; g.beginPath(); g.arc(-2.2, 2, 0.9, 0, 7); g.arc(2.2, 2, 0.9, 0, 7); g.fill();
+    g.strokeStyle = '#fff'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(-3, 4.5); g.lineTo(-4.8, 6.5); g.moveTo(3, 4.5); g.lineTo(4.8, 6.5); g.stroke();
+  } else if (type === 'ubahn') { g.fillStyle = ICON_COL.ubahn; g.fillRect(-5.5, -5.5, 11, 11); g.fillStyle = '#fff'; g.font = '800 11px Rajdhani, Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('U', 0, 0.8);
   } else if (type === 'hospital') { g.fillStyle = ICON_COL.hospital; g.fillRect(-1.8, -5.5, 3.6, 11); g.fillRect(-5.5, -1.8, 11, 3.6); }
   else if (type === 'police') { // Schild
     g.fillStyle = ICON_COL.police; g.beginPath(); g.moveTo(0, -6); g.lineTo(5, -4); g.lineTo(4.4, 1.5); g.quadraticCurveTo(3, 4.6, 0, 6.2); g.quadraticCurveTo(-3, 4.6, -4.4, 1.5); g.lineTo(-5, -4); g.closePath(); g.fill();
@@ -8458,7 +8475,7 @@ const distLabels = (() => {
 function sizeMap() { mapCv.width = innerWidth; mapCv.height = innerHeight; }
 function buildLegend() {
   const el = $('mapLegend'); el.innerHTML = '';
-  for (const k of ['gun', 'club', 'shop', 'gas', 'kiosk', 'bar', 'hospital', 'police', 'airport', 'heli', 'dealer']) {
+  for (const k of ['gun', 'club', 'shop', 'gas', 'kiosk', 'bar', 'hospital', 'police', 'airport', 'heli', 'dealer', 'train', 'ubahn']) {
     const row = document.createElement('div'), c = document.createElement('canvas'); c.width = c.height = 22; drawIcon(c.getContext('2d'), k, 11, 11, 10);
     row.appendChild(c); row.appendChild(document.createTextNode(ICON_NAME[k])); el.appendChild(row);
   }
@@ -8485,7 +8502,7 @@ function drawFullMap() {
   const label = (x, z, t, size, col, font = 'Bebas Neue') => { const [sx, sy] = worldToScreen(x, z); g.font = size + 'px "' + font + '", Rajdhani, sans-serif'; g.lineWidth = 4; g.strokeStyle = 'rgba(0,0,0,.8)'; g.strokeText(t, sx, sy); g.fillStyle = col; g.fillText(t, sx, sy); };
   if (mv.zoom < 0.9) label(CX, CZ - CRZ - 30, 'BLUE CITY', 34, '#bfe4ff');
   for (const d of distLabels) label(d.x, d.z, DISTRICTS[d.k].name.toUpperCase(), clamp(14 * mv.zoom * 1.6, 14, 30), DISTRICTS[d.k].label);
-  label(MX, MZ, 'Mt. Azur', 22, '#f0f0f0'); label(FX + 60, FZ - 40, 'Farmland', 18, '#f6e7a8');
+  label(MX, MZ, 'Mt. Azur', 22, '#f0f0f0'); label(FX + 60, FZ - 40, 'Farmland', 18, '#f6e7a8'); label(VALLEY.lake.x, VALLEY.lake.z + VALLEY.lake.r + 22, 'Kristallsee', 15, '#bfe4ff');
   for (const v of villages) label(v.x, v.z - 22, v.name, 17, '#ffffff');
   if (window.lighthousePos) { const [sx, sy] = worldToScreen(lighthousePos.x, lighthousePos.z); g.fillStyle = '#ffeb80'; g.beginPath(); g.arc(sx, sy, 5, 0, 7); g.fill(); }
   if (BAR) { const [sx, sy] = worldToScreen(BAR.x, BAR.z); g.fillStyle = '#ff9f43'; g.beginPath(); g.arc(sx, sy, 5, 0, 7); g.fill(); label(BAR.x, BAR.z + 18, 'Beach Bar', 15, '#ffd29a'); }
@@ -9900,7 +9917,7 @@ trains.push(new Train(1, METRO.st[0].s + 120, METRO_LINE), new Train(1, METRO.st
   METRO.st.forEach((st, k) => {
     let d = null;
     if (st.name === 'Hauptbahnhof' && RAIL.hbfB) { const H = RAIL.hbfB, z = (H.hz0 + H.hz1) / 2; d = addDoor(H.hx1 + 0.05, z, H.y0, 1, 0, 'metro', { name: 'U-Bahn Hauptbahnhof' }); const dm = new THREE.Mesh(new THREE.BoxGeometry(1.4, 2.4, 0.14), doorMat); dm.position.set(H.hx1 + 0.09, H.y0 + 1.2, z); dm.rotation.y = Math.PI / 2; scene.add(dm); }
-    else { let bd = 1e9; for (const o of doors) { if (o.kind !== 'house' || o.metro !== undefined) continue; const dd = Math.hypot(o.fx - st.x, o.fz - st.z); if (dd < bd) { bd = dd; d = o; } } if (d) { d.kind = 'metro'; d.name = 'U-Bahn ' + st.name; d.locked = false; } }
+    else { let bd = 1e9; for (const o of doors) { if (o.shop || o.metro !== undefined || ['gunshop', 'shop', 'kiosk', 'gas', 'bar', 'club', 'metro'].includes(o.kind) || cityE(o.fx, o.fz) > 1.0) continue; const dd = Math.hypot(o.fx - st.x, o.fz - st.z); if (dd < bd) { bd = dd; d = o; } } if (d) { d.kind = 'metro'; d.name = 'U-Bahn ' + st.name; d.locked = false; } }
     if (!d) return;
     d.metro = k; st.door = d;
     const rot = Math.atan2(d.ox, d.oz), blade = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.1, 1.1), uMat); blade.position.set(d.fx + d.ox * 0.75 + d.oz * 1.3, d.y + 3.4, d.fz + d.oz * 0.75 - d.ox * 1.3); blade.rotation.y = rot + Math.PI / 2; scene.add(blade); neonMats.push(uMat);
