@@ -453,7 +453,7 @@ function bcSaveSettings() { try { localStorage.setItem('bluecity_settings', JSON
 })();
 // ===================== LADEFORTSCHRITT =====================
 var bcLoader = (function () {
-  var TIPS = ['Im <span style="color:#ff3fa4">Kanalviertel</span> regiert die Gang – geh nur mit Waffe hin.', 'Halte <b style="margin:0">F</b> für das Waffenrad. Die Zeit verlangsamt sich dabei.', 'Die Polizei vergisst schneller, wenn du außer Sichtweite bist.', 'Mit <b style="margin:0">M</b> öffnest du die Karte und setzt Wegpunkte.', 'Läden ausrauben bringt Geld – aber auch Sterne.', 'Abends taucht die Stadt in violettes Licht – die schönste Stunde für eine Spritztour.', 'Dein blauer Sportwagen parkt direkt neben dem Start.', 'Bei <span style="color:#ff3f9e">Sunset Motors</span> in Westbucht stehen Hypercars – Klauen löst aber Alarm aus.', 'In <span style="color:#ffb26b">Westbucht</span> wohnen die Reichen. Dort parken die teuren Autos.', 'Auf dem Land fahren eher Pick-ups und Kombis, in der Stadt Limousinen und Kleinwagen.', 'Die <span style="color:#ffb347">Autobahn A1</span> führt einmal um die Insel – und als Hochstraße mitten über die Innenstadt.', 'Die <b style="margin:0">schwere Schutzweste</b> im Waffenladen fängt 90 % des Schadens ab.', 'Mit Tempo über eine Kuppe? Dann hebt dein Auto ab. Je schneller, desto weiter.', 'Handbremse (<b style="margin:0">Leertaste</b>) in der Kurve bringt das Heck zum Driften.', 'Bei 5 Sternen starten die <span style="color:#3fa9ff">Polizeihubschrauber</span> vom Revierdach – und sie schießen.', 'Das Flughafen-Terminal ist begehbar. Auf dem Vorfeld stehen kleine Propellerflugzeuge.', 'Verhaftet? Kostet nur 100 $ Kaution (unter 100 $ nur 20 $) – deine Waffen behältst du.', 'Die <span style="color:#ff3fa4">Ringbahn</span> fährt einmal um die Insel und hält am Flughafen, am Hauptbahnhof und in Westbucht – mit <b style="margin:0">E</b> einsteigen.', 'Die <span style="color:#3f7fff">U-Bahn</span> fährt unter der Innenstadt im Kreis. Eingänge haben ein blaues U-Schild.', 'Auf den Feldern bei Seedorf stehen grüne und rote <b style="margin:0">Traktoren</b> – langsam, aber sie kommen überall durch.', 'Autobahn-Ausfahrten gibt es an beiden Stadtenden, in Westbucht, Seedorf und Windhügel.', 'Neben der Bahnbrücke im Nordosten liegt ein stilles Tal … schau dich dort mal genauer um.', 'Drück <b style="margin:0">P</b> für dein B Phone – mit der Kamera machst du Fotos für die Galerie.', 'Im Auto schaltest du mit <b style="margin:0">F</b> das Radio <span style="color:#3fa9ff">BLUE MUSIC</span> ein.', 'Mit <b style="margin:0">Strg</b> oder <b style="margin:0">C</b> schleichst du – so passt du auch unter niedrige Stellen.', 'Ziel im Laden mit der Waffe auf den Verkäufer – er rückt das Geld aus der Kasse raus.', 'Im Wasser tauchst du mit <b style="margin:0">C</b> ab. Behalte deine Luft im Auge!', 'Neu: <span style="color:#3ff0ff">Bayside</span> – die Skyline an der neuen Ostküste.'];
+  var TIPS = ['Im <span style="color:#ff3fa4">Kanalviertel</span> regiert die Gang – geh nur mit Waffe hin.', 'Halte <b style="margin:0">F</b> für das Waffenrad. Die Zeit verlangsamt sich dabei.', 'Die Polizei vergisst schneller, wenn du außer Sichtweite bist.', 'Mit <b style="margin:0">M</b> öffnest du die Karte und setzt Wegpunkte.', 'Läden ausrauben bringt Geld – aber auch Sterne.', 'Abends taucht die Stadt in violettes Licht – die schönste Stunde für eine Spritztour.', 'Dein blauer Sportwagen parkt direkt neben dem Start.', 'Bei <span style="color:#ff3f9e">Sunset Motors</span> in Westbucht stehen Hypercars – Klauen löst aber Alarm aus.', 'In <span style="color:#ffb26b">Westbucht</span> wohnen die Reichen. Dort parken die teuren Autos.', 'Auf dem Land fahren eher Pick-ups und Kombis, in der Stadt Limousinen und Kleinwagen.', 'Die <span style="color:#ffb347">Autobahn A1</span> führt einmal um die Insel – und als Hochstraße mitten über die Innenstadt.', 'Die <b style="margin:0">schwere Schutzweste</b> im Waffenladen fängt 90 % des Schadens ab.', 'Mit Tempo über eine Kuppe? Dann hebt dein Auto ab. Je schneller, desto weiter.', 'Handbremse (<b style="margin:0">Leertaste</b>) in der Kurve bringt das Heck zum Driften.', 'Bei 5 Sternen starten die <span style="color:#3fa9ff">Polizeihubschrauber</span> vom Revierdach – und sie schießen.', 'Das Flughafen-Terminal ist begehbar. Auf dem Vorfeld stehen kleine Propellerflugzeuge.', 'Verhaftet? Kostet nur 100 $ Kaution (unter 100 $ nur 20 $) – deine Waffen behältst du.', 'Die <span style="color:#ff3fa4">Ringbahn</span> fährt einmal um die Insel und hält am Flughafen, am Hauptbahnhof und in Westbucht – mit <b style="margin:0">E</b> einsteigen.', 'Die <span style="color:#3f7fff">U-Bahn</span> fährt unter der Innenstadt im Kreis. Eingänge haben ein blaues U-Schild.', 'Auf den Feldern bei Seedorf stehen grüne und rote <b style="margin:0">Traktoren</b> – langsam, aber sie kommen überall durch.', 'Autobahn-Ausfahrten gibt es an beiden Stadtenden, in Westbucht, Seedorf und Windhügel.', 'Neben der Bahnbrücke im Nordosten liegt ein stilles Tal … schau dich dort mal genauer um.', 'Drück <b style="margin:0">P</b> für dein B Phone – mit der Kamera machst du Fotos für die Galerie.', 'Im Auto schaltest du mit <b style="margin:0">F</b> das Radio <span style="color:#3fa9ff">BLUE MUSIC</span> ein.', 'Mit <b style="margin:0">Strg</b> oder <b style="margin:0">C</b> schleichst du – so passt du auch unter niedrige Stellen.', 'Ziel im Laden mit der Waffe auf den Verkäufer – er rückt das Geld aus der Kasse raus.', 'Im Wasser tauchst du mit <b style="margin:0">C</b> ab. Behalte deine Luft im Auge!', 'Neu: <span style="color:#3ff0ff">Bayside</span> – die Skyline an der neuen Ostküste.', 'Wenn du jemanden angreifst, kommt nicht sofort die Polizei – erst wenn ein <span style="color:#ffb347">Zeuge zum Handy greift</span>. Halte ihn auf oder hau ab!', 'Die Leute merken sich, wenn du sie schlägst oder beleidigst. Ein „Hallo“ macht das nicht sofort wieder gut.', 'Viele Passanten sind zu zweit unterwegs, gehen in Läden, setzen sich auf Bänke oder bleiben bei Bekannten stehen.'];
   var ti = Math.floor(Math.random() * TIPS.length), tipEl = document.getElementById('ldTip');
   function tip() { tipEl.style.opacity = 0; setTimeout(function () { tipEl.innerHTML = '<b>TIPP</b>' + TIPS[ti++ % TIPS.length]; tipEl.style.opacity = .85; }, 400); }
   tip(); var tipI = setInterval(tip, 4200);
@@ -531,10 +531,10 @@ var bcLoader = (function () {
   <div id="mnLoc"><span class="k">LIVE</span><span id="mnLocN">Blue City</span><span id="mnClock">19:00</span></div>
   <div id="mnNews">
     <div class="h">NEU IN BLUE CITY</div>
-    <div class="it"><i style="--c:#3ff0ff"></i><b>Bayside</b><span>Neue Ostküste mit Skyline am Meer</span></div>
-    <div class="it"><i style="--c:#3fa9ff"></i><b>BLUE MUSIC</b><span>Dein Radiosender – im Auto mit F</span></div>
-    <div class="it"><i style="--c:#ff3f9e"></i><b>B Phone</b><span>Kamera, Galerie &amp; mehr – Taste P</span></div>
-    <div class="it"><i style="--c:#8b5cff"></i><b>U-Bahn</b><span>Treppen runter &amp; im Zug mitfahren</span></div>
+    <div class="it"><i style="--c:#3fa9ff"></i><b>Echte Menschen</b><span>Gesichter, Frisuren, Kleidung &amp; deine neue Hauptfigur</span></div>
+    <div class="it"><i style="--c:#ff3f9e"></i><b>Schlauere Leute</b><span>Haben Ziele, gehen zu zweit, merken sich alles</span></div>
+    <div class="it"><i style="--c:#ffb347"></i><b>Notruf</b><span>Polizei kommt erst, wenn ein Zeuge anruft</span></div>
+    <div class="it"><i style="--c:#3ff0ff"></i><b>Glatte Bergstraßen</b><span>Kein Ruckeln mehr am Berg</span></div>
   </div>
   <div id="mnPanel" class="panel">
     <div data-view="settings">
@@ -785,8 +785,12 @@ function polySD(P, bb, x, z) {
 const polyBB = P => [Math.min(...P.map(p => p[0])), Math.max(...P.map(p => p[0])), Math.min(...P.map(p => p[1])), Math.max(...P.map(p => p[1]))];
 const EXT_BB = polyBB(EXT_POLY), BAY_BB = polyBB(BAY_POLY);
 // wie islandE: < 0,8 Land, um 0,9 Küste, > 1 Meer; die Küste der Erweiterung wellt sich leicht
-const extE = (x, z) => { const sd = polySD(EXT_POLY, EXT_BB, x, z); return sd >= 400 ? 2 : 0.9 + (sd + (fbm(x / 140, z / 140, 3, 91) - 0.5) * 70) / 420; };
-const islandE = (x, z) => Math.min(islandE0(x, z), extE(x, z));
+// Update 24: Küstenprofil wie bei der alten Insel (0,2 in e ≈ 180 m statt 84 m) – flache Strände und sanft abfallender Meeresgrund
+const extE = (x, z) => { const sd = polySD(EXT_POLY, EXT_BB, x, z); return sd >= 400 ? 2 : 0.9 + (sd + (fbm(x / 140, z / 140, 3, 91) - 0.5) * 70) / 900; };
+// Update 24: alte Insel und Erweiterung weich vereinigen (statt hartem Minimum) – an den Nahtstellen der Küste
+// entstehen keine spitzen Kerben mehr, die Küste läuft in einem natürlichen Bogen von der alten in die neue Küste über
+const smin = (a, b, k) => { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.min(a, b) - h * h * k * 0.25; };
+const islandE = (x, z) => { const a = islandE0(x, z), b = extE(x, z); return b >= 2 ? a : smin(a, b, 0.18); };
 const baySD = (x, z) => polySD(BAY_POLY, BAY_BB, x, z);
 const bayIn = (x, z, inset = 0) => baySD(x, z) < -inset;
 const bayMask = (x, z) => 1 - smooth(28, 110, baySD(x, z)); // bis 28 m außerhalb ganz eben (Straßen am Rand)
@@ -939,10 +943,28 @@ for (const v of villages) {
     const dirs = v.edges.map(e => { const p = e.a === v ? e.pts[Math.min(3, e.pts.length - 1)] : e.pts[Math.max(0, e.pts.length - 4)]; return Math.atan2(p.z - v.z, p.x - v.x); });
     let bestA = 0, bestS = -1;
     for (let t = 0; t < 16; t++) { const a = t / 16 * Math.PI * 2; const s = Math.min(...dirs.map(d => Math.abs(wrapAngle(a - d)))); if (s > bestS) { bestS = s; bestA = a; } }
-    const len = srand(70, 120), ex = v.x + Math.cos(bestA) * len, ez = v.z + Math.sin(bestA) * len;
-    if (heightAt(ex, ez) < 3 || cityE(ex, ez) < 1.45 || islandE0(ex, ez) > 0.8 || bayMask(ex, ez) > 0) continue;
+    const len = srand(70, 120); let ex = v.x + Math.cos(bestA) * len, ez = v.z + Math.sin(bestA) * len;
+    const bad = (x, z) => heightAt(x, z) < 3 || cityE(x, z) < 1.45 || islandE0(x, z) > 0.8 || bayMask(x, z) > 0;
+    if (bad(ex, ez)) continue;
+    const o1 = srand(-25, 25), o2 = srand(-25, 25); // Zufallszahlen wie früher verbrauchen (die restliche Welt bleibt gleich)
+    // Update 24: Stichstraße nicht mehr steil den Berg hinauf/hinunter – flachere Richtung wählen (ohne Zufall)
+    const gr = (a, L) => Math.abs(heightAt(v.x + Math.cos(a) * L, v.z + Math.sin(a) * L) - v.y) / L;
+    let A = bestA;
+    if (gr(A, len) > 0.1) {
+      let bs = -1e9, Ls = 0;
+      for (let t = 0; t < 32; t++) {
+        const a = t / 32 * Math.PI * 2, sep = Math.min(...dirs.map(d => Math.abs(wrapAngle(a - d)))); if (sep < 0.6) continue;
+        for (const f of [1, 0.85, 0.7, 0.55]) {
+          const L = len * f; if (bad(v.x + Math.cos(a) * L, v.z + Math.sin(a) * L)) continue;
+          const g = gr(a, L); if (g > 0.14) continue;
+          const sc = f * 2 - g * 12 + Math.min(sep, 1.6); if (sc > bs) { bs = sc; A = a; Ls = L; }
+        }
+      }
+      if (!Ls) continue; // überall zu steil: hier keine Stichstraße
+      ex = v.x + Math.cos(A) * Ls; ez = v.z + Math.sin(A) * Ls;
+    }
     const end = mkNode(ex, ez, heightAt(ex, ez), false, null); end.spur = true;
-    const mx = (v.x + ex) / 2 - Math.sin(bestA) * srand(-25, 25), mz = (v.z + ez) / 2 + Math.cos(bestA) * srand(-25, 25);
+    const mx = (v.x + ex) / 2 - Math.sin(A) * o1, mz = (v.z + ez) / 2 + Math.cos(A) * o2;
     ruralRoad(v, end, [{ x: mx, z: mz }]);
   }
 }
@@ -1333,14 +1355,45 @@ for (const spec of IC_SPECS) buildInterchange(spec);
 }
 splitCrossings();
 // --- Straßenhöhen glätten und ins Gelände einarbeiten (Autobahn hat ihr eigenes Profil) ---
-for (const e of edges) {
-  if (e.city || e.hwy || e.fixY) continue;
-  const n = e.pts.length; let ys = e.pts.map(p => Math.max(1.8, heightAt(p.x, p.z)));
-  for (let pass = 0; pass < 4; pass++) { const o = ys.slice(); for (let i = 0; i < n; i++) { let s = 0, c = 0; for (let k = -7; k <= 7; k++) { const q = i + k; if (q >= 0 && q < n) { s += o[q]; c++; } } ys[i] = s / c; } }
-  const K = Math.min(12, Math.floor(n / 2));
-  for (let i = 0; i < K; i++) { const t = smooth(0, 1, i / K); ys[i] = lerp(e.a.y, ys[i], t); ys[n - 1 - i] = lerp(e.b.y, ys[n - 1 - i], t); }
-  e.pts.forEach((p, i) => p.y = Math.max(1.8, ys[i]));
+// Update 24: Längsprofil wie bei echten Straßen – keine Wellen mehr (früher folgte die Straße jeder Bodenwelle am Berg,
+// die Steigung sprang zwischen 10 % und 60 % hin und her: Autos hoben an jeder Kuppe ab und knallten wieder auf = Ruckeln).
+// 1) breit glätten, 2) Steigung begrenzen (so flach, wie es ohne tiefe Einschnitte geht), 3) Kuppen/Wannen weich ausrunden.
+function roadProfile(e) {
+  const P = e.pts, n = P.length, cum = e.cum, L = e.len || 1;
+  const ter = P.map(p => Math.max(1.8, heightAt(p.x, p.z)));
+  const gauss = (src, sig) => {
+    const out = new Array(n); let k0 = 0;
+    for (let i = 0; i < n; i++) {
+      while (cum[i] - cum[k0] > sig * 2.5) k0++;
+      let s = 0, w = 0;
+      for (let k = k0; k < n; k++) { const d = cum[k] - cum[i]; if (d > sig * 2.5) break; const wk = Math.exp(-0.5 * d * d / (sig * sig)); s += wk * src[k]; w += wk; }
+      out[i] = s / w;
+    }
+    return out;
+  };
+  // Enden exakt auf die Knotenhöhen bringen, ohne einen Knick einzubauen (Versatz läuft weich aus)
+  const pin = ys => {
+    const oa = e.a.y - ys[0], ob = e.b.y - ys[n - 1], Ke = Math.min(90, L);
+    for (let i = 0; i < n; i++) ys[i] += oa * (1 - smooth(0, Ke, cum[i])) + ob * (1 - smooth(0, Ke, L - cum[i]));
+    ys[0] = e.a.y; ys[n - 1] = e.b.y; return ys;
+  };
+  const base = pin(gauss(gauss(ter, 18), 18));
+  const minG = Math.abs(e.b.y - e.a.y) / L * 1.08;
+  let ys = base;
+  for (const g of [0.09, 0.11, 0.13, 0.15, 0.17, 0.2, 0.24, 0.3]) {
+    const gm = Math.max(g, minG); ys = base.slice();
+    for (let pass = 0; pass < 14; pass++) {
+      for (let i = 1; i < n - 1; i++) { const m = gm * (cum[i] - cum[i - 1]); ys[i] = clamp(ys[i], ys[i - 1] - m, ys[i - 1] + m); }
+      for (let i = n - 2; i > 0; i--) { const m = gm * (cum[i + 1] - cum[i]); ys[i] = clamp(ys[i], ys[i + 1] - m, ys[i + 1] + m); }
+    }
+    ys = pin(gauss(gauss(ys, 9), 9));
+    // die Steigungsgrenze darf höchstens ca. 4 m zusätzlichen Einschnitt bzw. Damm kosten – sonst lieber etwas steiler
+    let dev = 0; for (let i = 0; i < n; i++) dev = Math.max(dev, Math.abs(ys[i] - base[i]));
+    if (dev < 4) break;
+  }
+  P.forEach((p, i) => p.y = Math.max(1.8, ys[i]));
 }
+for (const e of edges) if (!e.city && !e.hwy && !e.fixY) roadProfile(e);
 // Rampen: Enden an die endgültige Knotenhöhe anschließen, Steigung höchstens ca. 7 % (kein Knick an der Einmündung)
 for (const e of edges) if (e.ramp) {
   const P = e.pts, n = P.length; P[0].y = e.a.y; P[n - 1].y = e.b.y;
@@ -1376,7 +1429,7 @@ function stamp(x, z, y, inner, outer, maskOnly, dirtR = 0) {
 }
 for (const e of edges) if (!e.city) for (const p of e.pts) {
   if (p.el) stamp(p.x, p.z, p.y, e.hw + 2, e.hw + 4, true);
-  else stamp(p.x, p.z, p.y, e.hw + RES + 0.5, e.hw + (e.hwy ? 30 : 13), false, e.hw + 2.5);
+  else stamp(p.x, p.z, p.y, e.hw + RES + 0.5, e.hw + (e.hwy ? 30 : Math.min(30, 13 + 1.7 * Math.abs(p.y - heightAt(p.x, p.z)))), false, e.hw + 2.5); // tiefer Einschnitt/hoher Damm: flachere Böschung
 }
 for (const n of nodes) if (!n.city && !n.edges.every(e => e.pts.some(p => p.el))) stamp(n.x, n.z, n.y, n.r + RES, n.r + 20);
 for (let k = 0; k < H.length; k++) if (wBest[k] > 0) H[k] = lerp(H[k], hTgt[k], wBest[k]);
@@ -1385,9 +1438,11 @@ const maskAt = (x, z) => { const i = clamp(Math.round((x + HW) / RES), 0, GN - 1
 const ROAD_DY = 0.06, RGC = 16, roadGrid = new Map(), rgKey = (i, j) => (i + 512) * 1024 + (j + 512);
 for (const e of edges) {
   if (e.city) continue;
-  const P = e.pts;
+  const P = e.pts, F = pathFrames(P);
   for (let i = 0; i < P.length - 1; i++) {
-    const a = P[i], b = P[i + 1], sg = { ax: a.x, az: a.z, ay: a.y, bx: b.x, bz: b.z, by: b.y, hw: e.hw + 0.45, deck: !!(a.el || b.el), e };
+    // ta/tb: Richtung der Querschnitte an beiden Enden (wie beim Fahrbahn-Mesh) – die Höhe wird zwischen diesen Querlinien
+    // gemessen, dadurch gibt es in Kurven keine Stufen mehr zwischen zwei Segmenten (früher: bis zu 10 cm je Stützpunkt)
+    const a = P[i], b = P[i + 1], sg = { ax: a.x, az: a.z, ay: a.y, bx: b.x, bz: b.z, by: b.y, hw: e.hw + 0.45, deck: !!(a.el || b.el), e, tax: -F[i].nz, taz: F[i].nx, tbx: -F[i + 1].nz, tbz: F[i + 1].nx };
     // Ende eines Brückendecks mitten in der Straße: dort nicht über das Segment hinaus verlängern (sonst flache Stufe am Deckende)
     if (sg.deck) { sg.ca = i > 0 && !(P[i - 1].el || a.el); sg.cb = i < P.length - 2 && !(b.el || P[i + 2].el); }
     const r = sg.hw;
@@ -1400,7 +1455,7 @@ for (const e of edges) {
 // Fahrbahnhöhe (ohne Brücken) an x/z, sonst NaN
 // Je Straße zählt nur das nächstgelegene Segment (früher: das höchste im Umkreis – an Steigungen war das immer der
 // Punkt bis zu 5 m voraus, die Fahrbahn wurde zur Treppe und Autos hüpften/ruckelten bergauf)
-const _rsE = [], _rsD = [], _rsY = [], _rsC = [];
+const _rsE = [], _rsD = [], _rsY = [], _rsC = [], _rsQ = [];
 function roadSurf(x, z, yRef, wantDeck) {
   const l = roadGrid.get(rgKey(Math.floor(x / RGC), Math.floor(z / RGC))); if (!l) return NaN;
   let n = 0;
@@ -1409,20 +1464,22 @@ function roadSurf(x, z, yRef, wantDeck) {
     const vx = s.bx - s.ax, vz = s.bz - s.az, L2 = vx * vx + vz * vz || 1, tr = ((x - s.ax) * vx + (z - s.az) * vz) / L2;
     const t = clamp(tr, 0, 1), qx = s.ax + vx * t - x, qz = s.az + vz * t - z;
     const d2 = qx * qx + qz * qz; if (d2 > s.hw * s.hw) continue;
-    const y = s.ay + (s.by - s.ay) * t + ROAD_DY;
+    // liegt der Punkt zwischen den beiden Querschnitten dieses Segments? Dann Höhe entlang der Querlinien messen
+    const dA = (x - s.ax) * s.tax + (z - s.az) * s.taz, dB = (x - s.bx) * s.tbx + (z - s.bz) * s.tbz, inq = dA >= 0 && dB <= 0 && dA - dB > 1e-6;
+    const y = s.ay + (s.by - s.ay) * (inq ? dA / (dA - dB) : t) + ROAD_DY;
     if (wantDeck && (yRef === undefined || y > yRef + 0.25)) continue;
-    const cut = (s.ca && tr < 0) || (s.cb && tr > 1);
+    const cut = (s.ca && tr < 0) || (s.cb && tr > 1), dk = inq ? d2 : d2 + 1e4; // Segment mit passendem Querschnitt hat Vorrang
     let k = 0; while (k < n && _rsE[k] !== s.e) k++;
-    if (k === n) { _rsE[n] = s.e; _rsD[n] = d2; _rsY[n] = y; _rsC[n] = cut; n++; }
-    else if (d2 < _rsD[k] - 1e-6 || (d2 < _rsD[k] + 1e-6 && y > _rsY[k])) { _rsD[k] = d2; _rsY[k] = y; _rsC[k] = cut; }
+    if (k === n) { _rsE[n] = s.e; _rsD[n] = dk; _rsY[n] = y; _rsC[n] = cut; _rsQ[n] = d2; n++; }
+    else if (dk < _rsD[k] - 1e-6 || (dk < _rsD[k] + 1e-6 && y > _rsY[k])) { _rsD[k] = dk; _rsY[k] = y; _rsC[k] = cut; _rsQ[k] = d2; }
   }
   // Punkt liegt hinter dem Ende eines Brückendecks: dieses Deck zählt hier nicht
-  for (let k = 0; k < n; k++) if (_rsC[k]) { _rsE[k] = _rsE[n - 1]; _rsD[k] = _rsD[n - 1]; _rsY[k] = _rsY[n - 1]; _rsC[k] = _rsC[n - 1]; _rsE[n - 1] = null; n--; k--; }
+  for (let k = 0; k < n; k++) if (_rsC[k]) { _rsE[k] = _rsE[n - 1]; _rsD[k] = _rsD[n - 1]; _rsY[k] = _rsY[n - 1]; _rsC[k] = _rsC[n - 1]; _rsQ[k] = _rsQ[n - 1]; _rsE[n - 1] = null; n--; k--; }
   if (!n) return NaN;
   if (n === 1) { _rsE[0] = null; return _rsY[0]; }
   // mehrere Straßen (Einmündungen, Rampen): weich nach Abstand zur Mittellinie mischen – keine Stufe beim Übergang
   let sw = 0, sy = 0;
-  for (let k = 0; k < n; k++) { const hw = _rsE[k].hw + 0.45, w = Math.pow(Math.max(0, 1 - Math.sqrt(_rsD[k]) / hw), 2) + 1e-4; sw += w; sy += w * _rsY[k]; _rsE[k] = null; }
+  for (let k = 0; k < n; k++) { const hw = _rsE[k].hw + 0.45, w = Math.pow(Math.max(0, 1 - Math.sqrt(_rsQ[k]) / hw), 2) + 1e-4; sw += w; sy += w * _rsY[k]; _rsE[k] = null; }
   return sy / sw;
 }
 // Unterkante der niedrigsten Brücke über (x, z), die höher als eine Stufe über y liegt (sonst NaN)
@@ -2232,7 +2289,7 @@ const WATER_FS = `
 uniform float uTime, uNight;
 uniform vec3 uSunCol, uAmb, uLightDir, top, hor, glow, sunDir, uCity;
 uniform sampler2D uWave, uNoise, uInfo;
-uniform vec2 uInfoT;
+uniform vec2 uInfoT; uniform float uLakeY, uSurf;
 #ifdef USE_FOG
 uniform vec3 fogColor; uniform vec4 fogX; uniform vec3 fogB;
 #ifdef FOG_EXP2
@@ -2260,7 +2317,12 @@ void main() {
   vec2 fd = vec2(vUv.x - 0.5, 0.5 - vUv.y); float fr = length(fd) * 7.12;
 #else
   vec4 info = texture2D(uInfo, p * uInfoT.x + uInfoT.y);
+#ifdef LAKE
+  // Kristallsee: Tiefe unter dem Seespiegel, Abstand zum Ufer aus der Tiefe geschätzt (gleiche Wirkung wie das Meer)
+  float depth = max(uLakeY - info.r, 0.0), sd = depth * 8.0 - 0.7;
+#else
   float depth = max(-info.r, 0.0), sd = info.g;
+#endif
 #endif
   // --- Wellen-Normalen: überlagerte Ebenen in verschiedene Richtungen + Dünung ---
   vec2 s = slopeAt(p * 0.021 + t * vec2(0.010, 0.006)) * 0.5;
@@ -2321,8 +2383,8 @@ void main() {
   float shore = 1.0 - smoothstep(0.0, 0.8 + 3.0 * n2 + wob * 1.6, sd);
   float w = fract(sd * 0.15 + t * 0.42 + n1 * 3.0);
   float band = smoothstep(0.78, 0.95, w) * (1.0 - smoothstep(0.95, 1.0, w));
-  float waves = band * (1.0 - smoothstep(4.0, 26.0, sd)) * smoothstep(-1.0, 1.5, sd) * smoothstep(0.32, 0.62, n2);
-  float caps = smoothstep(0.72, 0.9, n1 * 0.6 + n2 * 0.6 - 0.1) * smoothstep(4.0, 10.0, depth) * 0.55;
+  float waves = band * (1.0 - smoothstep(4.0, 26.0, sd)) * smoothstep(-1.0, 1.5, sd) * smoothstep(0.32, 0.62, n2) * uSurf;
+  float caps = smoothstep(0.72, 0.9, n1 * 0.6 + n2 * 0.6 - 0.1) * smoothstep(4.0, 10.0, depth) * 0.55 * uSurf;
   foam = clamp(shore * 1.25 + waves + caps, 0.0, 1.0);
   foam = smoothstep(0.25, 0.75, foam * (0.45 + 0.85 * net));
 #else
@@ -2345,22 +2407,24 @@ void main() {
   #include <tonemapping_fragment>
   #include <encodings_fragment>
 }`;
-function makeWaterMat(fountain) {
+function makeWaterMat(fountain, lake) {
   const u = THREE.UniformsUtils.merge([THREE.UniformsLib.fog]);
   Object.assign(u, { fogX: { value: FOGX }, fogB: { value: FOGB },
     uTime: envU.time, uSunCol: envU.sunCol, uAmb: envU.amb, uLightDir: envU.lightDir, uNight: envU.night,
     top: skyU.top, hor: skyU.hor, glow: skyU.glow, sunDir: skyU.sunDir,
     uWave: { value: waveTex }, uNoise: { value: noiseTex }, uInfo: { value: infoTex },
-    uInfoT: { value: new THREE.Vector2(1 / (RES * GN), (HW / RES + 0.5) / GN) }, uAmp: { value: 0.12 }, uCity: { value: new THREE.Vector3(CX, CZ, 300) }
+    uInfoT: { value: new THREE.Vector2(1 / (RES * GN), (HW / RES + 0.5) / GN) }, uAmp: { value: lake ? 0.07 : 0.12 }, uCity: { value: new THREE.Vector3(CX, CZ, 300) },
+    uLakeY: { value: lake ? VALLEY.lake.y : 0 }, uSurf: { value: lake ? 0.6 : 1 }
   });
   const m = new THREE.ShaderMaterial({
     uniforms: u, vertexShader: WATER_VS, fragmentShader: WATER_FS, fog: true, transparent: true, depthWrite: true, side: THREE.DoubleSide,
     blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, defines: { WATER_Q: 2 }
   });
   if (fountain) m.defines.FOUNTAIN = 1;
+  if (lake) m.defines.LAKE = 1;
   return m;
 }
-const waterMat = makeWaterMat(false), waterMat2 = makeWaterMat(true);
+const waterMat = makeWaterMat(false), waterMat2 = makeWaterMat(true), waterMatLake = makeWaterMat(false, true); // Update 24: See hat jetzt Meerwasser-Shader
 // Meer: Polar-Gitter um die Kamera (innen fein für die Wellen, außen grob bis zum Horizont)
 const waterMesh = (() => {
   const NA = 160, NR = 90, RMAX = 4500, K = 6.5, pos = new Float32Array((NR + 1) * NA * 3), idx = [];
@@ -4232,7 +4296,15 @@ RAILM.bed = new THREE.MeshStandardMaterial({ roughness: 0.95, map: (() => {
 // --- See + Bach im Tal, versteckte Höhle hinter Felsbrocken ---
 {
   const V = VALLEY, L = V.lake;
-  const lake = new THREE.Mesh(new THREE.CircleGeometry(L.r * 1.35, 48).rotateX(-Math.PI / 2).translate(L.x, L.y, L.z), waterMat2); scene.add(lake);
+  // Seefläche: feines Polar-Gitter (damit die Wellen wie auf dem Meer laufen), gleicher Wasser-Shader wie das Meer
+  const lakeGeo = (() => {
+    const NA = 72, NR = 28, R0 = L.r * 1.35, pos = [0, 0, 0], idx = [];
+    for (let i = 1; i <= NR; i++) { const r = R0 * i / NR; for (let a = 0; a < NA; a++) { const th = a / NA * Math.PI * 2; pos.push(Math.cos(th) * r, 0, Math.sin(th) * r); } }
+    for (let a = 0; a < NA; a++) idx.push(0, 1 + (a + 1) % NA, 1 + a);
+    for (let i = 0; i < NR - 1; i++) for (let a = 0; a < NA; a++) { const p0 = 1 + i * NA + a, p1 = 1 + i * NA + (a + 1) % NA, q0 = p0 + NA, q1 = p1 + NA; idx.push(p0, q1, q0, p0, p1, q1); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(pos.length / 3 * 2), 2)); g.setIndex(idx); g.translate(L.x, L.y, L.z); return g;
+  })();
+  const lake = new THREE.Mesh(lakeGeo, waterMatLake); scene.add(lake);
   // Bach: schmales Band auf der Talsohle bis in den See
   const pts = []; for (let t = 0.04; t <= 1.0001; t += 0.01) { const a = V.at(0, 0); pts.push(t); }
   const P = V.pts.map(([x, z]) => new THREE.Vector3(x, 0, z)); P.push(new THREE.Vector3(L.x, 0, L.z));
@@ -4478,7 +4550,7 @@ for (let t = 0; t < 16000 && treesD.length + treesC.length + signSkip < 4200; t+
   const TR = mulberry32(4242), tr = (a, b) => a + TR() * (b - a);
   for (let t = 0, n = 0; t < 40000 && n < 1700; t++) {
     const x = tr(560, 1720), z = tr(-760, 1000);
-    if (extE(x, z) > 0.8 || islandE0(x, z) < 0.9) continue;
+    if (extE(x, z) > 0.853 || islandE0(x, z) < 0.9) continue;
     const h = heightAt(x, z); if (h < 3 || bayMask(x, z) > 0.02 || airportAt(x, z, 70)) continue;
     if (TR() > (fbm(x / 170, z / 170, 3, 19) > 0.5 ? 0.85 : 0.05)) continue;
     if (maskAt(x, z) || maskAt(x + 4, z) || maskAt(x - 4, z) || maskAt(x, z + 4) || maskAt(x, z - 4) || pushOut(x, z, 1.6)) continue;
@@ -5045,7 +5117,7 @@ if (BAR) { // BEACH BAR
     addCollider(x, z, 0.3, 0.3, 0, h - 1, h + 9);
   }
   { const PR2 = mulberry32(6262); for (let t = 0, n = 0; t < 60000 && n < 420; t++) { // neue Ostküste
-    const x = EXT_BB[0] + PR2() * (EXT_BB[1] - EXT_BB[0]), z = EXT_BB[2] + PR2() * (EXT_BB[3] - EXT_BB[2]), e = extE(x, z); if (e < 0.8 || e > 1.0 || islandE0(x, z) < 1) continue;
+    const x = EXT_BB[0] + PR2() * (EXT_BB[1] - EXT_BB[0]), z = EXT_BB[2] + PR2() * (EXT_BB[3] - EXT_BB[2]), e = extE(x, z); if (e < 0.853 || e > 0.947 || islandE0(x, z) < 1) continue;
     const h = heightAt(x, z); if (h < 0.7 || h > 3.6 || !okBeach(x, z) || bayMask(x, z) > 0.2) continue;
     if (PR2() > (fbm(x / 70, z / 70, 2, 78) > 0.48 ? 0.9 : 0.15)) continue;
     const dh = downhill(x, z); if (!dh || pushOut(x, z, 1.7)) continue;
@@ -6372,10 +6444,9 @@ function caliperGeo(rr, tw, col) {
   const g = b.build(); caliperCache.set(k, g); return g;
 }
 // Fahrer-Silhouette (6 Varianten, gecacht)
-const driverGeos = [0, 1, 2, 3, 4, 5].map(i => { const b = new CGB(), sk = [0xf1c27d, 0xc68642, 0x8d5524, 0xffdbac, 0xe0ac69, 0x6b4226][i], sh = [0x37474f, 0x1565c0, 0x6d4c41, 0xad1457, 0x2e7d32, 0xeeeeee][i], hr = [0x1b1b1b, 0x4e342e, 0xd7b56d][i % 3];
-  gBox(b, 0.44, 0.5, 0.26, 0, 0.28, 0, sh, 'leather'); gSph(b, 0.11, 0.13, 0.12, 0, 0.68, 0.02, sk, 'leather'); gSph(b, 0.115, 0.07, 0.125, 0, 0.75, 0.0, hr, 'leather');
-  for (const s of [-1, 1]) gBox(b, 0.09, 0.09, 0.42, s * 0.17, 0.36, 0.22, sh, 'leather', -0.5);
-  return b.build(); });
+// Fahrer im Auto (Update 24: echte Menschen, sitzend, Hände am Lenkrad) – werden beim ersten Auto gebaut
+let driverGeos = null;
+const driverGeo = () => { if (!driverGeos) driverGeos = Array.from({ length: 10 }, (_, i) => makeDriverGeo(i % 2 === 1)); return pick(driverGeos); };
 // --- Lackpaletten [Farbe, Finish, Name] ---
 const PAL_NORMAL = [[0xeeeeec, 'gloss', 'Alpinweiß'], [0x0b0c0f, 'metal', 'Schwarz'], [0xaeb3b9, 'metal', 'Silber'], [0x52585f, 'metal', 'Grau'], [0x15284a, 'metal', 'Nachtblau'], [0x7c0d14, 'metal', 'Kirschrot'], [0x263f33, 'metal', 'Tannengrün'], [0xbcae90, 'metal', 'Champagner'], [0x5f95c4, 'metal', 'Himmelblau'], [0x4d3322, 'metal', 'Mokka'], [0x93ab95, 'gloss', 'Salbei'], [0xcfccbf, 'gloss', 'Creme'], [0xb0451a, 'metal', 'Kupfer']];
 const PAL_MID = [[0x050608, 'metal', 'Obsidian'], [0xf1f1ee, 'pearl', 'Perlweiß'], [0x0c2656, 'metal', 'Royalblau'], [0x0f2a20, 'metal', 'Racing-Grün'], [0x420a12, 'metal', 'Bordeaux'], [0xa3a8ae, 'metal', 'Silberpfeil'], [0x34373c, 'matte', 'Mattgrau'], [0xff6010, 'gloss', 'Orange'], [0x0e9c96, 'pearl', 'Miami-Türkis'], [0x8a8474, 'matte', 'Wüstensand'], [0x0e0e10, 'matte', 'Mattschwarz'], [0xb80d26, 'gloss', 'Rosso'], [0xd94a8c, 'pearl', 'Flamingo']];
@@ -6759,7 +6830,7 @@ function makeCarMesh(paint, kind) {
   if (G.dPaint) { const d = new THREE.Mesh(G.dPaint, pm); d.castShadow = true; doorPiv.add(d); }
   if (G.dGlass) doorPiv.add(new THREE.Mesh(G.dGlass, carGlassMat));
   g.add(doorPiv);
-  const sx = M.seat.x || 0.38, driver = new THREE.Mesh(driverGeos[Math.floor(R() * driverGeos.length)], carDetailMat);
+  const sx = M.seat.x || 0.38, driver = new THREE.Mesh(driverGeo(), humanMat);
   driver.position.set(sx, M.seat.y - 0.04, M.seat.z - 0.08); driver.visible = false; g.add(driver);
   // Räder: Reifen + Felge (+ Bremssattel, der nicht mitdreht)
   const tx = M.trackX || (M.W / 2 - M.tw / 2 - 0.035), wheels = [], front = [];
@@ -6839,10 +6910,10 @@ function moveCar(c, dt) {
     }
   }
   // yRef: Brückendecks zählen erst, wenn das Auto fast auf ihrer Höhe ist (sonst „klettern“ Autos unter flachen Rampen hoch)
-  const yRef = c.pos.y + 0.75, gy = groundAt(c.pos.x, c.pos.z, yRef), inWater = gy < -0.7;
-  if (inWater && c.pos.y < 0.5) {
+  const yRef = c.pos.y + 0.75, gy = groundAt(c.pos.x, c.pos.z, yRef), wl = waterBase(c.pos.x, c.pos.z), inWater = gy < wl - 0.7; // Meer und Kristallsee
+  if (inWater && c.pos.y < wl + 0.5) {
     c.air = false; c.vy = 0;
-    c.pos.y = lerp(c.pos.y, Math.max(gy, -1.3), dt * 3); c.speed *= 1 - 2.5 * dt; c.lat *= 1 - 2.5 * dt; c.waterT += dt; c.yawRate *= 1 - 2 * dt;
+    c.pos.y = lerp(c.pos.y, Math.max(gy, wl - 1.3), dt * 3); c.speed *= 1 - 2.5 * dt; c.lat *= 1 - 2.5 * dt; c.waterT += dt; c.yawRate *= 1 - 2 * dt;
     if (c.waterT > 1.2 && !c.dead) { c.health = 0; c.dead = true; darkenCar(c); if (c === player.car) showMsg('Das Auto ist abgesoffen!', 2); }
   } else {
     c.waterT = 0;
@@ -6857,8 +6928,10 @@ function moveCar(c, dt) {
       if ((curv * av * av < -CAR_G * 1.1 && av > 12) || drop > 0.6) {
         c.air = true; c.airT = 0; c.airX = c.pos.x; c.airZ = c.pos.z; if (drop > 0.6) c.vy = Math.min(c.vy, 0);
       } else {
-        const step = gy - c.pos.y;
-        c.pos.y = step > 0 && step < 0.45 ? lerp(c.pos.y, gy, Math.min(1, dt * 22)) : gy;
+        // bergauf folgt das Auto der Fahrbahn direkt (früher hing es immer ein Stück hinterher und zuckelte);
+        // nur echte Stufen (Bordstein) werden weich überfahren
+        const step = gy - c.pos.y, follow = 0.1 + Math.abs(gv) * dt * 1.5;
+        c.pos.y = step > follow && step < 0.45 ? lerp(c.pos.y, gy, Math.min(1, dt * 22)) : gy;
         c.vy = gv;
       }
     }
@@ -7276,7 +7349,7 @@ function groupTick(g, dt, dP) {
     if (sp && g.m.length > 1 && dP < 26 && !player.inside && sp.talkCD <= 0) { say(sp, line, '', 3.3); if (/haha/i.test(line)) g.laughT = 1.6; }
     if (R() < 0.12) g.laughT = 1.2;
   }
-  if (g.life <= 0) for (const p of g.m.slice()) { leaveGroup(p); p.state = 'walk'; p.rejoin(); p.goalT = rand(15, 45); }
+  if (g.life <= 0) for (const p of g.m.slice()) { leaveGroup(p); p.state = 'walk'; p.rejoin(); if (!p.leader) p.planGoal(true); }
 }
 function randomEdgePoint(minD, maxD, ruralProb = 1, filter) {
   if (!edgeCum) { let t = 0; edgeCum = edges.map(e => t += e.len); }
@@ -7360,6 +7433,16 @@ const LINES = {
   resident: ['Raus aus meiner Wohnung!', 'Wer bist du?! Ich ruf die Polizei!', 'Hilfe! Einbrecher!', 'Was machst du hier drin?!', 'Das ist Hausfriedensbruch!', 'Verschwinde, oder ich hol den Baseballschläger!', 'Schatz! Da ist ein Fremder!', 'Hast du dich in der Tür geirrt?!'],
   cop: ['Stehen bleiben! Polizei!', 'Hände hoch!', 'Keine Bewegung!', 'Waffe fallen lassen!', 'Sie sind verhaftet!', 'Auf den Boden!', 'Zentrale, brauche Verstärkung!', 'Das war\'s für dich!'],
   hurt: ['Au!', 'Uff!', 'Argh!', 'Aua, Mann!', 'Hey!', 'Ugh...'],
+  // Update 24: Gedächtnis – wer geschlagen oder beleidigt wurde, ist nicht sofort wieder gut drauf
+  grudgeHigh: ['Erst schlägst du mich und jetzt auf nett? Vergiss es!', 'Verschwinde einfach.', 'Glaubst du echt, ich hab das vergessen?', 'Bleib mir bloß vom Leib!', 'Du hast Nerven...', 'Ich red nicht mit dir.', 'Hau ab, bevor ich die Polizei rufe!', 'Nach dem, was du gemacht hast? Nein.'],
+  grudgeMid: ['Hm. Lass mich einfach in Ruhe.', 'Jetzt auf einmal freundlich, ja?', 'Schon klar. Tschüss.', 'Das macht es nicht wieder gut.', 'Ich bin immer noch sauer auf dich.', 'Spar dir das.', 'Mal sehen, ob du das ernst meinst.'],
+  grudgeLow: ['Na gut... Entschuldigung angenommen. Fast.', 'Okay. Aber nochmal so was und es knallt.', 'Hm, ja. Hallo.', 'Schon besser.', 'Na also, geht doch.', 'Ich überleg’s mir noch.'],
+  annoyed: ['Ja, ja. Hab’s verstanden.', 'Du schon wieder?', 'Wir haben doch gerade geredet.', 'Gibt’s noch was?', 'Okay, okay, hallo!'],
+  avoid: ['Bleib weg von mir!', 'Komm mir nicht zu nah!', 'Du schon wieder…', 'Lass mich in Ruhe!', 'Ich hab dich nicht vergessen!', 'Weg da!'],
+  sawIt: ['Ich hab gesehen, was du gemacht hast!', 'Mit dir rede ich nicht.', 'Du bist doch der von vorhin!', 'Lass mich bloß in Ruhe.'],
+  callStart: ['Hallo? Polizei?! Hier ist was passiert!', 'Ja, Notruf? Schnell, kommen Sie!', 'Polizei? Hier läuft ein Verrückter rum!', 'Hallo, 110? Bitte beeilen Sie sich!', 'Ich ruf jetzt die Polizei!', 'Hallo?! Hier wurde jemand angegriffen!'],
+  callEnd: ['Ja, er ist noch hier! Beeilen Sie sich!', 'Blaue Jacke! Er läuft weg!', 'Danke, ich warte hier.', 'Sie sind gleich da!', 'Ja, genau hier, an der Ecke!'],
+  body: ['Oh mein Gott! Da liegt jemand!', 'Hilfe! Ist der tot?!', 'Ach du Schande… Hallo? Hören Sie mich?', 'Da liegt einer! Ruft einen Krankenwagen!'],
 };
 const say1 = k => pick(LINES[k]);
 
@@ -7381,7 +7464,7 @@ function updateBubbles(dt) {
     const vis = b.t > 0 && (e === player || (!!e.indoor === !!player.inside)) && e.pos.distanceTo(player.pos) < 45 && !(e.state === 'gone');
     if (b.t <= -0.3) { b.el.remove(); bubbles.splice(i, 1); continue; }
     if (!vis) { b.el.style.display = 'none'; continue; }
-    const hgt = e === player ? (player.car ? player.car.roofY + 0.6 : 2.55) : e instanceof Car ? e.roofY + 0.7 : 2.55 * (e.h ? e.h.body.scale.y : 1);
+    const hgt = e === player ? (player.car ? player.car.roofY + 0.6 : 2.2) : e instanceof Car ? e.roofY + 0.7 : 2.2 * (e.h ? e.h.mesh.scale.y : 1);
     _bp.set(e.pos.x, e.pos.y + hgt, e.pos.z).project(camera);
     if (_bp.z > 1) { b.el.style.display = 'none'; continue; }
     b.el.style.display = 'block'; b.el.style.left = ((_bp.x + 1) / 2 * innerWidth) + 'px'; b.el.style.top = ((1 - _bp.y) / 2 * innerHeight) + 'px';
@@ -7389,59 +7472,400 @@ function updateBubbles(dt) {
   }
 }
 // =====================================================================
-// MENSCHEN (Gelenke an Knie/Ellbogen, Frisuren, Größen)
+// MENSCHEN (Update 24: realistische Körper – echte Proportionen (ca. 1,60–1,95 m), Frauen und Männer mit eigener Statur,
+// Gesicht mit Augen, Lidern, Brauen, Nase, Lippen und Ohren, viele Frisuren und Bärte, Hände mit Daumen,
+// Kleidung mit Ärmeln, Kragen, Gürtel, Röcken/Kleidern und echten Schuhen; der Kopf kann sich drehen)
 // =====================================================================
-const skinTones = [0xf1c27d, 0xe0ac69, 0xc68642, 0x8d5524, 0xffdbac, 0x6b4226, 0xf5d0b0, 0xa86b3c];
-const HAIRS = [0x1b1b1b, 0x4e342e, 0xd7b56d, 0x8d6e63, 0x9e9e9e, 0xb5651d, 0x2b1a10, 0xe8e0d0];
-const PED_SHIRTS = [0xd32f2f, 0x1976d2, 0x388e3c, 0xfbc02d, 0x00897b, 0xf57c00, 0xeeeeee, 0x455a64, 0x5c6bc0, 0xc2185b, 0x26c6da, 0x8d6e63, 0x212121, 0x90a4ae];
-const PED_PANTS = [0x263238, 0x3e2723, 0x1a237e, 0x424242, 0x5d4037, 0x37474f, 0x1b5e20, 0x6d6d6d, 0x2c3e50];
-const JACKETS = [0x37474f, 0x212121, 0x4e342e, 0x1a237e, 0x6d4c41, 0x004d40, 0x880e4f];
+const skinTones = [0xf3d3bb, 0xeac1a1, 0xe0ae86, 0xd29a6e, 0xc0865a, 0xa86d45, 0x8d5636, 0x6e3f26, 0x52301e, 0xf0c8a8];
+const HAIRS = [0x15110f, 0x15110f, 0x2b1d14, 0x2b1d14, 0x46301f, 0x6b4a30, 0x9a7650, 0xc8a46e, 0x7e3a1c, 0x8f8b86, 0xd6d1c8];
+const PED_SHIRTS = [0xeeeeea, 0x1c1c1e, 0x1f2a44, 0x8a8f96, 0xb7bcc2, 0x5b6340, 0x6e1f2b, 0xcdb894, 0x9cc3e6, 0xb3262e, 0xc9a13b, 0x2c7c80, 0xe6a3b4, 0xa89cc8, 0x2f4a36, 0xe07a5f, 0x4f6d8f, 0xf4efe2];
+const PED_PANTS = [0x24324f, 0x24324f, 0x5a7394, 0x1b1b1d, 0x3a3d42, 0xb39c72, 0x1e2638, 0x5b4332, 0x4f5539, 0x6f737a, 0xe0dccf];
+const JACKETS = [0x1a1a1a, 0x5a3a24, 0x1f2a44, 0x4d5636, 0x55595f, 0xa8835a, 0x3f5a7d, 0x5c1f28, 0x2b2f36];
+const DRESSES = [0x1c1c1e, 0x6e1f2b, 0x2c4f7c, 0xd9cbb0, 0x3d6b4a, 0xc0392b, 0xe8b4c0, 0xf2ede4, 0x5b4a8a, 0xd98a3a];
 const HAIR_STYLES = ['short', 'short', 'long', 'bald', 'cap', 'bun', 'mohawk', 'afro', 'beanie'];
+const M_STYLES = ['short', 'short', 'fade', 'fade', 'curly', 'buzz', 'buzz', 'bald', 'cap', 'wavy', 'afro', 'beanie', 'long'];
+const F_STYLES = ['long', 'long', 'long', 'wavy', 'ponytail', 'ponytail', 'bun', 'bob', 'bob', 'curly', 'afro', 'short', 'cap'];
+const IRIS = [0x3b2416, 0x3b2416, 0x4a2e1a, 0x2d1c12, 0x5a6e3a, 0x3d6a8f, 0x6f8fae, 0x6b5a3a];
+const _hc = new THREE.Color(), _hc2 = new THREE.Color();
+const mixCol = (a, b, t) => { _hc.set(a); _hc2.set(b); _hc.lerp(_hc2, t); return _hc.getHex(); };
+// Röhre aus Ringen: r = [y, rx, rzf (vorne), rzb (hinten), Farbe (Zahl oder (Winkel, y) => Zahl), cz, cx, Exponent]
+// o.arc = [a0, a1] nur ein Teil des Umfangs (offen), o.flip = Innenseite, o.cap = Deckel an den Enden
+function hTube(L, rings, seg, o = {}) {
+  const pos = [], col = [], idx = [], arc = o.arc, cnt = arc ? seg + 1 : seg, n = rings.length;
+  for (const r of rings) {
+    const [y, rx, rzf, rzb, c, cz = 0, cx = 0, ex = 2, yc = y] = r, pw = 2 / ex;
+    for (let k = 0; k < cnt; k++) {
+      const a = arc ? arc[0] + (arc[1] - arc[0]) * k / seg : k / seg * Math.PI * 2, s = Math.sin(a), co = Math.cos(a);
+      const sx = Math.sign(s) * Math.pow(Math.abs(s), pw), sz = Math.sign(co) * Math.pow(Math.abs(co), pw), px = cx + rx * sx;
+      pos.push(px, y, cz + (co >= 0 ? rzf : rzb) * sz + (o.bump && co > 0 ? o.bump(px, y) * co : 0));
+      _hc.set(typeof c === 'function' ? c(a, yc) : c); col.push(_hc.r, _hc.g, _hc.b);
+    }
+  }
+  for (let i = 0; i < n - 1; i++) {
+    const down = rings[i + 1][0] < rings[i][0];
+    for (let k = 0; k < (arc ? seg : cnt); k++) {
+      const a = i * cnt + k, b = i * cnt + (k + 1) % cnt, c = a + cnt, d = b + cnt;
+      if (down !== !!o.flip) idx.push(a, c, b, b, c, d); else idx.push(a, b, c, b, d, c);
+    }
+  }
+  if (o.cap && !arc) for (const [ri, nb] of [[0, 1], [n - 1, n - 2]]) {
+    const r = rings[ri], ci = pos.length / 3; pos.push(r[6] || 0, r[0], r[5] || 0); _hc.set(typeof r[4] === 'function' ? r[4](0, r[0]) : r[4]); col.push(_hc.r, _hc.g, _hc.b);
+    const up = r[0] > rings[nb][0];
+    for (let k = 0; k < cnt; k++) { const a = ri * cnt + k, b = ri * cnt + (k + 1) % cnt; if (up) idx.push(ci, a, b); else idx.push(ci, b, a); }
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  g.setIndex(idx); g.computeVertexNormals(); L.push(g); return g;
+}
+// Ellipsoid (optional gedreht: rot = [x, y, z]); col darf eine Funktion (x, y, z) => Farbe sein
+function hEll(L, rx, ry, rz, col, x, y, z, ws = 10, hs = 7, rot) {
+  const mr = Math.max(rx, ry, rz); if (mr < 0.012) { ws = Math.min(ws, 6); hs = Math.min(hs, 4); } else if (mr < 0.03) { ws = Math.min(ws, 8); hs = Math.min(hs, 5); } // winzige Teile: wenig Punkte
+  const g = new THREE.SphereGeometry(1, ws, hs); g.scale(rx, ry, rz);
+  if (rot) { if (rot[0]) g.rotateX(rot[0]); if (rot[1]) g.rotateY(rot[1]); if (rot[2]) g.rotateZ(rot[2]); }
+  g.translate(x, y, z);
+  if (typeof col === 'function') { const P = g.attributes.position, a = new Float32Array(P.count * 3); for (let i = 0; i < P.count; i++) { _hc.set(col(P.getX(i), P.getY(i), P.getZ(i))); a[i * 3] = _hc.r; a[i * 3 + 1] = _hc.g; a[i * 3 + 2] = _hc.b; } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); }
+  else paint(g, col);
+  L.push(g); return g;
+}
+// --- Kopf: verformte Kugel (Schädel, Kiefer, Kinn, Wangenknochen, Augenhöhlen), Haare als Schale über der Kopfhaut ---
+const HEAD = { cy: 0.112, cz: 0.01 };
+// Einheitsrichtung (x, y, z) -> Punkt auf der Kopfhaut (Kopf-Koordinaten, Ursprung = Halsgelenk)
+function headSurf(x, y, z, f) {
+  let X = x * (f ? 0.073 : 0.078), Y = y * (f ? 0.108 : 0.113), Z = z * (z > 0 ? 0.094 : 0.1);
+  if (y < 0) { const t = -y; X *= 1 - (f ? 0.34 : 0.22) * Math.pow(t, 1.7); Z *= z < 0 ? 1 - 0.26 * t * t : 1 - 0.1 * t * t; }
+  if (y > 0.1 && z < 0) Z *= 1 + 0.06 * y;                                           // Hinterkopf
+  if (z > 0.3) {
+    const fz = smooth(0.3, 0.9, z);
+    Z -= 0.01 * fz * (1 - Math.abs(x));                                              // flacheres Gesicht
+    Z -= 0.0065 * fz * Math.exp(-((Math.abs(x) - 0.4) ** 2 + (y - 0.06) ** 2) / 0.016); // Augenhöhlen
+    Z += 0.005 * fz * Math.exp(-((y - 0.24) ** 2) / 0.006) * (1 - x * x);              // Brauenwulst
+    Z += 0.0045 * fz * Math.exp(-((Math.abs(x) - 0.55) ** 2 + (y + 0.14) ** 2) / 0.02); // Wangenknochen
+    if (y < -0.6) Z += (f ? 0.004 : 0.008) * smooth(-0.6, -0.92, y) * (1 - Math.abs(x)); // Kinn
+  }
+  return [X, Y + HEAD.cy, Z + HEAD.cz];
+}
+// Haaransatz: wie weit liegt die Richtung über dem Haaransatz (u: 0 = vorne, 1 = hinten)
+function hairLine(x, y, z, kind) {
+  const u = Math.abs(Math.atan2(x, z)) / Math.PI;
+  const T = kind === 'long' ? [[0, 0.4], [0.2, 0.33], [0.36, -0.05], [0.5, -0.45], [0.7, -0.62], [1, -0.7]]
+    : kind === 'low' ? [[0, 0.36], [0.2, 0.3], [0.38, 0.0], [0.5, -0.2], [0.75, -0.5], [1, -0.58]]
+      : kind === 'cap' ? [[0, 0.3], [0.3, 0.3], [0.5, 0.2], [1, 0.08]]
+        : kind === 'band' ? [[0, 0.22], [0.3, 0.14], [0.5, 0.02], [1, -0.18]]
+          : [[0, 0.42], [0.2, 0.37], [0.38, 0.14], [0.5, 0.02], [0.7, -0.3], [1, -0.46]];
+  let h = T[T.length - 1][1];
+  for (let i = 1; i < T.length; i++) if (u <= T[i][0]) { h = lerp(T[i - 1][1], T[i][1], (u - T[i - 1][0]) / (T[i][0] - T[i - 1][0])); break; }
+  return y - h;
+}
+// Schale über dem Kopf: thick(x, y, z) = Dicke, unter dem Haaransatz taucht sie unter die Haut (weicher Rand)
+function hShell(L, f, col, thick, kind, ws = 26, hs = 18, noise = 0) {
+  ws = Math.round(ws * 0.8); hs = Math.round(hs * 0.8);
+  const g = new THREE.SphereGeometry(1, ws, hs), P = g.attributes.position;
+  for (let i = 0; i < P.count; i++) {
+    const x = P.getX(i), y = P.getY(i), z = P.getZ(i), [X, Y, Z] = headSurf(x, y, z, f);
+    const above = smooth(-0.05, 0.06, hairLine(x, y, z, kind));
+    let d = lerp(-0.007, typeof thick === 'function' ? thick(x, y, z) : thick, above);
+    if (noise && above > 0.5) d += (Math.sin(x * 37 + y * 23) * Math.sin(z * 31 - y * 17) + Math.sin(x * 61 - z * 47) * 0.5) * noise;
+    P.setXYZ(i, X + x * d, Y + y * d * 0.9, Z + z * d);
+  }
+  g.computeVertexNormals(); paint(g, col); L.push(g); return g;
+}
+function buildHead(L, o) {
+  const f = o.female, skin = o.skin, hair = o.hair;
+  const lip = mixCol(skin, f ? 0xb04a5a : 0x9c5a52, f ? 0.45 : 0.26), cheek = mixCol(skin, 0xd9776a, 0.14), stub = mixCol(skin, hair, 0.22);
+  // Kopfhaut mit leichten Farbverläufen (Wangen, Ohren, Bartschatten, Schatten unter dem Kinn)
+  const g = new THREE.SphereGeometry(1, 22, 16), P = g.attributes.position, C = new Float32Array(P.count * 3);
+  for (let i = 0; i < P.count; i++) {
+    const x = P.getX(i), y = P.getY(i), z = P.getZ(i), [X, Y, Z] = headSurf(x, y, z, f);
+    P.setXYZ(i, X, Y, Z);
+    let c = skin;
+    if (z > 0.2) c = mixCol(c, cheek, Math.exp(-((Math.abs(x) - 0.55) ** 2 + (y + 0.2) ** 2) / 0.03));
+    if (o.stubble && y < -0.25 && z > -0.2) c = mixCol(c, stub, smooth(-0.25, -0.45, y) * smooth(-0.2, 0.2, z));
+    if (y < -0.8) c = mixCol(c, 0x000000, 0.12 * smooth(-0.8, -1, y));
+    _hc.set(c); C[i * 3] = _hc.r; C[i * 3 + 1] = _hc.g; C[i * 3 + 2] = _hc.b;
+  }
+  g.computeVertexNormals(); g.setAttribute('color', new THREE.BufferAttribute(C, 3)); L.push(g);
+  const cy = HEAD.cy, cz = HEAD.cz, fz = cz + 0.0835;
+  // Augen: Augapfel (weiß) in der Augenhöhle, Iris, Ober- und Unterlid, Brauen (Frauen: Wimpernlinie)
+  for (const s of [-1, 1]) {
+    const ex = s * 0.0305, ey = cy + 0.004;
+    hEll(L, 0.0115, 0.0102, 0.0095, 0xe4ddd0, ex, ey, fz - 0.0072, 10, 8);
+    hEll(L, 0.0062, 0.0062, 0.003, o.iris, ex, ey - 0.0005, fz + 0.0016, 10, 6);
+    hEll(L, 0.0024, 0.0024, 0.0012, 0x0b0908, ex, ey - 0.0005, fz + 0.0042, 6, 4);
+    hEll(L, 0.0124, 0.0046, 0.0098, mixCol(skin, 0x000000, 0.04), ex, ey + 0.0083, fz - 0.0071, 10, 6, [0.2, 0, 0]);
+    
+    if (f) hEll(L, 0.0128, 0.0018, 0.0035, 0x1a1210, ex + s * 0.002, ey + 0.0072, fz + 0.0005, 8, 4, [0, 0, s * -0.12]);
+    hEll(L, f ? 0.0152 : 0.0168, f ? 0.0022 : 0.0031, 0.0048, mixCol(hair, 0x000000, 0.35), s * 0.0315, cy + (f ? 0.0255 : 0.0235), fz + 0.0015, 8, 5, [0, s * 0.25, s * 0.06]);
+    // Ohr
+    hEll(L, 0.0075, f ? 0.026 : 0.029, 0.017, mixCol(skin, 0xc96a5a, 0.1), s * (f ? 0.074 : 0.078), cy - 0.006, cz - 0.01, 8, 6, [0, s * 0.35, s * 0.08]);
+  }
+  // Nase: ein glatter Körper von der Nasenwurzel bis zu den Nasenflügeln (Querschnitte), Nasenlöcher als Schatten
+  const nz = fz - 0.0075, nk = f ? 0.88 : 1;
+  hTube(L, [[cy + 0.008, 0.006 * nk, 0.0035, 0.004, skin, nz], [cy - 0.008, 0.0062 * nk, 0.0085, 0.004, skin, nz], [cy - 0.024, 0.0072 * nk, 0.0135, 0.004, skin, nz], [cy - 0.035, 0.0098 * nk, 0.0172, 0.004, skin, nz], [cy - 0.042, 0.0142 * nk, 0.0142, 0.005, skin, nz], [cy - 0.0475, 0.0115 * nk, 0.0085, 0.005, mixCol(skin, 0x000000, 0.06), nz], [cy - 0.0495, 0.005, 0.003, 0.003, skin, nz]], 14, { cap: true });
+  for (const s of [-1, 1]) hEll(L, 0.0034, 0.0016, 0.0042, mixCol(skin, 0x000000, 0.55), s * 0.0056, cy - 0.0478, nz + 0.0072, 6, 4);
+  // Mund: Ober- und Unterlippe, Mundwinkel
+  hEll(L, f ? 0.0205 : 0.021, f ? 0.0052 : 0.0042, 0.0052, lip, 0, cy - 0.0605, fz - 0.0024, 12, 6);
+  hEll(L, 0.0182, f ? 0.0066 : 0.0054, 0.0055, lip, 0, cy - 0.0705, fz - 0.0034, 12, 6);
+  hEll(L, 0.0195, 0.0012, 0.004, mixCol(lip, 0x000000, 0.35), 0, cy - 0.0655, fz + 0.0016, 10, 4);
+  // Haare
+  const st = o.style, hc = hair, hd = mixCol(hair, 0x000000, 0.25);
+  if (st === 'short') hShell(L, f, hc, (x, y) => 0.009 + 0.012 * Math.max(0, y), 'std', 26, 18, 0.0012);
+  else if (st === 'fade') { hShell(L, f, mixCol(hc, skin, 0.35), 0.0025, 'std'); hShell(L, f, hc, (x, y) => Math.max(-0.008, 0.024 * smooth(0.25, 0.7, y) - 0.004), 'std', 26, 18, 0.002); }
+  else if (st === 'buzz') hShell(L, f, mixCol(hc, skin, 0.3), 0.003, 'std');
+  else if (st === 'curly') hShell(L, f, hc, (x, y) => 0.016 + 0.014 * Math.max(0, y), f ? 'low' : 'std', 30, 22, 0.006);
+  else if (st === 'wavy') { hShell(L, f, hc, (x, y) => 0.012 + 0.012 * Math.max(0, y), f ? 'long' : 'low', 26, 18, 0.002); if (f) hairCurtain(L, hc, 0.2, 0.105); }
+  else if (st === 'afro') hShell(L, f, hc, (x, y, z) => 0.035 + 0.025 * Math.max(0, y) - 0.012 * Math.max(0, z), 'low', 30, 22, 0.006);
+  else if (st === 'long') { hShell(L, f, hc, (x, y) => 0.01 + 0.012 * Math.max(0, y), 'long', 26, 18, 0.0015); hairCurtain(L, hc, f ? 0.3 : 0.16, 0.1); }
+  else if (st === 'bob') { hShell(L, f, hc, (x, y) => 0.012 + 0.012 * Math.max(0, y), 'long', 26, 18, 0.0015); hairCurtain(L, hc, 0.11, 0.098); }
+  else if (st === 'ponytail') { hShell(L, f, hc, (x, y) => 0.006 + 0.01 * Math.max(0, y), 'low', 26, 18, 0.001); hTube(L, [[cy + 0.02, 0.02, 0.02, 0.02, hd, cz - 0.098], [cy - 0.03, 0.026, 0.024, 0.026, hc, cz - 0.118], [cy - 0.12, 0.024, 0.02, 0.024, hc, cz - 0.128], [cy - 0.2, 0.012, 0.01, 0.012, hc, cz - 0.12]], 8, { cap: true }); }
+  else if (st === 'bun') { hShell(L, f, hc, (x, y) => 0.006 + 0.01 * Math.max(0, y), 'low', 26, 18, 0.001); hEll(L, 0.042, 0.038, 0.038, hc, 0, cy + 0.09, cz - 0.075, 10, 8); }
+  else if (st === 'mohawk') { hShell(L, f, mixCol(hc, skin, 0.5), 0.002, 'std'); hEll(L, 0.013, 0.045, 0.1, hc, 0, cy + 0.098, cz - 0.01, 8, 10, [0.15, 0, 0]); }
+  else if (st === 'cap') {
+    hShell(L, f, mixCol(hc, skin, 0.2), 0.004, f ? 'long' : 'std');
+    hShell(L, f, o.hatCol, (x, y) => 0.012 + 0.004 * y, 'cap', 22, 16);
+    hEll(L, 0.075, 0.0055, 0.062, mixCol(o.hatCol, 0x000000, 0.15), 0, cy + 0.068, cz + 0.098, 14, 5, [-0.12, 0, 0]);
+    hEll(L, 0.009, 0.006, 0.009, mixCol(o.hatCol, 0x000000, 0.25), 0, cy + 0.128, cz - 0.002, 6, 4);
+    if (f) hTube(L, [[cy + 0.02, 0.018, 0.018, 0.018, hc, cz - 0.1], [cy - 0.05, 0.022, 0.02, 0.022, hc, cz - 0.12], [cy - 0.14, 0.01, 0.009, 0.01, hc, cz - 0.125]], 8, { cap: true });
+  }
+  else if (st === 'beanie') { hShell(L, f, mixCol(hc, skin, 0.2), 0.004, 'std'); hShell(L, f, o.hatCol, (x, y) => 0.016 + 0.006 * y, 'band', 22, 16); hShell(L, f, mixCol(o.hatCol, 0x000000, 0.18), (x, y) => 0.021 * (1 - smooth(0.25, 0.32, y)), 'band', 22, 16); }
+  else if (st === 'police') {
+    hShell(L, f, mixCol(hc, skin, 0.3), 0.003, 'std');
+    hTube(L, [[cy + 0.045, 0.081, 0.099, 0.103, 0x0b0f1a], [cy + 0.085, 0.084, 0.102, 0.105, 0x0b0f1a], [cy + 0.105, 0.098, 0.116, 0.112, 0x101626], [cy + 0.115, 0.098, 0.116, 0.112, 0x101626]], 18, { cap: true });
+    hEll(L, 0.075, 0.005, 0.05, 0x05070c, 0, cy + 0.05, cz + 0.105, 12, 5, [-0.25, 0, 0]);
+    hEll(L, 0.012, 0.014, 0.004, 0xffd400, 0, cy + 0.085, cz + 0.112, 6, 5);
+  }
+  else if (st === 'bald') { /* Glatze */ }
+  if (o.bandana) hShell(L, f, o.bandana, (x, y) => 0.008 * (1 - smooth(0.25, 0.3, Math.abs(y - 0.33))), 'band', 22, 16);
+  if (o.beard) {
+    // Vollbart: Schale über Kinn, Kiefer und Wangen; Schnurrbart über der Oberlippe
+    const g2 = new THREE.SphereGeometry(1, 20, 14), P2 = g2.attributes.position;
+    for (let i = 0; i < P2.count; i++) {
+      const x = P2.getX(i), y = P2.getY(i), z = P2.getZ(i), [X, Y, Z] = headSurf(x, y, z, f);
+      const w = smooth(-0.2, -0.38, y) * smooth(-0.35, 0.05, z) * (o.beard === 'short' ? 0.5 : 1);
+      const d = lerp(-0.006, 0.009, smooth(0.2, 0.35, w)) + (y < -0.85 ? 0.004 * w : 0);
+      P2.setXYZ(i, X + x * d, Y + y * d, Z + z * d);
+    }
+    g2.computeVertexNormals(); paint(g2, hd); L.push(g2);
+    hEll(L, 0.022, 0.0055, 0.008, hd, 0, cy - 0.051, fz + 0.0005, 10, 5);
+  }
+  if (o.glasses) {
+    const fc = o.glasses === 'sun' ? 0x15151a : 0x2a2520;
+    for (const s of [-1, 1]) {
+      if (o.glasses === 'sun') hEll(L, 0.017, 0.0135, 0.004, 0x0d1014, s * 0.031, cy + 0.004, fz + 0.0095, 12, 6);
+      const t = new THREE.TorusGeometry(0.0155, 0.0016, 4, 14); t.scale(1, 0.82, 1); t.translate(s * 0.031, cy + 0.004, fz + 0.0095); paint(t, fc); L.push(t);
+      const arm = new THREE.BoxGeometry(0.002, 0.003, 0.09); arm.translate(s * 0.0745, cy + 0.008, cz + 0.045); paint(arm, fc); L.push(arm);
+    }
+    const br = new THREE.BoxGeometry(0.014, 0.0025, 0.003); br.translate(0, cy + 0.009, fz + 0.01); paint(br, fc); L.push(br);
+  }
+}
+// Haarvorhang (lange Haare): offene Röhre hinten und an den Seiten, innen doppelt
+function hairCurtain(L, hc, len, r) {
+  const cy = HEAD.cy, cz = HEAD.cz, hd = mixCol(hc, 0x000000, 0.18), ring = (y, kx, kz, c) => [cy + y, 0.082 * kx, 0.08 * kz, r * kz, c, cz - 0.004];
+  const RR = [ring(0.05, 1.0, 1.0, hc), ring(0.0, 1.06, 1.02, hc), ring(-0.07, 1.06, 1.04, hc), ring(-len * 0.6, 1.1 + len * 0.3, 1.08, hc), ring(-len, 1.08 + len * 0.4, 1.06, hd)];
+  hTube(L, RR, 18, { arc: [Math.PI * 0.47, Math.PI * 1.53] });
+  hTube(L, RR.map(q => { const p = q.slice(); p[1] -= 0.004; p[2] -= 0.004; p[3] -= 0.004; p[4] = hd; return p; }), 18, { arc: [Math.PI * 0.47, Math.PI * 1.53], flip: true });
+}
+// Rumpf-Querschnitte [y, rx, rzf, rzb, Exponent] – Mann und Frau
+const TORSO_M = [[0.83, 0.1, 0.07, 0.08, 2], [0.87, 0.155, 0.09, 0.105, 2.2], [0.94, 0.17, 0.095, 0.115, 2.4], [1.0, 0.165, 0.092, 0.105, 2.4], [1.08, 0.153, 0.088, 0.09, 2.4], [1.17, 0.158, 0.096, 0.088, 2.5], [1.26, 0.17, 0.108, 0.092, 2.6], [1.33, 0.178, 0.11, 0.095, 2.6], [1.39, 0.186, 0.1, 0.093, 2.8], [1.435, 0.185, 0.086, 0.088, 2.7], [1.468, 0.158, 0.072, 0.08, 2.4], [1.492, 0.1, 0.062, 0.068, 2.1], [1.505, 0.072, 0.058, 0.062, 2]];
+const TORSO_F = [[0.83, 0.105, 0.07, 0.085, 2], [0.87, 0.165, 0.09, 0.115, 2.2], [0.94, 0.182, 0.095, 0.125, 2.4], [1.0, 0.17, 0.09, 0.11, 2.4], [1.08, 0.138, 0.08, 0.085, 2.4], [1.17, 0.142, 0.084, 0.082, 2.5], [1.26, 0.15, 0.09, 0.084, 2.6], [1.33, 0.156, 0.09, 0.087, 2.6], [1.39, 0.166, 0.086, 0.085, 2.8], [1.425, 0.165, 0.076, 0.078, 2.7], [1.455, 0.136, 0.065, 0.071, 2.4], [1.477, 0.088, 0.055, 0.06, 2.1], [1.49, 0.064, 0.05, 0.055, 2]];
+// Querschnitt an beliebiger Höhe (zwischen den Tabellenringen interpoliert)
+function torsoAt(T, y) {
+  if (y <= T[0][0]) return T[0].slice();
+  for (let i = 1; i < T.length; i++) if (y <= T[i][0]) { const t = (y - T[i - 1][0]) / (T[i][0] - T[i - 1][0]); return T[i - 1].map((v, k) => lerp(v, T[i][k], t)); }
+  return T[T.length - 1].slice();
+}
+// Körperbau: schlank / normal / kräftig (Bauch)
+function torsoRings(f, build) {
+  const T = f ? TORSO_F : TORSO_M, k = build === 'slim' ? 0.93 : build === 'heavy' ? 1.12 : 1;
+  return T.map(([y, rx, rzf, rzb, ex]) => {
+    const belly = build === 'heavy' ? 0.03 * Math.exp(-((y - 1.1) ** 2) / 0.012) : 0, sh = y > 1.38 ? 1 : k;
+    return [y, rx * sh, rzf * sh + belly, rzb * sh, ex];
+  });
+}
+// Kleidung aussuchen (wenn nicht vorgegeben)
+function pickOutfit(o, f) {
+  if (o.outfit) return o.outfit;
+  if (o.swim) return 'swim';
+  if (o.jacket != null) return 'jacket';
+  const r = R();
+  if (f) return r < 0.28 ? 'tshirt' : r < 0.44 ? 'blouse' : r < 0.64 ? 'dress' : r < 0.74 ? 'tank' : r < 0.84 ? 'hoodie' : r < 0.92 ? 'polo' : 'longsleeve';
+  return r < 0.36 ? 'tshirt' : r < 0.52 ? 'longsleeve' : r < 0.64 ? 'polo' : r < 0.77 ? 'hoodie' : r < 0.83 ? 'suit' : r < 0.88 ? 'tank' : 'shirt';
+}
 function makeHuman(o = {}) {
-  const shirt = o.shirt ?? pick(PED_SHIRTS), pants = o.pants ?? pick(PED_PANTS), skin = o.skin ?? pick(skinTones), hair = o.hair ?? pick(HAIRS);
-  const style = o.style || pick(HAIR_STYLES), jacket = o.jacket ?? null, top = jacket ?? shirt, shoes = o.shoes ?? pick([0x1a1a1a, 0xf0f0f0, 0x5d4037, 0x263238]);
-  const hatCol = o.hatCol ?? pick([0x1565c0, 0xc62828, 0x212121, 0x2e7d32, 0xf9a825]), longSleeve = jacket !== null || R() < 0.35;
+  const style0 = o.style;
+  const f = o.female ?? (style0 ? (['long', 'bun', 'ponytail', 'bob'].includes(style0) ? R() < 0.85 : ['bald', 'mohawk', 'police', 'fade', 'buzz'].includes(style0) ? R() < 0.08 : R() < 0.45) : R() < 0.5);
+  const style = style0 || pick(f ? F_STYLES : M_STYLES);
+  const skin = o.skin ?? pick(skinTones), hair = o.hair ?? (R() < 0.08 ? 0x8f8b86 : pick(HAIRS)), outfit = pickOutfit(o, f);
+  const swim = outfit === 'swim' || (o.shoes !== undefined && o.shoes === skin);
+  let shirt = o.shirt ?? pick(PED_SHIRTS), pants = o.pants ?? pick(PED_PANTS), jacket = o.jacket ?? null;
+  if (outfit === 'suit') { jacket = o.jacket ?? pick([0x1c1f26, 0x2a2d33, 0x1f2a44, 0x3b3f45]); shirt = o.shirt ?? pick([0xf2f2ee, 0xdce8f4, 0xf2f2ee]); pants = o.pants ?? jacket; }
+  if (swim) jacket = null;
+  const dress = outfit === 'dress' ? (o.dress ?? pick(DRESSES)) : null;
+  const shoes = swim ? skin : o.shoes ?? (outfit === 'suit' ? pick([0x15110f, 0x3a2418]) : pick([0xf2f2f0, 0xf2f2f0, 0x1a1a1a, 0x5a3a24, 0x7a7d82, 0x22304a]));
+  const sole = o.sole ?? (shoes === 0x1a1a1a || shoes === 0x15110f || shoes === 0x3a2418 || shoes === 0x5a3a24 || shoes === 0x111111 ? 0x141210 : 0xf4f2ec);
+  const hatCol = o.hatCol ?? pick([0x1f2a44, 0x8b1e1e, 0x1a1a1a, 0x3d5a3a, 0xc9a13b, 0xe8e4dc]);
+  const build = o.build ?? (R() < 0.18 ? 'slim' : R() < 0.2 ? 'heavy' : 'avg');
+  const bottoms = swim ? 'swim' : dress ? 'dress' : o.bottoms ?? (outfit === 'suit' || o.badge ? 'trousers' : f ? (R() < 0.22 ? 'skirt' : R() < 0.15 ? 'shorts' : 'trousers') : R() < 0.15 ? 'shorts' : 'trousers');
+  const skirtCol = bottoms === 'skirt' ? (o.skirt ?? pick([0x1c1c1e, 0x24324f, 0x6e1f2b, 0xcdb894, 0x5a7394, 0x3a3d42])) : null;
+  const top = dress ?? jacket ?? shirt;
+  const sleeve = swim ? 'none' : (o.longSleeve || jacket !== null || ['longsleeve', 'hoodie', 'suit', 'blouse', 'shirt', 'jacket'].includes(outfit)) ? 'long' : outfit === 'tank' || (dress && R() < 0.5) ? 'none' : 'short';
+  const tights = (bottoms === 'skirt' || bottoms === 'dress') && R() < 0.3 ? 0x1a1718 : null;
+  const T = torsoRings(f, build), sx = f ? 0.176 : 0.196, hipX = f ? 0.097 : 0.092;
+  const belt = o.belt !== undefined ? o.belt : bottoms === 'trousers' && (outfit === 'suit' || R() < 0.55) ? pick([0x1a1410, 0x3a2418]) : null;
+  const swimTop = swim && f ? (o.shirt !== undefined && o.shirt !== skin ? o.shirt : pick([0xe53935, 0x1e88e5, 0x111111, 0xec407a, 0xfdd835, 0x00acc1])) : null;
+  const tie = outfit === 'suit' && R() < 0.7 ? pick([0x6e1f2b, 0x1f2a44, 0x2c4f7c, 0x1a1a1a]) : null;
+  const under = jacket !== null ? shirt : top; // was unter der (offenen) Jacke zu sehen ist
+  // Rumpf: Ringe aus der Tabelle + feine Ringe an der Brust + doppelte Ringe an Farbkanten (scharfe Kanten statt Verlauf)
+  const waist = 1.005, cuts = [];
+  if (swim) { cuts.push(0.95); if (swimTop) cuts.push(1.25, 1.355); }
+  else if (!dress) { cuts.push(waist - 0.02); if (belt) cuts.push(waist + 0.02); if (outfit === 'tank') cuts.push(1.4); }
+  else if (sleeve === 'none') cuts.push(1.405);
+  const zoneCol = y => {
+    if (swim) return y < 0.95 ? (swimTop ?? pants) : swimTop && y > 1.25 && y < 1.355 ? swimTop : skin;
+    if (dress) return sleeve === 'none' && y > 1.405 ? skin : dress;
+    if (y < waist - 0.02) return bottoms === 'trousers' || bottoms === 'shorts' ? pants : skirtCol || pants;
+    if (belt && y < waist + 0.02) return belt;
+    if (outfit === 'tank' && y > 1.4) return skin;
+    return under;
+  };
+  const ys = new Set(T.map(r => r[0])); for (let y = 1.2; y < 1.4; y += f ? 0.025 : 0.06) ys.add(+y.toFixed(3));
+  const rings = [];
+  for (const y of [...ys].sort((a, b) => a - b)) { if (cuts.some(c => Math.abs(c - y) < 0.006)) continue; const r = torsoAt(T, y); rings.push([y, r[1], r[2], r[3], zoneCol(y), 0, 0, r[4]]); }
+  for (const c of cuts) { const r = torsoAt(T, c), i = rings.findIndex(q => q[0] > c); rings.splice(i < 0 ? rings.length : i, 0, [c, r[1], r[2], r[3], zoneCol(c - 0.001), 0, 0, r[4]], [c, r[1], r[2], r[3], zoneCol(c + 0.001), 0, 0, r[4]]); }
+  const bustK = f ? (swim ? 0.032 : dress || outfit === 'tank' || outfit === 'tshirt' ? 0.036 : 0.03) : 0;
+  const bump = bustK ? (x, y) => bustK * Math.exp(-(((y - 1.3) / 0.052) ** 2)) * Math.exp(-(((Math.abs(x) - 0.062) / 0.05) ** 2)) : null;
   const outer = new THREE.Group(), g = new THREE.Group(); outer.add(g);
   const B = [];
-  cbox(B, 0.48, 0.24, 0.28, pants, 0, 0.98, 0);
-  cbox(B, 0.52, 0.5, 0.3, top, 0, 1.34, 0);
-  if (jacket !== null) cbox(B, 0.18, 0.48, 0.02, shirt, 0, 1.34, 0.155);
-  cbox(B, 0.56, 0.16, 0.32, top, 0, 1.6, 0);
-  cbox(B, 0.52, 0.06, 0.3, 0x15151a, 0, 1.1, 0);
-  cbox(B, 0.14, 0.1, 0.14, skin, 0, 1.72, 0);
-  cbox(B, 0.34, 0.38, 0.34, skin, 0, 1.94, 0);
-  cbox(B, 0.06, 0.08, 0.07, skin, 0, 1.9, 0.19);
-  for (const ex of [0.08, -0.08]) cbox(B, 0.06, 0.05, 0.02, 0x111111, ex, 1.99, 0.171);
-  cbox(B, 0.11, 0.025, 0.02, 0x6a3030, 0, 1.83, 0.171);
-  const hairTop = () => { cbox(B, 0.36, 0.09, 0.36, hair, 0, 2.15, 0); cbox(B, 0.36, 0.24, 0.06, hair, 0, 2.02, -0.16); };
-  if (style === 'short') hairTop();
-  else if (style === 'long') { hairTop(); cbox(B, 0.38, 0.5, 0.08, hair, 0, 1.86, -0.18); for (const s of [-1, 1]) cbox(B, 0.04, 0.34, 0.28, hair, s * 0.18, 1.98, -0.02); }
-  else if (style === 'cap') { cbox(B, 0.37, 0.12, 0.37, hatCol, 0, 2.16, 0); cbox(B, 0.34, 0.03, 0.2, hatCol, 0, 2.11, 0.25); }
-  else if (style === 'bun') { hairTop(); cbox(B, 0.16, 0.16, 0.16, hair, 0, 2.25, -0.1); }
-  else if (style === 'mohawk') cbox(B, 0.08, 0.16, 0.34, hair, 0, 2.2, 0);
-  else if (style === 'afro') cbox(B, 0.46, 0.3, 0.44, hair, 0, 2.14, -0.03);
-  else if (style === 'beanie') cbox(B, 0.37, 0.18, 0.37, hatCol, 0, 2.17, 0);
-  else if (style === 'police') { cbox(B, 0.4, 0.12, 0.4, 0x0b0f1a, 0, 2.18, 0); cbox(B, 0.38, 0.03, 0.22, 0x0b0f1a, 0, 2.13, 0.26); cbox(B, 0.08, 0.06, 0.02, 0xffd400, 0, 2.2, 0.2); }
-  if (o.bandana) cbox(B, 0.36, 0.07, 0.36, o.bandana, 0, 2.08, 0);
-  if (o.badge) cbox(B, 0.1, 0.11, 0.02, 0xffd400, 0.14, 1.44, 0.16);
-  if (o.vest) { cbox(B, 0.55, 0.5, 0.33, o.vest, 0, 1.36, 0); }
+  hTube(B, rings, 22, { cap: true, bump });
+  // offene Jacke / Sakko: eigene Hülle über dem Rumpf, vorne offen (innen dunkles Futter)
+  if (jacket !== null) {
+    const J = [], gap = outfit === 'suit' ? 0.5 : 0.36;
+    for (const y of [0.9, 0.94, 1.0, 1.08, 1.17, 1.26, 1.33, 1.39, 1.435, 1.468, 1.485]) { const r = torsoAt(T, y), k = y > 1.46 ? 0.008 : 0.014; J.push([y, r[1] + k, r[2] + k + (bump ? bump(0.07, y) * 0.8 : 0), r[3] + k, jacket, 0, 0, r[4]]); }
+    hTube(B, J, 18, { arc: [gap, Math.PI * 2 - gap] }); hTube(B, J.map(q => { const p = q.slice(); p[1] -= 0.004; p[2] -= 0.004; p[3] -= 0.004; p[4] = mixCol(jacket, 0x000000, 0.45); return p; }), 18, { arc: [gap, Math.PI * 2 - gap], flip: true });
+    if (tie) { hEll(B, 0.022, 0.17, 0.008, tie, 0, 1.28, 0.112, 8, 6); hEll(B, 0.016, 0.014, 0.012, tie, 0, 1.445, 0.07, 6, 5); }
+  }
+  // Hals (Haut) mit Kragen
+  const neckR = f ? 0.05 : 0.06, nY = f ? 1.45 : 1.465;
+  hTube(B, [[nY, neckR * 1.08, neckR, neckR * 1.02, skin, 0.002], [nY + 0.07, neckR * 0.96, neckR * 0.95, neckR * 0.95, skin, 0.01], [nY + 0.15, neckR * 0.9, neckR * 0.85, neckR * 0.92, skin, 0.018]], 12);
+  if (!swim && !dress && outfit !== 'tank') {
+    const cc = outfit === 'suit' ? shirt : outfit === 'jacket' ? shirt : top, cr = neckR + 0.01;
+    hTube(B, [[nY - 0.01, cr * 1.05, cr, cr * 1.05, cc, 0.002], [nY + 0.03, cr * 0.98, cr * 0.95, cr, cc, 0.004]], 14);
+    if (outfit === 'polo' || outfit === 'shirt' || outfit === 'suit') for (const s of [-1, 1]) hEll(B, 0.028, 0.008, 0.026, cc, s * 0.028, nY + 0.008, neckR * 0.85, 8, 4, [0.6, 0, s * 0.5]);
+  }
+  if (outfit === 'tank') for (const s of [-1, 1]) hEll(B, 0.022, 0.05, 0.075, under, s * 0.1, 1.44, 0, 8, 6);
+  if (outfit === 'hoodie') { hEll(B, 0.12, 0.05, 0.065, mixCol(top, 0x000000, 0.06), 0, nY + 0.01, -0.07, 12, 7); for (const s of [-1, 1]) { const cst = new THREE.BoxGeometry(0.005, 0.09, 0.005); cst.translate(s * 0.03, 1.38, 0.105); paint(cst, 0xe8e6e0); B.push(cst); } hEll(B, 0.085, 0.048, 0.02, mixCol(top, 0x000000, 0.1), 0, 1.12, 0.088, 10, 5); }
+  if (belt) { const bk = new THREE.BoxGeometry(0.045, 0.03, 0.01); bk.translate(0, waist, (f ? 0.09 : 0.092) + 0.002); paint(bk, 0xb9b4a8); B.push(bk); }
+  // Rock / Kleid: ausgestellte Röhre (innen doppelt), endet über dem Knie
+  if (skirtCol || dress) {
+    const sc = dress || skirtCol, len = dress ? 0.5 : 0.56, k = build === 'heavy' ? 1.08 : 1;
+    const S = [[1.0, 0.172 * k, 0.093 * k, 0.112 * k, sc], [0.9, 0.19 * k, 0.108 * k, 0.128 * k, sc], [0.74, 0.21 * k, 0.13 * k, 0.146 * k, sc], [len, 0.226 * k, 0.145 * k, 0.16 * k, mixCol(sc, 0x000000, 0.06)]];
+    hTube(B, S, 20); hTube(B, S.map(q => [q[0], q[1] - 0.004, q[2] - 0.004, q[3] - 0.004, mixCol(sc, 0x000000, 0.4)]), 20, { flip: true });
+  }
+  // Polizei: Dienstgürtel mit Holster und Funkgerät, Abzeichen
+  if (o.badge) {
+    hEll(B, 0.02, 0.024, 0.006, 0xffd400, 0.085, 1.33, 0.11, 8, 6);
+    hTube(B, [[0.975, 0.172, 0.1, 0.112, 0x111111], [1.035, 0.168, 0.097, 0.106, 0x111111]], 20);
+    const hol = new THREE.BoxGeometry(0.05, 0.13, 0.08); hol.translate(-0.18, 0.95, 0.0); paint(hol, 0x0d0d0d); B.push(hol);
+    const rad = new THREE.BoxGeometry(0.04, 0.07, 0.025); rad.translate(0.11, 1.4, 0.075); paint(rad, 0x151515); B.push(rad);
+  }
+  if (o.extraBody) o.extraBody(B, { T, f, bump });
   const body = new THREE.Mesh(mergeColored(B), humanMat); body.castShadow = true; g.add(body);
-  const limb = (parent, x, y, build, shadow) => { const piv = new THREE.Group(); piv.position.set(x, y, 0); const L = []; build(L); const m = new THREE.Mesh(mergeColored(L), humanMat); m.castShadow = !!shadow; piv.add(m); parent.add(piv); return piv; };
-  const leg = x => { const hip = limb(g, x, 0.92, L => cbox(L, 0.2, 0.46, 0.22, pants, 0, -0.23, 0), true); const knee = limb(hip, 0, -0.46, L => { cbox(L, 0.18, 0.42, 0.2, pants, 0, -0.21, 0); cbox(L, 0.2, 0.1, 0.3, shoes, 0, -0.43, 0.04); }, true); knee.position.x = 0; return [hip, knee]; };
-  const arm = x => { const sh = limb(g, x, 1.62, L => cbox(L, 0.15, 0.36, 0.16, top, 0, -0.18, 0)); const el = limb(sh, 0, -0.36, L => { cbox(L, 0.13, 0.3, 0.14, longSleeve ? top : skin, 0, -0.15, 0); cbox(L, 0.12, 0.12, 0.13, skin, 0, -0.36, 0); }); el.position.x = 0; return [sh, el]; };
-  const [legL, kneeL] = leg(0.12), [legR, kneeR] = leg(-0.12), [armL, elbowL] = arm(0.35), [armR, elbowR] = arm(-0.35);
-  const hand = new THREE.Group(); hand.position.set(0, -0.37, 0.02); elbowR.add(hand);
-  g.scale.setScalar(o.scale ?? 1);
-  return { mesh: outer, body: g, bodyMesh: body, legL, legR, kneeL, kneeR, armL, armR, elbowL, elbowR, hand };
+  const limb = (parent, x, y, build2, shadow) => { const piv = new THREE.Group(); piv.position.set(x, y, 0); const L = []; build2(L); const m = new THREE.Mesh(mergeColored(L), humanMat); m.castShadow = !!shadow; piv.add(m); parent.add(piv); return piv; };
+  // Beine: Oberschenkel (Hüftgelenk), Unterschenkel mit Wade, Knie und Schuh (Kniegelenk)
+  const thighK = (f ? 1.04 : 1) * (build === 'heavy' ? 1.1 : build === 'slim' ? 0.93 : 1);
+  const shortCut = bottoms === 'swim' ? -0.1 : -0.25;
+  const thighRings = [[0.05, 0.075, 0.075, 0.075], [0, 0.088, 0.088, 0.09], [-0.13, 0.082, 0.084, 0.084], [-0.28, 0.07, 0.072, 0.07], [-0.42, 0.056, 0.058, 0.056], [-0.475, 0.052, 0.054, 0.052]];
+  const thighCol = y => bottoms === 'shorts' || bottoms === 'swim' ? (y > shortCut ? (bottoms === 'swim' && swimTop ? swimTop : pants) : tights ?? skin) : bottoms === 'trousers' ? pants : tights ?? skin;
+  const TR = [];
+  for (const r of thighRings) { const k = r[0] > -0.4 ? thighK : 1; TR.push([r[0], r[1] * k, r[2] * k, r[3] * k, thighCol(r[0])]); }
+  if (bottoms === 'shorts' || bottoms === 'swim') { const i = TR.findIndex(q => q[0] < shortCut), a = TR[i - 1], b = TR[i], t = (shortCut - a[0]) / (b[0] - a[0]), m = [shortCut, lerp(a[1], b[1], t), lerp(a[2], b[2], t), lerp(a[3], b[3], t)]; TR.splice(i, 0, [...m, thighCol(shortCut + 0.01)], [...m, thighCol(shortCut - 0.01)]); }
+  const leg = x => {
+    const hip = limb(g, x, 0.92, L => hTube(L, TR, 14, { cap: true }), true);
+    const sc = bottoms === 'trousers' ? pants : tights ?? skin;
+    const knee = limb(hip, 0, -0.46, L => {
+      hEll(L, 0.05, 0.048, 0.052, sc, 0, 0, 0.002, 8, 6);
+      if (bottoms === 'trousers') hTube(L, [[0.01, 0.053, 0.055, 0.053, sc], [-0.08, 0.055, 0.056, 0.062, sc], [-0.22, 0.05, 0.052, 0.052, sc], [-0.36, 0.047, 0.05, 0.048, sc], [-0.405, 0.046, 0.05, 0.047, mixCol(sc, 0x000000, 0.1)]], 12, { cap: true });
+      else hTube(L, [[0.01, 0.048, 0.05, 0.05, sc], [-0.08, 0.05, 0.048, 0.062, sc, -0.004], [-0.2, 0.044, 0.042, 0.05, sc, -0.004], [-0.33, 0.033, 0.032, 0.034, sc], [-0.41, 0.03, 0.03, 0.032, sc]], 12, { cap: true });
+      if (swim) { hEll(L, 0.04, 0.028, 0.105, skin, 0, -0.452, 0.04, 10, 6); hEll(L, 0.032, 0.02, 0.04, skin, 0, -0.46, 0.11, 8, 5); }
+      else if (f && bottoms !== 'trousers' && R() < 0.6) { hEll(L, 0.036, 0.04, 0.1, shoes, 0, -0.445, 0.045, 10, 7); hEll(L, 0.04, 0.008, 0.11, sole, 0, -0.472, 0.045, 10, 4); }
+      else {
+        hEll(L, 0.05, 0.047, 0.118, shoes, 0, -0.437, 0.048, 10, 7);
+        hEll(L, 0.054, 0.011, 0.124, sole, 0, -0.47, 0.048, 10, 4);
+        if (o.shoeStripe) for (const s2 of [-1, 1]) hEll(L, 0.004, 0.012, 0.06, o.shoeStripe, s2 * 0.049, -0.44, 0.04, 6, 4, [0.25, 0, 0]);
+      }
+    }, true);
+    return [hip, knee];
+  };
+  // Arme: Schulter (Deltamuskel), Oberarm, Ellbogen, Unterarm, Hand mit Daumen
+  const armK = (f ? 0.88 : 1) * (build === 'heavy' ? 1.1 : build === 'slim' ? 0.92 : 1);
+  const arm = x => {
+    const sd = Math.sign(x), upLen = f ? 0.28 : 0.295, foLen = f ? 0.23 : 0.245;
+    const sc0 = sleeve === 'none' ? skin : top;
+    const UA = [[0.0, 0.056, 0.056, 0.056], [-0.07, 0.053, 0.055, 0.053], [-0.13, 0.049, 0.05, 0.049], [-0.22, 0.044, 0.046, 0.045], [-upLen - 0.01, 0.04, 0.04, 0.042]].map(r => [r[0], r[1] * armK, r[2] * armK, r[3] * armK, sleeve === 'long' ? top : sleeve === 'short' && r[0] > -0.13 ? top : skin]);
+    if (sleeve === 'short') { const m = [-0.13, 0.049 * armK, 0.05 * armK, 0.049 * armK]; UA.splice(2, 1, [...m, top], [...m, skin]); }
+    const sh = limb(g, x, f ? 1.395 : 1.41, L => {
+      hEll(L, 0.054 * armK, 0.06, 0.056 * armK, sc0, 0, -0.022, 0, 10, 8);
+      hTube(L, UA, 10, { cap: true });
+      if (sleeve === 'short') hTube(L, [[-0.105, 0.057 * armK, 0.057 * armK, 0.057 * armK, top], [-0.132, 0.055 * armK, 0.056 * armK, 0.055 * armK, top]], 10);
+      if (o.sleeveStripe) for (const y of [-0.085, -0.115]) hTube(L, [[y, 0.0545 * armK, 0.0555 * armK, 0.0545 * armK, o.sleeveStripe], [y - 0.012, 0.0535 * armK, 0.0545 * armK, 0.0535 * armK, o.sleeveStripe]], 10);
+    });
+    const fc = sleeve === 'long' ? top : skin, cuff = o.cuff ?? mixCol(top, 0x000000, 0.12);
+    const el = limb(sh, 0, -upLen, L => {
+      hEll(L, 0.041 * armK, 0.042, 0.043 * armK, fc, 0, 0, -0.003, 8, 6);
+      hTube(L, [[0.0, 0.041 * armK, 0.042 * armK, 0.042 * armK, fc], [-0.06, 0.043 * armK, 0.044 * armK, 0.041 * armK, fc], [-0.16, 0.034 * armK, 0.034 * armK, 0.033 * armK, fc], [-foLen + 0.005, 0.027, 0.026, 0.026, sleeve === 'long' ? cuff : skin]], 10, { cap: true });
+      if (sleeve === 'long') hTube(L, [[-foLen + 0.032, 0.031, 0.031, 0.031, cuff], [-foLen + 0.004, 0.0295, 0.0295, 0.0295, cuff]], 10);
+      const w = -foLen;
+      hEll(L, 0.016, 0.05, 0.036, skin, -sd * 0.002, w - 0.042, 0.006, 8, 6);
+      hEll(L, 0.014, 0.038, 0.031, skin, -sd * 0.003, w - 0.1, 0.01, 8, 5, [0.18, 0, 0]);
+      hEll(L, 0.011, 0.028, 0.011, skin, -sd * 0.01, w - 0.048, 0.036, 6, 4, [0.4, 0, sd * 0.3]);
+      if (o.watch && sd > 0) { hTube(L, [[w + 0.014, 0.03, 0.0295, 0.0295, 0x1a1a1a], [w - 0.006, 0.03, 0.0295, 0.0295, 0x1a1a1a]], 10); hEll(L, 0.007, 0.015, 0.015, 0xc8ccd2, sd * 0.027, w + 0.004, 0, 8, 6); }
+    });
+    return [sh, el, foLen];
+  };
+  const [legL, kneeL] = leg(hipX), [legR, kneeR] = leg(-hipX), [armL, elbowL] = arm(sx), [armR, elbowR, foLen] = arm(-sx);
+  const hand = new THREE.Group(); hand.position.set(0, -foLen - 0.045, 0.01); elbowR.add(hand);
+  // Kopf (drehbar)
+  const head = new THREE.Group(); head.position.set(0, f ? 1.5 : 1.515, 0.02); g.add(head);
+  const H = []; buildHead(H, { female: f, skin, hair, style, hatCol, iris: o.iris ?? (skinTones.indexOf(skin) >= 5 ? pick([0x2d1c12, 0x3b2416, 0x24160e]) : pick(IRIS)), bandana: o.bandana, beard: o.beard !== undefined ? o.beard : !f && R() < 0.22 ? (R() < 0.5 ? 'short' : 'full') : null, stubble: o.stubble ?? (!f && R() < 0.35), glasses: o.glasses !== undefined ? o.glasses : R() < 0.1 ? (R() < 0.5 ? 'sun' : 'reg') : null, chain: o.chain });
+  const headMesh = new THREE.Mesh(mergeColored(H), humanMat); headMesh.castShadow = true; head.add(headMesh);
+  outer.scale.setScalar((o.scale ?? 1) * (f ? 0.94 : 1));
+  return { mesh: outer, body: g, bodyMesh: body, legL, legR, kneeL, kneeR, armL, armR, elbowL, elbowR, hand, head, female: f, torso: T, bump, top, outfit };
 }
 function animHuman(h, phase, amp) {
   const s = Math.sin(phase) * amp;
-  h.legL.rotation.x = s; h.legR.rotation.x = -s;
-  h.kneeL.rotation.x = Math.max(0, -Math.sin(phase - 0.9)) * amp * 1.2 + 0.04;
-  h.kneeR.rotation.x = Math.max(0, Math.sin(phase - 0.9)) * amp * 1.2 + 0.04;
-  h.armL.rotation.x = -s * 0.8; h.armR.rotation.x = s * 0.8; h.armL.rotation.z = 0; h.armR.rotation.z = 0;
-  h.elbowL.rotation.x = -0.12 - amp * 0.55; h.elbowR.rotation.x = -0.12 - amp * 0.55;
-  h.body.position.y = Math.abs(Math.cos(phase)) * amp * 0.05; h.body.rotation.x = amp > 0.7 ? 0.12 : 0; h.body.rotation.z = 0;
+  h.legL.rotation.x = s; h.legR.rotation.x = -s; h.legL.rotation.z = h.legR.rotation.z = 0;
+  h.kneeL.rotation.x = Math.max(0, -Math.sin(phase - 0.9)) * amp * 1.25 + 0.05;
+  h.kneeR.rotation.x = Math.max(0, Math.sin(phase - 0.9)) * amp * 1.25 + 0.05;
+  // Arme pendeln gegengleich, leicht vom Körper weg; der Ellbogen beugt sich beim Vorschwingen mehr
+  h.armL.rotation.x = -s * 0.75; h.armR.rotation.x = s * 0.75; h.armL.rotation.z = 0.06 + amp * 0.03; h.armR.rotation.z = -0.06 - amp * 0.03;
+  h.elbowL.rotation.x = -0.14 - amp * 0.35 - Math.max(0, s) * 0.45; h.elbowR.rotation.x = -0.14 - amp * 0.35 - Math.max(0, -s) * 0.45;
+  // Becken wiegt beim Gehen, Kopf bleibt ruhig
+  h.body.position.y = Math.abs(Math.cos(phase)) * amp * 0.045; h.body.rotation.x = amp > 0.7 ? 0.12 : amp * 0.04; h.body.rotation.z = Math.sin(phase) * amp * 0.025;
+  if (h.head) { h.head.rotation.z = -h.body.rotation.z; h.head.rotation.x = -h.body.rotation.x * 0.6; }
+}
+// Kopf zu einem Punkt drehen (Weltkoordinaten), sonst langsam nach vorne
+function headLook(h, yaw, px, pz, tx, tz, dt, on = true) {
+  if (!h.head) return;
+  let a = 0; if (on) a = clamp(wrapAngle(Math.atan2(tx - px, tz - pz) - yaw), -1.15, 1.15);
+  h.head.rotation.y = lerp(h.head.rotation.y, on && Math.abs(wrapAngle(Math.atan2(tx - px, tz - pz) - yaw)) < 2.1 ? a : 0, Math.min(1, dt * 5));
+}
+// Sitzender Fahrer als ein Mesh (Oberkörper, Kopf, Arme zum Lenkrad); Ursprung = Sitzfläche
+function makeDriverGeo(f) {
+  const L = [], skin = pick(skinTones), top = pick(PED_SHIRTS), jacket = R() < 0.3 ? pick(JACKETS) : null, T = torsoRings(f, 'avg');
+  const col = jacket ?? top, rings = T.filter(r => r[0] >= 0.94).map(([y, rx, rzf, rzb, ex]) => [y, rx, rzf, rzb, col, 0, 0, ex]);
+  hTube(L, rings, 20, { cap: true });
+  const nr = f ? 0.05 : 0.06; hTube(L, [[1.45, nr * 1.05, nr, nr, skin, 0.004], [1.6, nr * 0.9, nr * 0.86, nr * 0.9, skin, 0.018]], 10);
+  const H = []; buildHead(H, { female: f, skin, hair: pick(HAIRS), style: pick(f ? F_STYLES : M_STYLES), hatCol: pick([0x1f2a44, 0x8b1e1e, 0x1a1a1a]), iris: pick(IRIS), beard: !f && R() < 0.2 ? 'short' : null, glasses: R() < 0.2 ? 'sun' : null });
+  for (const g of H) { g.translate(0, f ? 1.5 : 1.515, 0.02); L.push(g); }
+  for (const s of [-1, 1]) {
+    const sx = s * (f ? 0.176 : 0.196), sy = f ? 1.395 : 1.41, A = [];
+    hEll(A, 0.054, 0.06, 0.056, col, 0, -0.02, 0, 8, 6);
+    hTube(A, [[0, 0.054, 0.054, 0.054, col], [-0.295, 0.041, 0.041, 0.041, col]], 8, { cap: true });
+    for (const g of A) { g.rotateX(-0.55); g.rotateZ(s * 0.1); g.translate(sx, sy, 0); L.push(g); }
+    const ex = sx + s * 0.03, ey = sy - 0.251, ez = 0.154, F = [], fc = jacket !== null || R() < 0.3 ? col : skin;
+    hTube(F, [[0, 0.041, 0.041, 0.041, fc], [-0.24, 0.028, 0.028, 0.028, fc]], 8, { cap: true });
+    hEll(F, 0.02, 0.05, 0.036, skin, 0, -0.28, 0.01, 8, 6);
+    for (const g of F) { g.rotateX(-1.72); g.rotateZ(-s * 0.18); g.translate(ex, ey, ez); L.push(g); }
+  }
+  const geo = mergeColored(L); geo.translate(0, -0.84, -0.02); geo.scale(0.9, 0.9, 0.9); return geo;
 }
 // Schleichen: tief in den Knien, Oberkörper nach vorn, kurze vorsichtige Schritte
 function poseCrouch(h, ph, amp) {
@@ -7488,34 +7912,199 @@ function poseFallen(h, f, dir = 1) { h.body.rotation.x = -Math.PI / 2 * f * dir;
 // NPCs
 // =====================================================================
 const peds = [];
+const NPC_PHONE_GEO = (() => { const L = []; cbox(L, 0.068, 0.14, 0.011, 0x0e1116, 0, 0, 0); cbox(L, 0.058, 0.124, 0.004, 0x2f6fbf, 0, 0, 0.006); return mergeColored(L); })();
+const benchFree = b => !b.occ || !b.occ.alive || (b.occ.bench !== b && b.occ.benchRes !== b);
+// --- Update 24: Wo laufen Menschen herum? Nur in der Stadt, der Vorstadt, in Bayside und in den Dörfern –
+// nicht mehr irgendwo neben Landstraßen (das würde kein echter Mensch machen) ---
+const nearVillage = (x, z) => { let b = 1e9; for (const v of villages) { const d = Math.hypot(v.x - x, v.z - z); if (d < b) b = d; } return b; };
+const populated = (x, z) => cityE(x, z) < 1.42 || bayIn(x, z, -25) || nearVillage(x, z) < 70;
+const pedEdge = e => !e.hwy && !e.link && !e.ramp && !e.farm;
+// zufälliger Punkt auf einem Gehweg in der Nähe von (x, z)
+function edgePointNear(x, z, minD, maxD) {
+  const near = edges.filter(e => pedEdge(e) && x > e.minX - maxD && x < e.maxX + maxD && z > e.minZ - maxD && z < e.maxZ + maxD);
+  if (!near.length) return null;
+  let L = 0; for (const e of near) L += e.len;
+  for (let t = 0; t < 30; t++) {
+    let r = R() * L, e = near[near.length - 1]; for (const o of near) { r -= o.len; if (r <= 0) { e = o; break; } }
+    const s = R() * e.len, p = edgeSample(e, s), d = Math.hypot(p.x - x, p.z - z);
+    if (d >= minD && d <= maxD && populated(p.x, p.z)) return { e, s, p };
+  }
+  return null;
+}
+// Ziel an einer Stelle (Tür, Bank …): nächste Straße, Lauflänge und Straßenseite
+function goalOnEdge(x, z, extra) {
+  const ne = nearestEdge(x, z, pedEdge); if (!ne || ne.d2 > 32 * 32) return null;
+  const p = edgeSample(ne.e, ne.s), lat = (x - p.x) * -p.tz + (z - p.z) * p.tx;
+  return Object.assign({ e: ne.e, s: ne.s, x, z, absSide: lat >= 0 ? 1 : -1 }, extra);
+}
+function pickNear(list, x, z, minD, maxD, ok) {
+  const c = []; for (const o of list) { const d = Math.hypot(o.x - x, o.z - z); if (d >= minD && d <= maxD && (!ok || ok(o))) c.push(o); }
+  return c.length ? pick(c) : null;
+}
+// Weg über das Straßennetz (A*): Liste der Knoten bis zur Ziel-Straße
+function pedRoute(starts, goalE, goalS) {
+  const best = new Map(), prev = new Map(), open = [], tx = edgeSample(goalE, goalS);
+  const h = n => Math.hypot(n.x - tx.x, n.z - tx.z);
+  for (const [n, c] of starts) { if (!best.has(n) || c < best.get(n)) { best.set(n, c); prev.set(n, null); open.push(n); } }
+  const fin = new Map([[goalE.a, goalS], [goalE.b, goalE.len - goalS]]);
+  let bestEnd = null, bestCost = 1e18;
+  for (let it = 0; it < 4000 && open.length; it++) {
+    let bi = 0; for (let i = 1; i < open.length; i++) if (best.get(open[i]) + h(open[i]) < best.get(open[bi]) + h(open[bi])) bi = i;
+    const u = open.splice(bi, 1)[0], cu = best.get(u);
+    if (cu >= bestCost) break;
+    if (fin.has(u) && cu + fin.get(u) < bestCost) { bestCost = cu + fin.get(u); bestEnd = u; }
+    for (const e of u.edges) {
+      if (!pedEdge(e) || e === goalE) continue;
+      const v = e.a === u ? e.b : e.a, nc = cu + e.len;
+      if (nc < (best.has(v) ? best.get(v) : 1e18)) { best.set(v, nc); prev.set(v, u); if (!open.includes(v)) open.push(v); }
+    }
+  }
+  if (!bestEnd) return null;
+  const path = []; for (let n = bestEnd; n; n = prev.get(n)) path.unshift(n);
+  return path;
+}
+// laufende Notrufe (Zeugen rufen die Polizei) und Polizisten, die etwas selbst sehen
+const incidents = [];
+let callMsgT = 0;
+function policeSees(x, z) {
+  for (const c of cops) if (c.state === 'chase' && Math.hypot(c.pos.x - x, c.pos.z - z) < 60) return true;
+  for (const c of cars) if (c.police && c.driver === 'ai' && Math.hypot(c.pos.x - x, c.pos.z - z) < 60) return true;
+  return false;
+}
+// Ein Verbrechen ist passiert: kommt NICHT sofort die Polizei – erst wenn ein Zeuge sein Handy nimmt und anruft.
+// Nur wenn Polizei direkt in der Nähe ist, sieht sie es selbst.
+function reportCrime(x, z, lvl, reason, victim, selfCall) {
+  if (lvl <= 0 || player.state !== 'alive') return null;
+  if (policeSees(x, z)) { addWanted(wanted < lvl ? lvl - wanted : 1, reason); return true; }
+  let inc = incidents.find(i => !i.reported && Math.hypot(i.x - x, i.z - z) < 45 && gameT - i.t < 30);
+  if (inc) { inc.lvl = Math.max(inc.lvl, lvl); inc.t = gameT; if (lvl >= 2) inc.reason = reason; }
+  else { inc = { x, z, lvl, reason, t: gameT, reported: false, callers: 0 }; incidents.push(inc); if (incidents.length > 12) incidents.shift(); }
+  const gy = groundAt(x, z) + 1.2, cand = [];
+  for (const p of peds) {
+    if (p === victim || !p.alive || p.kind !== 'civ' || p.state === 'away' || p.state === 'down' || p.state === 'call' || p.state === 'thrown' || p.callInc || (p.beach && p.bm === 'parked')) continue;
+    const d = Math.hypot(p.pos.x - x, p.pos.z - z); if (d > 34) continue;
+    if (d > 4 && !losClear(p.pos.x, p.pos.y + 1.6, p.pos.z, x, gy, z)) continue;
+    cand.push([p, d]);
+  }
+  cand.sort((a, b) => a[1] - b[1]);
+  if (selfCall && victim && victim.alive && victim.kind === 'civ' && !victim.indoor && (victim.personality === 'coward' || victim.personality === 'mouthy') && R() < 0.8) cand.unshift([victim, 0]);
+  for (const [p] of cand) {
+    if (inc.callers >= 2) break;
+    const ch = p === victim ? 1 : { coward: 0.7, mouthy: 0.65, brawler: 0.35, armed: 0.3 }[p.personality] ?? 0.5;
+    if (R() < ch) { p.callInc = inc; p.callAfter = rand(1.2, 3.2) + inc.callers * 1.5; inc.callers++; }
+  }
+  return inc;
+}
 const PERSONALITIES = [['coward', 38], ['mouthy', 30], ['brawler', 24], ['armed', 8]];
 const pickPers = () => { let r = R() * 100; for (const [k, w] of PERSONALITIES) if ((r -= w) <= 0) return k; return 'coward'; };
 class Ped {
   constructor(o = {}) {
     this.kind = o.kind || 'civ'; this.indoor = !!o.indoor; this.role = o.role || ''; this.beach = !!o.beach;
     const gang = this.kind === 'gang';
-    this.h = makeHuman(gang ? { shirt: pick([0x6a1b9a, 0x7b1fa2, 0x4a148c, 0x8e24aa]), pants: pick([0x1a1a1a, 0x263238, 0x37235a]), jacket: R() < 0.5 ? 0x2a1040 : null, bandana: 0xb04dff, style: pick(['short', 'bald', 'mohawk', 'cap', 'beanie']), hatCol: 0x4a148c, scale: rand(0.95, 1.06) }
-      : Object.assign({ jacket: R() < 0.3 ? pick(JACKETS) : null, scale: rand(0.86, 1.05) }, o.look || {}));
+    this.h = makeHuman(gang ? { female: R() < 0.15, outfit: pick(['tshirt', 'hoodie', 'tank', 'jacket']), shirt: pick([0x6a1b9a, 0x7b1fa2, 0x4a148c, 0x8e24aa]), pants: pick([0x1a1a1a, 0x263238, 0x37235a]), jacket: R() < 0.4 ? 0x2a1040 : null, bandana: 0xb04dff, style: pick(['fade', 'buzz', 'bald', 'mohawk', 'cap', 'beanie', 'curly']), hatCol: 0x4a148c, bottoms: 'trousers', scale: rand(0.97, 1.07) }
+      : Object.assign({ jacket: R() < 0.16 ? pick(JACKETS) : null, scale: rand(0.95, 1.07) }, o.look || {}));
     this.mesh = this.h.mesh; (o.scene || scene).add(this.mesh);
     this.pos = new THREE.Vector3(); this.yaw = 0; this.phase = R() * 10; this.talkCD = 0;
     this.personality = o.personality || (gang ? (R() < 0.45 ? 'armed' : 'brawler') : pickPers());
     this.weapon = o.weapon !== undefined ? o.weapon : gang ? (R() < 0.5 ? 'pistol' : R() < 0.6 ? 'knife' : null) : this.personality === 'armed' ? (R() < 0.7 ? 'pistol' : 'knife') : null;
     this.gun = makeGun(null); this.h.hand.add(this.gun);
+    this.phoneM = new THREE.Mesh(NPC_PHONE_GEO, humanMat); this.phoneM.position.set(0, -0.02, 0.03); this.phoneM.rotation.x = -0.3; this.phoneM.visible = false; this.h.hand.add(this.phoneM);
+    this.grudge = 0; this.greetT = 99; this.latOff = 0; this.dodge = 0; this.avT = R() * 0.3; this.chkT = R(); this.meetCD = rand(20, 60);
     if (!this.indoor) peds.push(this);
     this.reset('walk');
   }
+  // neue Person (nach dem Neu-Platzieren): vergisst alles
+  forget() { this.grudge = 0; this.greetT = 99; this.callInc = null; this.goal = null; this.route = null; this.metP = false; }
   reset(state) {
+    if (this.bench && this.bench.occ === this) this.bench.occ = null;
     this.state = state; this.hp = 100; this.deadT = 0; this.flee = 0; this.pause = 0; this.timer = 0; this.drawn = false; this.atkT = 0; this.fireT = 1; this.fallF = 0; this.hostT = 0; this.angry = 0;
     this.h.body.rotation.set(0, 0, 0); this.h.body.position.y = 0; setGun(this.gun, null); this.mesh.visible = true; this.robbed = false; this.anchor = null; this.after = null;
   }
   get alive() { return this.state !== 'dead'; }
   placeNear(minD, maxD) {
-    const pf = e => !e.hwy && !e.link, r = randomEdgePoint(minD, maxD, 0.12, pf) || randomEdgePoint(0, 1e9, 1, pf);
+    let r = null;
+    for (let t = 0; t < 40 && !r; t++) { const q = randomEdgePoint(minD, maxD, 1, pedEdge); if (q && populated(q.p.x, q.p.z)) r = q; }
+    for (let t = 0; t < 80 && !r; t++) { const q = randomEdgePoint(0, 1e9, 1, e => pedEdge(e) && e.city); if (q) r = q; }
     this.e = r.e; this.dir = R() < 0.5 ? 1 : -1; this.side = R() < 0.5 ? 1 : -1; this.s = this.dir > 0 ? r.s : r.e.len - r.s;
     const t = this.target(); this.pos.set(t.x, groundAt(t.x, t.z), t.z);
-    this.reset('walk'); this.speed = rand(1.1, 1.7); this.bench = null;
+    this.reset('walk'); this.speed = rand(1.05, 1.55); this.bench = null; this.forget(); this.latOff = 0;
   }
-  target() { return lanePoint(this.e, this.dir, this.s, this.side * (this.e.hw + (this.e.city ? 2 : 1.4))); }
+  target() { return lanePoint(this.e, this.dir, this.s, this.side * (this.e.hw + (this.e.city ? 2 : 1.4)) + this.latOff); }
+  setDir(d) { if (d === this.dir) return; this.s = this.e.len - this.s; this.dir = d; this.side = -this.side; }
+  // --- Ziele im Alltag: Laden oder Haustür (geht hinein), Bank (setzt sich), Schaufenster, Treffpunkt, Spaziergang ---
+  planGoal(noMeet) {
+    this.goal = null; this.route = null;
+    if (this.kind !== 'civ' || this.beach || this.indoor || this.leader || this.queue) return;
+    const x = this.pos.x, z = this.pos.z, r = R();
+    let g = null;
+    if (!noMeet && r < 0.28 && cityE(x, z) < 1.2) { this.goalT = rand(2, 8); return; } // Leute treffen (Gesprächsgruppe)
+    if (r < 0.6) { const d = pickNear(doors, x, z, 25, 170, d => !d.locked && populated(d.x, d.z) && Math.abs(groundAt(d.x, d.z) - d.y) < 1.2); if (d) g = goalOnEdge(d.x, d.z, { kind: 'door', door: d }); }
+    else if (r < 0.72) { const b = pickNear(benchSpots, x, z, 8, 150, benchFree); if (b) g = goalOnEdge(b.x, b.z, { kind: 'bench', bench: b }); }
+    else if (r < 0.84) { const d = pickNear(doors, x, z, 15, 140, d => !!(d.shop || SHOP_ICON[d.kind]) && populated(d.x, d.z)); if (d) g = goalOnEdge(d.x, d.z, { kind: 'window', door: d }); }
+    if (!g) { const q = edgePointNear(x, z, 40, 170); if (q) g = { kind: 'stroll', e: q.e, s: q.s, x: q.p.x, z: q.p.z, absSide: R() < 0.5 ? 1 : -1 }; }
+    if (!g || !this.e) return;
+    // Weg berechnen (geradeaus weiter oder umdrehen)
+    const e = this.e, sAbs = this.dir > 0 ? this.s : e.len - this.s;
+    if (g.e === e) { this.setDir(g.s >= sAbs ? 1 : -1); this.route = []; this.goal = g; return; }
+    const ahead = this.dir > 0 ? e.b : e.a, back = this.dir > 0 ? e.a : e.b;
+    const path = pedRoute([[ahead, this.dir > 0 ? e.len - sAbs : sAbs], [back, (this.dir > 0 ? sAbs : e.len - sAbs) + 10]], g.e, g.s);
+    if (!path || path.length > 40) return;
+    if (path[0] === back) this.setDir(-this.dir);
+    this.route = path; this.goal = g;
+  }
+  // am Ziel angekommen
+  arrive() {
+    const g = this.goal; this.goal = null; this.route = null;
+    if (!g) return;
+    if (g.kind === 'door') { const d = g.door; this.gotoP = { x: d.fx + d.ox * 0.45, z: d.fz + d.oz * 0.45 }; this.gotoK = 'door'; this.gotoD = d; this.state = 'goto'; this.timer = 20; }
+    else if (g.kind === 'bench' && benchFree(g.bench)) { const b = g.bench; b.occ = this; this.benchRes = b; this.gotoP = { x: b.x + Math.sin(b.rot) * 0.55, z: b.z + Math.cos(b.rot) * 0.55 }; this.gotoK = 'bench'; this.gotoD = b; this.state = 'goto'; this.timer = 20; }
+    else if (g.kind === 'window') { const d = g.door; this.gotoP = { x: d.x + d.oz * rand(-2.5, 2.5) - d.ox * 0.2, z: d.z - d.ox * rand(-2.5, 2.5) - d.oz * 0.2 }; this.gotoK = 'window'; this.gotoD = d; this.state = 'goto'; this.timer = 15; }
+    else { if (R() < 0.3) { this.state = 'phone'; this.timer = rand(4, 10); } else this.planGoal(); }
+  }
+  // kurz direkt zu einem Punkt laufen (Tür, Bank, Schaufenster)
+  updateGoto(dt) {
+    const g = this.gotoP; this.timer -= dt;
+    const spd = this.moveTo(g.x, g.z, this.speed, dt), d = Math.hypot(g.x - this.pos.x, g.z - this.pos.z);
+    if (d > 0.35 && this.timer > 0) return spd;
+    const k = this.gotoK, o = this.gotoD; this.gotoK = null;
+    if (k === 'door') { this.goAway(o, rand(25, 90)); return 0; }
+    if (k === 'bench') { this.benchRes = null; if (o.occ !== this) { this.state = 'walk'; this.rejoin(); this.planGoal(); return 0; } this.reset('sit'); o.occ = this; this.bench = o; this.pos.set(o.x, o.y, o.z); this.yaw = o.rot; this.sitT = rand(25, 90); return 0; }
+    if (k === 'window') { this.state = 'browse'; this.timer = rand(6, 16); this.lookP = { x: o.fx, z: o.fz }; return 0; }
+    this.state = 'walk'; this.rejoin(); return 0;
+  }
+  // in ein Haus/einen Laden gehen (unsichtbar, kommt später wieder heraus)
+  goAway(d, t) {
+    leaveGroup(this); this.state = 'away'; this.timer = t; this.awayDoor = d; this.mesh.visible = false; this.pos.set(5000 + R() * 100, -100, 5000);
+    if (this.follower && this.follower.leader === this) { const f = this.follower; leaveGroup(f); f.state = 'away'; f.timer = t + 0.6; f.awayDoor = d; f.mesh.visible = false; f.pos.set(5000 + R() * 100, -100, 5000); }
+  }
+  comeOut() {
+    const d = this.awayDoor; this.awayDoor = null;
+    if (!d || Math.hypot(d.x - player.pos.x, d.z - player.pos.z) > 170 || player.inside) { this.respawnNear(60, 180); return; }
+    this.reset('walk'); this.pos.set(d.x, groundAt(d.x, d.z), d.z); this.yaw = Math.atan2(d.ox, d.oz); this.rejoin(); this.planGoal();
+  }
+  // zu zweit unterwegs: neben der anderen Person herlaufen, gemeinsam stehen bleiben, sich unterhalten
+  updateFollow(dt, dP, visible) {
+    const L = this.leader;
+    if (!L || !L.alive || L.leader || L.follower !== this || L.indoor !== this.indoor || ['flee', 'fight', 'down', 'thrown', 'getup', 'hands', 'call'].includes(L.state)) {
+      const fl = L && L.state === 'flee'; this.leader = null; if (L && L.follower === this) L.follower = null;
+      if (fl) this.scare(L.fromX, L.fromZ, 6, false); else { this.state = 'walk'; this.rejoin(); this.planGoal(); } return 0;
+    }
+    if (L.state === 'away') { this.goAway(L.awayDoor, L.timer + 0.5); return -2; }
+    if (L.state === 'social' && L.group) { joinGroup(this, L.group); return 0; }
+    const fx = Math.sin(L.yaw), fz = Math.cos(L.yaw), moving = L.state === 'walk' || L.state === 'goto' || L.state === 'toGroup';
+    const tx = L.pos.x - fz * 0.72 - fx * 0.12, tz = L.pos.z + fx * 0.72 - fz * 0.12, d = Math.hypot(tx - this.pos.x, tz - this.pos.z);
+    let spd = 0;
+    if (d > 0.18) spd = this.moveTo(tx, tz, d > 3 ? 2.6 : moving ? Math.max(L.speed, 0.6) * (0.9 + Math.min(0.6, d * 0.5)) : 1.1, dt, d > 0.6);
+    if (spd === 0 || d < 0.6) this.yaw = lerpAngle(this.yaw, moving ? L.yaw : Math.atan2(L.pos.x - this.pos.x, L.pos.z - this.pos.z), dt * 4);
+    // Paar-Gespräch beim Gehen
+    this.pairT = (this.pairT ?? rand(3, 8)) - dt;
+    if (this.pairT <= 0) {
+      this.pairT = rand(4, 7);
+      if (!this.pairDlg || this.pairI >= this.pairDlg.length) { this.pairDlg = pick(CHATS); this.pairI = 0; this.pairT = rand(8, 20); }
+      else { const sp = this.pairI % 2 ? L : this; if (dP < 22 && sp.talkCD <= 0 && !player.inside) say(sp, this.pairDlg[this.pairI], '', 3); this.pairI++; this.lookAt = L.pos; L.lookAt2 = this.pos; }
+    }
+    return spd;
+  }
   ground() { return this.indoor ? (interior ? interior.floorY : this.pos.y) : Math.max(groundAt(this.pos.x, this.pos.z), -1.3); }
   push(r = 0.35) { const p = this.indoor ? iPush(this.pos.x, this.pos.z, r) : pushOut(this.pos.x, this.pos.z, r); if (p) { this.pos.x += p[0]; this.pos.z += p[1]; } }
   moveTo(gx, gz, spd, dt, face = true) {
@@ -7530,6 +8119,7 @@ class Ped {
     if (this.kind === 'gang') { this.provoke(); return; }
     if (this.role === 'clerk' || this.role === 'dancer') return;
     if (this.state !== 'flee' && shout && R() < 0.5) { npcShout(this, 'scared'); screamSound(this.pos.x, this.pos.z); }
+    if (this.bench && this.bench.occ === this) this.bench.occ = null; this.sitT = undefined;
     this.state = 'flee'; this.flee = t; this.fromX = fx; this.fromZ = fz; this.bench = null; this.h.body.position.y = 0;
   }
   // Spieler hat den NPC provoziert/angegriffen
@@ -7553,18 +8143,20 @@ class Ped {
     if (attacker === 'player') {
       if (this.role === 'clerk' || this.role === 'resident' || this.role === 'guest' || this.role === 'dancer') onIndoorAssault(this);
       if (R() < 0.4) say(this, say1('hurt'), 'angry', 1.2);
+      this.grudge = Math.min(100, this.grudge + 65); this.hitByP = gameT; // merkt sich das!
+      if (this.state === 'call' && R() < 0.5) { this.callInc = null; } // eingeschüchtert: legt auf
       if (dmg >= 30 && R() < 0.5 && this.state !== 'fight') { this.knockDown(1.2); this.after = 'provoke'; }
       else this.provoke();
-      if (!this.indoor && witnessed(this.pos.x, this.pos.z, this)) addWanted(1, 'Körperverletzung');
+      if (!this.indoor) { rememberWitnesses(this.pos.x, this.pos.z, 30, this); reportCrime(this.pos.x, this.pos.z, 1, 'Körperverletzung', this, this.personality === 'coward' || this.personality === 'mouthy'); }
     }
   }
   knockDown(t) { this.state = 'down'; this.timer = t; this.fallDir = R() < 0.5 ? 1 : -1; this.bench = null; this.h.body.position.y = 0; }
   die(byPlayer) {
     if (!this.alive) return;
-    this.state = 'dead'; this.deadT = 0; this.fallDir = R() < 0.5 ? 1 : -1; this.bench = null; setGun(this.gun, null);
+    this.state = 'dead'; this.deadT = 0; this.fallDir = R() < 0.5 ? 1 : -1; if (this.bench && this.bench.occ === this) this.bench.occ = null; this.bench = null; setGun(this.gun, null); this.found = true; this.callInc = null;
     if (!this.indoor) for (const p of peds) if (p !== this && p.alive && p.pos.distanceTo(this.pos) < 25) p.scare(this.pos.x, this.pos.z);
     if (byPlayer) {
-      if (!this.indoor) addWanted(this.kind === 'gang' ? 0 : 1, 'Mord');
+      if (!this.indoor) { rememberWitnesses(this.pos.x, this.pos.z, 60, this); const r = reportCrime(this.pos.x, this.pos.z, this.kind === 'gang' ? 1 : 2, 'Mord', this); this.found = r === true || !!(r && r.callers > 0); } // ohne Zeugen: wird die Leiche erst später gefunden
       if (R() < 0.45) spawnCash(this.pos.x + rand(-0.8, 0.8), this.pos.z + rand(-0.8, 0.8), randi(5, 60), this.indoor);
     }
     if (this.kind === 'gang' && byPlayer) gangHostile(this.pos.x, this.pos.z);
@@ -7572,7 +8164,17 @@ class Ped {
   update(dt) {
     if (this.talkCD > 0) this.talkCD -= dt;
     if (this.group && this.state !== 'social') leaveGroup(this);
+    if (this.state === 'away') { this.timer -= dt; if (this.timer <= 0) { if (this.leader && this.leader.state === 'away') this.timer = 1; else this.comeOut(); } return; }
     const dP = Math.hypot(player.pos.x - this.pos.x, player.pos.z - this.pos.z);
+    this.lookAt = this.lookAt2 || null; this.lookAt2 = null; this.greetT += dt;
+    // Groll baut sich nur langsam ab (schneller, wenn man weit weg ist)
+    if (this.grudge > 0) this.grudge = Math.max(0, this.grudge - dt * (dP > 50 ? 0.25 : 0.04));
+    if (this.leader && this.state === 'walk') this.state = 'follow';
+    // Zeuge: nach kurzem Schreck zum Handy greifen und die Polizei rufen
+    if (this.callInc && this.alive && !['call', 'down', 'thrown', 'getup', 'fight', 'hands', 'away'].includes(this.state)) {
+      if (this.callInc.reported) this.callInc = null; else { this.callAfter -= dt; if (this.callAfter <= 0) this.startCall(); }
+    }
+    if (!this.indoor && this.kind === 'civ' && this.alive && dP < 120) this.notice(dt, dP);
     const visible = this.indoor ? true : dP < 120;
     this.mesh.visible = visible;
     let spd = 0;
@@ -7596,7 +8198,8 @@ class Ped {
       case 'flee': {
         this.flee -= dt; const vx = this.pos.x - this.fromX, vz = this.pos.z - this.fromZ, l = Math.hypot(vx, vz) || 1;
         spd = this.moveTo(this.pos.x + vx / l * 5, this.pos.z + vz / l * 5, 4.8, dt);
-        if (this.flee <= 0) { if (this.indoor) this.state = 'idle'; else { this.state = 'walk'; this.rejoin(); } }
+        if (Math.sin(gameT * 1.3 + this.phase) > 0.6) this.lookAt = { x: this.fromX, z: this.fromZ }; // schaut sich um
+        if (this.flee <= 0) { if (this.indoor) this.state = 'idle'; else { this.state = 'walk'; this.rejoin(); this.planGoal(true); } }
         break;
       }
       case 'hands':
@@ -7606,9 +8209,10 @@ class Ped {
         if (this.timer <= 0) this.scare(player.pos.x, player.pos.z, 8);
         this.finish(dt, 0, visible); return;
       case 'sit':
-        if (visible) { animHuman(this.h, 0, 0); poseSit(this.h); }
+        if (visible) { animHuman(this.h, 0, 0); poseSit(this.h); if (this.h.head) headLook(this.h, this.yaw, this.pos.x, this.pos.z, player.pos.x, player.pos.z, dt, dP < 7); }
         this.mesh.position.copy(this.pos); this.mesh.rotation.y = this.yaw;
-        if (!this.indoor && dP > 160) { this.bench = null; this.placeNear(80, 190); }
+        if (this.sitT !== undefined) { this.sitT -= dt; if (this.sitT <= 0) { this.sitT = undefined; const b = this.bench; if (b && b.occ === this) b.occ = null; this.bench = null; this.reset('walk'); this.pos.set(b ? b.x + Math.sin(b.rot) * 0.6 : this.pos.x, this.pos.y, b ? b.z + Math.cos(b.rot) * 0.6 : this.pos.z); this.rejoin(); this.planGoal(); return; } }
+        if (!this.indoor && dP > 160) { if (this.bench && this.bench.occ === this) this.bench.occ = null; this.bench = null; this.placeNear(80, 190); }
         return;
       case 'phone': case 'wait':
         this.timer -= dt;
@@ -7623,6 +8227,22 @@ class Ped {
         this.finish(dt, 0, visible, true); return;
       case 'social': spd = this.updateSocial(dt, dP, visible); if (spd < 0) return; break;
       case 'toGroup': spd = this.updateToGroup(dt); break;
+      case 'goto': spd = this.updateGoto(dt); break;
+      case 'follow': spd = this.updateFollow(dt, dP, visible); if (spd === -2) return; break;
+      case 'browse':
+        this.timer -= dt; if (this.lookP) this.faceTo(this.lookP.x, this.lookP.z, dt, 3);
+        if (visible) { animHuman(this.h, 0, 0); this.h.armL.rotation.x = this.h.armR.rotation.x = 0.15; this.h.elbowL.rotation.x = this.h.elbowR.rotation.x = -0.4; }
+        if (this.timer <= 0) { this.state = 'walk'; this.rejoin(); this.planGoal(); }
+        this.finish(dt, 0, visible, true); return;
+      case 'call': {
+        // telefoniert mit der Polizei, hält Abstand zum Spieler
+        this.timer -= dt; const dx = this.pos.x - player.pos.x, dz = this.pos.z - player.pos.z;
+        if (dP < 9 && !this.indoor) spd = this.moveTo(this.pos.x + dx / (dP || 1) * 3, this.pos.z + dz / (dP || 1) * 3, 2.2, dt, false);
+        this.faceTo(player.pos.x, player.pos.z, dt, 3);
+        if (this.timer <= 0) { this.finishCall(); break; }
+        if (visible) { animHuman(this.h, this.phase, spd ? 0.4 : 0); posePhone(this.h); }
+        this.finish(dt, spd, visible, true); return;
+      }
       case 'fight': spd = this.updateFight(dt, dP, visible); if (spd < 0) return; break;
       case 'idle': spd = this.updateIdle(dt, dP, visible); if (spd < 0) return; break;
       case 'beach': spd = this.updateBeach(dt, dP, visible); if (spd < 0) return; break;
@@ -7638,8 +8258,69 @@ class Ped {
       if (this.atkAnim > 0) { this.atkAnim -= dt; this.h.armR.rotation.x = -1.7 * Math.sin((0.3 - this.atkAnim) / 0.3 * Math.PI); this.h.elbowR.rotation.x = -0.2; }
       if (this.phoning) posePhone(this.h);
     }
+    if (visible && this.h.head) {
+      // Blick: Gesprächspartner, sonst den Spieler, wenn er nah ist (Leute schauen einen an), sonst geradeaus
+      const la = this.lookAt, near = dP => !la && dP < 7 && !!player.inside === this.indoor && this.state !== 'flee';
+      const dPl = Math.hypot(player.pos.x - this.pos.x, player.pos.z - this.pos.z);
+      if (la) headLook(this.h, this.yaw, this.pos.x, this.pos.z, la.x, la.z, dt, true);
+      else headLook(this.h, this.yaw, this.pos.x, this.pos.z, player.pos.x, player.pos.z, dt, near(dPl) || this.state === 'talk' || this.state === 'call' || this.state === 'hands');
+    }
+    this.phoneM.visible = visible && (this.state === 'phone' || this.state === 'call' || (this.phoning && (this.state === 'wait' || this.state === 'social')));
     if (this.recoil > 0) this.recoil = Math.max(0, this.recoil - dt * 3);
     this.mesh.position.copy(this.pos); this.mesh.rotation.y = this.yaw;
+  }
+  // Notruf
+  startCall() {
+    const inc = this.callInc; if (!inc || inc.reported) { this.callInc = null; return; }
+    if (this.bench && this.bench.occ === this) this.bench.occ = null; this.bench = null; this.sitT = undefined;
+    leaveGroup(this); this.h.body.rotation.set(0, 0, 0); this.h.body.position.y = 0; this.seat = null; this.dance = 0;
+    this.state = 'call'; this.timer = rand(5.5, 8.5); this.talkCD = 0;
+    say(this, pick(LINES.callStart), 'angry', 3.2); this.talkCD = 3;
+    if (Math.hypot(this.pos.x - player.pos.x, this.pos.z - player.pos.z) < 70 && gameT > callMsgT) { callMsgT = gameT + 6; showMsg('Ein Zeuge ruft die Polizei – halte ihn auf oder hau ab!', 2.6); }
+  }
+  finishCall() {
+    const inc = this.callInc; this.callInc = null;
+    if (inc && !inc.reported && player.state === 'alive') {
+      inc.reported = true; say(this, pick(LINES.callEnd), 'angry', 2.6);
+      addWanted(wanted < inc.lvl ? inc.lvl - wanted : 1, inc.reason); showMsg('Die Polizei wurde gerufen! (' + inc.reason + ')', 2.6);
+    }
+    this.scare(player.pos.x, player.pos.z, 5, false);
+  }
+  // Umgebung wahrnehmen: Leiche entdecken, Bekannte treffen, ausweichen, Spieler meiden, wenn man sauer ist
+  notice(dt, dP) {
+    this.chkT -= dt; if (this.chkT > 0) return; this.chkT = 0.9 + R() * 0.3;
+    if (this.meetCD > 0) this.meetCD -= 1;
+    const st = this.state;
+    if (st === 'walk' || st === 'social' || st === 'sit' || st === 'browse' || st === 'phone' || st === 'follow') {
+      for (const q of peds) {
+        if (q.state !== 'dead' || q.found || q.indoor) continue;
+        const d = Math.hypot(q.pos.x - this.pos.x, q.pos.z - this.pos.z);
+        if (d < 9 && losClear(this.pos.x, this.pos.y + 1.6, this.pos.z, q.pos.x, q.pos.y + 0.4, q.pos.z)) {
+          q.found = true; this.talkCD = 0; say(this, pick(LINES.body), 'angry', 3); screamSound(this.pos.x, this.pos.z);
+          if (Math.hypot(q.pos.x - player.pos.x, q.pos.z - player.pos.z) < 70) { const inc = reportCrime(q.pos.x, q.pos.z, 1, 'Leiche gefunden', q); if (inc && inc !== true && !inc.reported && !this.callInc) { this.callInc = inc; this.callAfter = 1.2; inc.callers++; } }
+          this.scare(q.pos.x, q.pos.z, 4, false); return;
+        }
+      }
+    }
+    // sauer auf den Spieler: Abstand halten, motzen, Schläger fangen Streit an
+    if (this.grudge >= 45 && dP < 4.5 && !player.car && (st === 'walk' || st === 'browse' || st === 'phone' || st === 'social')) {
+      if (this.talkCD <= 0) npcShout(this, 'avoid');
+      if (this.personality === 'brawler' && this.grudge >= 80 && dP < 2.6 && R() < 0.5) { this.startFight(); this.hostT = 20; return; }
+      if (st !== 'social') { this.state = 'flee'; this.flee = 1.6; this.fromX = player.pos.x; this.fromZ = player.pos.z; }
+      return;
+    }
+    // Bekannte auf der Straße treffen und stehen bleiben
+    if (st === 'walk' && !this.follower && this.meetCD <= 0 && dP < 140 && cityE(this.pos.x, this.pos.z) < 1.3) {
+      for (const q of peds) {
+        if (q === this || q.state !== 'walk' || q.kind !== 'civ' || q.follower || q.leader || q.meetCD > 0) continue;
+        const dx = q.pos.x - this.pos.x, dz = q.pos.z - this.pos.z; if (Math.abs(dx) > 2.6 || Math.abs(dz) > 2.6) continue;
+        this.meetCD = rand(60, 140); q.meetCD = rand(60, 140);
+        if (R() > 0.12) return;
+        const sp = { x: (this.pos.x + q.pos.x) / 2, z: (this.pos.z + q.pos.z) / 2, g: null }, g = makeGroup(sp); g.life = rand(18, 45); g.rot = Math.atan2(dx, dz);
+        joinGroup(this, g); joinGroup(q, g); this.waveT = 1; if (dP < 22 && this.talkCD <= 0) { this.talkCD = 3; say(this, pick(['Hey, du hier?', 'Na sowas, hallo!', 'Lange nicht gesehen!', 'Hey! Wie geht’s?']), '', 2.2); }
+        return;
+      }
+    }
   }
   // --- Badegäste ---
   placeBeach(s) {
@@ -7696,7 +8377,7 @@ class Ped {
   }
   rejoin() {
     if (this.beach) { const s = this.spot; if (s) this.walkTo('toTowel', s.x, s.z); else this.parkBeach(); return; }
-    const ne = nearestEdgeY(this.pos.x, this.pos.z, this.pos.y, e => !e.hwy && !e.link && !e.ramp); if (!ne) return; this.e = ne.e; this.dir = R() < 0.5 ? 1 : -1;
+    const ne = nearestEdgeY(this.pos.x, this.pos.z, this.pos.y, pedEdge); if (!ne) return; this.e = ne.e; this.dir = R() < 0.5 ? 1 : -1; this.latOff = 0;
     const p = edgeSample(ne.e, ne.s), lat = (this.pos.x - p.x) * -p.tz + (this.pos.z - p.z) * p.tx;
     this.side = (lat >= 0 ? 1 : -1) * this.dir; this.s = this.dir > 0 ? ne.s : ne.e.len - ne.s;
   }
@@ -7710,6 +8391,8 @@ class Ped {
     if (spd) return spd;
     const sp = g.m[g.speaker] || g.m[0], talking = sp === this;
     if (talking) this.faceTo(g.x, g.z, dt, 3); else this.faceTo(sp.pos.x * 0.6 + g.x * 0.4, sp.pos.z * 0.6 + g.z * 0.4, dt, 3);
+    this.lookAt = talking ? (g.m[(i + 1 + Math.floor(gameT / 2.5)) % g.m.length] || sp).pos : sp.pos; // schaut den Sprecher an
+    if (Math.hypot(player.pos.x - this.pos.x, player.pos.z - this.pos.z) < 4 && Math.sin(gameT * 0.7 + i) > 0.5) this.lookAt = player.pos;
     if (visible && dP < 90) {
       const h = this.h, t = gameT + (this.gest || 0);
       animHuman(h, 0, 0);
@@ -7725,7 +8408,7 @@ class Ped {
   }
   updateToGroup(dt) {
     const g = this.goalG;
-    if (!g || !groups.includes(g) || g.m.length >= 4) { this.goalG = null; this.state = 'walk'; this.rejoin(); this.goalT = rand(12, 30); return 0; }
+    if (!g || !groups.includes(g) || g.m.length >= 4) { this.goalG = null; this.state = 'walk'; this.rejoin(); this.planGoal(true); return 0; }
     if (Math.hypot(g.x - this.pos.x, g.z - this.pos.z) < 2.2) { joinGroup(this, g); this.waveT = 1.1; if (Math.hypot(player.pos.x - this.pos.x, player.pos.z - this.pos.z) < 22 && this.talkCD <= 0) { this.talkCD = 3; say(this, pick(['Hey Leute!', 'Na, alles klar?', 'Was geht?', 'Da seid ihr ja!', 'Hab ich was verpasst?']), '', 2); } return 0; }
     return this.moveTo(g.x, g.z, this.speed * 1.05, dt);
   }
@@ -7734,36 +8417,80 @@ class Ped {
     let best = null, bd = 48;
     for (const g of groups) { if (g.m.length >= 4 || g === this.lastG) continue; const d = Math.hypot(g.x - this.pos.x, g.z - this.pos.z); if (d < bd) { bd = d; best = g; } }
     if (!best && cityE(this.pos.x, this.pos.z) < 1.1) { let bs = null; bd = 40; for (const sp of socialSpots) { if (sp.g) continue; const d = Math.abs(sp.x - this.pos.x) + Math.abs(sp.z - this.pos.z); if (d < bd) { bd = d; bs = sp; } } if (bs) best = makeGroup(bs); }
-    if (best) { this.goalG = best; this.state = 'toGroup'; } else this.goalT = rand(15, 35);
+    if (best) { this.goalG = best; this.state = 'toGroup'; } else this.planGoal(true);
   }
   // Neu platzieren (weit weg vom Spieler): meistens in eine Gesprächsgruppe, sonst als Spaziergänger mit Ziel
   respawnNear(minD, maxD) {
-    leaveGroup(this);
+    leaveGroup(this); this.forget(); if (this.bench && this.bench.occ === this) this.bench.occ = null;
+    if (this.leader) { if (this.leader.follower === this) this.leader.follower = null; this.leader = null; }
     if (this.kind === 'civ' && !this.beach && !this.queue && socialSpots.length && R() < 0.72) {
       const px = player.pos.x, pz = player.pos.z; let g = null;
       for (let t = 0; t < 40 && !g; t++) {
         if (groups.length && R() < 0.45) { const q = pick(groups), d = Math.hypot(q.x - px, q.z - pz); if (q.m.length < 4 && d > minD && d < maxD) g = q; continue; }
         const sp = pick(socialSpots); if (sp.g) continue; const d = Math.hypot(sp.x - px, sp.z - pz); if (d > minD && d < maxD) g = makeGroup(sp);
       }
-      if (g) { joinGroup(this, g, true); return; }
+      if (g) { joinGroup(this, g, true); this.bringFollower(); return; }
     }
-    this.placeNear(minD, maxD); this.goalT = rand(12, 45);
+    this.placeNear(minD, maxD); this.goalT = undefined; this.planGoal();
+    this.bringFollower();
+  }
+  // Begleitung mitnehmen (Paare/Freunde, die zusammen unterwegs sind)
+  bringFollower() {
+    const f = this.follower; if (!f || f.leader !== this) return;
+    if (!f.alive || f.state === 'fight') { f.leader = null; this.follower = null; return; }
+    leaveGroup(f); f.forget(); f.reset('follow'); f.leader = this;
+    if (this.group) { joinGroup(f, this.group, true); return; }
+    f.pos.set(this.pos.x + rand(-0.8, 0.8), this.pos.y, this.pos.z + rand(-0.8, 0.8)); f.yaw = this.yaw; f.e = this.e; f.dir = this.dir; f.s = this.s; f.side = this.side;
   }
   updateWalk(dt) {
     if (!this.e) { this.rejoin(); if (!this.e) return 0; }
     if (this.goalT !== undefined && this.kind === 'civ' && !this.beach) { this.goalT -= dt; if (this.goalT <= 0) { this.goalT = undefined; this.seekGroup(); if (this.state !== 'walk') return 0; } }
+    else if (!this.goal && this.kind === 'civ' && !this.beach && !this.queue) this.planGoal();
     let spd = this.speed;
-    if (this.pause > 0) { this.pause -= dt; spd = 0; } else if (R() < dt * 0.02) this.pause = rand(1, 4);
-    if (R() < dt * 0.012) { this.state = 'phone'; this.timer = rand(5, 12); return 0; }
+    if (this.pause > 0) { this.pause -= dt; spd = 0; } else if (R() < dt * 0.008) this.pause = rand(1, 3);
+    if (R() < dt * 0.006) { this.state = 'phone'; this.timer = rand(5, 12); return 0; }
+    // anderen Fußgängern ausweichen (seitlich vorbei statt durcheinander durch)
+    this.avT -= dt;
+    if (this.avT <= 0) {
+      this.avT = 0.25; this.dodge = 0; const fx = Math.sin(this.yaw), fz = Math.cos(this.yaw);
+      for (const q of peds) {
+        if (q === this || q === this.follower || !q.alive || q.state === 'away') continue;
+        const dx = q.pos.x - this.pos.x, dz = q.pos.z - this.pos.z; if (Math.abs(dx) > 2.6 || Math.abs(dz) > 2.6) continue;
+        const f = dx * fx + dz * fz, l = dx * fz - dz * fx;
+        if (f > 0.2 && f < 2.4 && Math.abs(l) < 0.8) { this.dodge = l > 0 ? 1 : -1; break; }
+      }
+      // aus dem bewohnten Gebiet hinaus (z. B. Dorfrand)? Umdrehen
+      if (!populated(this.pos.x, this.pos.z) && this.kind === 'civ') { this.setDir(-this.dir); this.goal = null; this.route = null; }
+    }
+    this.latOff = lerp(this.latOff, this.dodge * 0.85, Math.min(1, dt * 3));
     const t = this.target(), vx = t.x - this.pos.x, vz = t.z - this.pos.z, d = Math.hypot(vx, vz);
     if (d < 1.5 && spd > 0) this.s += spd * dt;
+    // Ziel auf dieser Straße erreicht?
+    const g = this.goal;
+    if (g && g.e === this.e) {
+      const sAbs = this.dir > 0 ? this.s : this.e.len - this.s, rem = (g.s - sAbs) * this.dir;
+      if (Math.abs(rem) < 25) this.side = g.absSide * this.dir; // auf die richtige Straßenseite wechseln
+      if (rem < 1.2) { this.arrive(); if (this.state !== 'walk') return 0; }
+    }
     const endS = this.e.len - (this.e.city ? boxExt(this.dir > 0 ? this.e.b : this.e.a, this.e) + 1.5 : 1);
     if (this.s > endS) {
       const node = this.dir > 0 ? this.e.b : this.e.a;
       if (node.light && this.e.city && lightState(node, edgeAxis(this.e)) !== 'g' && R() < 0.85) { this.state = 'wait'; this.waitNode = node; this.timer = 0; this.phoning = R() < 0.25; return 0; }
       this.phoning = false;
-      let opts = node.edges.filter(x => x !== this.e && !x.hwy && !x.link); if (!opts.length) opts = [this.e];
-      const ne = pick(opts); this.dir = ne.a === node ? 1 : -1; this.e = ne; this.s = ne.city ? boxExt(node, ne) + 1.5 : 1;
+      let ne = null;
+      if (this.goal && this.route) {
+        if (this.route.length && this.route[0] === node) this.route.shift();
+        if (this.route.length) { let bl = 1e9; for (const x of node.edges) if (x !== this.e && pedEdge(x) && (x.a === this.route[0] || x.b === this.route[0]) && x.len < bl) { bl = x.len; ne = x; } }
+        else if (node.edges.includes(this.goal.e)) ne = this.goal.e;
+        if (!ne) { this.goal = null; this.route = null; }
+      }
+      if (!ne) {
+        let opts = node.edges.filter(x => x !== this.e && pedEdge(x) && (() => { const q = edgeSample(x, x.a === node ? Math.min(x.len, 15) : Math.max(0, x.len - 15)); return populated(q.x, q.z); })());
+        if (!opts.length) opts = [this.e];
+        ne = pick(opts);
+      }
+      this.dir = ne.a === node ? 1 : -1; this.e = ne; this.s = ne.city ? boxExt(node, ne) + 1.5 : 1;
+      if (this.goal && ne === this.goal.e) this.side = this.goal.absSide * this.dir;
     }
     if (d < 0.05) return 0;
     return this.moveTo(t.x, t.z, Math.min(spd * 1.15, d / dt), dt);
@@ -7836,6 +8563,10 @@ function witnessed(x, z, except, r = 28) {
   for (const c of cars) if (c.police && c.driver === 'ai' && Math.hypot(c.pos.x - x, c.pos.z - z) < 60) return true;
   return false;
 }
+// Wer zusieht, merkt sich den Spieler (Groll), auch ohne selbst betroffen zu sein
+function rememberWitnesses(x, z, amt, except) {
+  for (const p of peds) if (p !== except && p.alive && p.kind === 'civ' && p.state !== 'away' && Math.abs(p.pos.x - x) < 25 && Math.abs(p.pos.z - z) < 25) p.grudge = Math.min(100, p.grudge + amt * (1 - Math.hypot(p.pos.x - x, p.pos.z - z) / 36));
+}
 // NPC-Schuss (Polizei, Gang, bewaffnete Passanten)
 function npcShoot(sh, weapon, dist) {
   const smg = weapon === 'smg';
@@ -7866,28 +8597,49 @@ const blockSide = b => ({ x: b.cx, z: b.z0 + 2 });
 const START = { x: landmarkB.x0 + 4, z: landmarkB.z0 + 2 };
 const HOSPITAL = { ...blockSide(hospB), name: 'Krankenhaus' };
 const POLICE_HQ = { ...blockSide(policeB), name: 'Polizeirevier' };
+// Update 24 – eigene Hauptfigur: Blue-City-Bomberjacke (blau, Bündchen, cyanfarbene Streifen, Logo auf dem Rücken), weißes Shirt,
+// dunkle Jeans mit Gürtel, weiße Sneaker mit cyan Streifen, Silberkette, Uhr, Fade-Frisur und Dreitagebart
+const PLAYER_LOOK = {
+  female: false, skin: 0xd6a072, hair: 0x17100b, style: 'fade', outfit: 'jacket', jacket: 0x1c4f96, shirt: 0xf3f3ef, pants: 0x1d2943,
+  shoes: 0xf3f3f1, sole: 0xf4f2ec, shoeStripe: 0x27c4ff, belt: 0x141110, iris: 0x3b2416, beard: null, stubble: true, glasses: null, watch: true,
+  cuff: 0x10284f, sleeveStripe: 0x27c4ff, build: 'avg', scale: 1, bottoms: 'trousers',
+  extraBody(B, { T }) {
+    // Bündchen unten an der Jacke, Reißverschlusskanten, Logo auf dem Rücken, Silberkette
+    const ring = (y, k) => { const r = torsoAt(T, y); return [y, r[1] + k, r[2] + k, r[3] + k, 0x10284f, 0, 0, r[4]]; };
+    hTube(B, [ring(0.9, 0.02), ring(0.955, 0.019)], 24, { arc: [0.36, Math.PI * 2 - 0.36] });
+    for (const s of [-1, 1]) { const zz = new THREE.BoxGeometry(0.006, 0.5, 0.008); zz.translate(s * 0.05, 1.18, 0.098); zz.rotateZ(s * 0.0); paint(zz, 0xb8c2cc); B.push(zz); }
+    // Rückenlogo: Kreis mit „BC“
+    const logo = new THREE.TorusGeometry(0.062, 0.0065, 6, 32); logo.translate(0, 1.29, -0.109); paint(logo, 0x27c4ff); B.push(logo);
+    const bx = (w, h, x, y) => { const q = new THREE.BoxGeometry(w, h, 0.006); q.translate(x, y, -0.112); paint(q, 0xf3f3ef); B.push(q); };
+    bx(0.008, 0.056, 0.026, 1.29); for (const [y, r] of [[1.304, 0.0135], [1.276, 0.0145]]) { const t = new THREE.TorusGeometry(r, 0.004, 5, 12, Math.PI); t.rotateZ(Math.PI / 2); t.translate(0.026, y, -0.112); paint(t, 0xf3f3ef); B.push(t); }
+    { const c = new THREE.TorusGeometry(0.024, 0.0042, 5, 16, Math.PI * 1.45); c.rotateZ(Math.PI * 0.275); c.rotateY(Math.PI); c.translate(-0.022, 1.29, -0.112); paint(c, 0xf3f3ef); B.push(c); }
+    const ch = new THREE.TorusGeometry(0.068, 0.0032, 5, 28); ch.rotateX(Math.PI / 2 - 0.35); ch.translate(0, 1.455, 0.018); paint(ch, 0xd8dde2); B.push(ch);
+  }
+};
 const player = {
-  h: makeHuman({ shirt: 0xf0f0f0, pants: 0x1c2733, skin: 0xe0ac69, hair: 0x15100c, style: 'short', jacket: 0x0f5560, shoes: 0xf2f2f2, scale: 1 }),
+  h: makeHuman(PLAYER_LOOK),
   pos: new THREE.Vector3(START.x, groundAt(START.x, START.z), START.z), vy: 0, yaw: Math.PI, phase: 0, car: null, air: null, roof: null, ride: null,
   health: 100, armor: 0, armorType: 'light', money: 0, punchT: 0, swingT: 0, hurtT: 0, state: 'alive', stateT: 0, swim: false, inside: false, action: null, aiming: false, fireT: 0, crouch: false
 };
 try { player.money = parseInt(localStorage.getItem('bluecity_money') || '400', 10); if (isNaN(player.money)) player.money = 400; } catch (e) { player.money = 400; }
 scene.add(player.h.mesh);
 // Sichtbare Schutzweste am Spieler: normal dunkelblau, schwer oliv mit Kragen, Rückentasche und Schulterschutz
+// (Update 24: liegt jetzt eng am neuen, echten Oberkörper an)
 function buildVest(heavy) {
-  const B = [], main = heavy ? 0x3f4a2c : 0x1b2433, dark = heavy ? 0x2a3220 : 0x0f151e, d = heavy ? 0.4 : 0.36;
-  cbox(B, 0.57, 0.48, d, main, 0, 1.33, 0);
-  for (const sx of [-1, 1]) cbox(B, 0.13, 0.07, d - 0.02, main, sx * 0.17, 1.6, 0);
-  cbox(B, 0.59, 0.06, d + 0.02, 0x0c0c0e, 0, 1.17, 0);
-  for (const x of [-0.17, 0, 0.17]) cbox(B, 0.13, 0.13, 0.05, dark, x, 1.25, d / 2 + 0.02);
-  cbox(B, 0.3, 0.09, 0.02, heavy ? dark : 0x8d99ab, 0, 1.47, d / 2 + 0.005);
-  if (heavy) { cbox(B, 0.42, 0.09, 0.4, main, 0, 1.66, -0.01); cbox(B, 0.24, 0.22, 0.05, dark, 0, 1.33, -d / 2 - 0.02); }
+  const B = [], main = heavy ? 0x3f4a2c : 0x1b2433, dark = heavy ? 0x2a3220 : 0x0f151e, T = player.h.torso, k = heavy ? 0.042 : 0.032;
+  const R2 = [0.98, 1.02, 1.08, 1.17, 1.26, 1.33, 1.39, 1.43].map(y => { const r = torsoAt(T, y); return [y, r[1] + k, r[2] + k + 0.004, r[3] + k, y < 1.0 ? 0x0c0c0e : main, 0, 0, r[4]]; });
+  hTube(B, R2, 24, { cap: false }); hTube(B, R2.map(q => { const p = q.slice(); p[1] -= 0.004; p[2] -= 0.004; p[3] -= 0.004; p[4] = dark; return p; }), 24, { flip: true });
+  for (const sx of [-1, 1]) hEll(B, 0.045, 0.02, 0.085, main, sx * 0.105, 1.455, 0, 10, 5); // Schultergurte
+  const r1 = torsoAt(T, 1.15);
+  for (const x of [-0.1, 0, 0.1]) { const q = new THREE.BoxGeometry(0.085, 0.1, 0.03); q.translate(x, 1.12, r1[2] + k + 0.012); paint(q, dark); B.push(q); }
+  const r2 = torsoAt(T, 1.33), pl = new THREE.BoxGeometry(0.2, 0.06, 0.012); pl.translate(0, 1.36, r2[2] + k + 0.008); paint(pl, heavy ? dark : 0x8d99ab); B.push(pl);
+  if (heavy) { hTube(B, [[1.44, 0.1, 0.085, 0.09, main], [1.5, 0.085, 0.075, 0.08, main]], 16, { cap: false }); const bp = new THREE.BoxGeometry(0.2, 0.2, 0.05); bp.translate(0, 1.27, -(r2[3] + k + 0.02)); paint(bp, dark); B.push(bp); }
   const m = new THREE.Mesh(mergeColored(B), humanMat); m.castShadow = true; m.visible = false; return m;
 }
 const playerVest = { light: buildVest(false), heavy: buildVest(true), pads: [] };
 player.h.body.add(playerVest.light, playerVest.heavy);
 {
-  const P = []; cbox(P, 0.2, 0.16, 0.21, 0x3f4a2c, 0, -0.07, 0); const padGeo = mergeColored(P);
+  const P = []; hEll(P, 0.07, 0.075, 0.072, 0x3f4a2c, 0, -0.045, 0, 10, 7); const padGeo = mergeColored(P);
   for (const arm of [player.h.armL, player.h.armR]) { const m = new THREE.Mesh(padGeo, humanMat); m.castShadow = true; m.visible = false; arm.add(m); playerVest.pads.push(m); }
 }
 function syncVest() {
@@ -7969,7 +8721,7 @@ function updateAction(dt) {
       if (c.dealer && !c.dealerHit) { c.dealerHit = true; c.alarmT = 30; addWanted(2, 'Diebstahl im Autohaus'); showMsg('ALARM bei Sunset Motors – die Polizei ist unterwegs!', 3.2); for (const o of dealerShow) o.dealerHit = o.dealerHit || o === c; }
       if (c.driver === 'ai') { a.phase = 'open'; a.victim = true; }
       else if (c.locked) a.phase = 'smash';
-      else { a.phase = 'open'; if (stolen && witnessed(c.pos.x, c.pos.z, null, 22) && R() < 0.5) addWanted(1, 'Autodiebstahl'); }
+      else { a.phase = 'open'; if (stolen && R() < 0.6) reportCrime(c.pos.x, c.pos.z, 1, 'Autodiebstahl'); }
     }
   } else if (a.phase === 'smash') {
     faceCar(); animHuman(h, 0, 0);
@@ -7977,7 +8729,7 @@ function updateAction(dt) {
     if (a.t > 0.42 && !a.smashed) {
       a.smashed = true; c.locked = false; c.alarmT = 12; glassSound(c.pos.x, c.pos.z);
       const gp = new THREE.Vector3(dp.x - Math.cos(c.heading) * 0.6, c.pos.y + c.T.bodyH + 0.8, dp.z + Math.sin(c.heading) * 0.6); fxGlass(gp, 18);
-      if (witnessed(c.pos.x, c.pos.z, null, 30)) addWanted(1, 'Autoeinbruch');
+      reportCrime(c.pos.x, c.pos.z, 1, 'Autoeinbruch');
       for (const p of peds) if (p.alive && p.pos.distanceTo(c.pos) < 18 && R() < 0.5) p.scare(c.pos.x, c.pos.z, 4);
     }
     if (a.t > 0.75) { a.phase = 'open'; a.t = 0; }
@@ -7995,7 +8747,7 @@ function updateAction(dt) {
     if (a.t < dt * 1.5) { say(v, say1('carjack'), 'angry'); screamSound(v.pos.x, v.pos.z); }
     if (f >= 1) {
       h.body.rotation.x = 0; v.h.body.rotation.z = 0; v.pos.y = groundAt(v.pos.x, v.pos.z); v.knockDown(1.3); v.after = 'carjack'; v.talkCD = 0;
-      if (witnessed(c.pos.x, c.pos.z, v, 30) || R() < 0.35) addWanted(1, 'Carjacking');
+      v.grudge = 100; reportCrime(c.pos.x, c.pos.z, 1, 'Carjacking', v, true); // das Opfer selbst ruft oft die Polizei
       hitSound(); a.phase = 'enter'; a.t = 0;
     }
   } else if (a.phase === 'enter') {
@@ -8163,7 +8915,7 @@ function updatePlayerFoot(dt) {
       q.pos.x += dx / d * 0.5; q.pos.z += dz / d * 0.5;
       if (q.talkCD <= 0) {
         if (q.kind === 'gang') { npcShout(q, 'gangWarn'); gangAnnoy(q, 25); }
-        else { npcShout(q, 'bump'); q.state = 'talk'; q.timer = 1.8; q.angry = 1; if (q.personality === 'brawler' && R() < 0.3) q.startFight(); }
+        else { npcShout(q, 'bump'); q.grudge = Math.min(100, (q.grudge || 0) + 10); q.state = 'talk'; q.timer = 1.8; q.angry = 1; if (q.personality === 'brawler' && R() < 0.3) q.startFight(); }
       }
     }
   }
@@ -8500,9 +9252,9 @@ function castShot(o, d, maxD, ignoreCar, ignoreAir) {
     const ox = o.x - h.pos.x, oz = o.z - h.pos.z, b = ox * d.x + oz * d.z, c = ox * ox + oz * oz - 0.18, disc = b * b - a * c; if (disc < 0) return;
     const sq = Math.sqrt(disc); let t = (-b - sq) / a; if (t < 0) t = (-b + sq) / a; if (t < 0 || t >= best.t) return;
     const t2 = (-b + sq) / a, y1 = o.y + d.y * t - h.pos.y, y2 = o.y + d.y * t2 - h.pos.y;
-    const top = h.state === 'sit' ? 1.6 : 2.1;
+    const top = (h.state === 'sit' ? 1.36 : 1.8) * (h.h ? h.h.mesh.scale.y : 1); // Update 24: echte Körpergröße
     if (Math.max(y1, y2) < 0 || Math.min(y1, y2) > top) return;
-    best = { t, type: kind, h, head: clamp(y1, 0, 2.1) > top - 0.48 };
+    best = { t, type: kind, h, head: clamp(y1, 0, top) > top - 0.3 };
   };
   for (const p of activePeds()) if (p.alive && p.state !== 'down') hum(p, 'ped');
   if (!player.inside) {
@@ -8538,7 +9290,7 @@ function noticeGunfire(x, z, byPlayer) {
   if (!byPlayer || wanted > 0) return;
   for (const c of cars) if (c.police && c.driver === 'ai' && Math.hypot(c.pos.x - x, c.pos.z - z) < 70) { addWanted(1, 'Schüsse'); return; }
   for (const c of cops) if (c.state === 'chase' && Math.hypot(c.pos.x - x, c.pos.z - z) < 70) { addWanted(1, 'Schüsse'); return; }
-  if (cityE(x, z) < 1 && districtAt(x, z) !== 'gang' && (witnessed(x, z, null, 35) ? R() < 0.5 : R() < 0.1)) addWanted(1, 'Schüsse');
+  if (districtAt(x, z) !== 'gang') { rememberWitnesses(x, z, 40); reportCrime(x, z, 1, 'Schüsse'); } // nur per Notruf
 }
 function playerFire() {
   if (phone.open) return;
@@ -8575,7 +9327,7 @@ function playerFire() {
 const cops = [];
 class Cop {
   constructor() {
-    this.h = makeHuman({ shirt: 0x1d3557, pants: 0x0d1321, skin: pick(skinTones), hair: 0x1b1b1b, style: 'police', badge: true, shoes: 0x111111, scale: rand(0.95, 1.04) });
+    this.h = makeHuman({ female: R() < 0.2, outfit: 'polo', longSleeve: R() < 0.5, shirt: 0x1d3557, pants: 0x0d1321, skin: pick(skinTones), hair: pick([0x15110f, 0x2b1d14, 0x46301f]), style: 'police', badge: true, belt: null, shoes: 0x111111, glasses: R() < 0.2 ? 'sun' : null, beard: null, bottoms: 'trousers', scale: rand(0.98, 1.06) });
     this.gun = makeGun('pistol'); this.h.hand.add(this.gun);
     this.mesh = this.h.mesh; this.mesh.visible = false; scene.add(this.mesh);
     this.pos = new THREE.Vector3(); this.yaw = 0; this.phase = R() * 10; this.state = 'gone'; this.talkCD = 0; cops.push(this);
@@ -9535,8 +10287,17 @@ function npcOption(k) {
       if (!p.alive) return; p.talkCD = 0;
       if (p.kind === 'gang') { say(p, say1('gangWarn'), 'gang'); gangAnnoy(p, 3); return; }
       if (p.role === 'clerk') { say(p, say1('clerkGreet')); return; }
-      if (p.personality === 'mouthy' && R() < 0.35) say(p, say1('rudeReply'), 'angry'); else say(p, say1('friendly'));
-      if (!p.seat && !p.dance && p.state !== 'cower') { p.state = 'talk'; p.timer = 2.4; p.angry = 0; }
+      // Gedächtnis: nach Schlägen/Beleidigungen kommt man mit einem „Hallo“ nicht sofort davon
+      const gr = p.grudge || 0, again = p.greetT < 6; p.greetT = 0;
+      let mood = 0;
+      if (again && gr < 25) { say(p, say1('annoyed'), ''); mood = 0; }
+      else if (gr >= 60) { say(p, say1(p.hitByP && gameT - p.hitByP < 600 ? 'grudgeHigh' : R() < 0.5 ? 'grudgeHigh' : 'sawIt'), 'angry'); p.grudge = Math.max(0, gr - 4); mood = 2; }
+      else if (gr >= 25) { say(p, say1('grudgeMid'), 'angry'); p.grudge = gr - (again ? 0 : 8); mood = 1; }
+      else if (gr >= 8) { say(p, say1('grudgeLow')); p.grudge = Math.max(0, gr - 10); }
+      else if (p.personality === 'mouthy' && R() < 0.35) say(p, say1('rudeReply'), 'angry'); else say(p, say1('friendly'));
+      if (mood === 2 && p.personality === 'coward') { p.scare(player.pos.x, player.pos.z, 3, false); return; }
+      if (mood === 2 && p.personality === 'brawler' && gr >= 85 && R() < 0.35) { p.startFight(); p.hostT = 15; return; }
+      if (!p.seat && !p.dance && p.state !== 'cower' && p.state !== 'call') { p.state = 'talk'; p.timer = 2.4; p.angry = mood; }
     }, 700);
   } else if (k === 2) {
     say(player, say1('plInsult'), 'me', 2.4);
@@ -9544,8 +10305,11 @@ function npcOption(k) {
       if (!p.alive) return; p.talkCD = 0;
       if (p.kind === 'gang') { say(p, say1('gangAttack'), 'gang'); gangHostile(p.pos.x, p.pos.z); return; }
       p.seat = null; p.dance = 0;
-      const pers = p.personality;
+      const pers = p.personality, gr0 = p.grudge || 0;
+      p.grudge = Math.min(100, gr0 + 40); p.greetT = 0; // vergisst das nicht so schnell
+      if (!p.indoor) rememberWitnesses(p.pos.x, p.pos.z, 12, p);
       if (pers === 'coward') { say(p, say1('meek'), ''); p.scare(player.pos.x, player.pos.z, 6, false); }
+      else if (pers === 'mouthy' && gr0 >= 60) { say(p, say1('retort'), 'angry'); p.talkCD = 2; p.startFight(); p.hostT = 18; } // jetzt reicht's
       else if (pers === 'mouthy') { say(p, say1('retort'), 'angry'); p.state = 'talk'; p.timer = 2.6; p.angry = 1; }
       else { say(p, say1('retort'), 'angry'); p.talkCD = 2; p.startFight(); if (p.indoor) onIndoorAssault(p); }
     }, 800);
@@ -9561,7 +10325,7 @@ function npcOption(k) {
     p.state = 'hands'; p.timer = 3.2; p.robStep = 0; p.robbed = true; p.talkCD = 0;
     setTimeout(() => p.alive && say(p, say1('robbed'), 'angry'), 450);
     if (p.indoor) { if (p.role === 'resident' || p.role === 'guest') onIndoorAssault(p); }
-    else if (witnessed(p.pos.x, p.pos.z, p, 26)) addWanted(1, 'Raubüberfall');
+    else { p.grudge = 100; rememberWitnesses(p.pos.x, p.pos.z, 35, p); reportCrime(p.pos.x, p.pos.z, 1, 'Raubüberfall', p, true); }
   }
 }
 
@@ -9894,12 +10658,12 @@ function posePhoneHold(h, selfie) {
 // Kamera-App: Ich-Perspektive aus Kopfhöhe bzw. Selfie (Handy auf Armlänge vor dem Gesicht)
 const _pcT = new THREE.Vector3();
 function phoneCamera(dt) {
-  const head = player.pos.y + (player.crouch ? 1.42 : 1.95), fx = Math.sin(camYaw), fz = Math.cos(camYaw);
+  const head = player.pos.y + (player.crouch ? 1.25 : 1.66), fx = Math.sin(camYaw), fz = Math.cos(camYaw); // Augenhöhe der neuen Figur (1,80 m)
   if (phone.selfie) {
     player.yaw = camYaw; player.h.mesh.rotation.y = player.yaw; player.h.mesh.visible = true;
     const rx = -fz, rz = fx;
-    camera.position.set(player.pos.x + fx * 1.7 + rx * 0.35, head + 0.25 + (camPitch - 0.2) * 0.8, player.pos.z + fz * 1.7 + rz * 0.35);
-    _pcT.set(player.pos.x - rx * 0.15, head - 0.25, player.pos.z - rz * 0.15); camera.lookAt(_pcT);
+    camera.position.set(player.pos.x + fx * 1.45 + rx * 0.3, head + 0.2 + (camPitch - 0.2) * 0.8, player.pos.z + fz * 1.45 + rz * 0.3);
+    _pcT.set(player.pos.x - rx * 0.12, head - 0.2, player.pos.z - rz * 0.12); camera.lookAt(_pcT);
   } else {
     player.h.mesh.visible = false;
     const el = -(camPitch - 0.15), ce = Math.cos(el);
@@ -10141,7 +10905,8 @@ class Aircraft {
 function airSurface(x, z, y) {
   let g = groundAt(x, z, y), roof = null;
   for (const r of roofList()) if (x > r.x0 - 1 && x < r.x1 + 1 && z > r.z0 - 1 && z < r.z1 + 1 && y > r.y - 3) { g = r.y; roof = r; }
-  return { y: Math.max(g, 0), water: g < -0.4 && !roof, roof: !!roof, roofObj: roof };
+  const wl = waterBase(x, z);
+  return { y: Math.max(g, wl), water: g < wl - 0.4 && !roof, roof: !!roof, roofObj: roof, wl };
 }
 function flyFwd(a, dt) { const hs = a.speed * Math.cos(a.pitch); a.pos.x += a.fx * hs * dt; a.pos.z += a.fz * hs * dt; }
 // --- NPC-Flugbetrieb ---
@@ -10287,7 +11052,7 @@ function damageAir(a, d) {
 function crashAir(a) {
   if (a.dead) return;
   a.dead = true; a.mode = 'wreck'; a.speed = 0; a.vel.set(0, 0, 0); a.thr = 0; a.spin = 0; a.gearDown = false;
-  const s = airSurface(a.pos.x, a.pos.z, a.pos.y + 2); a.pos.y = s.water ? -1.6 : s.y;
+  const s = airSurface(a.pos.x, a.pos.z, a.pos.y + 2); a.pos.y = s.water ? s.wl - 1.6 : s.y;
   a.pitch = rand(-0.12, 0.08); a.roll = rand(-0.45, 0.45); a.sync();
   a.mesh.traverse(o => { if (o.material === airBodyMat) o.material = airDeadMat; });
   if (a.beacon) a.beacon.visible = false; for (const st of a.strobe) st.visible = false; if (a.disc) a.disc.visible = false;
@@ -10632,9 +11397,11 @@ function makeTractor(body, rim, name, roofCol) {
 
 buildSocialSpots();
 for (let i = 0; i < 60; i++) { const p = new Ped(); p.respawnNear(0, 170); }
+// Update 24: einige sind zu zweit unterwegs (Paare, Freunde) – laufen nebeneinander und unterhalten sich
+for (let i = 0; i < 14; i++) { const L = peds.find(q => q.kind === 'civ' && !q.beach && !q.queue && q.state === 'walk' && !q.leader && !q.follower); if (!L) break; const f = new Ped(); L.follower = f; f.leader = L; L.bringFollower(); }
 // Leute auf Bänken (nahe Start)
 benchSpots.slice().sort((a, b) => Math.hypot(a.x - START.x, a.z - START.z) - Math.hypot(b.x - START.x, b.z - START.z)).slice(0, 10).forEach(b => {
-  if (R() < 0.3) return; const p = new Ped(); p.reset('sit'); p.pos.set(b.x, b.y, b.z); p.yaw = b.rot; p.bench = b; p.speed = 1.3;
+  if (R() < 0.3) return; const p = new Ped(); p.reset('sit'); p.pos.set(b.x, b.y, b.z); p.yaw = b.rot; p.bench = b; b.occ = p; p.sitT = rand(20, 140); p.speed = 1.3;
 });
 // Schlange vor dem Club
 for (const q of clubQueue) { const p = new Ped({ look: { jacket: pick([0x111111, 0x2a1040, null]), shirt: pick([0xff3fa4, 0x22e6ff, 0xffffff, 0x111111]) } }); p.reset('idle'); p.pos.set(q.x, groundAt(q.x, q.z), q.z); p.queue = true; p.anchor = { x: q.x, z: q.z, r: 0.12, face: clubPos ? { x: clubPos.door.fx, z: clubPos.door.fz } : null }; }
@@ -10648,7 +11415,7 @@ for (const sp of AIRPORT_SPOTS) for (let k = 0; k < sp.n; k++) {
 for (const sp of gangSpots) for (let k = 0; k < sp.n; k++) { const p = new Ped({ kind: 'gang' }); p.spot = sp; p.respawnGang(); }
 // Beach Bar: Barkeeper + Gäste auf den Hockern
 const SWIM_COLS = [0xe53935, 0x1e88e5, 0xfdd835, 0x43a047, 0xff7043, 0x8e24aa, 0x00acc1, 0xec407a, 0x212121, 0xffffff];
-const beachLook = () => { const skin = pick(skinTones), bare = R() < 0.55; return { skin, shirt: bare ? skin : pick(SWIM_COLS), pants: pick(SWIM_COLS), shoes: skin, jacket: null, style: pick(['short', 'short', 'long', 'long', 'bald', 'bun', 'afro', 'cap']) }; };
+const beachLook = () => { const skin = pick(skinTones), f = R() < 0.5; return { skin, female: f, swim: true, outfit: 'swim', shirt: pick(SWIM_COLS), pants: pick(SWIM_COLS), shoes: skin, jacket: null, glasses: R() < 0.35 ? 'sun' : null, style: pick(f ? ['long', 'long', 'ponytail', 'bun', 'wavy', 'bob', 'curly'] : ['short', 'fade', 'buzz', 'bald', 'curly', 'cap', 'afro']) }; };
 if (BAR) {
   const t = new Ped({ personality: 'mouthy', look: { shirt: 0xff7043, pants: 0xf5f5f5, jacket: null, style: 'short' } });
   t.reset('idle'); t.pos.set(BAR.tend.x, groundAt(BAR.tend.x, BAR.tend.z), BAR.tend.z); t.queue = true; t.anchor = { x: BAR.tend.x, z: BAR.tend.z, r: 0.8, face: BAR.front }; BAR.tender = t;
@@ -10756,7 +11523,7 @@ function interactions(dt) {
             const other = A === player.car ? B : A;
             if (imp > 5) { damageCar(player.car, imp * 0.6); damageCar(other, imp * 0.8); noise(0.3, Math.min(0.45, imp / 40), 'lowpass', 900); shake = Math.min(1, imp / 25); }
             if (other.police && other.driver === 'ai' && imp > 4 && wanted === 0) addWanted(1, 'Polizei gerammt');
-            if (other.mode === 'traffic' && imp > 4) { if (R() < 0.5) npcShout(other, 'car'); if (imp > 12 && R() < 0.3) addWanted(1, 'Unfall'); }
+            if (other.mode === 'traffic' && imp > 4) { if (R() < 0.5) npcShout(other, 'car'); if (imp > 12 && R() < 0.3) reportCrime(other.pos.x, other.pos.z, 1, 'Unfall mit Fahrerflucht'); }
           } else if (imp > 6) { damageCar(A, imp * 0.5); damageCar(B, imp * 0.5); }
         }
       }
@@ -11199,7 +11966,7 @@ function update(dt) {
     const d = Math.hypot(p.pos.x - tgt.x, p.pos.z - tgt.z);
     if (p.kind === 'gang' || p.queue) { if (d < 200 || p.state === 'fight') p.update(dt); else p.mesh.visible = false; continue; }
     p.update(dt);
-    if (p.state !== 'thrown' && p.state !== 'dead' && p.state !== 'sit' && d > 230) p.respawnNear(60, 180);
+    if (p.state !== 'thrown' && p.state !== 'dead' && p.state !== 'sit' && p.state !== 'away' && !p.leader && d > 230) p.respawnNear(60, 180);
   }
   for (const c of cops) c.update(dt);
   if (player.inside) updateInterior(dt);
@@ -11248,7 +12015,7 @@ function updateCamera(dt, snap) {
   const dist = player.air ? player.air.T.cam + player.air.speed * 0.06 : inCar ? 9 + player.car.T.len * 0.3 + Math.abs(player.car.speed) * 0.08 : lerp(player.inside ? 4 : 5.5, 2.4, aimF);
   crouchCam = lerp(crouchCam, !inCar && player.crouch ? 1 : 0, Math.min(1, dt * 8));
   swimCam = lerp(swimCam, !inCar && player.swim ? (player.swimLie || 0) : 0, Math.min(1, dt * 4));
-  camTarget.set(tgt.x, tgt.y + (player.air ? player.air.T.camY : inCar ? 1.8 : 1.7 - 0.5 * crouchCam - 1.0 * swimCam), tgt.z);
+  camTarget.set(tgt.x, tgt.y + (player.air ? player.air.T.camY : inCar ? 1.8 : 1.52 - 0.45 * crouchCam - 0.85 * swimCam), tgt.z);
   if (aimF > 0.01) { camTarget.x += -Math.cos(camYaw) * 0.85 * aimF; camTarget.z += Math.sin(camYaw) * 0.85 * aimF; camTarget.y += 0.1 * aimF; }
   const cp = Math.cos(camPitch), ox = -Math.sin(camYaw) * cp, oy = Math.sin(camPitch), oz = -Math.cos(camYaw) * cp;
   let dd = dist;
@@ -11338,7 +12105,7 @@ window.bcApplySettings = function () {
   const wantShadow = q.sh > 0;
   if (sun.castShadow !== wantShadow) sun.castShadow = wantShadow;
   if (wantShadow && sun.shadow.mapSize.x !== q.sh) { sun.shadow.mapSize.set(q.sh, q.sh); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }
-  vegLodU.value = q.vl; setDefine(skyMat, 'SKY_Q', Math.max(1, q.wq)); setDefine(waterMat, 'WATER_Q', q.wq); setDefine(waterMat2, 'WATER_Q', q.wq); setDefine(terrainMat, 'TERR_Q', Math.min(q.wq, 1) + (q.wq > 1 ? 1 : 0));
+  vegLodU.value = q.vl; setDefine(skyMat, 'SKY_Q', Math.max(1, q.wq)); setDefine(waterMat, 'WATER_Q', q.wq); setDefine(waterMat2, 'WATER_Q', q.wq); setDefine(waterMatLake, 'WATER_Q', q.wq); setDefine(terrainMat, 'TERR_Q', Math.min(q.wq, 1) + (q.wq > 1 ? 1 : 0));
   audio.muted = !!BC_SET.muted; if (audio.master) audio.master.gain.value = audio.muted ? 0 : BC_SET.vol;
   $('mmWrap').style.display = BC_SET.minimap ? '' : 'none'; $('area').style.display = BC_SET.minimap ? '' : 'none';
   $('fpsBox').style.display = BC_SET.fps ? 'block' : 'none';
