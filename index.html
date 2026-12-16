@@ -234,7 +234,7 @@
 <script>
 "use strict";
 // ===================== EINSTELLUNGEN (vor dem Spiel geladen) =====================
-var BC_DEFAULTS = { quality: 'high', res: 1, view: 1, fov: 68, vol: 0.8, muted: false, sens: 1, invY: false, shake: true, minimap: true, fps: false };
+var BC_DEFAULTS = { quality: 'high', res: 1, view: 1, fov: 68, vol: 0.8, muted: false, sens: 1, steer: 1, invY: false, shake: true, minimap: true, fps: false };
 var BC_SET = Object.assign({}, BC_DEFAULTS);
 try { Object.assign(BC_SET, JSON.parse(localStorage.getItem('bluecity_settings') || '{}')); } catch (e) { }
 function bcSaveSettings() { try { localStorage.setItem('bluecity_settings', JSON.stringify(BC_SET)); } catch (e) { } if (window.bcApplySettings) bcApplySettings(); }
@@ -473,6 +473,7 @@ var bcLoader = (function () {
       </div>
       <div data-tabv="ctl">
         <div class="set"><div>Mausempfindlichkeit</div><div class="rng"><input type="range" data-rng="sens" min="0.2" max="3" step="0.05"><output></output></div></div>
+        <div class="set"><div>Einschlagwinkel<small>Wie schnell &amp; stark das Auto einlenkt</small></div><div class="rng"><input type="range" data-rng="steer" min="0.5" max="1.5" step="0.05"><output></output></div></div>
         <div class="set"><div>Y-Achse invertieren</div><button class="tgl" data-tgl="invY"></button></div>
         <div class="set"><div>Kamerawackeln<small>Bei Treffern &amp; Explosionen</small></div><button class="tgl" data-tgl="shake"></button></div>
       </div>
@@ -6482,8 +6483,10 @@ function updatePlayerCar(dt) {
   const hb = keys.Space, road = onRoadAt(c.pos.x, c.pos.z, c.pos.y), grounded = !c.air;
   const av = Math.abs(c.speed);
   // Lenkung: Einschlag baut sich auf (nicht ruckartig), bei hohem Tempo weniger Lenkwinkel, Zurückstellen geht schneller
-  const maxSt = T.steer / (1 + av * 0.042), back = st === 0 || st * c.steer < 0;
-  const rate = (back ? 3.4 : 1.55 + 0.6 / (1 + av * 0.1)) * T.steer;
+  // sw = Einschlagwinkel aus den Einstellungen (1 = Standard): mehr = schneller und stärker einlenken
+  const sw = clamp(+BC_SET.steer || 1, 0.5, 1.5);
+  const maxSt = Math.min(0.78, T.steer * sw / (1 + av * 0.036)), back = st === 0 || st * c.steer < 0;
+  const rate = (back ? 3.6 : (2.05 + 0.75 / (1 + av * 0.1)) * sw) * T.steer;
   c.steer += clamp(st * maxSt - c.steer, -rate * dt, rate * dt);
   // Antrieb, Bremse, Roll- und Luftwiderstand, Hangabtrieb (in moveCar)
   const max = c.maxSpeed * (0.45 + 0.55 * c.health / 100) * (road ? 1 : 0.72);
@@ -6504,8 +6507,8 @@ function updatePlayerCar(dt) {
     const mu = T.grip * 1.3 * (road ? 1 : 0.72);
     let yr = c.speed * Math.tan(c.steer) / T.wb;
     if (hb && av > 6) yr = yr * 1.75 + c.steer * 0.6 * Math.sign(c.speed);
-    else yr = clamp(yr, -mu / Math.max(4, av), mu / Math.max(4, av));
-    const k = hb ? 3.2 : 4.5 + T.grip * 0.45;
+    else { const cap = mu * (0.85 + 0.25 * sw) / Math.max(4, av); yr = clamp(yr, -cap, cap); }
+    const k = hb ? 3.2 : (5.5 + T.grip * 0.55) * (0.6 + 0.4 * sw);
     c.yawRate += (yr - c.yawRate) * (1 - Math.exp(-k * dt));
   } else { c.yawRate = lerp(c.yawRate, st * 0.5, Math.min(1, dt * 0.8)); } // etwas Luftkontrolle
   const vx = c.fx * c.speed - c.fz * c.lat, vz = c.fz * c.speed + c.fx * c.lat;
