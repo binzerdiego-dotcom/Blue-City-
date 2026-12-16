@@ -7345,6 +7345,7 @@ function wasted() {
   player.state = 'dead'; player.stateT = 3.5; player.fallT = 0;
 }
 function respawn(at) {
+  if (player.inside && interior && interior.metro) leaveMetroNow();
   if (player.inside) leaveInteriorNow();
   if (player.car) { player.car.driver = 'none'; player.car.mode = 'parked'; player.car = null; }
   if (player.air) { player.air.mode = 'parked'; player.air = null; }
@@ -7845,6 +7846,7 @@ function toLocal(x, z) { const I = interior, dx = x - I.F.x, dz = z - I.F.z; ret
 function toWorld(u, w) { const I = interior; return [I.F.x + u * I.rx + w * I.ix, I.F.z + u * I.rz + w * I.iz]; }
 function iPush(x, z, r) {
   if (!interior) return null;
+  if (interior.metro) return metroPush(x, z, r);
   const I = interior; let [u, w] = toLocal(x, z); const u0 = u, w0 = w;
   for (const b of I.boxes) {
     const cu = clamp(u, b.x0, b.x1), cw = clamp(w, b.z0, b.z1), du = u - cu, dw = w - cw, d2 = du * du + dw * dw;
@@ -7857,7 +7859,8 @@ function iPush(x, z, r) {
   const du = u - u0, dw = w - w0; return [du * I.rx + dw * I.ix, du * I.rz + dw * I.iz];
 }
 function iBlocked(x, y, z) {
-  if (!interior) return false; const I = interior, [u, w] = toLocal(x, z), ly = y - I.floorY;
+  if (!interior) return false;
+  if (interior.metro) return metroBlocked(x, y, z); const I = interior, [u, w] = toLocal(x, z), ly = y - I.floorY;
   if (u < -I.W / 2 || u > I.W / 2 || w < 0 || w > I.D || ly < 0 || ly > I.H) return true;
   for (const b of I.boxes) if (ly < b.y1 && u > b.x0 && u < b.x1 && w > b.z0 && w < b.z1) return true;
   return false;
@@ -8039,6 +8042,7 @@ function fadeTo(cb) {
 }
 function enterBuilding(d) {
   if (fading || player.car || player.air) return;
+  if (d.kind === 'metro') { enterMetro(d); return; }
   if (d.locked) { showMsg('Abgeschlossen', 1.4); noise(0.08, 0.1, 'lowpass', 400); beep(180, 0.08, 'square', 0.03); return; }
   if (d.kind === 'club' && wanted >= 3) { showMsg('Der Türsteher lässt dich mit Fahndung nicht rein!', 2); return; }
   doorSound(true);
@@ -8479,7 +8483,13 @@ function updateContext() {
   if (player.ride) { hud.interact.style.display = 'none'; setHint(rideHint()); return; }
   if (player.air) { hud.interact.style.display = 'none'; setHint(airHint()); return; }
   if (player.car) { hud.interact.style.display = 'none'; setHint(''); return; }
-  if (player.inside && interior) {
+  if (player.inside && interior && interior.metro) {
+    const st = metroStationAt(player.pos.x, player.pos.z), [a, u] = mL(st, player.pos.x, player.pos.z), tb = trainBoardTarget();
+    if (tb) { ctxAct = () => boardTrain(tb); hint = '<b>[E]</b> Einsteigen · U-Bahn, nächster Halt: ' + tb.tr.nextStation(tb.tr.s + tb.tr.dir * 5).name; }
+    else if (Math.hypot(a - st.exit.a, u - st.exit.u) < 2.6) { ctxAct = () => { doorSound(true); fadeTo(() => leaveMetroNow(st)); }; hint = '<b>[E]</b> Ausgang · ' + st.name; }
+    else { let nx = null; for (const tr of trains) if (tr.L.metro) { const d = tr.distTo(st) / Math.max(8, TRAIN.vmax * 0.6); if (tr.at !== st && (!nx || d < nx)) nx = d; } hint = 'U-Bahn ' + st.name + ' · nächster Zug in ca. ' + Math.max(1, Math.round((nx || 30) / 10) * 10) + ' s'; }
+    hud.interact.style.display = 'none'; setHint(hint); return;
+  } else if (player.inside && interior) {
     const [u, w] = toLocal(player.pos.x, player.pos.z), I = interior;
     if (w < 1.9 && Math.abs(u) < 1.4) { ctxAct = leaveBuilding; hint = '<b>[E]</b> Verlassen'; }
     else if (I.clerk && I.clerk.alive && I.clerk.state !== 'cower' && I.clerk.state !== 'fight' && Math.hypot(I.clerk.pos.x - player.pos.x, I.clerk.pos.z - player.pos.z) < 3.4 && !robbery) {
@@ -9523,32 +9533,36 @@ const TRAIN_GEO = (() => {
   return { mid: mk(0), head: mk(1), door };
 })();
 const doorMatT = new THREE.MeshStandardMaterial({ color: 0xe9ecef, roughness: 0.3, metalness: 0.2 });
+// Linie: Oberirdische Ringbahn (RAIL) oder U-Bahn (METRO_LINE) – at(s, u), Bahnhöfe, Länge, Szene, Gleisversatz
+const RAIL_LINE = { at: (s, u) => railAt(s, u), get st() { return RAIL.st; }, get len() { return RAIL.len; }, scene: null, u: TRAIN.u, stopOff: TRAIN.carL + TRAIN.gap, metro: false };
 class Train {
-  constructor(dir, s) {
-    this.dir = dir; this.s = s; this.v = 0; this.state = 'run'; this.t = 0; this.doorA = 0; this.cars = []; this.chimed = false;
+  constructor(dir, s, L = RAIL_LINE) {
+    this.L = L; this.dir = dir; this.s = s; this.v = 0; this.state = 'run'; this.t = 0; this.doorA = 0; this.cars = []; this.chimed = false;
     // nächster Bahnhof in Fahrtrichtung
     this.next = this.nextStation(s);
     for (let k = 0; k < 3; k++) {
       const g = new THREE.Group(), G = k === 0 || k === 2 ? TRAIN_GEO.head : TRAIN_GEO.mid;
-      const body = new THREE.Mesh(G.body, trainMat), win = new THREE.Mesh(G.win, trainWin); body.castShadow = true; body.receiveShadow = true;
+      const body = new THREE.Mesh(G.body, L.mat || trainMat), win = new THREE.Mesh(G.win, trainWin); body.castShadow = !L.metro; body.receiveShadow = !L.metro;
       const flip = k === 2; // letzter Wagen: Bug zeigt nach hinten
       const inner = new THREE.Group(); inner.add(body, win); if (G.light) { inner.add(new THREE.Mesh(G.light, k === 0 ? trainLight : trainTail), new THREE.Mesh(G.tail, k === 0 ? trainTail : trainTail)); }
       if (flip) inner.rotation.y = Math.PI;
       g.add(inner);
       const doors = [];
       for (const dz of [-5, 5]) for (const sx of [-1, 1]) for (const lr of [-1, 1]) { const m = new THREE.Mesh(TRAIN_GEO.door, doorMatT); m.position.set(sx * 1.535, 2.12, dz + lr * 0.38); m.userData = { sx, lr, z0: dz + lr * 0.38 }; g.add(m); doors.push(m); }
-      scene.add(g); this.cars.push({ g, doors, pos: new THREE.Vector3(), fx: 0, fz: 1, y: 0 });
+      (L.scene || scene).add(g); this.cars.push({ g, doors, pos: new THREE.Vector3(), fx: 0, fz: 1, y: 0 });
     }
     this.place();
   }
+  // Haltepunkt: der mittlere Wagen steht in der Bahnhofsmitte
+  tgt(st) { return st.s + this.dir * this.L.stopOff; }
   nextStation(s) {
-    let best = null, bd = 1e9; for (const st of RAIL.st) { const d = ((this.dir > 0 ? st.s - s : s - st.s) % RAIL.len + RAIL.len) % RAIL.len; if (d > 1 && d < bd) { bd = d; best = st; } } return best;
+    const L = this.L; let best = null, bd = 1e9; for (const st of L.st) { const d = ((this.dir > 0 ? this.tgt(st) - s : s - this.tgt(st)) % L.len + L.len) % L.len; if (d > 1 && d < bd) { bd = d; best = st; } } return best;
   }
-  distTo(st) { return ((this.dir > 0 ? st.s - this.s : this.s - st.s) % RAIL.len + RAIL.len) % RAIL.len; }
+  distTo(st) { const L = this.L; return ((this.dir > 0 ? this.tgt(st) - this.s : this.s - this.tgt(st)) % L.len + L.len) % L.len; }
   place() {
-    const u = this.dir * TRAIN.u;
+    const u = this.dir * this.L.u, at = this.L.at;
     this.cars.forEach((c, k) => {
-      const sc = this.s - this.dir * k * (TRAIN.carL + TRAIN.gap), f = railAt(sc + this.dir * 6.9, u), r = railAt(sc - this.dir * 6.9, u);
+      const sc = this.s - this.dir * k * (TRAIN.carL + TRAIN.gap), f = at(sc + this.dir * 6.9, u), r = at(sc - this.dir * 6.9, u);
       const dx = f.x - r.x, dz = f.z - r.z, l = Math.hypot(dx, dz) || 1;
       c.pos.set((f.x + r.x) / 2, (f.y + r.y) / 2, (f.z + r.z) / 2); c.fx = dx / l; c.fz = dz / l; c.y = c.pos.y; c.tun = f.t === 'tun';
       c.g.position.copy(c.pos); c.g.rotation.set(-Math.atan2(f.y - r.y, l), Math.atan2(dx, dz), 0, 'YXZ');
@@ -9565,10 +9579,10 @@ class Train {
       this.t += dt;
       const open = this.t > 1.2 && this.t < TRAIN.dwell - 2.2;
       this.doorA = clamp(this.doorA + (open ? dt : -dt) / 1.1, 0, 1);
-      const near = Math.hypot(this.cars[1].pos.x - player.pos.x, this.cars[1].pos.z - player.pos.z) < 70 || (player.ride && player.ride.tr === this);
+      const near = (this.L.metro === !!(player.inside && interior && interior.metro) && Math.hypot(this.cars[1].pos.x - player.pos.x, this.cars[1].pos.z - player.pos.z) < 70) || (player.ride && player.ride.tr === this);
       if (near && this.t > 1.2 && !this.chimed) { this.chimed = true; beep(988, 0.14, 'sine', 0.05); setTimeout(() => beep(784, 0.22, 'sine', 0.05), 180); }
       if (near && Math.abs(this.t - (TRAIN.dwell - 2.6)) < dt) { beep(659, 0.12, 'sine', 0.05); setTimeout(() => beep(659, 0.12, 'sine', 0.05), 220); }
-      if (this.t >= TRAIN.dwell) { this.state = 'run'; this.next = this.nextStation(this.s); this.at = null; if (player.ride && player.ride.tr === this) showMsg('Nächster Halt: ' + this.next.name, 2.6); }
+      if (this.t >= TRAIN.dwell) { this.state = 'run'; this.next = this.nextStation(this.s + this.dir * 2); this.at = null; if (player.ride && player.ride.tr === this) showMsg('Nächster Halt: ' + this.next.name, 2.6); }
     }
     this.place();
     // Türen gleiten auseinander (nur auf der Bahnsteigseite = rechts in Fahrtrichtung, lokal -x des vorderen Wagens; hinterer Wagen ist gedreht)
@@ -9583,13 +9597,143 @@ function trainDoors(tr) {
 }
 const trains = [];
 { const L = RAIL.len; trains.push(new Train(1, RAIL.st[0].s + 300), new Train(1, RAIL.st[0].s + 300 + L / 2), new Train(-1, RAIL.st[1].s - 260), new Train(-1, RAIL.st[1].s - 260 - L / 2)); }
+// =====================================================================
+// U-BAHN (eigene unterirdische Szene): Ringlinie unter der Innenstadt, Stationen Kanalviertel, Neonmeile, Hauptbahnhof.
+// Eingänge: Türen mit blauem U-Schild. Bahnsteigtüren aus Glas, Züge halten 15 s, Türen gehen auf.
+// =====================================================================
+const METRO = { metro: true, Y: -40, floorY: -40, H: 6.2, W: 30, D: 30, F: { x: 0, z: 0 }, rx: 1, rz: 0, ix: 0, iz: 1, boxes: [], peds: [], anim: [], clerk: null, door: null, group: new THREE.Group(), st: [], SL: 74 };
+iScene.add(METRO.group); METRO.group.visible = false;
+{
+  const C = [[482, 82], [456, 164], [437, 198], [407, 243], [359, 277], [299, 280], [250, 280], [176, 280], [120, 277], [75, 250], [34, 198], [7, 164], [7, 108], [19, 49], [52, 0], [116, -11], [157, -26], [198, -41], [247, -52], [292, -64], [344, -67], [404, -56], [445, -11], [471, 26]];
+  const cv = new THREE.CatmullRomCurve3(C.map(p => new THREE.Vector3(p[0], 0, p[1])), true, 'centripetal'), N = Math.ceil(cv.getLength() / 3);
+  const P = cv.getSpacedPoints(N).slice(0, N).map(v => ({ x: v.x, z: v.z, y: METRO.Y - 1.05 }));
+  const n = P.length, cum = new Float32Array(n + 1); for (let i = 1; i <= n; i++) cum[i] = cum[i - 1] + Math.hypot(P[i % n].x - P[i - 1].x, P[i % n].z - P[i - 1].z);
+  for (let i = 0; i < n; i++) { const a = P[(i - 1 + n) % n], b = P[(i + 1) % n], l = Math.hypot(b.x - a.x, b.z - a.z) || 1; P[i].tx = (b.x - a.x) / l; P[i].tz = (b.z - a.z) / l; }
+  Object.assign(METRO, { P, cum, len: cum[n], n });
+  const near = (x, z) => P.reduce((b, p, i) => Math.hypot(p.x - x, p.z - z) < Math.hypot(P[b].x - x, P[b].z - z) ? i : b, 0);
+  METRO.st = [{ name: 'Kanalviertel', i: near(22, 52), col: '#a046ff', c: 0xa046ff }, { name: 'Neonmeile', i: near(468, 70), col: '#ff3fa4', c: 0xff3fa4 }, { name: 'Hauptbahnhof', i: near(131, 279), col: '#3f7fff', c: 0x3f7fff }];
+  // Stationsabschnitte gerade ziehen (Bahnsteig ist eine Gerade)
+  for (const st of METRO.st) { const c = P[st.i], h = Math.round(METRO.SL / 2 / 3) + 2; for (let d = -h; d <= h; d++) { const p = P[(st.i + d + n) % n], t = d * 3; p.x = c.x + c.tx * t; p.z = c.z + c.tz * t; p.tx = c.tx; p.tz = c.tz; } }
+  for (let i = 1; i <= n; i++) cum[i] = cum[i - 1] + Math.hypot(P[i % n].x - P[i - 1].x, P[i % n].z - P[i - 1].z); METRO.len = cum[n];
+  for (const st of METRO.st) { const c = P[st.i]; Object.assign(st, { s: cum[st.i], x: c.x, z: c.z, tx: c.tx, tz: c.tz, rx: -c.tz, rz: c.tx }); }
+}
+function metroAt(s, u = 0) {
+  const M = METRO, n = M.n; s = ((s % M.len) + M.len) % M.len; let lo = 0, hi = n; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (M.cum[m] <= s) lo = m; else hi = m; }
+  const a = M.P[lo], b = M.P[(lo + 1) % n], L = M.cum[lo + 1] - M.cum[lo] || 1, t = (s - M.cum[lo]) / L, tx = (b.x - a.x) / L, tz = (b.z - a.z) / L;
+  return { x: lerp(a.x, b.x, t) - tz * u, z: lerp(a.z, b.z, t) + tx * u, y: a.y, tx, tz, t: 'tun' };
+}
+const METRO_LINE = { at: metroAt, st: METRO.st, len: METRO.len, scene: METRO.group, u: 0, stopOff: TRAIN.carL + TRAIN.gap, metro: true, mat: new THREE.MeshStandardMaterial({ vertexColors: true, color: 0xcfe2ff, roughness: 0.32, metalness: 0.3 }) };
+// Station: lokale Koordinaten a (entlang), u (rechts = Bahnsteigseite)
+const mW = (st, a, u) => [st.x + st.tx * a + st.rx * u, st.z + st.tz * a + st.rz * u];
+const mL = (st, x, z) => { const dx = x - st.x, dz = z - st.z; return [dx * st.tx + dz * st.tz, dx * st.rx + dz * st.rz]; };
+const metroStationAt = (x, z) => { let best = null, bd = 1e9; for (const st of METRO.st) { const d = Math.hypot(x - st.x, z - st.z); if (d < bd) { bd = d; best = st; } } return best; };
+// Laufbereich: nur der Bahnsteig (Glastüren zum Gleis)
+function metroPush(x, z, r) {
+  const st = metroStationAt(x, z), [a, u] = mL(st, x, z), h = METRO.SL / 2 - 1;
+  const ca = clamp(a, -h + r, h - r), cu = clamp(u, 1.95 + r, 7.6 - r); if (ca === a && cu === u) return null;
+  const [nx, nz] = mW(st, ca, cu); return [nx - x, nz - z];
+}
+function metroBlocked(x, y, z) { const st = metroStationAt(x, z), [a, u] = mL(st, x, z); return Math.abs(a) > METRO.SL / 2 + 1 || u < -3.4 || u > 7.9 || y < METRO.Y - 1.4 || y > METRO.Y + METRO.H; }
+{
+  const G = METRO.group, Y = METRO.Y, YR = Y - 1.05, M = METRO;
+  G.add(new THREE.HemisphereLight(0xf4f8ff, 0x50505a, 1.05));
+  const dl = new THREE.DirectionalLight(0xffffff, 0.35); dl.position.set(0.3, 1, 0.2); G.add(dl);
+  const tileTex = (base, band) => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); g.fillStyle = base; g.fillRect(0, 0, 256, 256); g.strokeStyle = 'rgba(0,0,0,.16)'; g.lineWidth = 2; for (let i = 0; i <= 256; i += 32) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, 256); g.moveTo(0, i); g.lineTo(256, i); g.stroke(); } if (band) { g.fillStyle = band; g.fillRect(0, 96, 256, 64); } const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; };
+  const mesh = (S, mat) => { if (!S.i.length) return; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(S.p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(S.u, 2)); g.setIndex(S.i); g.computeVertexNormals(); G.add(new THREE.Mesh(g, mat)); };
+  const tunM = new THREE.MeshStandardMaterial({ color: 0x8a8d92, map: concreteTex, roughness: 0.95, side: THREE.DoubleSide }), bedM = new THREE.MeshStandardMaterial({ color: 0x45484d, map: concreteTex, roughness: 1 });
+  const lampM = new THREE.MeshBasicMaterial({ color: 0xfff2d8 });
+  // Tunnel (ohne Stationsabschnitte), Gleisbett, Schienen
+  const inSt = i => M.st.some(st => { const d = Math.abs(((i - st.i) % M.n + M.n + M.n / 2) % M.n - M.n / 2); return d * 3 < M.SL / 2 + 1; });
+  const tun = new Strip(), bed = new Strip(), rail = new Strip(); let cur = [];
+  const flush = () => { if (cur.length > 1) { const F = pathFrames(cur); tun.sweep(F, [[3.1, -0.35], [3.1, 3.4], [2.6, 4.6], [1.4, 5.3], [0, 5.5], [-1.4, 5.3], [-2.6, 4.6], [-3.1, 3.4], [-3.1, -0.35]], 6); for (let k = 1; k < F.length; k += 4) { const lm = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.12, 1.2), lampM); lm.position.set(F[k].x + F[k].nx * 2.95, F[k].y + 3.2, F[k].z + F[k].nz * 2.95); lm.rotation.y = Math.atan2(F[k].nz, -F[k].nx) + Math.PI / 2; G.add(lm); } } cur = []; };
+  for (let k = 0; k <= M.n; k++) { const i = k % M.n, p = M.P[i]; if (inSt(i)) { if (cur.length) { cur.push(p); flush(); } continue; } cur.push(p); }
+  flush();
+  const all = pathFrames([...M.P, M.P[0]]);
+  bed.sweep(all, [[-3.1, -0.35], [3.1, -0.35]], 4);
+  for (const ro of [-0.75, 0.75]) rail.sweep(all, [[ro - 0.04, -0.2], [ro - 0.04, 0], [ro + 0.04, 0], [ro + 0.04, -0.2]], 1);
+  mesh(tun, tunM); mesh(bed, bedM); mesh(rail, RAILM.steel);
+  // Stationen
+  const box = (w, h, d, mat, st, a, y, u, rotY = 0) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); const [x, z] = mW(st, a, u); m.position.set(x, y, z); m.rotation.y = Math.atan2(st.tx, st.tz) + rotY; G.add(m); return m; };
+  const L = M.SL, glassM = new THREE.MeshStandardMaterial({ color: 0xbfe6ff, roughness: 0.05, metalness: 0.3, transparent: true, opacity: 0.25, depthWrite: false });
+  const floorM = new THREE.MeshStandardMaterial({ map: (() => { const t = tileTex('#3c3f46'); t.repeat.set(8, 2); return t; })(), roughness: 0.35, metalness: 0.1 });
+  const ceilM = new THREE.MeshStandardMaterial({ color: 0xf0f1f3, roughness: 0.7 }), stripM = new THREE.MeshBasicMaterial({ color: 0xffffff });
+  const exitM = new THREE.MeshBasicMaterial({ map: (() => { const c = document.createElement('canvas'); c.width = 256; c.height = 64; const g = c.getContext('2d'); g.fillStyle = '#0f8f4a'; g.fillRect(0, 0, 256, 64); g.fillStyle = '#fff'; g.font = '700 38px Rajdhani, Arial'; g.textBaseline = 'middle'; g.fillText('⇧ AUSGANG', 20, 34); return new THREE.CanvasTexture(c); })() });
+  // Türpositionen des haltenden Zugs (Wagenmitten -20,7 / 0 / +20,7, je ±5 m)
+  const doorA = []; for (const cA of [-(TRAIN.carL + TRAIN.gap), 0, TRAIN.carL + TRAIN.gap]) for (const dz of [-5, 5]) doorA.push(cA + dz);
+  for (const st of M.st) {
+    const wallM = new THREE.MeshStandardMaterial({ map: (() => { const t = tileTex('#eef0f2', st.col); t.repeat.set(L / 4, 1.5); return t; })(), roughness: 0.4 });
+    const nameM = new THREE.MeshBasicMaterial({ map: (() => { const c = document.createElement('canvas'); c.width = 512; c.height = 128; const g = c.getContext('2d'); g.fillStyle = '#0d1b33'; g.fillRect(0, 0, 512, 128); g.fillStyle = st.col; g.fillRect(0, 0, 512, 12); g.fillStyle = '#3f7fff'; g.fillRect(16, 26, 76, 76); g.fillStyle = '#fff'; g.font = '800 64px Rajdhani, Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('U', 54, 66); g.textAlign = 'left'; g.font = '700 58px Rajdhani, Arial'; g.fillText(st.name, 112, 66); return new THREE.CanvasTexture(c); })() });
+    box(L, 0.3, 5.9, floorM, st, 0, Y - 0.15, 4.75);              // Bahnsteig
+    box(L, 0.06, 0.45, RAILM.yellow, st, 0, Y + 0.01, 2.05);         // Sicherheitsstreifen
+    box(L, 1.35, 0.3, RAILM.dark, st, 0, Y - 0.7, 1.85);              // Bahnsteigkante
+    box(L, 0.3, 6.6, bedM, st, 0, YR - 0.5, -1.4);                    // Gleiströge
+    box(L, 7.4, 0.3, wallM, st, 0, Y + 2.4, -3.45);                   // Wand hinter dem Gleis
+    box(L, 6.2, 0.3, wallM, st, 0, Y + 3.0, 7.95);                    // Rückwand
+    box(L, 0.3, 11.7, ceilM, st, 0, Y + METRO.H, 2.2);                // Decke
+    for (let a = -L / 2 + 4; a < L / 2 - 2; a += 6) box(0.25, 0.06, 9, stripM, st, a, Y + METRO.H - 0.17, 2.2);
+    for (const sa of [-1, 1]) { // Stirnwände mit Tunnelöffnung
+      const sh = new THREE.Shape([[-8.1, -1.6], [3.6, -1.6], [3.6, 7.4], [-8.1, 7.4]].map(([x, y]) => new THREE.Vector2(x, y)));
+      sh.holes.push(new THREE.Path([[3.1, -0.4], [3.1, 3.4], [2.6, 4.6], [1.4, 5.3], [0, 5.5], [-1.4, 5.3], [-2.6, 4.6], [-3.1, 3.4], [-3.1, -0.4]].map(([x, y]) => new THREE.Vector2(-x, y))));
+      const g = new THREE.ExtrudeGeometry(sh, { depth: 0.4, bevelEnabled: false }), m = new THREE.Mesh(g, wallM);
+      const [x, z] = mW(st, sa * (L / 2 + (sa > 0 ? 0 : 0.4)), 0); m.position.set(x, YR, z); m.rotation.y = Math.atan2(st.tx, st.tz); G.add(m);
+    }
+    // Bahnsteigtüren aus Glas: feste Felder zwischen den Zugtüren, Türflügel öffnen mit dem Zug
+    const gaps = doorA.map(a => [a - 0.95, a + 0.95]); let a0 = -L / 2 + 1;
+    for (const [g0, g1] of [...gaps, [L / 2 - 1, L / 2 - 1]]) { if (g0 - a0 > 0.3) { box(g0 - a0, 2.2, 0.06, glassM, st, (a0 + g0) / 2, Y + 1.1, 1.9); box(g0 - a0, 0.12, 0.14, RAILM.steel, st, (a0 + g0) / 2, Y + 2.26, 1.9); } a0 = g1; }
+    st.psd = []; for (const a of doorA) for (const lr of [-1, 1]) { const m = box(0.92, 2.1, 0.05, glassM, st, a + lr * 0.47, Y + 1.05, 1.92); m.userData = { a: a + lr * 0.47, lr }; st.psd.push(m); }
+    for (const a of doorA) { box(0.2, 0.08, 0.2, RAILM.led, st, a, Y + 2.35, 1.9); }
+    // Schilder, Bänke, Ausgang mit Treppe nach oben
+    for (const a of [-24, 0, 24]) { const m = box(5.2, 1.3, 0.05, nameM, st, a, Y + 2.8, -3.28); m.rotation.y += Math.PI; }
+    for (const a of [-27, 13]) { const m = box(4.2, 1.05, 0.05, nameM, st, a, Y + 3.4, 7.78); }
+    for (const a of [-16, -5, 16, 27]) { box(2.6, 0.08, 0.6, RAILM.steel, st, a, Y + 0.48, 6.9); box(2.6, 0.5, 0.06, RAILM.steel, st, a, Y + 0.75, 7.2); }
+    for (let k = 0; k < 14; k++) box(3.2, 0.18, 0.4, floorM, st, -7 + 0, Y + 0.09 + k * 0.2, 8.2 + k * 0.32 + 0.2); // Treppe (in die Wandnische)
+    box(3.6, 5, 0.25, RAILM.white, st, -7, Y + 2.5, 8.05); const ex = box(2.2, 0.55, 0.05, exitM, st, -7, Y + 3.3, 7.7); ex.rotation.y += Math.PI;
+    st.exit = { a: -7, u: 6.9 };
+  }
+  // Türen der Bahnsteigtüren folgen dem haltenden Zug
+  M.syncDoors = () => { for (const st of M.st) { let open = 0; for (const tr of trains) if (tr.L.metro && tr.state === 'dwell' && tr.at === st) open = tr.doorA; for (const m of st.psd) { const [x, z] = mW(st, m.userData.a + m.userData.lr * 0.85 * open, 1.92); m.position.x = x; m.position.z = z; } } };
+}
+// Züge der U-Bahn
+trains.push(new Train(1, METRO.st[0].s + 120, METRO_LINE), new Train(1, METRO.st[0].s + 120 + METRO.len / 2, METRO_LINE));
+// Eingänge: an Kanalviertel und Neonmeile die nächste Haustür mit U-Schild, am Hauptbahnhof eine Tür an der Halle
+{
+  const uTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); g.fillStyle = '#2a64e0'; g.fillRect(0, 0, 128, 128); g.strokeStyle = '#fff'; g.lineWidth = 6; g.strokeRect(6, 6, 116, 116); g.fillStyle = '#fff'; g.font = '800 96px Rajdhani, Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('U', 64, 70); return new THREE.CanvasTexture(c); })();
+  const uMat = new THREE.MeshStandardMaterial({ map: uTex, emissive: 0xffffff, emissiveMap: uTex, emissiveIntensity: 0.55 });
+  METRO.st.forEach((st, k) => {
+    let d = null;
+    if (st.name === 'Hauptbahnhof' && RAIL.hbfB) { const H = RAIL.hbfB, z = (H.hz0 + H.hz1) / 2; d = addDoor(H.hx1 + 0.05, z, H.y0, 1, 0, 'metro', { name: 'U-Bahn Hauptbahnhof' }); const dm = new THREE.Mesh(new THREE.BoxGeometry(1.4, 2.4, 0.14), doorMat); dm.position.set(H.hx1 + 0.09, H.y0 + 1.2, z); dm.rotation.y = Math.PI / 2; scene.add(dm); }
+    else { let bd = 1e9; for (const o of doors) { if (o.kind !== 'house' || o.metro !== undefined) continue; const dd = Math.hypot(o.fx - st.x, o.fz - st.z); if (dd < bd) { bd = dd; d = o; } } if (d) { d.kind = 'metro'; d.name = 'U-Bahn ' + st.name; d.locked = false; } }
+    if (!d) return;
+    d.metro = k; st.door = d;
+    const rot = Math.atan2(d.ox, d.oz), blade = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.1, 1.1), uMat); blade.position.set(d.fx + d.ox * 0.75 + d.oz * 1.3, d.y + 3.4, d.fz + d.oz * 0.75 - d.ox * 1.3); blade.rotation.y = rot + Math.PI / 2; scene.add(blade); neonMats.push(uMat);
+    pois.push({ x: d.x, z: d.z, icon: 'ubahn', name: 'U-Bahn ' + st.name });
+  });
+}
+function enterMetro(d) {
+  if (fading || player.car || player.air) return;
+  doorSound(true);
+  fadeTo(() => {
+    const st = METRO.st[d.metro]; player.inside = true; interior = METRO; METRO.door = d; METRO.group.visible = true; cancelAction();
+    scene.remove(player.h.mesh); iScene.add(player.h.mesh);
+    const [x, z] = mW(st, st.exit.a, st.exit.u - 1.2); player.pos.set(x, METRO.Y, z); player.vy = 0; player.yaw = Math.atan2(-st.rx, -st.rz); camYaw = player.yaw; camPitch = 0.15;
+    updateCamera(0.016, true); showMsg('U-Bahn · ' + st.name, 1.8);
+  });
+}
+function leaveMetroNow(st) {
+  st = st || metroStationAt(player.pos.x, player.pos.z); const d = st.door || METRO.door;
+  player.ride = null; player.h.mesh.visible = true;
+  player.inside = false; interior = null; METRO.group.visible = false; iScene.remove(player.h.mesh); scene.add(player.h.mesh);
+  player.pos.set(d.x, groundAt(d.x, d.z), d.z); player.yaw = Math.atan2(d.ox, d.oz); camYaw = player.yaw; player.vy = 0;
+  updateCamera(0.016, true); showMsg(st.name, 1.6);
+}
 function updateTrains(dt) {
   for (const tr of trains) tr.update(dt);
+  METRO.syncDoors();
   trainWin.emissiveIntensity = 0.15 + nightF * 0.9;
   // Spieler auf den Gleisen: vom Zug erfasst bzw. zur Seite geschoben
   if (player.ride || player.inside || player.air || player.state !== 'alive') return;
   const pp = player.car ? player.car.pos : player.pos;
-  for (const tr of trains) for (const c of tr.cars) {
+  for (const tr of trains) if (!tr.L.metro) for (const c of tr.cars) {
     const dx = pp.x - c.pos.x, dz = pp.z - c.pos.z; if (Math.abs(dx) > 12 || Math.abs(dz) > 12 || pp.y < c.y - 1 || pp.y > c.y + 4) continue;
     const lz = dx * c.fx + dz * c.fz, lx = dx * -c.fz + dz * c.fx; if (Math.abs(lz) > TRAIN.carL / 2 + 0.3 || Math.abs(lx) > 1.6 + (player.car ? 1 : 0.35)) continue;
     const push = (Math.sign(lx) || 1) * (1.6 + (player.car ? 1.1 : 0.4) - Math.abs(lx));
@@ -9599,15 +9743,16 @@ function updateTrains(dt) {
 }
 // Ein- und Aussteigen
 function trainBoardTarget() {
-  if (player.car || player.air || player.inside || player.ride) return null;
+  const inMetro = !!(player.inside && interior && interior.metro);
+  if (player.car || player.air || player.ride || (player.inside && !inMetro)) return null;
   let best = null, bd = 2.4;
-  for (const tr of trains) { if (tr.state !== 'dwell' || tr.doorA < 0.7) continue; for (const d of trainDoors(tr)) { const dd = Math.hypot(d.x - player.pos.x, d.z - player.pos.z); if (dd < bd && Math.abs(player.pos.y - (d.y + 1.05)) < 1.4) { bd = dd; best = { tr, d }; } } }
+  for (const tr of trains) { if (tr.state !== 'dwell' || tr.doorA < 0.7 || tr.L.metro !== inMetro) continue; for (const d of trainDoors(tr)) { const dd = Math.hypot(d.x - player.pos.x, d.z - player.pos.z); if (dd < bd && Math.abs(player.pos.y - (d.y + 1.05)) < 1.4) { bd = dd; best = { tr, d }; } } }
   return best;
 }
 function boardTrain(t) {
   player.ride = { tr: t.tr, car: t.tr.cars.indexOf(t.d.c), dz: Math.hypot(t.d.x - t.d.c.pos.x, t.d.z - t.d.c.pos.z) * Math.sign((t.d.x - t.d.c.pos.x) * t.d.c.fx + (t.d.z - t.d.c.pos.z) * t.d.c.fz) };
   player.h.mesh.visible = false; player.aiming = false; cancelAction();
-  doorSound(true); showMsg('Ringlinie · Richtung ' + t.tr.nextStation(t.tr.s + t.tr.dir * 5).name, 2.4);
+  doorSound(true); showMsg((t.tr.L.metro ? 'U-Bahn' : 'Ringlinie') + ' · nächster Halt: ' + t.tr.nextStation(t.tr.s + t.tr.dir * 5).name, 2.4);
 }
 function alightTrain() {
   const R0 = player.ride; if (!R0) return; const tr = R0.tr, c = tr.cars[R0.car], rx = -c.fz, rz = c.fx;
@@ -9622,14 +9767,14 @@ function updateRide(dt) {
 function rideHint() {
   const tr = player.ride.tr;
   if (tr.state === 'dwell' && tr.doorA > 0.7) return '<b>[E]</b> Aussteigen · ' + tr.at.name;
-  return 'Ringlinie · nächster Halt: <b>' + tr.next.name + '</b>' + (tr.state === 'dwell' ? ' · Türen schließen' : '');
+  return (tr.L.metro ? 'U-Bahn' : 'Ringlinie') + ' · nächster Halt: <b>' + tr.next.name + '</b>' + (tr.state === 'dwell' ? ' · Türen schließen' : '');
 }
 // Kamera beim Mitfahren: hinter dem Zug auf der Strecke (passt auch in den Tunnel)
 const rideCam = { p: new THREE.Vector3(), t: new THREE.Vector3(), init: false };
 function rideCamera(dt) {
-  const tr = player.ride.tr, back = tr.dir * (2 * (TRAIN.carL + TRAIN.gap) + TRAIN.carL / 2 + 24), sc = tr.s - back, q = railAt(sc, tr.dir * TRAIN.u), tun = q.t === 'tun' || tr.cars[2].tun;
+  const tr = player.ride.tr, met = tr.L.metro, back = tr.dir * (2 * (TRAIN.carL + TRAIN.gap) + TRAIN.carL / 2 + (met ? 14 : 24)), sc = tr.s - back, q = tr.L.at(sc, tr.dir * tr.L.u), tun = met || q.t === 'tun' || tr.cars[2].tun;
   const side = tun ? 0 : 9;
-  const tgtP = new THREE.Vector3(q.x - q.tz * tr.dir * side, q.y + (tun ? 4.4 : 12), q.z + q.tx * tr.dir * side), mid = tr.cars[0].pos;
+  const tgtP = new THREE.Vector3(q.x - q.tz * tr.dir * side, q.y + (met ? 3.9 : tun ? 4.4 : 12), q.z + q.tx * tr.dir * side), mid = tr.cars[0].pos;
   if (!rideCam.init) { rideCam.p.copy(tgtP); rideCam.init = true; } else rideCam.p.lerp(tgtP, Math.min(1, dt * (tun ? 8 : 3)));
   rideCam.t.set(mid.x, mid.y + 2.4, mid.z);
   camera.position.copy(rideCam.p); camera.lookAt(rideCam.t);
