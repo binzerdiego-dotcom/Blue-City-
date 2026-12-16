@@ -1,0 +1,105 @@
+# Blue City
+
+Open-World-Spiel im Browser. Das ganze Spiel steckt in `index.html` – einfach im Browser öffnen.
+
+## Alle Updates
+
+Hier stehen alle Updates untereinander. **Das neueste Update steht immer ganz unten.**
+
+---
+
+### Update 1 – 10.12.2026 – Erster Stand
+- Das Spiel Blue City kommt auf GitHub
+
+### Update 2 – 11.12.2026 – Neueste Version
+- Aktueller Spielstand hochgeladen
+
+### Update 3 – 11.12.2026 – Auspuff
+- Autos haben einen Auspuff, Rauch kommt nur noch aus dem Auspuff
+
+### Update 4 – 11.12.2026 – Flughafen-Gelände
+- Flughafen liegt natürlich im Inselgelände: runde Fläche, Küstenlinie, sanfte Hügel
+- Anflugbefeuerung steht auf dem Gelände
+
+### Update 5 – 11.12.2026 – Strand
+- Palmen, Badegäste am Tag und eine Beach Bar
+
+### Update 6 – 15.12.2026 – Wasser
+- Neues Meer mit Wellen, Spiegelungen, Sonnenglitzern und Schaum an der Küste
+- Wasserfarbe je nach Tiefe, nasser Sand am Strand
+- Unter Wasser blaugrüner Farbstich, Brunnen mit Ringwellen
+
+### Update 7 – 15.12.2026 – Bäume und Palmen
+- Neue Laubbäume, Nadelbäume und Palmen mit Blättern und Rinde
+- Wind mit Böen: Bäume schwanken, Blätter flattern
+- Ferne Bäume werden sparsam gezeichnet (mehr FPS)
+
+### Update 8 – 15.12.2026 – Bodenbewuchs
+- Gras um den Spieler, Wildblumen, Farne, Schilf am Ufer, Dünengras am Strand
+- Sträucher an Wald- und Straßenrändern, Felsbrocken an Berghängen
+
+### Update 9 – 15.12.2026 – Gelände
+- Gras, Waldboden, Sand, Fels und Schnee gehen weich ineinander über
+- Fels an steilen Hängen mit Gesteinsschichten, Feldwege mit Spuren
+
+### Update 10 – 15.12.2026 – Fehler bei fernen Bäumen behoben
+- Ferne Bäume sahen von manchen Seiten aus wie dünne Striche – behoben
+
+### Update 11 – 15.12.2026 – Atmosphäre
+- Neuer Nebel mit Blaustich in der Ferne und Talnebel am Morgen
+- Ziehende Wolken, die sich bei Sonnenauf- und -untergang färben
+- Sichtbare Sonnenscheibe
+
+### Update 12 – 15.12.2026 – Miami-Update
+- 10 neue Autos (2 Hypercars, 4 Luxus/Sport, 4 Alltagsautos) in vielen Farben
+- Westbucht wird Villenviertel mit Pools und Luxusautos
+- Autohaus „Sunset Motors“ – Autodiebstahl dort gibt Alarm und 2 Fahndungssterne
+- BLUE-CITY-Schriftzug am Hügel, nachts angestrahlt
+- Violette Miami-Abenddämmerung, längere Tage
+- Neuer Ladebildschirm und neues Hauptmenü
+
+### Update 13 – 15.12.2026 – Fahrphysik und KI-Verkehr
+- Neue Fahrphysik: Lenkung baut sich auf, Reifenhaftung, Handbremsen-Drift, Federung, Sprünge über Kuppen
+- KI-Autos halten Abstand, bremsen vor Kurven, beachten Vorfahrt und fahren um Hindernisse
+- Parkende Autos stehen am Straßenrand
+- Verhaftung kostet nur noch 100 $, Waffen bleiben
+- Fehler behoben: Spielfigur wird beim Aussteigen nicht mehr unsichtbar
+- Freie Sicht auf das BLUE-CITY-Schild
+
+### Update 14 – 16.12.2026 – Straßennetz
+- Autobahnring mit Hochstraße mitten über der Innenstadt
+- Palmenring als Vorstadtstraße, echte Kreuzungen, Autobahn-Zubringer
+- Autos sinken nicht mehr in die Straße ein
+- Unter der Brücke durchfahren und auf der Brücke fahren geht beides
+
+### Update 15 – 16.12.2026 – Stadt und Gebäude
+- Moderne Skyline mit Glastürmen, Dachgärten, Pools und Hubschrauberlandeplätzen
+- BLUE SPIRE: 230 m hoher Glasturm
+- Neonmeile mit Art-Déco-Hotels, Kanalviertel mit Backsteinhäusern, Miami-Vorstadt
+- Schönere Dorfhäuser auf der ganzen Insel
+
+### Update 16 – 16.12.2026 – Flughafen, Flugzeuge und Polizeihubschrauber
+- Begehbares Terminal mit Check-in, Abflugtafeln, Gates und Läden, neuer Tower
+- Neue Jets und Propellerflugzeuge zum Klauen und Selberfliegen
+- Mehr Flugverkehr über der Insel
+- Neues Polizeirevier: bei 5 Sternen starten 2 Polizeihubschrauber, kreisen über dir und schießen
+- Flugzeuge und Hubschrauber können beschossen werden
+
+### Update 17 – 16.12.2026 – Ladebildschirm-Tipps
+- Neue Tipps im Ladebildschirm
+- Menü-Kamerafahrt über die Hochstraße
+
+### Update 18 – 16.12.2026 – Lenkung und Einschlagwinkel
+- Autos lenken etwas schneller in die Kurve ein
+- Neuer Regler **Einschlagwinkel** unter Einstellungen → Steuerung (50 % bis 150 %)
+
+### Update 19 – 16.12.2026 – Update-Liste
+- Diese Liste: alle Updates untereinander, das neueste immer ganz unten
+
+### Update 20 – 16.12.2026 – Schutzweste
+- Die Schutzweste ist jetzt am Spieler zu sehen (dunkelblau mit Taschen und Brustschild)
+- Neu im Waffenladen: **Schwere Schutzweste** für 650 $ – oliv mit Kragen und Schulterschutz, fängt 90 % des Schadens ab (normale Weste: 75 %)
+- Treffer auf die Weste: Funken, Klick-Geräusch und die Westenleiste blitzt auf
+- Geht die Weste kaputt, erscheint „Schutzweste kaputt!“
+- Westenleiste ist bei der schweren Weste goldfarben
+- Neuer Ladebildschirm-Tipp zur schweren Weste

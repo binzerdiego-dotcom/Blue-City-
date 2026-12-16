@@ -29,7 +29,9 @@
   .bar{height:8px;border-radius:5px;background:rgba(255,255,255,.1);margin-top:6px;overflow:hidden}
   .bar>div{height:100%;border-radius:5px;transition:width .2s}
   #hp{background:linear-gradient(90deg,#ff3f6a,#ff8a5c);width:100%}
-  #ar{background:linear-gradient(90deg,#3fa9ff,#8fe3ff);width:0}
+  #ar{background:linear-gradient(90deg,#3fa9ff,#8fe3ff);width:0;transition:width .2s,filter .3s}
+  #ar.heavy{background:linear-gradient(90deg,#d9a520,#ffe38a)}
+  #ar.hit{filter:brightness(2.4)}
   #carHpWrap{display:none}#carHp{background:linear-gradient(90deg,#22c7b8,#8ff0e0);width:100%}
   #mmWrap{position:absolute;left:18px;bottom:18px;width:226px;height:226px;border-radius:50%;padding:4px;background:conic-gradient(from 0deg,#3fa9ff,#22c7b8,#ff3fa4,#ff9a3c,#3fa9ff);box-shadow:0 8px 26px rgba(0,0,0,.6)}
   #minimap{width:226px;height:226px;border-radius:50%;background:#0b1a33}
@@ -234,7 +236,7 @@
 <script>
 "use strict";
 // ===================== EINSTELLUNGEN (vor dem Spiel geladen) =====================
-var BC_DEFAULTS = { quality: 'high', res: 1, view: 1, fov: 68, vol: 0.8, muted: false, sens: 1, invY: false, shake: true, minimap: true, fps: false };
+var BC_DEFAULTS = { quality: 'high', res: 1, view: 1, fov: 68, vol: 0.8, muted: false, sens: 1, steer: 1, invY: false, shake: true, minimap: true, fps: false };
 var BC_SET = Object.assign({}, BC_DEFAULTS);
 try { Object.assign(BC_SET, JSON.parse(localStorage.getItem('bluecity_settings') || '{}')); } catch (e) { }
 function bcSaveSettings() { try { localStorage.setItem('bluecity_settings', JSON.stringify(BC_SET)); } catch (e) { } if (window.bcApplySettings) bcApplySettings(); }
@@ -380,7 +382,7 @@ function bcSaveSettings() { try { localStorage.setItem('bluecity_settings', JSON
 })();
 // ===================== LADEFORTSCHRITT =====================
 var bcLoader = (function () {
-  var TIPS = ['Im <span style="color:#ff3fa4">Kanalviertel</span> regiert die Gang – geh nur mit Waffe hin.', 'Halte <b style="margin:0">F</b> für das Waffenrad. Die Zeit verlangsamt sich dabei.', 'Die Polizei vergisst schneller, wenn du außer Sichtweite bist.', 'Mit <b style="margin:0">M</b> öffnest du die Karte und setzt Wegpunkte.', 'Läden ausrauben bringt Geld – aber auch Sterne.', 'Abends taucht die Stadt in violettes Licht – die schönste Stunde für eine Spritztour.', 'Dein blauer Sportwagen parkt direkt neben dem Start.', 'Bei <span style="color:#ff3f9e">Sunset Motors</span> in Westbucht stehen Hypercars – Klauen löst aber Alarm aus.', 'In <span style="color:#ffb26b">Westbucht</span> wohnen die Reichen. Dort parken die teuren Autos.', 'Auf dem Land fahren eher Pick-ups und Kombis, in der Stadt Limousinen und Kleinwagen.', 'Die <span style="color:#ffb347">Autobahn A1</span> führt einmal um die Insel – und als Hochstraße mitten über die Innenstadt.', 'Mit Tempo über eine Kuppe? Dann hebt dein Auto ab. Je schneller, desto weiter.', 'Handbremse (<b style="margin:0">Leertaste</b>) in der Kurve bringt das Heck zum Driften.', 'Bei 5 Sternen starten die <span style="color:#3fa9ff">Polizeihubschrauber</span> vom Revierdach – und sie schießen.', 'Das Flughafen-Terminal ist begehbar. Auf dem Vorfeld stehen kleine Propellerflugzeuge.', 'Verhaftet? Kostet nur 100 $ Kaution (unter 100 $ nur 20 $) – deine Waffen behältst du.'];
+  var TIPS = ['Im <span style="color:#ff3fa4">Kanalviertel</span> regiert die Gang – geh nur mit Waffe hin.', 'Halte <b style="margin:0">F</b> für das Waffenrad. Die Zeit verlangsamt sich dabei.', 'Die Polizei vergisst schneller, wenn du außer Sichtweite bist.', 'Mit <b style="margin:0">M</b> öffnest du die Karte und setzt Wegpunkte.', 'Läden ausrauben bringt Geld – aber auch Sterne.', 'Abends taucht die Stadt in violettes Licht – die schönste Stunde für eine Spritztour.', 'Dein blauer Sportwagen parkt direkt neben dem Start.', 'Bei <span style="color:#ff3f9e">Sunset Motors</span> in Westbucht stehen Hypercars – Klauen löst aber Alarm aus.', 'In <span style="color:#ffb26b">Westbucht</span> wohnen die Reichen. Dort parken die teuren Autos.', 'Auf dem Land fahren eher Pick-ups und Kombis, in der Stadt Limousinen und Kleinwagen.', 'Die <span style="color:#ffb347">Autobahn A1</span> führt einmal um die Insel – und als Hochstraße mitten über die Innenstadt.', 'Die <b style="margin:0">schwere Schutzweste</b> im Waffenladen fängt 90 % des Schadens ab.', 'Mit Tempo über eine Kuppe? Dann hebt dein Auto ab. Je schneller, desto weiter.', 'Handbremse (<b style="margin:0">Leertaste</b>) in der Kurve bringt das Heck zum Driften.', 'Bei 5 Sternen starten die <span style="color:#3fa9ff">Polizeihubschrauber</span> vom Revierdach – und sie schießen.', 'Das Flughafen-Terminal ist begehbar. Auf dem Vorfeld stehen kleine Propellerflugzeuge.', 'Verhaftet? Kostet nur 100 $ Kaution (unter 100 $ nur 20 $) – deine Waffen behältst du.'];
   var ti = Math.floor(Math.random() * TIPS.length), tipEl = document.getElementById('ldTip');
   function tip() { tipEl.style.opacity = 0; setTimeout(function () { tipEl.innerHTML = '<b>TIPP</b>' + TIPS[ti++ % TIPS.length]; tipEl.style.opacity = .85; }, 400); }
   tip(); var tipI = setInterval(tip, 4200);
@@ -473,6 +475,7 @@ var bcLoader = (function () {
       </div>
       <div data-tabv="ctl">
         <div class="set"><div>Mausempfindlichkeit</div><div class="rng"><input type="range" data-rng="sens" min="0.2" max="3" step="0.05"><output></output></div></div>
+        <div class="set"><div>Einschlagwinkel<small>Wie schnell &amp; stark das Auto einlenkt</small></div><div class="rng"><input type="range" data-rng="steer" min="0.5" max="1.5" step="0.05"><output></output></div></div>
         <div class="set"><div>Y-Achse invertieren</div><button class="tgl" data-tgl="invY"></button></div>
         <div class="set"><div>Kamerawackeln<small>Bei Treffern &amp; Explosionen</small></div><button class="tgl" data-tgl="shake"></button></div>
       </div>
@@ -6270,10 +6273,32 @@ const POLICE_HQ = { ...blockSide(policeB), name: 'Polizeirevier' };
 const player = {
   h: makeHuman({ shirt: 0xf0f0f0, pants: 0x1c2733, skin: 0xe0ac69, hair: 0x15100c, style: 'short', jacket: 0x0f5560, shoes: 0xf2f2f2, scale: 1 }),
   pos: new THREE.Vector3(START.x, groundAt(START.x, START.z), START.z), vy: 0, yaw: Math.PI, phase: 0, car: null, air: null, roof: null,
-  health: 100, armor: 0, money: 0, punchT: 0, swingT: 0, hurtT: 0, state: 'alive', stateT: 0, swim: false, inside: false, action: null, aiming: false, fireT: 0
+  health: 100, armor: 0, armorType: 'light', money: 0, punchT: 0, swingT: 0, hurtT: 0, state: 'alive', stateT: 0, swim: false, inside: false, action: null, aiming: false, fireT: 0
 };
 try { player.money = parseInt(localStorage.getItem('bluecity_money') || '400', 10); if (isNaN(player.money)) player.money = 400; } catch (e) { player.money = 400; }
 scene.add(player.h.mesh);
+// Sichtbare Schutzweste am Spieler: normal dunkelblau, schwer oliv mit Kragen, Rückentasche und Schulterschutz
+function buildVest(heavy) {
+  const B = [], main = heavy ? 0x3f4a2c : 0x1b2433, dark = heavy ? 0x2a3220 : 0x0f151e, d = heavy ? 0.4 : 0.36;
+  cbox(B, 0.57, 0.48, d, main, 0, 1.33, 0);
+  for (const sx of [-1, 1]) cbox(B, 0.13, 0.07, d - 0.02, main, sx * 0.17, 1.6, 0);
+  cbox(B, 0.59, 0.06, d + 0.02, 0x0c0c0e, 0, 1.17, 0);
+  for (const x of [-0.17, 0, 0.17]) cbox(B, 0.13, 0.13, 0.05, dark, x, 1.25, d / 2 + 0.02);
+  cbox(B, 0.3, 0.09, 0.02, heavy ? dark : 0x8d99ab, 0, 1.47, d / 2 + 0.005);
+  if (heavy) { cbox(B, 0.42, 0.09, 0.4, main, 0, 1.66, -0.01); cbox(B, 0.24, 0.22, 0.05, dark, 0, 1.33, -d / 2 - 0.02); }
+  const m = new THREE.Mesh(mergeColored(B), humanMat); m.castShadow = true; m.visible = false; return m;
+}
+const playerVest = { light: buildVest(false), heavy: buildVest(true), pads: [] };
+player.h.body.add(playerVest.light, playerVest.heavy);
+{
+  const P = []; cbox(P, 0.2, 0.16, 0.21, 0x3f4a2c, 0, -0.07, 0); const padGeo = mergeColored(P);
+  for (const arm of [player.h.armL, player.h.armR]) { const m = new THREE.Mesh(padGeo, humanMat); m.castShadow = true; m.visible = false; arm.add(m); playerVest.pads.push(m); }
+}
+function syncVest() {
+  const on = player.armor > 0, hv = player.armorType === 'heavy';
+  playerVest.light.visible = on && !hv; playerVest.heavy.visible = on && hv;
+  for (const m of playerVest.pads) m.visible = on && hv;
+}
 const headlight = new THREE.SpotLight(0xfff3d6, 0, 80, 0.55, 0.5, 1.2); scene.add(headlight, headlight.target);
 let camYaw = Math.PI, camPitch = 0.25, lastMouse = -10, shake = 0;
 const keys = {};
@@ -6482,8 +6507,10 @@ function updatePlayerCar(dt) {
   const hb = keys.Space, road = onRoadAt(c.pos.x, c.pos.z, c.pos.y), grounded = !c.air;
   const av = Math.abs(c.speed);
   // Lenkung: Einschlag baut sich auf (nicht ruckartig), bei hohem Tempo weniger Lenkwinkel, Zurückstellen geht schneller
-  const maxSt = T.steer / (1 + av * 0.042), back = st === 0 || st * c.steer < 0;
-  const rate = (back ? 3.4 : 1.55 + 0.6 / (1 + av * 0.1)) * T.steer;
+  // sw = Einschlagwinkel aus den Einstellungen (1 = Standard): mehr = schneller und stärker einlenken
+  const sw = clamp(+BC_SET.steer || 1, 0.5, 1.5);
+  const maxSt = Math.min(0.78, T.steer * sw / (1 + av * 0.036)), back = st === 0 || st * c.steer < 0;
+  const rate = (back ? 3.6 : (2.05 + 0.75 / (1 + av * 0.1)) * sw) * T.steer;
   c.steer += clamp(st * maxSt - c.steer, -rate * dt, rate * dt);
   // Antrieb, Bremse, Roll- und Luftwiderstand, Hangabtrieb (in moveCar)
   const max = c.maxSpeed * (0.45 + 0.55 * c.health / 100) * (road ? 1 : 0.72);
@@ -6504,8 +6531,8 @@ function updatePlayerCar(dt) {
     const mu = T.grip * 1.3 * (road ? 1 : 0.72);
     let yr = c.speed * Math.tan(c.steer) / T.wb;
     if (hb && av > 6) yr = yr * 1.75 + c.steer * 0.6 * Math.sign(c.speed);
-    else yr = clamp(yr, -mu / Math.max(4, av), mu / Math.max(4, av));
-    const k = hb ? 3.2 : 4.5 + T.grip * 0.45;
+    else { const cap = mu * (0.85 + 0.25 * sw) / Math.max(4, av); yr = clamp(yr, -cap, cap); }
+    const k = hb ? 3.2 : (5.5 + T.grip * 0.55) * (0.6 + 0.4 * sw);
     c.yawRate += (yr - c.yawRate) * (1 - Math.exp(-k * dt));
   } else { c.yawRate = lerp(c.yawRate, st * 0.5, Math.min(1, dt * 0.8)); } // etwas Luftkontrolle
   const vx = c.fx * c.speed - c.fz * c.lat, vz = c.fz * c.speed + c.fx * c.lat;
@@ -6618,11 +6645,23 @@ function saveMoney() { try { localStorage.setItem('bluecity_money', String(playe
 function damagePlayer(d, inv = 0.6, ignoreArmor) {
   if (player.air && d < 500) { damageAir(player.air, d); return; }
   if (player.state !== 'alive' || (player.hurtT > 0 && d < 200)) return;
-  if (player.armor > 0 && !ignoreArmor) { const a = Math.min(player.armor, d * 0.75); player.armor -= a; d -= a; }
+  if (player.armor > 0 && !ignoreArmor) { const a = Math.min(player.armor, d * (ARMOR_ABSORB[player.armorType] || 0.75)); player.armor -= a; d -= a; armorHit(player.armor <= 0.5); }
   player.health -= d; player.hurtT = inv; shake = Math.max(shake, inv > 0.3 ? 0.6 : 0.25); dmgFlash = 1;
   if (player.health <= 0) { player.health = 0; wasted(); }
 }
 let dmgFlash = 0;
+// Weste fängt einen Treffer ab: Funken, heller Klick, Westenleiste blitzt; geht sie kaputt, gibt es eine Meldung
+let armorSndT = 0, armorBarT = 0;
+const _vestP = new THREE.Vector3();
+function armorHit(broke) {
+  const now = performance.now();
+  if (broke) {
+    player.armor = 0; showMsg((player.armorType === 'heavy' ? 'Schwere Schutzweste' : 'Schutzweste') + ' kaputt!', 1.8);
+    noise(0.28, 0.22, 'bandpass', 2200, 1.4); beep(560, 0.28, 'triangle', 0.06, 150);
+  } else if (now - armorSndT > 90) { armorSndT = now; noise(0.06, 0.14, 'bandpass', 3200, 3); beep(1150 * rand(0.92, 1.08), 0.05, 'triangle', 0.03); }
+  if (!player.car && !player.air) { _vestP.set(player.pos.x + Math.sin(player.yaw) * 0.2, player.pos.y + 1.35, player.pos.z + Math.cos(player.yaw) * 0.2); fxPuff(_vestP, sparkMat, broke ? 6 : 3, 0.18); }
+  hud.ar.classList.add('hit'); clearTimeout(armorBarT); armorBarT = setTimeout(() => hud.ar.classList.remove('hit'), 140);
+}
 
 // =====================================================================
 // WAFFEN
@@ -6638,7 +6677,9 @@ const WEAPONS = {
 };
 WEAPONS.smg.twoHand = false;
 const WEAPON_ORDER = ['fist', 'knife', 'bat', 'pistol', 'smg', 'shotgun', 'rifle'];
-const ARMOR_PRICE = 250;
+const ARMOR_PRICE = 250, ARMOR_HEAVY_PRICE = 650;
+// Anteil des Schadens, den die Weste abfängt
+const ARMOR_ABSORB = { light: 0.75, heavy: 0.9 };
 const ICONS = {
   fist: 'M30 11h30a9 9 0 0 1 9 9v6a9 9 0 0 1-9 9H32a7 7 0 0 1-7-7V18a7 7 0 0 1 5-7zM24 19h-7a4 4 0 0 0 0 8h7zM38 11v10M48 11v10M58 12v9',
   knife: 'M8 17h26v-4h5v14h-5v-4H8a3 3 0 0 1 0-6zM39 16L94 18L84 25H39z',
@@ -6652,9 +6693,9 @@ const iconSvg = (t, cls = '') => '<svg viewBox="0 0 100 40" class="' + cls + '">
 const arms = { cur: 'fist', owned: { fist: true }, clip: {}, ammo: {}, cool: 0, reloadT: 0 };
 function saveGame() {
   saveMoney();
-  try { localStorage.setItem('bluecity_arms', JSON.stringify({ owned: arms.owned, clip: arms.clip, ammo: arms.ammo, armor: Math.round(player.armor) })); } catch (e) { }
+  try { localStorage.setItem('bluecity_arms', JSON.stringify({ owned: arms.owned, clip: arms.clip, ammo: arms.ammo, armor: Math.round(player.armor), armorType: player.armorType })); } catch (e) { }
 }
-try { const s = JSON.parse(localStorage.getItem('bluecity_arms') || 'null'); if (s) { Object.assign(arms.owned, s.owned); Object.assign(arms.clip, s.clip); Object.assign(arms.ammo, s.ammo); player.armor = s.armor || 0; } } catch (e) { }
+try { const s = JSON.parse(localStorage.getItem('bluecity_arms') || 'null'); if (s) { Object.assign(arms.owned, s.owned); Object.assign(arms.clip, s.clip); Object.assign(arms.ammo, s.ammo); player.armor = s.armor || 0; player.armorType = s.armorType === 'heavy' ? 'heavy' : 'light'; } } catch (e) { }
 arms.owned.fist = true;
 let mouseL = false, mouseR = false, aimF = 0, hitMarkT = 0;
 // --- 3D-Modelle in der Hand ---
@@ -7037,7 +7078,7 @@ function endMission(success) {
   if (!mission) return; const j = mission.job; targetBeam.visible = false;
   if (success) {
     let sub = '';
-    if (mission.type === 'deliver') { player.armor = 100; sub = 'Belohnung: Schutzweste'; }
+    if (mission.type === 'deliver') { if (player.armorType !== 'heavy' || player.armor <= 0) player.armorType = 'light'; player.armor = 100; saveGame(); sub = 'Belohnung: Schutzweste'; }
     else if (mission.type === 'race') { let n = 0; for (const t of WEAPON_ORDER) if (arms.owned[t] && WEAPONS[t].mag) { arms.ammo[t] += WEAPONS[t].ammoPack; n++; } sub = n ? 'Belohnung: Munition für alle Waffen' : 'Respekt! (kauf dir mal eine Waffe)'; }
     else sub = 'Die Straße hat Respekt vor dir';
     saveGame(); bigMsg('JOB ERLEDIGT', 'linear-gradient(180deg,#b6ffd0,#22c7b8)', sub); setTimeout(hideBig, 2200); beep(660, 0.15); setTimeout(() => beep(990, 0.3), 150);
@@ -7408,7 +7449,7 @@ function updateHUD(dt) {
   const blink = wanted > 0 && seenT > 3;
   const sk = wanted + '|' + blink;
   if (sk !== starsKey) { starsKey = sk; let s = ''; for (let i = 0; i < 5; i++) s += '<span class="' + (i < wanted ? 'on' : 'off') + '">' + STAR_SVG + '</span>'; hud.stars.innerHTML = s; hud.stars.classList.toggle('blink', blink); }
-  hud.hp.style.width = Math.max(0, player.health) + '%'; hud.ar.style.width = Math.max(0, player.armor) + '%';
+  hud.hp.style.width = Math.max(0, player.health) + '%'; hud.ar.style.width = Math.max(0, player.armor) + '%'; hud.ar.classList.toggle('heavy', player.armorType === 'heavy'); syncVest();
   const pv = player.car || player.air;
   if (pv) {
     hud.speedo.style.display = 'block'; hud.speedo.querySelector('b').textContent = Math.round(Math.abs(pv.speed) * 3.6); hud.speedo.querySelector('.vn').textContent = pv.T.name;
@@ -7680,16 +7721,19 @@ function shopItems() {
     if (!arms.owned[t]) it.push({ t, label: W.name, stats: W.mag ? 'Schaden ' + W.dmg * (W.pellets || 1) + ' · Magazin ' + W.mag + ' · Reichweite ' + W.range + 'm' : 'Nahkampf · Schaden ' + W.dmg, price: W.price, buy: () => giveWeapon(t, W.ammoPack || 0) });
     else if (W.mag) it.push({ t, label: W.name + ' – Munition', stats: '+' + W.ammoPack + ' Schuss (Vorrat: ' + (arms.ammo[t] || 0) + ')', price: W.ammoPrice, buy: () => { arms.ammo[t] = (arms.ammo[t] || 0) + W.ammoPack; if (arms.cur === t && !arms.clip[t]) startReload(); saveGame(); } });
   }
-  it.push({ t: 'armor', label: 'Schutzweste', stats: player.armor >= 100 ? 'Bereits voll' : 'Rüstung auf 100 (aktuell ' + Math.round(player.armor) + ')', price: ARMOR_PRICE, buy: () => { player.armor = 100; saveGame(); }, full: player.armor >= 100 });
+  const hv = player.armorType === 'heavy' && player.armor > 0, cur = ' (aktuell ' + Math.round(player.armor) + ')';
+  it.push({ t: 'armor', label: 'Schutzweste', stats: player.armor >= 100 ? 'Bereits voll' : 'Fängt 75 % ab · Rüstung auf 100' + (hv ? ' · ersetzt deine schwere Weste' : cur), price: ARMOR_PRICE, buy: () => { player.armor = 100; player.armorType = 'light'; saveGame(); }, full: player.armor >= 100 });
+  it.push({ t: 'armor', heavy: true, label: 'Schwere Schutzweste', stats: hv && player.armor >= 100 ? 'Bereits voll' : 'Fängt 90 % ab · Rüstung auf 100' + (hv ? cur : ''), price: ARMOR_HEAVY_PRICE, buy: () => { player.armor = 100; player.armorType = 'heavy'; saveGame(); }, full: hv && player.armor >= 100 });
   return it;
 }
 const ARMOR_ICON = '<svg viewBox="0 0 100 40"><path d="M38 4h24l8 6v22c-6 5-14 7-20 7s-14-2-20-7V10z M44 4c0 6 12 6 12 0" /></svg>';
+const ARMOR_ICON_H = ARMOR_ICON.replace('<svg ', '<svg style="fill:#ffd76a" ');
 function renderShop() {
   const it = shopItems();
   let s = '<h2>BLEI &amp; BLAU</h2><div class="sub">WAFFEN · MUNITION · SCHUTZ</div>';
   it.forEach((x, i) => {
     const can = player.money >= x.price && !x.full;
-    s += '<div class="row' + (can ? '' : ' no') + '" data-i="' + i + '"><span class="k">' + (i + 1) + '</span>' + (x.t === 'armor' ? ARMOR_ICON : iconSvg(x.t)) + '<div class="nm">' + x.label + '<div class="st">' + x.stats + '</div></div><div class="pr">$' + x.price.toLocaleString('de-DE') + '</div></div>';
+    s += '<div class="row' + (can ? '' : ' no') + '" data-i="' + i + '"><span class="k">' + (i + 1) + '</span>' + (x.t === 'armor' ? (x.heavy ? ARMOR_ICON_H : ARMOR_ICON) : iconSvg(x.t)) + '<div class="nm">' + x.label + '<div class="st">' + x.stats + '</div></div><div class="pr">$' + x.price.toLocaleString('de-DE') + '</div></div>';
   });
   s += '<div class="ft"><span>Dein Geld: <b style="color:#7dffb0">$' + player.money.toLocaleString('de-DE') + '</b></span><span>[1-9] / Klick kaufen · [E] / [ESC] schließen</span></div>';
   shopEl.innerHTML = s;
