@@ -817,6 +817,7 @@ for (const v of villages) {
 // (keine SR()-Aufrufe hier, sonst verschiebt sich die ganze zufällige Welt)
 const AP = { x0: 735, x1: 1018, z0: -368, z1: 388, y: 4.5, rx: 975, rz0: -335, rz1: 345, rw: 32, tx: 921, tw: 20, ax0: 828, ax1: 906, az0: -160, az1: 175 };
 const AIR_STANDS = [-115, -35, 45, 125].map(z => ({ x: 866, z, occ: null }));
+const AIR_GA = [[850, -305], [869, -305], [888, -305], [850, -255], [869, -255]].map(([x, z]) => ({ x, z })), AIRPORT_SPOTS = [];
 function airportAt(x, z, pad = 0) { return x > AP.x0 - pad && x < AP.x1 + pad && z > AP.z0 - pad && z < AP.z1 + pad; }
 // Abstand zur abgerundeten Flughafenfläche (<0 = innen), außen mit verrauschtem Rand für eine natürliche Küstenlinie
 function apSD(x, z) {
@@ -2831,7 +2832,8 @@ claim('kiosk', b => b.dist === 'residential' && big(b), CX - CRX * 0.35, CZ + CR
 claim('kiosk', b => b.dist === 'downtown' && big(b), CX - 70, CZ - 40);
 claim('kiosk', b => b.dist === 'industrial' && big(b), CX - CRX * 0.4, CZ - CRZ * 0.6);
 claim('court', b => b.dist === 'gang' && big(b), CX - CRX * 0.7, CZ + 10);
-let spire, HOSP_ROOF = null;
+let spire, HOSP_ROOF = null, POLICE_ROOF = null;
+const roofList = () => [HOSP_ROOF, POLICE_ROOF].filter(Boolean);
 for (const b of blocks) {
   const y0 = Y0, kind = special.get(b);
   box3(b.w, 0.25, b.d, sidewalkMat, b.cx, CITY_H + 0.125, b.cz);
@@ -2874,10 +2876,25 @@ for (const b of blocks) {
     continue;
   }
   if (kind === 'police') {
-    const w = b.w - 12, d = b.d * 0.55, h = 20, cz = b.z0 + 6 + d / 2;
-    addGeo(buildingGeo(w, h, d), policeWallMat, b.cx, y0 + h / 2, cz);
-    box3(w + 0.3, 1.2, d + 0.3, blueStripe, b.cx, y0 + h - 3, cz);
+    const w = b.w - 12, d = b.d * 0.55, h = 24, cz = b.z0 + 6 + d / 2, P = rectP(b.cx, cz, w, d);
+    addGeo(wallsGeo(offsetP(P, -0.6), y0, y0 + 5, FT.W, FT.H, y0), lobbyMat, 0, 0, 0); slab(P, y0 + 5, 0.4, trimWhite, 1.2);
+    addGeo(wallsGeo(P, y0 + 5, y0 + h, FT.W, FT.H, y0), glassTowerMats[12], 0, 0, 0);
+    addGeo(wallsGeo(offsetP(P, 0.12), y0 + h - 3.6, y0 + h - 2.4, 4, 4), blueStripe, 0, 0, 0);
+    addGeo(capGeo(P, y0 + h), roofGravel, 0, 0, 0); addGeo(wallsGeo(offsetP(P, 0.1), y0 + h, y0 + h + 1.1, 4, 4), trimWhite, 0, 0, 0);
     addCollider(b.cx, cz, w / 2, d / 2, 0, y0, y0 + h);
+    // Dach: zwei Hubschrauber-Landeplätze (für die Polizeihubschrauber), Aufzughaus
+    const ry = y0 + h + 0.3, alongX = w >= d, sep = Math.min((alongX ? w : d) * 0.26, 11), pads = [-1, 1].map(sg => ({ x: b.cx + (alongX ? sg * sep : 0), z: cz + (alongX ? 0 : sg * sep) }));
+    for (const p of pads) {
+      addGeo(new THREE.CylinderGeometry(5.2, 5.2, 0.16, 28), trimDark, p.x, ry + 0.02, p.z);
+      for (const [bw, bd, ox] of [[0.9, 4.4, -1.3], [0.9, 4.4, 1.3], [2.6, 0.9, 0]]) addGeo(new THREE.BoxGeometry(bw, 0.06, bd), trimWhite, p.x + ox, ry + 0.12, p.z);
+      addGeo(wallsGeo(ellP(p.x, p.z, 5.25, 5.25, 0, 24), ry - 0.02, ry + 0.2, 4, 4), neonMat(0x3fa9ff), 0, 0, 0);
+    }
+    const lx = b.cx + w / 2 - 3, lz = cz - d / 2 + 3;
+    box3(3.2, 3, 3.2, M(0xcfd6de), lx, ry + 1.5, lz); box3(1.6, 2.3, 0.1, M(0x2a6fd8), lx, ry + 1.15, lz + 1.65);
+    box3(1.8, 2.6, 0.12, M(0x2a6fd8), b.cx + w / 2 - 4, y0 + 1.3, cz - d / 2 - 0.06); box3(1.8, 0.5, 0.12, blueStripe, b.cx + w / 2 - 4, y0 + 2.9, cz - d / 2 - 0.08);
+    POLICE_ROOF = { x0: b.cx - w / 2 + 0.6, x1: b.cx + w / 2 - 0.6, z0: cz - d / 2 + 0.6, z1: cz + d / 2 - 0.6, y: ry, pads, padRot: alongX ? 0 : Math.PI / 2,
+      liftUp: { x: b.cx + w / 2 - 4, z: cz - d / 2 - 1.4 }, liftDown: { x: lx, z: lz + 2.6 }, name: 'Polizeirevier' };
+    pois.push({ x: b.cx + 14, z: cz, icon: 'heli', name: 'Polizei-Landeplatz' });
     box3(b.w - 6, 0.06, b.d - d - 14, parkingMat, b.cx, y0 + 0.03, (cz + d / 2 + b.z1) / 2);
     footprints.push({ x: b.cx, z: cz, w, d, rot: 0, col: '#2a5ea8' });
     pois.push({ x: b.cx, z: b.z0 + 3, icon: 'police', name: 'Polizeirevier' });
@@ -3056,31 +3073,106 @@ let lighthouseBeam;
   // Vorfeld
   box3(AP.ax1 - AP.ax0 + 16, 0.06, AP.az1 - AP.az0, apronMat, (AP.ax0 + AP.ax1) / 2 + 8, Y + 0.03, (AP.az0 + AP.az1) / 2);
   for (const s of AIR_STANDS) { box3(0.35, 0.04, 30, yelMat, s.x + 12, Y + 0.08, s.z, Math.PI / 2); box3(0.35, 0.04, 26, yelMat, s.x + 8, Y + 0.08, s.z); }
-  // Terminal
-  const tx = 806, tw = 40, td = AP.az1 - AP.az0 - 20, th = 15, tcz = (AP.az0 + AP.az1) / 2;
-  addGeo(buildingGeo(tw, th, td), glassMats[3], tx, Y + th / 2, tcz);
-  box3(tw + 8, 0.8, td + 8, M(0xdfe6ee), tx, Y + th + 0.4, tcz);
-  for (let z = tcz - td / 2 + 10; z < tcz + td / 2; z += 30) box3(0.8, th, 0.8, M(0xdfe6ee), tx - tw / 2 - 3, Y + th / 2, z);
-  addCollider(tx, tcz, tw / 2, td / 2, 0, Y, Y + th + 1);
+  // TERMINAL: begehbare Halle – Glasfassaden mit Türen, geschwungenes Wellendach auf Baumstützen, Check-in, Wartebereich, Läden
+  const tx = 806, tw = 40, td = AP.az1 - AP.az0 - 20, th = 15, tcz = (AP.az0 + AP.az1) / 2, X0 = tx - tw / 2, X1 = tx + tw / 2, Z0 = tcz - td / 2, Z1 = tcz + td / 2, WH = 10.5;
+  const floorMat = worldUV(new THREE.MeshStandardMaterial({ color: 0xc9c3b8, map: paveTex, roughness: 0.35, metalness: 0.05 }), 1 / 2.4);
+  box3(tw, 0.08, td, floorMat, tx, Y + 0.04, tcz);
+  box3(14, 0.16, td + 20, sidewalkMat, X0 - 7, Y + 0.08, tcz); // Vorfahrt / Gehweg zum Parkplatz
+  const tGlass = new THREE.MeshStandardMaterial({ color: 0x9cc8de, transparent: true, opacity: 0.22, roughness: 0.04, metalness: 0.6, depthWrite: false }); reflectMats.push(tGlass);
+  const roofY = (x, z) => Y + 12 + 2.6 * Math.cos(clamp((x - tx) / 30, -1, 1) * Math.PI / 2) + 1.1 * Math.sin(z * 0.045);
+  const doorsL = [tcz - 95, tcz - 30, tcz + 30, tcz + 95], doorsA = AIR_STANDS.map(s => s.z - 9);
+  const glassWall = (x, opens) => {
+    const cuts = [Z0, ...opens.flatMap(o => [o - 3.2, o + 3.2]), Z1];
+    for (let k = 0; k < cuts.length; k += 2) {
+      const za = cuts[k], zb = cuts[k + 1], L = zb - za; if (L < 0.5) continue;
+      box3(0.1, WH, L, tGlass, x, Y + WH / 2, (za + zb) / 2);
+      for (let z = za; z <= zb + 0.01; z += L / Math.max(1, Math.round(L / 3))) box3(0.2, WH, 0.14, trimDark, x, Y + WH / 2, z);
+      for (const yy of [3.4, 7]) box3(0.2, 0.14, L, trimDark, x, Y + yy, (za + zb) / 2);
+      addCollider(x, (za + zb) / 2, 0.3, L / 2, 0, Y, Y + WH + 4);
+    }
+    for (const o of opens) { box3(0.3, WH - 3.2, 6.6, trimDark, x, Y + 3.2 + (WH - 3.2) / 2, o); box3(0.05, WH - 3.4, 6.4, tGlass, x, Y + 3.3 + (WH - 3.4) / 2, o); }
+  };
+  glassWall(X0, doorsL); glassWall(X1, doorsA);
+  for (const z of [Z0, Z1]) { box3(tw, WH, 0.6, trimWhite, tx, Y + WH / 2, z); addCollider(tx, z, tw / 2, 0.4, 0, Y, Y + WH + 4); }
+  // Wellendach (quer gewölbt, längs gewellt), weit auskragend, LED-Kante
+  {
+    const RS = new Strip(), US = new Strip(), LS = new Strip(), pts = [];
+    for (let z = Z0 - 8; z <= Z1 + 8.01; z += 4) pts.push({ x: tx, y: 1.1 * Math.sin(z * 0.045), z, nx: 1, nz: 0, d: z });
+    const top = [], und = []; for (let u = -31; u <= 31.01; u += 2) { const v = 12 + 2.6 * Math.cos(clamp(u / 30, -1, 1) * Math.PI / 2); top.push([u, Y + v + 0.6]); und.unshift([u, Y + v]); }
+    RS.sweep(pts, top, 6); US.sweep(pts, und, 6);
+    for (const u of [-31.05, 31.05]) LS.sweep(pts, [[u, Y + 11.95], [u, Y + 12.65]], 2);
+    const roofMatT = new THREE.MeshStandardMaterial({ color: 0xe6eaee, map: concreteTex, roughness: 0.4, metalness: 0.3 });
+    RS.build(roofMatT); US.build(new THREE.MeshStandardMaterial({ color: 0xd9cdb8, emissive: 0x3a352c, roughness: 0.7 }), false); LS.build(ledMats[0], false);
+    addCollider(tx, tcz, 31, td / 2 + 8, 0, Y + 11.4, Y + 18, true); // nur für Kamera/Schüsse (Dach)
+  }
+  // Baumstützen: Stamm + vier schräge Äste bis unters Dach
+  for (let z = Z0 + 16; z < Z1 - 8; z += 30) for (const x of [tx - 9, tx + 9]) {
+    addGeo(new THREE.CylinderGeometry(0.45, 0.6, 7, 12), trimWhite, x, Y + 3.5, z); addCollider(x, z, 0.6, 0.6, 0, Y, Y + 7);
+    for (const [ax, az] of [[-4, -4], [4, -4], [-4, 4], [4, 4]]) {
+      const ex = x + ax, ez = z + az, ey = roofY(ex, ez) - 0.05, L = Math.hypot(ax, ey - (Y + 7), az);
+      const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(ax, ey - Y - 7, az).normalize()); const b2 = new THREE.CylinderGeometry(0.18, 0.3, L, 8); b2.translate(0, L / 2, 0); b2.applyMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(q));
+      addGeo(b2, trimWhite, x, Y + 7, z);
+    }
+  }
+  // Lichtbänder unter dem Dach
+  const ceil = nm(new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff2dc, emissiveIntensity: 0, roughness: 0.5 }));
+  for (const u of [-14, -4, 6, 16]) for (let z = Z0 + 4; z < Z1 - 4; z += 12) addGeo(new THREE.BoxGeometry(1.0, 0.12, 9), ceil, tx + u, roofY(tx + u, z) - 0.12, z);
+  // Check-in-Inseln mit Rückwand und Airline-Leuchtband, Wartebänder
+  const liv = [0x1565c0, 0xff3fa4, 0x22c7b8, 0xff9a3c];
+  [-60, 0, 60].forEach((dz, i) => {
+    const z = tcz + dz, x = tx - 7;
+    box3(2.2, 1.1, 16, trimWhite, x, Y + 0.55, z); box3(0.35, 3.0, 16, M(0x2b3038), x + 1.6, Y + 1.5, z);
+    box3(0.38, 0.5, 15, neonMat(liv[i % 4]), x + 1.6, Y + 2.7, z); addCollider(x + 0.4, z, 1.5, 8, 0, Y, Y + 3);
+    for (let k = -6; k <= 6; k += 3) addGeo(new THREE.CylinderGeometry(0.04, 0.04, 1, 6), railMat, x - 4, Y + 0.5, z + k);
+  });
+  // Abflugtafel
+  {
+    const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 512; const g = cv.getContext('2d');
+    g.fillStyle = '#0a1426'; g.fillRect(0, 0, 1024, 512); g.fillStyle = '#ffd25c'; g.font = '700 54px Arial'; g.fillText('ABFLUG  DEPARTURES', 30, 66);
+    const dest = ['MIAMI', 'HAVANNA', 'NASSAU', 'LOS ANGELES', 'NEW YORK', 'CANCÚN', 'SAN JUAN', 'LISSABON'], st = ['PÜNKTLICH', 'BOARDING', 'GATE OFFEN', 'VERSPÄTET'];
+    g.font = '600 36px monospace';
+    dest.forEach((d, i) => { const y = 130 + i * 46; g.fillStyle = '#e8f4ff'; g.fillText(['BA', 'FJ', 'PL', 'SA'][i % 4] + (100 + i * 37) + '  ' + String(6 + i * 2).padStart(2, '0') + ':' + (i * 7 % 6) + '5  ' + d.padEnd(12), 30, y); g.fillStyle = i === 1 ? '#3fff9a' : i === 3 ? '#ff6a6a' : '#9fd8ff'; g.fillText('A' + (i % 4 + 1) + '  ' + st[i % 4], 690, y); });
+    const tex = new THREE.CanvasTexture(cv), mat = new THREE.MeshBasicMaterial({ map: tex });
+    for (const z of [tcz - 30, tcz + 30]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(9, 4.5), mat); m.position.set(tx - 2, Y + 6.5, z); m.rotation.y = -Math.PI / 2; scene.add(m); box3(0.3, 4.9, 9.4, trimDark, tx - 1.8, Y + 6.5, z); addGeo(new THREE.CylinderGeometry(0.05, 0.05, roofY(tx, z) - Y - 9, 5), trimDark, tx - 1.8, (roofY(tx, z) + Y + 9) / 2, z); }
+  }
+  // Wartebereich an den Gates: Sitzreihen am Glas zur Vorfeldseite
+  for (const s of AIR_STANDS) for (const dz of [-22, -14, 6, 14]) {
+    const z = s.z - 9 + dz, x = X1 - 6;
+    box3(1.6, 0.45, 6, M(0x1d3c6e), x, Y + 0.45, z); box3(0.25, 0.7, 6, M(0x1d3c6e), x + 0.75, Y + 0.95, z); box3(1.2, 0.4, 0.2, railMat, x, Y + 0.2, z - 2.6); box3(1.2, 0.4, 0.2, railMat, x, Y + 0.2, z + 2.6);
+    addCollider(x, z, 0.9, 3, 0, Y, Y + 1.2);
+  }
+  // Läden: Duty Free, Café, Kiosk (Glasfront zur Halle, Schild)
+  [['DUTY FREE', '#ffd25c', tcz - 125], ['CAFÉ AZUL', '#3fe0ff', tcz + 125], ['NEWS & BOOKS', '#ff7ab8', tcz - 150 + 315 - 12]].forEach(([n, c, z]) => {
+    if (z > Z1 - 8) z = Z1 - 10;
+    box3(9, 4, 12, M(0x2b3038), tx + 6, Y + 2, z); box3(0.1, 3, 11, lobbyMat, tx + 1.45, Y + 1.6, z);
+    addSign(n, c, '#0a0a14', tx + 1.38, Y + 3.5, z, -Math.PI / 2, 8, 1.2); addCollider(tx + 6, z, 4.5, 6, 0, Y, Y + 4);
+  });
   footprints.push({ x: tx, z: tcz, w: tw, d: td, rot: 0, col: '#c8d4e0' });
-  // Fluggastbrücken
+  for (const [x, z, n] of [[tx - 12, tcz - 70, 4], [tx - 12, tcz + 70, 4], [tx + 4, tcz - 40, 3], [tx + 12, tcz + 40, 3], [tx - 3, tcz + 110, 3], [tx + 12, tcz - 90, 3]]) AIRPORT_SPOTS.push({ x, z, n, y: Y });
+  // Fluggastbrücken (bis unter das Dach)
   for (const s of AIR_STANDS) { box3(20, 3.2, 3.2, M(0xb8c2cc), tx + tw / 2 + 10, Y + 5, s.z + 8); box3(1.2, 5, 1.2, M(0x777c84), tx + tw / 2 + 16, Y + 2.5, s.z + 8); }
-  // Schriftzug
+  // Schriftzug über den Eingängen
   { const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 128; const g = cv.getContext('2d');
     g.fillStyle = '#0b1a33'; g.fillRect(0, 0, 1024, 128); g.font = '700 84px Rajdhani, Arial'; g.textAlign = 'center'; g.textBaseline = 'middle';
     g.fillStyle = '#3fa9ff'; g.fillText('BLUE CITY AIRPORT', 512, 68);
     const tex = new THREE.CanvasTexture(cv), mat = new THREE.MeshBasicMaterial({ map: tex });
-    for (const [sx, ry] of [[-1, -Math.PI / 2], [1, Math.PI / 2]]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(64, 8), mat); m.position.set(tx + sx * (tw / 2 + 4.2), Y + th + 5, tcz); m.rotation.y = ry; scene.add(m); }
+    for (const [x, ry] of [[X0 - 0.4, -Math.PI / 2], [X1 + 0.4, Math.PI / 2]]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(40, 5), mat); m.position.set(x, Y + WH - 0.2 + 2.2, tcz); m.rotation.y = ry; scene.add(m); }
   }
-  // Tower
-  { const x = 800, z = AP.az1 + 40, h = 40;
-    addGeo(new THREE.CylinderGeometry(2.6, 3.4, h, 12), M(0xe8edf2), x, Y + h / 2, z);
-    addGeo(new THREE.CylinderGeometry(6.5, 5, 5, 10), glassMats[1], x, Y + h + 2.5, z);
-    addGeo(new THREE.CylinderGeometry(7, 7, 0.8, 10), M(0xdfe6ee), x, Y + h + 5.4, z);
-    addGeo(new THREE.CylinderGeometry(0.15, 0.15, 6, 5), M(0x999999), x, Y + h + 8.8, z);
-    box3(0.6, 0.6, 0.6, redLMat, x, Y + h + 11.8, z);
-    addCollider(x, z, 3.4, 3.4, 0, Y, Y + h + 6); footprints.push({ x, z, w: 8, d: 8, rot: 0, col: '#e8edf2' });
+  // Tower: verjüngter Betonschaft, schräg verglaste Kanzel, Antenne
+  { const x = 800, z = AP.az1 + 40, h = 44;
+    addGeo(new THREE.CylinderGeometry(2.4, 4.2, h, 16), trimWhite, x, Y + h / 2, z);
+    addGeo(new THREE.CylinderGeometry(6.2, 4.2, 2.5, 16), trimWhite, x, Y + h + 1.25, z);
+    addGeo(new THREE.CylinderGeometry(7.6, 6.2, 5, 16), glassTowerMats[9], x, Y + h + 5, z);
+    addGeo(new THREE.CylinderGeometry(8.2, 7.6, 0.8, 16), trimWhite, x, Y + h + 7.9, z);
+    addGeo(new THREE.CylinderGeometry(3, 3, 2.2, 12), trimDark, x, Y + h + 9.4, z);
+    addGeo(new THREE.CylinderGeometry(0.12, 0.2, 9, 6), trimDark, x, Y + h + 15, z);
+    addGeo(new THREE.SphereGeometry(2.1, 14, 10), trimWhite, x + 2.5, Y + h + 11.5, z + 1); // Radarkuppel
+    box3(0.6, 0.6, 0.6, redLMat, x, Y + h + 19.6, z);
+    addCollider(x, z, 4.2, 4.2, 0, Y, Y + h + 12); footprints.push({ x, z, w: 9, d: 9, rot: 0, col: '#e8edf2' });
   }
+  // Vorfeld für Kleinflugzeuge (zwischen Hangars und Rollweg)
+  box3(84, 0.06, 150, apronMat, 866, Y + 0.03, -255);
+  for (const g of AIR_GA) { box3(0.3, 0.04, 12, yelMat, g.x, Y + 0.08, g.z, Math.PI / 2); box3(12, 0.04, 0.3, yelMat, g.x - 3, Y + 0.08, g.z); }
   // Hangars
   for (const hz of [-300, -225]) {
     const x = 790, w = 56, d = 60, h = 14;
@@ -6468,6 +6560,7 @@ function updateWanted(dt) {
     policeSpawnT -= dt;
     if (activePolice.length < want && policeSpawnT <= 0) { spawnPolice(); policeSpawnT = 2.5; }
     let seen = !!(player.air && !player.air.ground); // Radar verfolgt Luftfahrzeuge
+    for (const h of policeHelis) if (h && h.mode === 'police' && h.pst === 'chase' && h.pos.distanceTo(player.pos) < 170) seen = true;
     if (!player.inside) {
       for (const c of activePolice) if (c.pos.distanceTo(player.pos) < 60) seen = true;
       for (const c of footCops) if (c.pos.distanceTo(player.pos) < 50) seen = true;
@@ -6682,7 +6775,7 @@ function losClear(ax, ay, az, bx, by, bz) {
   for (let i = 1; i < n; i++) { const t = i / n; if (worldBlocked(lerp(ax, bx, t), lerp(ay, by, t), lerp(az, bz, t))) return false; }
   return true;
 }
-function castShot(o, d, maxD, ignoreCar) {
+function castShot(o, d, maxD, ignoreCar, ignoreAir) {
   let best = { t: maxD, type: 'none' };
   for (let t = 0.4; t < maxD; t += player.inside ? 0.25 : 0.6) if (worldBlocked(o.x + d.x * t, o.y + d.y * t, o.z + d.z * t)) { best = { t, type: 'world' }; break; }
   const a = d.x * d.x + d.z * d.z;
@@ -6706,6 +6799,14 @@ function castShot(o, d, maxD, ignoreCar) {
         const b = _m.dot(d), cc = _m.lengthSq() - 1.35 * 1.35, disc = b * b - cc; if (disc < 0) continue;
         const t = b - Math.sqrt(disc); if (t > 0 && t < best.t) best = { t, type: 'car', car: c };
       }
+    }
+  }
+  if (!player.inside) for (const a of aircraft) {
+    if (a === ignoreAir || a.dead || !a.mesh.visible || a === player.air || Math.abs(a.pos.x - o.x) > maxD + 30 || Math.abs(a.pos.z - o.z) > maxD + 30) continue;
+    for (const [lx, ly, lz] of a.T.hit) {
+      const c = a.local(lx, ly, lz); _m.set(c.x - o.x, c.y - o.y, c.z - o.z);
+      const b = _m.dot(d), cc = _m.lengthSq() - a.T.hr * a.T.hr, disc = b * b - cc; if (disc < 0) continue;
+      const t = b - Math.sqrt(disc); if (t > 0 && t < best.t) best = { t, type: 'air', air: a };
     }
   }
   best.p = new THREE.Vector3(o.x + d.x * best.t, o.y + d.y * best.t, o.z + d.z * best.t);
@@ -6744,6 +6845,7 @@ function playerFire() {
     if (r.type === 'ped') { r.h.hit(w.dmg * (r.head ? 2.5 : 1), 'player'); fxPuff(r.p, bloodMat, 3); hitMarkT = 0.15; }
     else if (r.type === 'cop') { r.h.damage(w.dmg * (r.head ? 2.5 : 1), true); fxPuff(r.p, bloodMat, 3); hitMarkT = 0.15; }
     else if (r.type === 'car') { damageCar(r.car, w.dmg * 0.22); fxPuff(r.p, sparkMat, 2, 0.1); if (r.car.police && r.car.driver === 'ai') addWanted(wanted < 2 ? 1 : 0); if (r.car.driver === 'ai' && r.car.mode === 'traffic') r.car.panicT = 4; }
+    else if (r.type === 'air') { damageAir(r.air, w.dmg * 0.35); fxPuff(r.p, sparkMat, 2, 0.15); hitMarkT = 0.15; if (r.air.kind === 'police' && wanted < 4) addWanted(1, 'Polizeihubschrauber beschossen'); }
     else if (r.type === 'world') fxImpact(r.p);
   }
   noticeGunfire(player.pos.x, player.pos.z, true);
@@ -7906,9 +8008,12 @@ $('play').addEventListener('click', () => {
 // =====================================================================
 // LUFTFAHRT: Passagierjets (NPC-Flugbetrieb) + Rettungshubschrauber
 // =====================================================================
+// vr = Abhebegeschwindigkeit, vs = Strömungsabriss, th = Schub (m/s²) – je Flugzeugtyp
 const AIR_T = {
-  jet: { name: 'Passagierjet', cam: 50, camY: 8, door: [3.6, 11], hit: [[0, 4.6, 20], [14, 3.8, -6], [-14, 3.8, -6], [0, 9, -21]], maxV: 125, hp: 0.5 },
-  heli: { name: 'Rettungshubschrauber', cam: 17, camY: 3, door: [2.4, 1.2], hit: [[0, 2, 3.3], [0, 2.6, -7.5]], maxV: 48, hp: 1.1 },
+  jet: { name: 'Passagierjet', cam: 50, camY: 8, door: [3.6, 11], hit: [[0, 4.6, 18], [0, 4.6, 4], [0, 4.6, -10], [13, 3.8, -2], [-13, 3.8, -2], [0, 9, -20]], hr: 3.2, maxV: 125, hp: 0.5, vr: 58, vs: 52, th: 10.5 },
+  prop: { name: 'Propellerflugzeug', cam: 15, camY: 3, door: [1.4, 0.6], hit: [[0, 1.6, 1], [0, 1.5, -3], [3.6, 2.6, 0.6], [-3.6, 2.6, 0.6]], hr: 1.4, maxV: 68, hp: 1.2, vr: 30, vs: 24, th: 7.5 },
+  heli: { name: 'Rettungshubschrauber', cam: 17, camY: 3, door: [2.4, 1.2], hit: [[0, 2, 3.3], [0, 2, 0], [0, 2.6, -7.5]], hr: 1.8, maxV: 48, hp: 1.1 },
+  police: { name: 'Polizeihubschrauber', cam: 17, camY: 3, door: [2.4, 1.2], hit: [[0, 2, 3.3], [0, 2, 0], [0, 2.6, -7.5]], hr: 1.8, maxV: 52, hp: 0.9 },
 };
 const LIVERIES = [[0x1565c0, 'Blue Air'], [0xff3fa4, 'Flamingo Jet'], [0x22c7b8, 'Petrol Lines'], [0xff9a3c, 'Sunset Air']];
 const airBodyMat = new THREE.MeshStandardMaterial({ vertexColors: true, metalness: 0.35, roughness: 0.45 });
@@ -7918,35 +8023,101 @@ const ccyl = (list, rt, rb, len, col, x, y, z, seg = 14) => { const g = new THRE
 function wingGeo(list, len, chord, th, sweep, col, x, y, z, side, dih = 0.05) {
   const g = new THREE.BoxGeometry(len, th, chord); g.translate(side * len / 2, 0, 0); g.rotateY(side * sweep); g.rotateZ(side * dih); g.translate(x, y, z); paint(g, col); list.push(g);
 }
+// Trapez-Fläche (Flügel, Leitwerk): Box mit verschobenen Ecken. Wurzel bei x = x0·side, Spitze bei x = (x0 + span)·side
+function trapW(list, col, o) {
+  const { x0 = 0, span, rc, tc, sweep = 0, rt = 0.4, tt = 0.15, dih = 0, y = 0, z = 0, side = 1, vert = false } = o;
+  const g = new THREE.BoxGeometry(1, 1, 1), p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const sx = p.getX(i) > 0, sy = p.getY(i) > 0 ? 1 : -1, sz = p.getZ(i) > 0;
+    const along = sx ? x0 + span : x0, ch = sx ? tc : rc, th = sx ? tt : rt, le = z + rc / 2 - (sx ? sweep : 0), zz = sz ? le : le - ch;
+    if (vert) p.setXYZ(i, sy * th / 2, y + along, zz);
+    else p.setXYZ(i, side * along, y + (sx ? dih * span : 0) + sy * th / 2, zz);
+  }
+  if (side < 0 && !vert) { const ix = g.index.array; for (let k = 0; k < ix.length; k += 3) { const t = ix[k + 1]; ix[k + 1] = ix[k + 2]; ix[k + 2] = t; } }
+  g.computeVertexNormals(); paint(g, col); list.push(g); return g;
+}
+// Rumpf als Drehkörper entlang z: prof = [[z, r], ...] (vom Heck zur Nase)
+function fuselage(list, prof, col, y = 0, seg = 20, sy = 1) {
+  const pts = prof.map(([z, r]) => new THREE.Vector2(Math.max(0.001, r), z));
+  const g = new THREE.LatheGeometry(pts, seg); g.rotateX(Math.PI / 2); g.scale(1, sy, 1);
+  g.translate(0, y, 0); g.computeVertexNormals(); paint(g, col); list.push(g); return g;
+}
+// --- Passagierjet (Zweistrahler): runder Rumpf mit Nase und Heckkonus, gepfeilte Flügel mit Winglets, Triebwerke an Pylonen ---
 function makeJetMesh(liv) {
-  const g = new THREE.Group(), L = [], F = 4.6, W = 0xf4f6f8, dark = 0x14202e, grey = 0x9aa3ad;
-  ccyl(L, 2.25, 2.25, 26, W, 0, F, 0);
-  ccyl(L, 0.5, 2.25, 6.5, W, 0, F - 0.25, 16.2);
-  ccyl(L, 2.25, 0.5, 9, W, 0, F + 0.5, -17.5);
-  for (const s of [-1, 1]) { cbox(L, 0.12, 0.6, 25, liv, s * 2.2, F - 0.6, 0); cbox(L, 0.1, 0.32, 23, dark, s * 2.24, F + 0.55, 0.5); cbox(L, 0.1, 1.6, 0.9, dark, s * 2.24, F + 0.1, 11.5); }
-  cbox(L, 2.6, 0.55, 0.9, dark, 0, F + 0.85, 16.3, -0.55);
-  wingGeo(L, 15.5, 6, 0.5, 0.5, W, 1.6, F - 1.3, 1, 1); wingGeo(L, 15.5, 6, 0.5, 0.5, W, -1.6, F - 1.3, 1, -1);
-  for (const s of [-1, 1]) { ccyl(L, 1.35, 1.2, 4.6, grey, s * 6.5, F - 2.6, 3.2); ccyl(L, 1.0, 1.0, 0.2, 0x22262c, s * 6.5, F - 2.6, 5.55); cbox(L, 0.4, 1.2, 2.6, grey, s * 6.5, F - 1.7, 2.3); }
-  wingGeo(L, 6.5, 3.2, 0.3, 0.55, W, 0.8, F + 1.0, -19, 1, 0.1); wingGeo(L, 6.5, 3.2, 0.3, 0.55, W, -0.8, F + 1.0, -19, -1, 0.1);
-  { const f = new THREE.BoxGeometry(0.45, 7.5, 5.2); f.rotateX(-0.5); f.translate(0, F + 4.6, -19.6); paint(f, liv); L.push(f); }
+  const g = new THREE.Group(), L = [], F = 4.6, W = 0xf4f6f8, dark = 0x14202e, grey = 0xa9b2bc, belly = 0xd9dee4;
+  fuselage(L, [[-22.5, 0.15], [-21.5, 0.6], [-19, 1.3], [-15.5, 2.05], [-12, 2.25], [12, 2.25], [15, 2.2], [17.2, 1.95], [19, 1.45], [20.2, 0.85], [20.8, 0.3], [20.95, 0.01]], W, F, 24, 1.04);
+  cbox(L, 4.4, 0.9, 25, belly, 0, F - 1.75, 0.5);                                          // Bauch
+  for (const s of [-1, 1]) {
+    cbox(L, 0.08, 0.28, 26, dark, s * 2.2, F + 0.45, 0.8);                                   // Fensterband
+    cbox(L, 0.08, 0.32, 27, liv, s * 2.22, F - 0.25, 0.3);                                   // Zierstreifen
+    cbox(L, 0.08, 1.6, 0.85, 0x8a929c, s * 2.22, F - 0.05, 12.2); cbox(L, 0.08, 1.6, 0.85, 0x8a929c, s * 2.22, F - 0.05, -12.5); // Türen
+  }
+  for (const s of [-1, 1]) cbox(L, 0.9, 0.42, 0.7, dark, s * 0.55, F + 0.95, 18.6, -0.45); // Cockpitscheiben
+  cbox(L, 0.7, 0.38, 0.6, dark, 0, F + 1.0, 18.9, -0.6);
+  // Flügel (Pfeilung, V-Form), Winglets, Klappenspalt
+  for (const s of [-1, 1]) {
+    trapW(L, W, { x0: 1.6, span: 15.5, rc: 7.2, tc: 1.9, sweep: 6.2, rt: 0.6, tt: 0.18, dih: 0.075, y: F - 1.35, z: 2.2, side: s });
+    trapW(L, liv, { x0: 0, span: 2.0, rc: 1.6, tc: 0.8, sweep: 1.1, rt: 0.12, tt: 0.08, y: F - 1.35 + 0.075 * 15.5, z: -1.3, vert: true });
+    L[L.length - 1].translate(s * 17.1, 0, 0);
+    // Triebwerk: Gondel, dunkler Einlauf, Pylon
+    fuselage(L, [[-2.6, 0.75], [-1.5, 1.15], [1.2, 1.3], [2.3, 1.28], [2.35, 0.01]], grey, 0, 18).translate(s * 6.2, F - 2.65, 3.6);
+    ccyl(L, 1.08, 1.08, 0.12, dark, s * 6.2, F - 2.65, 5.92, 18);
+    cbox(L, 0.35, 1.2, 3.2, grey, s * 6.2, F - 1.7, 2.6);
+  }
+  // Höhenleitwerk + Seitenleitwerk (Lackierung der Airline)
+  for (const s of [-1, 1]) trapW(L, W, { x0: 0.8, span: 6.2, rc: 3.6, tc: 1.4, sweep: 2.6, rt: 0.3, tt: 0.1, dih: 0.1, y: F + 0.6, z: -17.6, side: s });
+  trapW(L, liv, { x0: 0.9, span: 7.2, rc: 5.8, tc: 2.2, sweep: 4.8, rt: 0.45, tt: 0.18, y: F, z: -16.8, vert: true });
   const body = new THREE.Mesh(mergeColored(L), airBodyMat); body.castShadow = true; body.receiveShadow = true; g.add(body);
-  const GL = [], leg = (x, z) => { cbox(GL, 0.32, F - 2.9, 0.32, 0x8a8f96, x, (F - 2.9) / 2 + 0.55, z); const w = new THREE.CylinderGeometry(0.55, 0.55, 0.5, 10); w.rotateZ(Math.PI / 2); w.translate(x, 0.55, z); paint(w, 0x151515); GL.push(w); };
-  leg(0, 14.5); for (const s of [-1, 1]) { leg(s * 2.6, -1.2); leg(s * 3.3, -1.2); }
+  const GL = [], leg = (x, z, n = 1) => { cbox(GL, 0.3, F - 2.9, 0.3, 0x8a8f96, x, (F - 2.9) / 2 + 0.55, z); for (let k = 0; k < n; k++) { const w = new THREE.CylinderGeometry(0.55, 0.55, 0.45, 12); w.rotateZ(Math.PI / 2); w.translate(x + (k - (n - 1) / 2) * 0.55, 0.55, z); paint(w, 0x151515); GL.push(w); } };
+  leg(0, 15.2, 2); for (const s of [-1, 1]) { leg(s * 2.9, 0.4, 2); leg(s * 2.9, -0.9, 2); }
   const gear = new THREE.Mesh(mergeColored(GL), airBodyMat); gear.castShadow = true; g.add(gear);
   const lt = (mat, x, y, z, s = 0.4) => { const m = new THREE.Mesh(new THREE.BoxGeometry(s, s, s), mat); m.position.set(x, y, z); g.add(m); return m; };
-  lt(navR, 15.2, F - 0.5, -6.4); lt(navG, -15.2, F - 0.5, -6.4); lt(navW, 0, F + 0.5, -22.1);
-  const strobe = [lt(navW, 15.3, F - 0.4, -6.7, 0.6), lt(navW, -15.3, F - 0.4, -6.7, 0.6)], beacon = lt(navR, 0, F + 2.4, -2, 0.55);
+  const tipZ = 2.2 + 3.6 - 6.2 - 1.9 / 2;
+  lt(navR, 17.2, F - 0.2, tipZ); lt(navG, -17.2, F - 0.2, tipZ); lt(navW, 0, F + 0.3, -22.6);
+  const strobe = [lt(navW, 17.3, F - 0.15, tipZ - 0.6, 0.55), lt(navW, -17.3, F - 0.15, tipZ - 0.6, 0.55)], beacon = lt(navR, 0, F + 2.35, -2, 0.5);
   return { group: g, gear, strobe, beacon };
 }
-function makeHeliMesh() {
-  const g = new THREE.Group(), L = [], red = 0xd32f2f, W = 0xf4f6f8, dark = 0x14202e, grey = 0x55595f;
+// --- Propellerflugzeug (einmotoriger Hochdecker): Rumpf, Flügel mit Streben, Spornrad-loses Bugradfahrwerk, drehender Propeller ---
+function makePropMesh(col) {
+  const g = new THREE.Group(), L = [], W = 0xf6f7f8, dark = 0x1a2430, F = 1.35;
+  fuselage(L, [[-4.6, 0.08], [-3.6, 0.28], [-1.5, 0.55], [0.6, 0.66], [1.8, 0.62], [2.3, 0.5], [2.55, 0.3], [2.6, 0.01]], W, F + 0.15, 16, 1.25);
+  cbox(L, 1.2, 0.85, 1.9, W, 0, F + 0.75, 0.55);                                   // Kabine
+  for (const s of [-1, 1]) cbox(L, 0.05, 0.55, 1.5, dark, s * 0.62, F + 0.8, 0.6);  // Seitenfenster
+  cbox(L, 1.05, 0.5, 0.06, dark, 0, F + 0.85, 1.52, -0.6);                          // Frontscheibe
+  for (const s of [-1, 1]) {
+    trapW(L, W, { x0: 0.5, span: 5.2, rc: 1.6, tc: 1.25, sweep: 0.15, rt: 0.2, tt: 0.12, dih: 0.03, y: F + 1.25, z: 0.6, side: s });
+    trapW(L, col, { x0: 4.9, span: 0.8, rc: 1.28, tc: 1.25, sweep: 0, rt: 0.13, tt: 0.13, y: F + 1.25 + 0.15, z: 0.47, side: s }); // farbige Spitzen
+    const st = new THREE.BoxGeometry(0.08, 1.9, 0.12); st.rotateZ(s * 1.05); st.translate(s * 1.55, F + 0.55, 0.6); paint(st, 0x9aa2aa); L.push(st);
+    cbox(L, 0.1, 0.04, 3.8, col, s * 0.66, F + 0.25, -1.4);                         // Zierlinie
+  }
+  for (const s of [-1, 1]) trapW(L, W, { x0: 0.1, span: 1.6, rc: 0.9, tc: 0.6, sweep: 0.2, rt: 0.1, tt: 0.06, y: F + 0.25, z: -3.9, side: s });
+  trapW(L, col, { x0: 0.3, span: 1.4, rc: 1.2, tc: 0.6, sweep: 0.7, rt: 0.12, tt: 0.06, y: F + 0.2, z: -3.8, vert: true });
+  const body = new THREE.Mesh(mergeColored(L), airBodyMat); body.castShadow = true; g.add(body);
+  const GL = [], wheel = (x, z, r) => { const w = new THREE.CylinderGeometry(r, r, 0.18, 12); w.rotateZ(Math.PI / 2); w.translate(x, r, z); paint(w, 0x141414); GL.push(w); };
+  wheel(0, 1.9, 0.22); cbox(GL, 0.07, F - 0.2, 0.07, 0x8a8f96, 0, (F - 0.2) / 2 + 0.2, 1.9);
+  for (const s of [-1, 1]) { wheel(s * 1.1, -0.2, 0.26); const l = new THREE.BoxGeometry(0.08, 1.2, 0.1); l.rotateZ(s * 0.75); l.translate(s * 0.62, 0.75, -0.2); paint(l, 0x8a8f96); GL.push(l); }
+  const gear = new THREE.Mesh(mergeColored(GL), airBodyMat); gear.castShadow = true; g.add(gear);
+  const PL = []; cbox(PL, 0.18, 1.9, 0.08, 0x202326, 0, 0, 0); fuselage(PL, [[-0.1, 0.16], [0.2, 0.14], [0.35, 0.01]], 0xe8e8e8, 0, 10);
+  const prop = new THREE.Mesh(mergeColored(PL), airBodyMat); prop.position.set(0, F + 0.15, 2.62); g.add(prop);
+  const disc = new THREE.Mesh(new THREE.CircleGeometry(0.95, 20), new THREE.MeshBasicMaterial({ color: 0x111111, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }));
+  disc.position.copy(prop.position); g.add(disc);
+  const lt = (mat, x, y, z, s = 0.16) => { const m = new THREE.Mesh(new THREE.BoxGeometry(s, s, s), mat); m.position.set(x, y, z); g.add(m); return m; };
+  lt(navR, 5.75, F + 1.3, 0.4); lt(navG, -5.75, F + 1.3, 0.4);
+  const beacon = lt(navR, 0, F + 1.75, -3.6, 0.18);
+  return { group: g, gear, strobe: [], beacon, prop, pdisc: disc };
+}
+// --- Hubschrauber: Rettung (rot/weiß) oder Polizei (dunkelblau/weiß mit Suchscheinwerfer) ---
+function makeHeliMesh(police) {
+  const g = new THREE.Group(), L = [], red = police ? 0x16306a : 0xd32f2f, W = 0xf4f6f8, dark = 0x14202e, grey = 0x55595f;
   cbox(L, 2.3, 1.9, 4.2, red, 0, 1.95, 0.2); cbox(L, 2.1, 1.0, 1.4, red, 0, 1.45, 2.95); cbox(L, 2.05, 1.2, 1.3, dark, 0, 2.5, 2.6, -0.35);
   cbox(L, 2.32, 0.3, 4.22, W, 0, 1.2, 0.2);
+  if (police) { cbox(L, 2.34, 0.22, 4.24, 0x3fa9ff, 0, 1.95, 0.2); cbox(L, 0.5, 0.18, 0.3, 0xff2020, -0.35, 2.98, -0.2); cbox(L, 0.5, 0.18, 0.3, 0x2060ff, 0.35, 2.98, -0.2); }
   for (const s of [-1, 1]) { cbox(L, 0.06, 0.9, 1.6, dark, s * 1.16, 2.45, 0.9); cbox(L, 0.06, 0.25, 0.9, W, s * 1.16, 1.95, -0.9); cbox(L, 0.06, 0.9, 0.25, W, s * 1.16, 1.95, -0.9); }
   ccyl(L, 0.65, 0.28, 6.2, red, 0, 2.35, -4.6);
   cbox(L, 0.14, 1.7, 1.0, red, 0, 3.0, -7.6, -0.3); cbox(L, 2.2, 0.1, 0.6, red, 0, 2.4, -6.8);
   for (const s of [-1, 1]) { cbox(L, 0.14, 0.14, 4.8, grey, s * 1.15, 0.08, 0.3); cbox(L, 0.12, 0.9, 0.12, grey, s * 1.1, 0.5, 1.4); cbox(L, 0.12, 0.9, 0.12, grey, s * 1.1, 0.5, -0.9); }
   cbox(L, 0.35, 0.7, 0.35, grey, 0, 3.15, 0.4);
+  if (police) { cbox(L, 0.45, 0.45, 0.6, 0x222428, 0.7, 0.95, 2.6); }
   const body = new THREE.Mesh(mergeColored(L), airBodyMat); body.castShadow = true; g.add(body);
   const RL = []; cbox(RL, 11.5, 0.08, 0.38, 0x222428, 0, 0, 0); cbox(RL, 0.38, 0.08, 11.5, 0x222428, 0, 0, 0); cbox(RL, 0.6, 0.25, 0.6, grey, 0, 0, 0);
   const rotor = new THREE.Mesh(mergeColored(RL), airBodyMat); rotor.position.set(0, 3.55, 0.4); rotor.castShadow = true; g.add(rotor);
@@ -7955,14 +8126,19 @@ function makeHeliMesh() {
   const disc = new THREE.Mesh(new THREE.CircleGeometry(5.75, 28), new THREE.MeshBasicMaterial({ color: 0x111111, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }));
   disc.rotation.x = -Math.PI / 2; disc.position.copy(rotor.position); g.add(disc);
   const beacon = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.3, 0.3), navR); beacon.position.set(0, 2.95, -1.2); g.add(beacon);
-  return { group: g, rotor, trotor, disc, beacon, strobe: [] };
+  let beam = null;
+  if (police) { // Suchscheinwerfer-Kegel (nachts sichtbar)
+    beam = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 6, 40, 16, 1, true), new THREE.MeshBasicMaterial({ color: 0xfff6d8, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
+    beam.geometry.translate(0, -20, 0); beam.position.set(0.7, 0.9, 2.6); g.add(beam);
+  }
+  return { group: g, rotor, trotor, disc, beacon, strobe: [], beam };
 }
 const aircraft = [];
 class Aircraft {
   constructor(kind, liv) {
-    this.kind = kind; this.T = AIR_T[kind]; this.heli = kind === 'heli'; this.liv = liv || LIVERIES[0];
-    const m = this.heli ? makeHeliMesh() : makeJetMesh(this.liv[0]);
-    this.mesh = m.group; this.gear = m.gear; this.strobe = m.strobe; this.beacon = m.beacon; this.rotor = m.rotor; this.trotor = m.trotor; this.disc = m.disc;
+    this.kind = kind; this.T = AIR_T[kind]; this.heli = kind === 'heli' || kind === 'police'; this.isProp = kind === 'prop'; this.liv = liv || LIVERIES[0];
+    const m = this.heli ? makeHeliMesh(kind === 'police') : this.isProp ? makePropMesh(this.liv[0]) : makeJetMesh(this.liv[0]);
+    this.mesh = m.group; this.gear = m.gear; this.strobe = m.strobe; this.beacon = m.beacon; this.rotor = m.rotor; this.trotor = m.trotor; this.disc = m.disc; this.prop = m.prop; this.pdisc = m.pdisc; this.beam = m.beam; this.propA = 0;
     scene.add(this.mesh);
     this.pos = new THREE.Vector3(); this.vel = new THREE.Vector3(); this.heading = 0; this.pitch = 0; this.roll = 0; this.speed = 0; this.vy = 0;
     this.mode = 'parked'; this.ai = null; this.health = 100; this.thr = 0; this.ground = true; this.onRoof = false; this.spin = 0; this.rotA = 0;
@@ -7976,9 +8152,9 @@ class Aircraft {
   doorPoint() { return this.local(this.T.door[0], 0, this.T.door[1]); }
 }
 function airSurface(x, z, y) {
-  let g = groundAt(x, z), roof = false; const r = HOSP_ROOF;
-  if (r && x > r.x0 - 1 && x < r.x1 + 1 && z > r.z0 - 1 && z < r.z1 + 1 && y > r.y - 3) { g = r.y; roof = true; }
-  return { y: Math.max(g, 0), water: g < -0.4 && !roof, roof };
+  let g = groundAt(x, z, y), roof = null;
+  for (const r of roofList()) if (x > r.x0 - 1 && x < r.x1 + 1 && z > r.z0 - 1 && z < r.z1 + 1 && y > r.y - 3) { g = r.y; roof = r; }
+  return { y: Math.max(g, 0), water: g < -0.4 && !roof, roof: !!roof, roofObj: roof };
 }
 function flyFwd(a, dt) { const hs = a.speed * Math.cos(a.pitch); a.pos.x += a.fx * hs * dt; a.pos.z += a.fz * hs * dt; }
 // --- NPC-Flugbetrieb ---
@@ -8008,6 +8184,13 @@ function jetRoar(a, vol, dur = 0.5) { const f = distVol(a.pos.x, a.pos.z, 700); 
 function startApproach(a) {
   a.place(AP.rx + rand(-25, 25), AP.y + 2000 * GS, TZ - 2000, 0); a.speed = 74; a.pitch = 0.03; a.roll = 0; a.gearDown = true; a.ground = false; a.mesh.visible = true;
   a.ai.st = 'approach'; a.ai.t = 0;
+}
+// Rundflüge und Überflüge: mehr Verkehr am Himmel
+function startTour(a) { const A = a.ai = { st: 'tour', t: 0, r: rand(560, 820), ang: rand(0, 6.28), dir: R() < 0.5 ? 1 : -1, alt: rand(150, 260) }; a.speed = rand(42, 52); a.gearDown = false; a.ground = false; a.mesh.visible = true; a.pos.set(Math.cos(A.ang) * A.r, A.alt, Math.sin(A.ang) * A.r); }
+function startOver(a) {
+  const h = rand(0, 6.28), fx = Math.sin(h), fz = Math.cos(h), off = rand(-600, 600);
+  a.ai = { st: 'over', t: 0 }; a.heading = h; a.pitch = 0; a.roll = 0; a.speed = rand(95, 120); a.gearDown = false; a.ground = false; a.mesh.visible = true;
+  a.pos.set(-fx * 2700 + fz * off, rand(380, 760), -fz * 2700 - fx * off);
 }
 function updateAirAI(a, dt) {
   const A = a.ai; A.t += dt;
@@ -8066,13 +8249,22 @@ function updateAirAI(a, dt) {
     }
     case 'taxiIn': if (rwyHolder === a && a.pos.x < AP.rx - 22) rwyHolder = null; if (taxiStep(a, dt, 9)) { A.st = 'park'; A.t = 0; a.speed = 0; } break;
     case 'park': a.heading = lerpAngle(a.heading, -Math.PI / 2, dt * 0.6); if (A.t > 4) { A.st = 'gate'; A.t = 0; A.wait = rand(45, 120); } break;
+    case 'tour': { // Rundflug um die Insel (Propeller), sanft wellige Flughöhe
+      A.ang += A.dir * a.speed / A.r * dt;
+      const x = Math.cos(A.ang) * A.r, z = Math.sin(A.ang) * A.r, y = A.alt + Math.sin(A.t * 0.07) * 20;
+      a.heading = Math.atan2(-Math.sin(A.ang) * A.dir, Math.cos(A.ang) * A.dir); a.roll = lerp(a.roll, -A.dir * 0.22, dt);
+      a.pitch = lerp(a.pitch, (y - a.pos.y) * 0.02, dt); a.pos.set(x, y, z); a.thr = 0.7;
+      break;
+    }
+    case 'over': flyFwd(a, dt); a.roll = lerp(a.roll, 0, dt); if (A.t > 8 && Math.hypot(a.pos.x, a.pos.z) > 2900) { A.st = 'overWait'; A.t = 0; A.wait = rand(15, 55); a.mesh.visible = false; } break;
+    case 'overWait': if (A.t > A.wait) startOver(a); break;
   }
 }
 // --- Spieler fliegt ---
 function nearestAir() {
   if (player.inside) return null; let best = null, bd = 1e9;
   for (const a of aircraft) {
-    if (a.dead || a.mode === 'player' || !a.mesh.visible) continue;
+    if (a.dead || a.mode === 'player' || a.mode === 'police' || !a.mesh.visible) continue;
     if (a.mode === 'ai' && !(a.ground && a.speed < 3 && a.ai.st !== 'push')) continue;
     const dp = a.doorPoint(), d = Math.hypot(dp.x - player.pos.x, dp.z - player.pos.z);
     if (d < (a.heli ? 4.5 : 8) && Math.abs(a.pos.y - player.pos.y) < 3 && d < bd) { bd = d; best = a; }
@@ -8085,8 +8277,8 @@ function enterAir(a) {
   a.mode = 'player'; player.air = a; player.roof = null; player.h.mesh.visible = false; a.thr = 0; a.hintT = 14; a.speed = 0; a.vel.set(0, 0, 0);
   if (!a.owned) {
     a.owned = true;
-    const lvl = a.heli ? 2 : 3; addWanted(Math.max(1, lvl - wanted), a.heli ? 'Hubschrauberdiebstahl' : 'Flugzeugentführung');
-    setTimeout(() => showMsg(a.heli ? 'Rettungshubschrauber geklaut! Die Polizei sucht dich.' : 'Flugzeug entführt! Die Polizei sucht dich.', 3), 400);
+    const lvl = a.kind === 'police' ? 3 : a.heli || a.isProp ? 2 : 3; addWanted(Math.max(1, lvl - wanted), a.heli ? 'Hubschrauberdiebstahl' : 'Flugzeugdiebstahl');
+    setTimeout(() => showMsg(a.kind === 'police' ? 'Polizeihubschrauber geklaut! Ganz schön frech.' : a.heli ? 'Rettungshubschrauber geklaut! Die Polizei sucht dich.' : a.isProp ? 'Propellerflugzeug geklaut! Die Polizei sucht dich.' : 'Flugzeug entführt! Die Polizei sucht dich.', 3), 400);
   }
   doorSound(true);
 }
@@ -8095,8 +8287,9 @@ function exitAir() {
   if (!a.ground || a.speed > 4) { showMsg('Erst landen und anhalten!', 1.5); return; }
   a.mode = 'parked'; a.thr = 0; player.air = null;
   const dp = a.doorPoint();
-  if (a.onRoof) { player.roof = HOSP_ROOF; player.pos.set(clamp(dp.x, HOSP_ROOF.x0 + 0.5, HOSP_ROOF.x1 - 0.5), HOSP_ROOF.y, clamp(dp.z, HOSP_ROOF.z0 + 0.5, HOSP_ROOF.z1 - 0.5)); }
-  else { player.pos.set(dp.x, groundAt(dp.x, dp.z), dp.z); const p = pushOut(dp.x, dp.z, 0.5); if (p) { player.pos.x += p[0]; player.pos.z += p[1]; } }
+  const RF = a.onRoof ? (a.roofObj || HOSP_ROOF) : null;
+  if (RF) { player.roof = RF; player.pos.set(clamp(dp.x, RF.x0 + 0.5, RF.x1 - 0.5), RF.y, clamp(dp.z, RF.z0 + 0.5, RF.z1 - 0.5)); }
+  else { player.pos.set(dp.x, groundAt(dp.x, dp.z, a.pos.y + 1), dp.z); const p = pushOut(dp.x, dp.z, 0.5, a.pos.y); if (p) { player.pos.x += p[0]; player.pos.z += p[1]; } }
   player.h.mesh.visible = true; player.yaw = a.heading + Math.PI / 2; player.vy = 0; doorSound(false);
 }
 function damageAir(a, d) {
@@ -8129,30 +8322,31 @@ function updatePlayerJet(a, dt) {
   const up = keys.Space, down = keys.ShiftLeft || keys.ShiftRight;
   if (keys.KeyW || keys.ArrowUp) a.thr = Math.min(1, a.thr + dt * 0.45);
   if (keys.KeyS || keys.ArrowDown) a.thr = Math.max(0, a.thr - dt * 0.6);
-  const turn = ((keys.KeyA || keys.ArrowLeft) ? 1 : 0) - ((keys.KeyD || keys.ArrowRight) ? 1 : 0), thrust = a.thr * 10.5;
+  const T = a.T, VR = T.vr || 58, VS = T.vs || 52, small = a.isProp;
+  const turn = ((keys.KeyA || keys.ArrowLeft) ? 1 : 0) - ((keys.KeyD || keys.ArrowRight) ? 1 : 0), thrust = a.thr * (T.th || 10.5);
   if (a.ground) {
     const brake = (keys.KeyS || keys.ArrowDown) && a.thr === 0 ? 9 : 0;
     a.speed += (thrust - 0.02 * a.speed - 0.00025 * a.speed * a.speed) * dt;
     a.speed = Math.max(0, a.speed - (brake + (a.thr < 0.05 ? 0.6 : 0)) * dt);
-    a.heading += turn * dt * clamp(a.speed / 6, 0, 1) * (a.speed > 40 ? 0.12 : 0.5);
+    a.heading += turn * dt * clamp(a.speed / 6, 0, 1) * (a.speed > VR * 0.7 ? 0.12 : small ? 0.9 : 0.5);
     a.roll = lerp(a.roll, 0, dt * 4); a.gearDown = true;
-    if (a.speed > 58 && up) a.pitch = Math.min(0.25, a.pitch + dt * 0.35); else a.pitch = Math.max(0, a.pitch - dt * 0.5);
+    if (a.speed > VR && up) a.pitch = Math.min(0.25, a.pitch + dt * 0.35); else a.pitch = Math.max(0, a.pitch - dt * 0.5);
     a.pos.x += a.fx * a.speed * dt; a.pos.z += a.fz * a.speed * dt;
     const s = airSurface(a.pos.x, a.pos.z, a.pos.y);
     if (s.water) { crashAir(a); return; }
     for (const [lx, ly, lz] of a.T.hit) { const p = a.local(lx, ly, lz); if (insideBuilding(p.x, p.y, p.z)) { if (a.speed > 12) { crashAir(a); return; } a.pos.x -= a.fx * a.speed * dt * 2; a.pos.z -= a.fz * a.speed * dt * 2; a.speed = 0; damageAir(a, 10); break; } }
-    if (a.pitch > 0.1 && a.speed > 60) { a.ground = false; a.pos.y = s.y + 0.3; } else a.pos.y = s.y;
+    if (a.pitch > 0.1 && a.speed > VR + 2) { a.ground = false; a.pos.y = s.y + 0.3; } else a.pos.y = s.y;
     a.vy = 0;
   } else {
     if (up) a.pitch += dt * 0.55; if (down) a.pitch -= dt * 0.6;
     if (!up && !down) a.pitch = lerp(a.pitch, 0, dt * 0.25);
-    const stall = a.speed < 52;
+    const stall = a.speed < VS;
     if (stall) a.pitch = lerp(a.pitch, -0.35, dt * 0.8);
     a.pitch = clamp(a.pitch, -0.7, 0.55);
-    a.roll = lerp(a.roll, turn * 0.8, dt * 1.6);
-    a.heading += Math.tan(a.roll) * 9.8 / Math.max(a.speed, 45) * 2.6 * dt;
-    a.speed = clamp(a.speed + (thrust - 9.8 * Math.sin(a.pitch) - 0.00068 * a.speed * a.speed) * dt, 0, a.T.maxV);
-    a.vy = a.speed * Math.sin(a.pitch) - (stall ? (52 - a.speed) * 0.35 : 0);
+    a.roll = lerp(a.roll, turn * 0.8, dt * (small ? 2.4 : 1.6));
+    a.heading += Math.tan(a.roll) * 9.8 / Math.max(a.speed, VS * 0.87) * (small ? 1.6 : 2.6) * dt;
+    a.speed = clamp(a.speed + (thrust - 9.8 * Math.sin(a.pitch) - (T.th || 10.5) / (T.maxV * T.maxV) * a.speed * a.speed * 0.95) * dt, 0, a.T.maxV);
+    a.vy = a.speed * Math.sin(a.pitch) - (stall ? (VS - a.speed) * 0.35 : 0);
     flyFwd(a, dt); a.pos.y += a.vy * dt;
     const s = airSurface(a.pos.x, a.pos.z, a.pos.y);
     a.gearDown = a.pos.y - s.y < 70;
@@ -8192,7 +8386,7 @@ function updatePlayerHeli(a, dt) {
   if (a.pos.y <= s.y) {
     if (s.water || (!a.ground && (a.vel.y < -9 || hs > 24))) { crashAir(a); return; }
     if (!a.ground && a.vel.y < -5) damageAir(a, 10);
-    a.pos.y = s.y; a.ground = true; a.onRoof = s.roof; a.vel.y = 0;
+    a.pos.y = s.y; a.ground = true; a.onRoof = s.roof; a.roofObj = s.roofObj; a.vel.y = 0;
   } else if (a.pos.y > s.y + 0.4) { a.ground = false; a.onRoof = false; }
 }
 function updatePlayerAir(dt) {
@@ -8208,7 +8402,7 @@ function updatePlayerAir(dt) {
 function airHint() {
   const a = player.air; if (!a || a.hintT <= 0) return '';
   return a.heli ? '<b>Leertaste</b> Steigen · <b>Shift</b> Sinken · <b>W/S</b> Vor/Zurück · <b>A/D</b> Drehen · <b>E</b> Aussteigen (gelandet)'
-    : '<b>W/S</b> Schub · <b>Leertaste</b> Nase hoch (ab 210 km/h abheben) · <b>Shift</b> Nase runter · <b>A/D</b> Kurve · <b>E</b> Aussteigen';
+    : '<b>W/S</b> Schub · <b>Leertaste</b> Nase hoch (ab ' + Math.round((a.T.vr || 58) * 3.6) + ' km/h abheben) · <b>Shift</b> Nase runter · <b>A/D</b> Kurve · <b>E</b> Aussteigen';
 }
 // Krankenhaus-Aufzug + Laufen auf dem Dach
 function roofPush(x, z, r) {
@@ -8216,11 +8410,14 @@ function roofPush(x, z, r) {
   return nx !== x || nz !== z ? [nx - x, nz - z] : null;
 }
 function liftNear() {
-  const Rf = HOSP_ROOF; if (!Rf || player.inside) return null;
+  if (player.inside) return null;
   if (player.roof) {
+    const Rf = player.roof;
     if (Math.hypot(player.pos.x - Rf.liftDown.x, player.pos.z - Rf.liftDown.z) < 2.6) return { hint: '<b>[E]</b> Aufzug nach unten', act: () => fadeTo(() => { player.roof = null; player.pos.set(Rf.liftUp.x, groundAt(Rf.liftUp.x, Rf.liftUp.z - 1.5), Rf.liftUp.z - 1.5); player.vy = 0; }) };
-  } else if (player.pos.y < Rf.y - 5 && Math.hypot(player.pos.x - Rf.liftUp.x, player.pos.z - Rf.liftUp.z) < 2.6)
-    return { hint: '<b>[E]</b> Aufzug zum Dach · Hubschrauber', act: () => fadeTo(() => { player.roof = Rf; player.pos.set(Rf.liftDown.x, Rf.y, Rf.liftDown.z + 1); player.vy = 0; }) };
+    return null;
+  }
+  for (const Rf of roofList()) if (player.pos.y < Rf.y - 5 && Math.hypot(player.pos.x - Rf.liftUp.x, player.pos.z - Rf.liftUp.z) < 2.6)
+    return { hint: '<b>[E]</b> Aufzug zum Dach · Hubschrauber', act: () => fadeTo(() => { player.roof = Rf; player.pos.set(Rf.liftDown.x, Rf.y, Rf.liftDown.z + (Rf === HOSP_ROOF ? 1 : 0)); player.vy = 0; }) };
   return null;
 }
 // einfache Kollision mit Flugzeugrümpfen am Boden
@@ -8235,12 +8432,101 @@ function airPushOut(x, z, y, r) {
   return null;
 }
 function spawnHeli() { if (!HOSP_ROOF) return null; const h = new Aircraft('heli'); h.place(HOSP_ROOF.pad.x, HOSP_ROOF.y, HOSP_ROOF.pad.z, 0); h.onRoof = true; return h; }
+// =====================================================================
+// POLIZEIHUBSCHRAUBER: stehen auf dem Revierdach, starten bei 5 Sternen, kreisen über dem Spieler und schießen
+// =====================================================================
+const policeHelis = [null, null], polRespawn = [0, 0];
+const heliSpot = new THREE.SpotLight(0xfff4d8, 0, 160, 0.32, 0.5, 1.2); scene.add(heliSpot, heliSpot.target);
+function spawnPoliceHeli(i) {
+  const R0 = POLICE_ROOF; if (!R0) return null; const p = R0.pads[i];
+  const h = new Aircraft('police'); h.place(p.x, R0.y, p.z, R0.padRot); h.onRoof = true; h.roofObj = R0; h.padIdx = i; h.mode = 'parked'; h.pst = 'parked';
+  policeHelis[i] = h; return h;
+}
+function launchPoliceHeli(a, delay) { a.mode = 'police'; a.pst = 'spin'; a.pT = -delay; a.ground = true; a.vel.set(0, 0, 0); a.orbit = rand(0, 6.28); a.fireT = 2.5; a.burst = 0; }
+function heliShoot(a, dist) {
+  const pc = player.car, mz = a.local(0.7, 0.8, 2.9), tgt = new THREE.Vector3(player.pos.x, player.pos.y + (pc ? 1 : 1.2), player.pos.z);
+  if (!losClear(mz.x, mz.y, mz.z, tgt.x, tgt.y, tgt.z)) return;
+  fxFlash(mz); shotSound('smg', a.pos.x, a.pos.z, 0.34);
+  const moving = pc ? Math.abs(pc.speed) : player.air ? 30 : (keys.KeyW || keys.KeyA || keys.KeyS || keys.KeyD ? 6 : 0);
+  const hitP = clamp(0.36 - dist * 0.0025 - moving * 0.012, 0.06, 0.32);
+  if (R() < hitP) { tracer(mz, tgt); fxPuff(tgt, pc ? sparkMat : bloodMat, 2, 0.2); if (pc) { damageCar(pc, 3.5); damagePlayer(1.2, 0.03); } else damagePlayer(4.5, 0.05); }
+  else {
+    const d = tgt.clone().add(new THREE.Vector3(rand(-3, 3), rand(-1.2, 0.6), rand(-3, 3))).sub(mz).normalize(), r = castShot(mz, d, 170, null, a);
+    tracer(mz, r.p); if (r.type === 'world') fxImpact(r.p); else if (r.type === 'car' && r.car !== pc) damageCar(r.car, 3); else if (r.type === 'ped') r.h.hit(25, null);
+  }
+  noticeGunfire(a.pos.x, a.pos.z, false);
+}
+const _hv = new THREE.Vector3(), _hq = new THREE.Quaternion(), _hd = new THREE.Vector3(0, -1, 0);
+function updatePoliceHeli(a, dt) {
+  const R0 = POLICE_ROOF, pad = R0.pads[a.padIdx], tp = player.air ? player.air.pos : player.car ? player.car.pos : player.pos;
+  a.pT += dt; if (a.pT < 0) return;
+  const want = wanted >= 5 && player.state === 'alive';
+  if (a.pst === 'spin') { a.spin = Math.min(1, a.spin + dt * 0.45); if (a.spin >= 1) a.pst = 'up'; return; }
+  a.spin = 1;
+  if (!want && a.pst !== 'land' && a.pst !== 'home') a.pst = 'home';
+  let tx = pad.x, ty = R0.y + 32, tz = pad.z, face = null;
+  if (a.pst === 'up') { if (a.pos.y > R0.y + 26) a.pst = want ? 'chase' : 'home'; }
+  else if (a.pst === 'chase') {
+    a.orbit += dt * 0.2; const rr = 36, ph = a.orbit + a.padIdx * Math.PI;
+    tx = tp.x + Math.cos(ph) * rr; tz = tp.z + Math.sin(ph) * rr; ty = Math.max(tp.y + 28, groundAt(tx, tz) + 24);
+    for (let k = 0; k < 16 && (insideBuilding(tx, ty, tz) || insideBuilding(tx, ty - 7, tz)); k++) ty += 12;
+    face = tp;
+  } else if (a.pst === 'home') { if (Math.hypot(a.pos.x - pad.x, a.pos.z - pad.z) < 3 && Math.abs(a.pos.y - (R0.y + 32)) < 6) a.pst = 'land'; }
+  else if (a.pst === 'land') ty = R0.y;
+  const dx = tx - a.pos.x, dy = ty - a.pos.y, dz = tz - a.pos.z, dist = Math.hypot(dx, dz) || 1, vmax = a.pst === 'land' ? 2 : 42, k = Math.min(1, dist / 30);
+  _hv.set(dx / dist * vmax * k, clamp(dy * 0.8, a.pst === 'land' ? -3 : -9, 11), dz / dist * vmax * k);
+  a.vel.lerp(_hv, Math.min(1, dt * 1.1));
+  // vorausschauend: Hindernis/Boden in Flugrichtung -> steigen
+  const ax = a.pos.x + a.vel.x * 1.4, ay = a.pos.y + a.vel.y * 1.4, az = a.pos.z + a.vel.z * 1.4;
+  if (a.pst !== 'land' && a.pst !== 'up' && (insideBuilding(ax, ay, az) || insideBuilding(ax, ay - 4, az) || ay < groundAt(ax, az) + 10)) { a.vel.y = Math.max(a.vel.y, 12); a.vel.x *= 1 - dt * 2; a.vel.z *= 1 - dt * 2; }
+  a.pos.addScaledVector(a.vel, dt);
+  const hs = Math.hypot(a.vel.x, a.vel.z); a.speed = hs; a.vy = a.vel.y;
+  const wantH = face && Math.hypot(face.x - a.pos.x, face.z - a.pos.z) < 160 ? Math.atan2(face.x - a.pos.x, face.z - a.pos.z) : hs > 3 ? Math.atan2(a.vel.x, a.vel.z) : a.heading;
+  a.heading = lerpAngle(a.heading, wantH, dt * 1.6);
+  const fwd = a.vel.x * a.fx + a.vel.z * a.fz, side = a.vel.x * a.fz - a.vel.z * a.fx;
+  a.pitch = lerp(a.pitch, -clamp(fwd / 42, -1, 1) * 0.24, dt * 2); a.roll = lerp(a.roll, clamp(side / 42, -1, 1) * 0.3, dt * 2);
+  if (a.pst === 'land' && a.pos.y <= R0.y + 0.05) { a.pos.y = R0.y; a.vel.set(0, 0, 0); a.mode = 'parked'; a.pst = 'parked'; a.ground = true; a.onRoof = true; a.pitch = a.roll = 0; a.speed = 0; }
+  else a.ground = false;
+  if (a.pst === 'chase' && !player.inside) {
+    const d3 = a.pos.distanceTo(tp); a.fireT -= dt;
+    if (a.fireT <= 0 && d3 < 125) { a.burst++; a.fireT = a.burst % 6 ? 0.12 : rand(1.2, 2.2); heliShoot(a, d3); }
+  }
+  // Suchscheinwerfer: Kegel auf den Spieler (nachts sichtbar)
+  if (a.beam) {
+    const on = a.pst === 'chase' && nightF > 0.15; a.beam.visible = on;
+    if (on) {
+      a.sync(); a.mesh.updateMatrixWorld(); const ap = a.beam.getWorldPosition(new THREE.Vector3()), dv = new THREE.Vector3(tp.x - ap.x, tp.y - ap.y, tp.z - ap.z), L = dv.length();
+      _hq.setFromUnitVectors(_hd, dv.normalize()); a.beam.quaternion.copy(a.mesh.quaternion.clone().invert().multiply(_hq)); a.beam.scale.set(1, L / 40, 1); a.beam.material.opacity = 0.16 * nightF;
+    }
+  }
+}
+// Start bei 5 Sternen; zerstörte oder geklaute Hubschrauber werden später auf dem Dach ersetzt; echter Scheinwerfer folgt dem nächsten
+function managePoliceHelis(dt) {
+  if (!POLICE_ROOF) return;
+  for (let i = 0; i < 2; i++) {
+    const h = policeHelis[i], P = POLICE_ROOF.pads[i], onPad = h && !h.dead && h.mode === 'parked' && h.pst === 'parked' && Math.hypot(h.pos.x - P.x, h.pos.z - P.z) < 3;
+    if (onPad && !h.owned) { polRespawn[i] = 0; if (wanted >= 5 && player.state === 'alive') { launchPoliceHeli(h, i * 4); if (i === 0) showMsg('Polizeihubschrauber steigen auf!', 2.5); } }
+    else if (!h || h.dead || h.owned) {
+      polRespawn[i] += dt;
+      if (polRespawn[i] > 90 && wanted === 0 && Math.hypot(player.pos.x - P.x, player.pos.z - P.z) > 160 && !aircraft.some(o => !o.dead && Math.hypot(o.pos.x - P.x, o.pos.z - P.z) < 7 && Math.abs(o.pos.y - POLICE_ROOF.y) < 3)) {
+        polRespawn[i] = 0; if (h && h.dead) { scene.remove(h.mesh); aircraft.splice(aircraft.indexOf(h), 1); } spawnPoliceHeli(i);
+      }
+    }
+  }
+  let best = null; for (const h of policeHelis) if (h && h.mode === 'police' && h.pst === 'chase' && (!best || h.pos.distanceTo(player.pos) < best.pos.distanceTo(player.pos))) best = h;
+  if (best && nightF > 0.15) { heliSpot.position.copy(best.local(0.7, 0.9, 2.6)); heliSpot.target.position.copy(player.car ? player.car.pos : player.pos); heliSpot.intensity = 3.5 * nightF; } else heliSpot.intensity = 0;
+}
 function updateAircraft(dt) {
   airClock += dt;
   for (const a of aircraft) {
     if (a.mode === 'ai') updateAirAI(a, dt);
+    else if (a.mode === 'police') updatePoliceHeli(a, dt);
+    if (a.isProp) {
+      const pw = a.dead ? 0 : a.mode === 'player' ? 0.25 + a.thr : a.ai && (a.ai.st === 'tour') ? 1 : 0;
+      a.propA += pw * dt * 60; a.prop.rotation.z = a.propA; a.pdisc.material.opacity = pw > 0.2 ? 0.18 : 0;
+    }
     if (a.heli) {
-      if (a.mode !== 'player') a.spin = Math.max(0, a.spin - dt * 0.3);
+      if (a.mode !== 'player' && a.mode !== 'police') a.spin = Math.max(0, a.spin - dt * 0.3);
       a.rotA += a.spin * dt * 32; a.rotor.rotation.y = a.rotA; a.trotor.rotation.x = a.rotA * 1.4; a.disc.material.opacity = a.spin > 0.5 ? 0.2 * a.spin : 0;
     }
     if (!a.dead) {
@@ -8251,10 +8537,12 @@ function updateAircraft(dt) {
     if (!a.mesh.visible) continue;
     const pd = Math.hypot(a.pos.x - player.pos.x, a.pos.z - player.pos.z);
     if (a.smokeT > 0) { a.smokeT -= dt; a.fxT -= dt; if (pd < 450 && a.fxT <= 0) { a.fxT = 0.12; const p = a.local(rand(-4, 4), 2, rand(-6, 6)); if (a.smokeT > 18) fxParticle(p, 'fire', a.heli ? 1.6 : 3.2, 0.8); fxParticle(p, 'smoke', a.heli ? 2.5 : 5, 3); } }
-    if (a.mode === 'ai' && !a.heli && a.speed > 15) { a.sndT -= dt; if (a.sndT <= 0) { a.sndT = 0.4; jetRoar(a, 0.12, 0.6); } }
+    if (a.mode === 'ai' && !a.heli && a.speed > 15) { a.sndT -= dt; if (a.sndT <= 0) { a.sndT = 0.4; if (a.isProp) { const f = distVol(a.pos.x, a.pos.z, 400); if (f > 0) noise(0.45, 0.05 * f, 'bandpass', 160, 2); } else jetRoar(a, a.ai.st === 'over' ? 0.05 : 0.12, 0.6); } }
+    if (a.mode === 'police') { a.sndT -= dt; if (a.sndT <= 0) { a.sndT = 0.12; const f = distVol(a.pos.x, a.pos.z, 300); if (f > 0) noise(0.12, 0.08 * f, 'lowpass', 140, 1.5); } }
   }
+  managePoliceHelis(dt);
   // Nachschub: neue Linienflüge und ein neuer Hubschrauber
-  if (aircraft.filter(a => a.mode === 'ai').length < 5) { airSpawnT -= dt; if (airSpawnT <= 0) { airSpawnT = 100; const a = new Aircraft('jet', pick(LIVERIES)); a.mode = 'ai'; a.ai = { st: 'away', t: 0, wait: 5 }; a.mesh.visible = false; } }
+  if (aircraft.filter(a => a.mode === 'ai' && a.kind === 'jet' && a.ai && a.ai.st !== 'over' && a.ai.st !== 'overWait').length < 6) { airSpawnT -= dt; if (airSpawnT <= 0) { airSpawnT = 100; const a = new Aircraft('jet', pick(LIVERIES)); a.mode = 'ai'; a.ai = { st: 'away', t: 0, wait: 5 }; a.mesh.visible = false; } }
   if (HOSP_ROOF) {
     const onPad = aircraft.some(a => a.heli && !a.dead && a.mode !== 'player' && Math.hypot(a.pos.x - HOSP_ROOF.pad.x, a.pos.z - HOSP_ROOF.pad.z) < 8 && a.pos.y > HOSP_ROOF.y - 1);
     if (onPad) heliT = 0; else if ((heliT += dt) > 120 && Math.hypot(player.pos.x - HOSP_ROOF.pad.x, player.pos.z - HOSP_ROOF.pad.z) > 150) { heliT = 0; spawnHeli(); }
@@ -8276,6 +8564,13 @@ AIR_STANDS.forEach((s, i) => {
 });
 { const a = new Aircraft('jet', LIVERIES[1]); a.mode = 'ai'; a.ai = { st: 'away', t: 0, wait: 5 }; a.mesh.visible = false; }
 spawnHeli();
+// Kleinflugzeuge auf dem Vorfeld (zum Klauen), zwei Rundflüge um die Insel, drei Überflüge in Reiseflughöhe, zwei Polizeihubschrauber
+const GA_LIV = [[0xd32f2f, 'Red'], [0x1565c0, 'Blue'], [0xffb300, 'Yellow'], [0x2e7d32, 'Green'], [0x6a1b9a, 'Violet']];
+AIR_GA.forEach((g, i) => { const a = new Aircraft('prop', GA_LIV[i % GA_LIV.length]); a.place(g.x, AP.y, g.z, Math.PI / 2); a.mode = 'parked'; });
+for (let i = 0; i < 2; i++) { const a = new Aircraft('prop', GA_LIV[(i + 2) % GA_LIV.length]); a.mode = 'ai'; startTour(a); }
+for (let i = 0; i < 3; i++) { const a = new Aircraft('jet', pick(LIVERIES)); a.mode = 'ai'; startOver(a); a.pos.addScaledVector(new THREE.Vector3(a.fx, 0, a.fz), rand(400, 2600)); }
+{ const a = new Aircraft('jet', LIVERIES[2]); a.mode = 'ai'; a.ai = { st: 'away', t: 0, wait: 60 }; a.mesh.visible = false; }
+spawnPoliceHeli(0); spawnPoliceHeli(1);
 // =====================================================================
 // WELT BEVÖLKERN
 // =====================================================================
@@ -8297,6 +8592,11 @@ benchSpots.slice().sort((a, b) => Math.hypot(a.x - START.x, a.z - START.z) - Mat
 // Schlange vor dem Club
 for (const q of clubQueue) { const p = new Ped({ look: { jacket: pick([0x111111, 0x2a1040, null]), shirt: pick([0xff3fa4, 0x22e6ff, 0xffffff, 0x111111]) } }); p.reset('idle'); p.pos.set(q.x, groundAt(q.x, q.z), q.z); p.queue = true; p.anchor = { x: q.x, z: q.z, r: 0.12, face: clubPos ? { x: clubPos.door.fx, z: clubPos.door.fz } : null }; }
 if (clubPos) { const d = clubPos.door, p = new Ped({ personality: 'brawler', look: { shirt: 0x111111, jacket: 0x111111, style: 'bald', scale: 1.1 } }); p.reset('idle'); const bx = d.x + d.oz * 1.6, bz = d.z - d.ox * 1.6; p.pos.set(bx, groundAt(bx, bz), bz); p.queue = true; p.anchor = { x: bx, z: bz, r: 0.1, face: { x: d.x + d.ox * 4, z: d.z + d.oz * 4 } }; }
+// Reisende im Flughafen-Terminal (mit Koffer-Wanderradius)
+for (const sp of AIRPORT_SPOTS) for (let k = 0; k < sp.n; k++) {
+  const p = new Ped({ personality: pick(['coward', 'coward', 'mouthy']), look: { jacket: pick([null, null, 0x2a3a4a, 0x6a4a3a]) } }); p.reset('idle');
+  const x = sp.x + rand(-3, 3), z = sp.z + rand(-3, 3); p.pos.set(x, sp.y, z); p.queue = true; p.anchor = { x, z, r: 3.5 }; p.yaw = R() * 6.28;
+}
 // Gang-Mitglieder (Lila Krähen)
 for (const sp of gangSpots) for (let k = 0; k < sp.n; k++) { const p = new Ped({ kind: 'gang' }); p.spot = sp; p.respawnGang(); }
 // Beach Bar: Barkeeper + Gäste auf den Hockern
