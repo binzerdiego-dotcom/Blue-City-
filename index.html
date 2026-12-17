@@ -453,7 +453,7 @@ function bcSaveSettings() { try { localStorage.setItem('bluecity_settings', JSON
 })();
 // ===================== LADEFORTSCHRITT =====================
 var bcLoader = (function () {
-  var TIPS = ['Im <span style="color:#ff3fa4">Kanalviertel</span> regiert die Gang – geh nur mit Waffe hin.', 'Halte <b style="margin:0">F</b> für das Waffenrad. Die Zeit verlangsamt sich dabei.', 'Die Polizei vergisst schneller, wenn du außer Sichtweite bist.', 'Mit <b style="margin:0">M</b> öffnest du die Karte und setzt Wegpunkte.', 'Läden ausrauben bringt Geld – aber auch Sterne.', 'Abends taucht die Stadt in violettes Licht – die schönste Stunde für eine Spritztour.', 'Dein blauer Sportwagen parkt direkt neben dem Start.', 'Bei <span style="color:#ff3f9e">Sunset Motors</span> in Westbucht stehen Hypercars – Klauen löst aber Alarm aus.', 'In <span style="color:#ffb26b">Westbucht</span> wohnen die Reichen. Dort parken die teuren Autos.', 'Auf dem Land fahren eher Pick-ups und Kombis, in der Stadt Limousinen und Kleinwagen.', 'Die <span style="color:#ffb347">Autobahn A1</span> führt einmal um die Insel – und als Hochstraße mitten über die Innenstadt.', 'Die <b style="margin:0">schwere Schutzweste</b> im Waffenladen fängt 90 % des Schadens ab.', 'Mit Tempo über eine Kuppe? Dann hebt dein Auto ab. Je schneller, desto weiter.', 'Handbremse (<b style="margin:0">Leertaste</b>) in der Kurve bringt das Heck zum Driften.', 'Bei 5 Sternen starten die <span style="color:#3fa9ff">Polizeihubschrauber</span> vom Revierdach – und sie schießen.', 'Das Flughafen-Terminal ist begehbar. Auf dem Vorfeld stehen kleine Propellerflugzeuge.', 'Verhaftet? Kostet nur 100 $ Kaution (unter 100 $ nur 20 $) – deine Waffen behältst du.', 'Die <span style="color:#ff3fa4">Ringbahn</span> fährt einmal um die Insel und hält am Flughafen, am Hauptbahnhof und in Westbucht – mit <b style="margin:0">E</b> einsteigen.', 'Die <span style="color:#3f7fff">U-Bahn</span> fährt unter der Innenstadt im Kreis. Eingänge haben ein blaues U-Schild.', 'Auf den Feldern bei Seedorf stehen grüne und rote <b style="margin:0">Traktoren</b> – langsam, aber sie kommen überall durch.', 'Autobahn-Ausfahrten gibt es an beiden Stadtenden, in Westbucht, Seedorf und Windhügel.', 'Neben der Bahnbrücke im Nordosten liegt ein stilles Tal … schau dich dort mal genauer um.', 'Drück <b style="margin:0">P</b> für dein B Phone – mit der Kamera machst du Fotos für die Galerie.', 'Im Auto schaltest du mit <b style="margin:0">F</b> das Radio <span style="color:#3fa9ff">BLUE MUSIC</span> ein.', 'Mit <b style="margin:0">Strg</b> oder <b style="margin:0">C</b> schleichst du – so passt du auch unter niedrige Stellen.', 'Ziel im Laden mit der Waffe auf den Verkäufer – er rückt das Geld aus der Kasse raus.', 'Im Wasser tauchst du mit <b style="margin:0">C</b> ab. Behalte deine Luft im Auge!', 'Neu: <span style="color:#3ff0ff">Bayside</span> – die Skyline an der neuen Ostküste.', 'Wenn du jemanden angreifst, kommt nicht sofort die Polizei – erst wenn ein <span style="color:#ffb347">Zeuge zum Handy greift</span>. Halte ihn auf oder hau ab!', 'Die Leute merken sich, wenn du sie schlägst oder beleidigst. Ein „Hallo“ macht das nicht sofort wieder gut.', 'Viele Passanten sind zu zweit unterwegs, gehen in Läden, setzen sich auf Bänke oder bleiben bei Bekannten stehen.'];
+  var TIPS = ['Im <span style="color:#ff3fa4">Kanalviertel</span> regiert die Gang – geh nur mit Waffe hin.', 'Halte <b style="margin:0">F</b> für das Waffenrad. Die Zeit verlangsamt sich dabei.', 'Die Polizei vergisst schneller, wenn du außer Sichtweite bist.', 'Mit <b style="margin:0">M</b> öffnest du die Karte und setzt Wegpunkte.', 'Läden ausrauben bringt Geld – aber auch Sterne.', 'Abends taucht die Stadt in violettes Licht – die schönste Stunde für eine Spritztour.', 'Dein blauer Sportwagen parkt direkt neben dem Start.', 'Bei <span style="color:#ff3f9e">Sunset Motors</span> in Westbucht stehen Hypercars – Klauen löst aber Alarm aus.', 'In <span style="color:#ffb26b">Westbucht</span> wohnen die Reichen. Dort parken die teuren Autos.', 'Auf dem Land fahren eher Pick-ups und Kombis, in der Stadt Limousinen und Kleinwagen.', 'Die <span style="color:#ffb347">Autobahn A1</span> führt einmal um die Insel – und als Hochstraße mitten über die Innenstadt.', 'Die <b style="margin:0">schwere Schutzweste</b> im Waffenladen fängt 90 % des Schadens ab.', 'Mit Tempo über eine Kuppe? Dann hebt dein Auto ab. Je schneller, desto weiter.', 'Handbremse (<b style="margin:0">Leertaste</b>) in der Kurve bringt das Heck zum Driften.', 'Bei 5 Sternen starten die <span style="color:#3fa9ff">Polizeihubschrauber</span> vom Revierdach – und sie schießen.', 'Das Flughafen-Terminal ist begehbar. Auf dem Vorfeld stehen kleine Propellerflugzeuge.', 'Verhaftet? Kostet nur 100 $ Kaution (unter 100 $ nur 20 $) – deine Waffen behältst du.', 'Die <span style="color:#ff3fa4">Ringbahn</span> fährt einmal um die Insel und hält am Flughafen, am Hauptbahnhof und in Westbucht – mit <b style="margin:0">E</b> einsteigen.', 'Die <span style="color:#3f7fff">U-Bahn</span> fährt unter der Innenstadt im Kreis. Eingänge haben ein blaues U-Schild.', 'Auf den Feldern bei Seedorf stehen grüne und rote <b style="margin:0">Traktoren</b> – langsam, aber sie kommen überall durch.', 'Autobahn-Ausfahrten gibt es an beiden Stadtenden, in Westbucht, Seedorf und Bambule.', 'Neben der Bahnbrücke im Nordosten liegt ein stilles Tal … schau dich dort mal genauer um.', 'Drück <b style="margin:0">P</b> für dein B Phone – mit der Kamera machst du Fotos für die Galerie.', 'Im Auto schaltest du mit <b style="margin:0">F</b> das Radio <span style="color:#3fa9ff">BLUE MUSIC</span> ein.', 'Mit <b style="margin:0">Strg</b> oder <b style="margin:0">C</b> schleichst du – so passt du auch unter niedrige Stellen.', 'Ziel im Laden mit der Waffe auf den Verkäufer – er rückt das Geld aus der Kasse raus.', 'Im Wasser tauchst du mit <b style="margin:0">C</b> ab. Behalte deine Luft im Auge!', 'Neu: <span style="color:#3ff0ff">Bayside</span> – die Skyline an der neuen Ostküste.', 'Wenn du jemanden angreifst, kommt nicht sofort die Polizei – erst wenn ein <span style="color:#ffb347">Zeuge zum Handy greift</span>. Halte ihn auf oder hau ab!', 'Die Leute merken sich, wenn du sie schlägst oder beleidigst. Ein „Hallo“ macht das nicht sofort wieder gut.', 'Viele Passanten sind zu zweit unterwegs, gehen in Läden, setzen sich auf Bänke oder bleiben bei Bekannten stehen.'];
   var ti = Math.floor(Math.random() * TIPS.length), tipEl = document.getElementById('ldTip');
   function tip() { tipEl.style.opacity = 0; setTimeout(function () { tipEl.innerHTML = '<b>TIPP</b>' + TIPS[ti++ % TIPS.length]; tipEl.style.opacity = .85; }, 400); }
   tip(); var tipI = setInterval(tip, 4200);
@@ -968,6 +968,33 @@ for (const v of villages) {
     ruralRoad(v, end, [{ x: mx, z: mz }]);
   }
 }
+// --- Update 25: das Dorf Windhügel gibt es nicht mehr – am Strand davor entsteht das Bambusdorf „Bambule“ ---
+// Die Landstraße Windhügel–Nordkap lief direkt neben der Autobahn her und wird nicht mehr gebraucht. Die Stadtstraße geht jetzt
+// in einer weichen Kurve in die Straße nach Fischerhafen über (vorher: enge T-Kreuzung direkt neben dem Autobahnanschluss).
+const OLD_WINDHUEGEL = { x: ring[1].x, z: ring[1].z };
+{
+  const W = ring[1], eN = W.edges.find(e => e.a === ring[2] || e.b === ring[2]);
+  if (eN) removeEdge(eN);
+  const eC = W.edges.find(e => (e.a === W ? e.b : e.a).city), eF = W.edges.find(e => e !== eC);
+  if (eC && eF) {
+    const pc = eC.b === W ? eC.pts.slice() : eC.pts.slice().reverse(); // Stadttor … W
+    const pf = eF.b === W ? eF.pts.slice().reverse() : eF.pts.slice();  // W … Fischerhafen
+    const at = (P, s) => { let acc = 0; for (let i = 1; i < P.length; i++) { const L = Math.hypot(P[i].x - P[i - 1].x, P[i].z - P[i - 1].z); if (acc + L >= s) return i; acc += L; } return P.length - 1; };
+    const LC = pc.reduce((a, p, i) => i ? a + Math.hypot(p.x - pc[i - 1].x, p.z - pc[i - 1].z) : 0, 0);
+    const iA = at(pc, LC - 120), iB = at(pf, 46);
+    const cv = new THREE.CatmullRomCurve3([pc[Math.max(0, iA - 2)], pc[iA], pf[iB], pf[Math.min(pf.length - 1, iB + 2)]].map(p => new THREE.Vector3(p.x, 0, p.z)), false, 'centripetal');
+    const all = cv.getSpacedPoints(Math.max(8, Math.ceil(cv.getLength() / 4)));
+    // nur das Stück zwischen pc[iA] und pf[iB] verwenden
+    const kA = all.reduce((b, v, k) => Math.hypot(v.x - pc[iA].x, v.z - pc[iA].z) < Math.hypot(all[b].x - pc[iA].x, all[b].z - pc[iA].z) ? k : b, 0);
+    const kB = all.reduce((b, v, k) => Math.hypot(v.x - pf[iB].x, v.z - pf[iB].z) < Math.hypot(all[b].x - pf[iB].x, all[b].z - pf[iB].z) ? k : b, all.length - 1);
+    const mid = all.slice(kA + 1, kB).map(v => ({ x: v.x, z: v.z, y: 0 })), km = Math.floor(mid.length / 2), M0 = mid[km];
+    W.x = M0.x; W.z = M0.z; W.y = Math.max(2.5, heightAt(W.x, W.z));
+    const cp = [...pc.slice(0, iA + 1), ...mid.slice(0, km), { x: W.x, z: W.z, y: 0 }];
+    const fp = [{ x: W.x, z: W.z, y: 0 }, ...mid.slice(km + 1), ...pf.slice(iB)];
+    eC.pts = eC.b === W ? cp : cp.reverse(); eF.pts = eF.b === W ? fp.reverse() : fp; finishEdge(eC); finishEdge(eF);
+  }
+  W.name = null; W.gone = true; villages.splice(villages.indexOf(W), 1);
+}
 // --- Flughafen: aufgeschüttetes Plateau an der Ostküste + Zufahrt ---
 // (keine SR()-Aufrufe hier, sonst verschiebt sich die ganze zufällige Welt)
 const AP = { x0: 735, x1: 1018, z0: -368, z1: 388, y: 4.5, rx: 975, rz0: -335, rz1: 345, rw: 32, tx: 921, tw: 20, ax0: 828, ax1: 906, az0: -160, az1: 175 };
@@ -1088,7 +1115,7 @@ const hwLoop = (() => {
 const IC_SPECS = [
   { name: 'Westbucht', x: -676, z: -43, dt: 46 },
   { name: 'Seedorf', x: -542, z: 386, dt: 46 },
-  { name: 'Windhügel', x: 77, z: -575, dt: 46 },
+  { name: 'Bambule', x: 77, z: -575, dt: 46 },
   { name: 'Blue City Nord', x: X_S, z: zCityN - 120, dt: 44, city: true, L: { [-1]: 165 } },
   { name: 'Blue City Süd', x: X_S, z: zCityS + 90, dt: 38, city: true, L: { 1: 165 } },
 ];
@@ -1339,7 +1366,11 @@ for (const spec of IC_SPECS) buildInterchange(spec);
   if (f) {
     const J = splitEdge(f.e, f.seg, { x: f.p.x, z: f.p.z, y: heightAt(f.p.x, f.p.z) }); J.junction = true;
     const top = mkNode(-536, -226, heightAt(-536, -226), false, null); top.spur = true;
-    ruralRoad(J, top, [{ x: J.x + 28, z: J.z + 5 }, { x: -553, z: -96 }, { x: -546, z: -128 }, { x: -543, z: -172 }], { vr: 'hill', hw: 4.6 });
+    const eH = ruralRoad(J, top, [{ x: J.x + 28, z: J.z + 5 }, { x: -553, z: -96 }, { x: -546, z: -128 }, { x: -543, z: -172 }], { vr: 'hill', hw: 4.6 });
+    // Update 25: die Straße lief hinter der letzten Villa noch ein Stück den Hang hinauf ins Leere – jetzt endet sie
+    // kurz nach der letzten Einfahrt in einem Wendehammer
+    const cut = eH.cum.findIndex(c => c >= 194);
+    if (cut > 2 && cut < eH.pts.length - 1) { eH.pts = eH.pts.slice(0, cut + 1); const q = eH.pts[cut]; top.x = q.x; top.z = q.z; top.y = heightAt(q.x, q.z); finishEdge(eH); }
   }
   // Ocean Drive: Küstenstraße ~70 m landeinwärts der Wasserlinie, vom Westbucht-Stich aus nach Norden und Süden
   const coastX = z => { for (let x = -1150; x < -600; x += 2) if (heightAt(x, z) > 1.5) return x; return -900; };
@@ -2651,15 +2682,22 @@ for (const e of edges) {
 }
 // Kreuzungsflächen auf dem Land (füllt die Lücken zwischen den Bändern)
 {
-  const S = new Strip();
+  const S = new Strip(), G = new Strip();
   for (const n of nodes) {
+    // Update 25: Sackgassen enden in einem runden Wendehammer (statt abgeschnitten im Gras)
+    if (!n.city && !n.airport && n.edges.length === 1 && !n.edges[0].hwy && !n.edges[0].ramp) {
+      const r = 9, ring = [];
+      for (let k = 0; k <= 32; k++) { const a = k / 32 * Math.PI * 2; ring.push({ x: n.x, y: n.y + ROAD_DY - 0.004, z: n.z, nx: Math.cos(a), nz: Math.sin(a), d: k }); }
+      S.sweep(ring, [[r, 0], [0, 0]], 8); G.sweep(ring, [[r + 1.2, -0.2], [r, -0.03]], 2);
+      continue;
+    }
     if (n.city || n.hwR || n.edges.length < 2 || n.edges.some(e => e.pts.some(p => p.el && Math.hypot(p.x - n.x, p.z - n.z) < 20))) continue;
     const r = n.r + 0.5, ring = [];
     for (let k = 0; k <= 24; k++) { const a = k / 24 * Math.PI * 2; ring.push({ x: n.x, y: n.y + ROAD_DY - 0.004, z: n.z, nx: Math.cos(a), nz: Math.sin(a), d: k }); }
     // Fächer als Band von innen (u=0) nach außen (u=r)
     S.sweep(ring, [[r, 0], [0, 0]], 8);
   }
-  S.build(asphaltMat, false);
+  S.build(asphaltMat, false); G.build(gravelMat, false);
 }
 // Stadtstraßen: echte Asphaltflächen (statt eingefärbtem Gelände), Kreuzungsflächen
 {
@@ -3897,7 +3935,10 @@ function placeHouse(x, z, rot, o = {}) {
   return true;
 }
 const ghostCols = [];
+// Update 25: Zufall je Dorf auf den alten Stand setzen – so bleiben alle anderen Dörfer genau gleich, obwohl Windhügel fehlt
+const VILLAGE_SR = { Fischerhafen: 5913, Nordkap: 6342, Westbucht: 6469, Seedorf: 6597, 'Südstrand': 6874, Leuchtturm: 7021, Bergheim: 7218 };
 for (const v of villages) {
+  if (VILLAGE_SR[v.name] !== undefined) srSync(VILLAGE_SR[v.name]);
   const big = v.name === 'Seedorf' || v.name === 'Fischerhafen' || v.name === 'Bergheim';
   for (const e of edges) {
     if (e.city || e.hwy || e.link) continue;
