@@ -453,7 +453,7 @@ function bcSaveSettings() { try { localStorage.setItem('bluecity_settings', JSON
 })();
 // ===================== LADEFORTSCHRITT =====================
 var bcLoader = (function () {
-  var TIPS = ['Im <span style="color:#ff3fa4">Kanalviertel</span> regiert die Gang – geh nur mit Waffe hin.', 'Halte <b style="margin:0">F</b> für das Waffenrad. Die Zeit verlangsamt sich dabei.', 'Die Polizei vergisst schneller, wenn du außer Sichtweite bist.', 'Mit <b style="margin:0">M</b> öffnest du die Karte und setzt Wegpunkte.', 'Läden ausrauben bringt Geld – aber auch Sterne.', 'Abends taucht die Stadt in violettes Licht – die schönste Stunde für eine Spritztour.', 'Dein blauer Sportwagen parkt direkt neben dem Start.', 'Bei <span style="color:#ff3f9e">Sunset Motors</span> in Westbucht stehen Hypercars – Klauen löst aber Alarm aus.', 'In <span style="color:#ffb26b">Westbucht</span> wohnen die Reichen. Dort parken die teuren Autos.', 'Auf dem Land fahren eher Pick-ups und Kombis, in der Stadt Limousinen und Kleinwagen.', 'Die <span style="color:#ffb347">Autobahn A1</span> führt einmal um die Insel – und als Hochstraße mitten über die Innenstadt.', 'Die <b style="margin:0">schwere Schutzweste</b> im Waffenladen fängt 90 % des Schadens ab.', 'Mit Tempo über eine Kuppe? Dann hebt dein Auto ab. Je schneller, desto weiter.', 'Handbremse (<b style="margin:0">Leertaste</b>) in der Kurve bringt das Heck zum Driften.', 'Bei 5 Sternen starten die <span style="color:#3fa9ff">Polizeihubschrauber</span> vom Revierdach – und sie schießen.', 'Das Flughafen-Terminal ist begehbar. Auf dem Vorfeld stehen kleine Propellerflugzeuge.', 'Verhaftet? Kostet nur 100 $ Kaution (unter 100 $ nur 20 $) – deine Waffen behältst du.', 'Die <span style="color:#ff3fa4">Ringbahn</span> fährt einmal um die Insel und hält am Flughafen, am Hauptbahnhof und in Westbucht – mit <b style="margin:0">E</b> einsteigen.', 'Die <span style="color:#3f7fff">U-Bahn</span> fährt unter der Innenstadt im Kreis. Eingänge haben ein blaues U-Schild.', 'Auf den Feldern bei Seedorf stehen grüne und rote <b style="margin:0">Traktoren</b> – langsam, aber sie kommen überall durch.', 'Autobahn-Ausfahrten gibt es an beiden Stadtenden, in Westbucht, Seedorf und Windhügel.', 'Neben der Bahnbrücke im Nordosten liegt ein stilles Tal … schau dich dort mal genauer um.', 'Drück <b style="margin:0">P</b> für dein B Phone – mit der Kamera machst du Fotos für die Galerie.', 'Im Auto schaltest du mit <b style="margin:0">F</b> das Radio <span style="color:#3fa9ff">BLUE MUSIC</span> ein.', 'Mit <b style="margin:0">Strg</b> oder <b style="margin:0">C</b> schleichst du – so passt du auch unter niedrige Stellen.', 'Ziel im Laden mit der Waffe auf den Verkäufer – er rückt das Geld aus der Kasse raus.', 'Im Wasser tauchst du mit <b style="margin:0">C</b> ab. Behalte deine Luft im Auge!', 'Neu: <span style="color:#3ff0ff">Bayside</span> – die Skyline an der neuen Ostküste.', 'Wenn du jemanden angreifst, kommt nicht sofort die Polizei – erst wenn ein <span style="color:#ffb347">Zeuge zum Handy greift</span>. Halte ihn auf oder hau ab!', 'Die Leute merken sich, wenn du sie schlägst oder beleidigst. Ein „Hallo“ macht das nicht sofort wieder gut.', 'Viele Passanten sind zu zweit unterwegs, gehen in Läden, setzen sich auf Bänke oder bleiben bei Bekannten stehen.'];
+  var TIPS = ['Im <span style="color:#ff3fa4">Kanalviertel</span> regiert die Gang – geh nur mit Waffe hin.', 'Halte <b style="margin:0">F</b> für das Waffenrad. Die Zeit verlangsamt sich dabei.', 'Die Polizei vergisst schneller, wenn du außer Sichtweite bist.', 'Mit <b style="margin:0">M</b> öffnest du die Karte und setzt Wegpunkte.', 'Läden ausrauben bringt Geld – aber auch Sterne.', 'Abends taucht die Stadt in violettes Licht – die schönste Stunde für eine Spritztour.', 'Dein blauer Sportwagen parkt direkt neben dem Start.', 'Bei <span style="color:#ff3f9e">Sunset Motors</span> in Westbucht stehen Hypercars – Klauen löst aber Alarm aus.', 'In <span style="color:#ffb26b">Westbucht</span> wohnen die Reichen. Dort parken die teuren Autos.', 'Auf dem Land fahren eher Pick-ups und Kombis, in der Stadt Limousinen und Kleinwagen.', 'Die <span style="color:#ffb347">Autobahn A1</span> führt einmal um die Insel – und als Hochstraße mitten über die Innenstadt.', 'Die <b style="margin:0">schwere Schutzweste</b> im Waffenladen fängt 90 % des Schadens ab.', 'Mit Tempo über eine Kuppe? Dann hebt dein Auto ab. Je schneller, desto weiter.', 'Handbremse (<b style="margin:0">Leertaste</b>) in der Kurve bringt das Heck zum Driften.', 'Bei 5 Sternen starten die <span style="color:#3fa9ff">Polizeihubschrauber</span> vom Revierdach – und sie schießen.', 'Das Flughafen-Terminal ist begehbar. Auf dem Vorfeld stehen kleine Propellerflugzeuge.', 'Verhaftet? Kostet nur 100 $ Kaution (unter 100 $ nur 20 $) – deine Waffen behältst du.', 'Die <span style="color:#ff3fa4">Ringbahn</span> fährt einmal um die Insel und hält am Flughafen, am Hauptbahnhof und in Westbucht – mit <b style="margin:0">E</b> einsteigen.', 'Die <span style="color:#3f7fff">U-Bahn</span> fährt unter der Innenstadt im Kreis. Eingänge haben ein blaues U-Schild.', 'Auf den Feldern bei Seedorf stehen grüne und rote <b style="margin:0">Traktoren</b> – langsam, aber sie kommen überall durch.', 'Autobahn-Ausfahrten gibt es an beiden Stadtenden, in Westbucht, Seedorf und Bambule.', 'Neben der Bahnbrücke im Nordosten liegt ein stilles Tal … schau dich dort mal genauer um.', 'Drück <b style="margin:0">P</b> für dein B Phone – mit der Kamera machst du Fotos für die Galerie.', 'Im Auto schaltest du mit <b style="margin:0">F</b> das Radio <span style="color:#3fa9ff">BLUE MUSIC</span> ein.', 'Mit <b style="margin:0">Strg</b> oder <b style="margin:0">C</b> schleichst du – so passt du auch unter niedrige Stellen.', 'Ziel im Laden mit der Waffe auf den Verkäufer – er rückt das Geld aus der Kasse raus.', 'Im Wasser tauchst du mit <b style="margin:0">C</b> ab. Behalte deine Luft im Auge!', 'Neu: <span style="color:#3ff0ff">Bayside</span> – die Skyline an der neuen Ostküste.', 'Wenn du jemanden angreifst, kommt nicht sofort die Polizei – erst wenn ein <span style="color:#ffb347">Zeuge zum Handy greift</span>. Halte ihn auf oder hau ab!', 'Die Leute merken sich, wenn du sie schlägst oder beleidigst. Ein „Hallo“ macht das nicht sofort wieder gut.', 'Viele Passanten sind zu zweit unterwegs, gehen in Läden, setzen sich auf Bänke oder bleiben bei Bekannten stehen.', 'Neu: <span style="color:#e0b060">Bambule</span> – das Bambushütten-Dorf am Nordstrand. Folge dem Wegweiser an der Straße nach Fischerhafen.', 'Mit <b style="margin:0">E</b> setzt du dich auf jede Bank, jeden Stuhl und jeden Barhocker – und legst dich auf Liegen. Ausruhen bringt langsam Leben zurück.', 'In der <span style="color:#e0b060">Bambule Bar</span> gibt es frische Kokos-Drinks für 10 $.', 'Abends brennen in Bambule die Fackeln und das Lagerfeuer – die Hippies tanzen drumherum.'];
   var ti = Math.floor(Math.random() * TIPS.length), tipEl = document.getElementById('ldTip');
   function tip() { tipEl.style.opacity = 0; setTimeout(function () { tipEl.innerHTML = '<b>TIPP</b>' + TIPS[ti++ % TIPS.length]; tipEl.style.opacity = .85; }, 400); }
   tip(); var tipI = setInterval(tip, 4200);
@@ -527,14 +527,14 @@ var bcLoader = (function () {
     <button class="mbtn" data-panel="controls"><span class="ix">02</span>STEUERUNG</button>
     <button class="mbtn" data-panel="about"><span class="ix">03</span>ÜBER DAS SPIEL</button>
   </div>
-  <div id="mnFoot"><b>v2.3</b> · Bayside-Update · ESC im Spiel = Pause</div>
+  <div id="mnFoot"><b>v2.5</b> · Bambule-Update · ESC im Spiel = Pause</div>
   <div id="mnLoc"><span class="k">LIVE</span><span id="mnLocN">Blue City</span><span id="mnClock">19:00</span></div>
   <div id="mnNews">
     <div class="h">NEU IN BLUE CITY</div>
-    <div class="it"><i style="--c:#3fa9ff"></i><b>Echte Menschen</b><span>Gesichter, Frisuren, Kleidung &amp; deine neue Hauptfigur</span></div>
-    <div class="it"><i style="--c:#ff3f9e"></i><b>Schlauere Leute</b><span>Haben Ziele, gehen zu zweit, merken sich alles</span></div>
-    <div class="it"><i style="--c:#ffb347"></i><b>Notruf</b><span>Polizei kommt erst, wenn ein Zeuge anruft</span></div>
-    <div class="it"><i style="--c:#3ff0ff"></i><b>Glatte Bergstraßen</b><span>Kein Ruckeln mehr am Berg</span></div>
+    <div class="it"><i style="--c:#e0b060"></i><b>Bambule</b><span>Bambushütten-Dorf am Nordstrand mit Bar &amp; Lagerfeuer</span></div>
+    <div class="it"><i style="--c:#ff7043"></i><b>Hippies</b><span>Strohschirme, Liegen, Tanzen am Feuer – Peace!</span></div>
+    <div class="it"><i style="--c:#7cb342"></i><b>Bambus &amp; Palmen</b><span>Echte Bambushaine, breiter Sandstrand</span></div>
+    <div class="it"><i style="--c:#3fa9ff"></i><b>Hinsetzen</b><span>Auf jede Bank, jeden Stuhl und jede Liege – mit E</span></div>
   </div>
   <div id="mnPanel" class="panel">
     <div data-view="settings">
@@ -825,7 +825,7 @@ function finishEdge(e) {
   e.minZ = Math.min(...pts.map(p => p.z)); e.maxZ = Math.max(...pts.map(p => p.z));
 }
 // o: zusätzliche Eigenschaften (hw = halbe Breite, hwy = Autobahn, ring = Palmenring, link = Zubringer, sub = Vorstadtstraße)
-const EDGE_PROPS = ['hw', 'hwy', 'ring', 'link', 'sub', 'noAI', 'ramp', 'ow', 'fixY', 'farm', 'vr'];
+const EDGE_PROPS = ['hw', 'hwy', 'ring', 'link', 'sub', 'noAI', 'ramp', 'ow', 'fixY', 'farm', 'vr', 'dirt'];
 function mkEdge(a, b, pts, city, o) {
   const e = { a, b, pts, city, hw: city ? CROAD / 2 : 5 };
   if (o) for (const k of EDGE_PROPS) if (o[k] !== undefined) e[k] = o[k];
@@ -968,6 +968,33 @@ for (const v of villages) {
     ruralRoad(v, end, [{ x: mx, z: mz }]);
   }
 }
+// --- Update 25: das Dorf Windhügel gibt es nicht mehr – am Strand davor entsteht das Bambusdorf „Bambule“ ---
+// Die Landstraße Windhügel–Nordkap lief direkt neben der Autobahn her und wird nicht mehr gebraucht. Die Stadtstraße geht jetzt
+// in einer weichen Kurve in die Straße nach Fischerhafen über (vorher: enge T-Kreuzung direkt neben dem Autobahnanschluss).
+const OLD_WINDHUEGEL = { x: ring[1].x, z: ring[1].z };
+{
+  const W = ring[1], eN = W.edges.find(e => e.a === ring[2] || e.b === ring[2]);
+  if (eN) removeEdge(eN);
+  const eC = W.edges.find(e => (e.a === W ? e.b : e.a).city), eF = W.edges.find(e => e !== eC);
+  if (eC && eF) {
+    const pc = eC.b === W ? eC.pts.slice() : eC.pts.slice().reverse(); // Stadttor … W
+    const pf = eF.b === W ? eF.pts.slice().reverse() : eF.pts.slice();  // W … Fischerhafen
+    const at = (P, s) => { let acc = 0; for (let i = 1; i < P.length; i++) { const L = Math.hypot(P[i].x - P[i - 1].x, P[i].z - P[i - 1].z); if (acc + L >= s) return i; acc += L; } return P.length - 1; };
+    const LC = pc.reduce((a, p, i) => i ? a + Math.hypot(p.x - pc[i - 1].x, p.z - pc[i - 1].z) : 0, 0);
+    const iA = at(pc, LC - 120), iB = at(pf, 46);
+    const cv = new THREE.CatmullRomCurve3([pc[Math.max(0, iA - 2)], pc[iA], pf[iB], pf[Math.min(pf.length - 1, iB + 2)]].map(p => new THREE.Vector3(p.x, 0, p.z)), false, 'centripetal');
+    const all = cv.getSpacedPoints(Math.max(8, Math.ceil(cv.getLength() / 4)));
+    // nur das Stück zwischen pc[iA] und pf[iB] verwenden
+    const kA = all.reduce((b, v, k) => Math.hypot(v.x - pc[iA].x, v.z - pc[iA].z) < Math.hypot(all[b].x - pc[iA].x, all[b].z - pc[iA].z) ? k : b, 0);
+    const kB = all.reduce((b, v, k) => Math.hypot(v.x - pf[iB].x, v.z - pf[iB].z) < Math.hypot(all[b].x - pf[iB].x, all[b].z - pf[iB].z) ? k : b, all.length - 1);
+    const mid = all.slice(kA + 1, kB).map(v => ({ x: v.x, z: v.z, y: 0 })), km = Math.floor(mid.length / 2), M0 = mid[km];
+    W.x = M0.x; W.z = M0.z; W.y = Math.max(2.5, heightAt(W.x, W.z));
+    const cp = [...pc.slice(0, iA + 1), ...mid.slice(0, km), { x: W.x, z: W.z, y: 0 }];
+    const fp = [{ x: W.x, z: W.z, y: 0 }, ...mid.slice(km + 1), ...pf.slice(iB)];
+    eC.pts = eC.b === W ? cp : cp.reverse(); eF.pts = eF.b === W ? fp.reverse() : fp; finishEdge(eC); finishEdge(eF);
+  }
+  W.name = null; W.gone = true; villages.splice(villages.indexOf(W), 1);
+}
 // --- Flughafen: aufgeschüttetes Plateau an der Ostküste + Zufahrt ---
 // (keine SR()-Aufrufe hier, sonst verschiebt sich die ganze zufällige Welt)
 const AP = { x0: 735, x1: 1018, z0: -368, z1: 388, y: 4.5, rx: 975, rz0: -335, rz1: 345, rw: 32, tx: 921, tw: 20, ax0: 828, ax1: 906, az0: -160, az1: 175 };
@@ -1088,7 +1115,7 @@ const hwLoop = (() => {
 const IC_SPECS = [
   { name: 'Westbucht', x: -676, z: -43, dt: 46 },
   { name: 'Seedorf', x: -542, z: 386, dt: 46 },
-  { name: 'Windhügel', x: 77, z: -575, dt: 46 },
+  { name: 'Bambule', x: 77, z: -575, dt: 46 },
   { name: 'Blue City Nord', x: X_S, z: zCityN - 120, dt: 44, city: true, L: { [-1]: 165 } },
   { name: 'Blue City Süd', x: X_S, z: zCityS + 90, dt: 38, city: true, L: { 1: 165 } },
 ];
@@ -1339,7 +1366,11 @@ for (const spec of IC_SPECS) buildInterchange(spec);
   if (f) {
     const J = splitEdge(f.e, f.seg, { x: f.p.x, z: f.p.z, y: heightAt(f.p.x, f.p.z) }); J.junction = true;
     const top = mkNode(-536, -226, heightAt(-536, -226), false, null); top.spur = true;
-    ruralRoad(J, top, [{ x: J.x + 28, z: J.z + 5 }, { x: -553, z: -96 }, { x: -546, z: -128 }, { x: -543, z: -172 }], { vr: 'hill', hw: 4.6 });
+    const eH = ruralRoad(J, top, [{ x: J.x + 28, z: J.z + 5 }, { x: -553, z: -96 }, { x: -546, z: -128 }, { x: -543, z: -172 }], { vr: 'hill', hw: 4.6 });
+    // Update 25: die Straße lief hinter der letzten Villa noch ein Stück den Hang hinauf ins Leere – jetzt endet sie
+    // kurz nach der letzten Einfahrt in einem Wendehammer
+    const cut = eH.cum.findIndex(c => c >= 194);
+    if (cut > 2 && cut < eH.pts.length - 1) { eH.pts = eH.pts.slice(0, cut + 1); const q = eH.pts[cut]; top.x = q.x; top.z = q.z; top.y = heightAt(q.x, q.z); finishEdge(eH); }
   }
   // Ocean Drive: Küstenstraße ~70 m landeinwärts der Wasserlinie, vom Westbucht-Stich aus nach Norden und Süden
   const coastX = z => { for (let x = -1150; x < -600; x += 2) if (heightAt(x, z) > 1.5) return x; return -900; };
@@ -1351,6 +1382,54 @@ for (const spec of IC_SPECS) buildInterchange(spec);
     const ctrl = []; for (let k = 1; k <= 5; k++) { const z = odz + dir * k * 46; ctrl.push({ x: coastX(z) + 72, z }); }
     const endP = ctrl.pop(), end = mkNode(endP.x, endP.z, heightAt(endP.x, endP.z), false, null); end.spur = true;
     ruralRoad(OD, end, ctrl, { vr: 'sea', hw: 4.8 });
+  }
+}
+// =====================================================================
+// BAMBULE (Update 25): Bambushütten-Dorf am Nordstrand vor dem alten Windhügel.
+// Gelände: der Hang hinter dem Strand wird zu einem breiten Sandstrand und einer flachen Terrasse für die Hütten
+// (dahinter eine grüne Böschung). Dorfstraße als Sandpiste auf der Terrasse, Zufahrt von der Straße nach Fischerhafen,
+// Dorfplatz mit Wendeplatz im Westen. (Keine SR()-Aufrufe: die übrige Welt bleibt gleich.)
+// =====================================================================
+const BAM = { name: 'Bambule', x: 205, z: -736, x0: -10, x1: 430, z0: -830, z1: -600 };
+{
+  // Höhenlinien des ursprünglichen Geländes (vor dem Umbau) alle 10 m
+  const XS = [], C = {};
+  for (let x = -40; x <= 460; x += 10) XS.push(x);
+  const cz = (h0, x) => { for (let z = -860; z < -560; z += 0.5) if (heightAt(x, z) >= h0) return z; return -600; };
+  for (const h0 of [0, 3, 5, 6, 8, 9, 10, 12, 15]) { const raw = XS.map(x => cz(h0, x)); C[h0] = raw.map((v, i) => { let s = 0, n = 0; for (let k = -2; k <= 2; k++) { const q = raw[i + k]; if (q !== undefined) { s += q; n++; } } return s / n; }); }
+  // Strandzone von Bambule (Strand, Terrasse, Böschung): hier wachsen nur Palmen und Bambus
+  BAM.zone = (x, z) => x > BAM.x0 - 30 && x < BAM.x1 + 10 && z > -900 && z < Math.min(-590, BAM.zAt(15, x) + 38);
+  BAM.zAt = (h0, x) => { const f = clamp((x - XS[0]) / 10, 0, XS.length - 1.001), i = Math.floor(f), t = f - i, A = C[h0]; return A[i] + (A[i + 1] - A[i]) * t; };
+  // Uferabstand entlang der Küste: 0 an der Wasserlinie, positiv landeinwärts (Bezugslinie für das Dorf)
+  // Gelände umbauen: Höhe h -> g(h): breiter, flacher Strand (bis h≈6 -> 1,9 m), Terrasse (6..10 -> 1,9..4,6), Böschung (10..15 -> 4,6..15)
+  const gmap = h => h <= 0.3 ? h : h < 6 ? 0.3 + (h - 0.3) * 0.28 : h < 10 ? 1.9 + (h - 6) * 0.675 : h < 15 ? 4.6 + (h - 10) * 2.08 : h;
+  const RP = []; for (const e of edges) if (!e.city) for (const p of e.pts) if (p.x > BAM.x0 - 150 && p.x < BAM.x1 + 150 && p.z > BAM.z0 - 60 && p.z < BAM.z1 + 120) RP.push(p.x, p.z);
+  const i0 = Math.floor((BAM.x0 - 120 + HW) / RES), i1 = Math.ceil((BAM.x1 + 120 + HW) / RES), j0 = Math.floor((BAM.z0 + HW) / RES), j1 = Math.ceil((BAM.z1 + 60 + HW) / RES);
+  const NI = i1 - i0 + 1, NJ = j1 - j0 + 1, dl = new Float32Array(NI * NJ);
+  for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+    const x = -HW + i * RES, z = -HW + j * RES, k = i + j * GN, h = H[k];
+    let w = smooth(BAM.x0 - 110, BAM.x0 + 10, x) * (1 - smooth(BAM.x1 - 70, BAM.x1 + 60, x));
+    if (w <= 0 || h > 15 || h < 0.3) continue;
+    let d2 = 1e9; for (let q = 0; q < RP.length; q += 2) { const dx = RP[q] - x, dz = RP[q + 1] - z, dd = dx * dx + dz * dz; if (dd < d2) d2 = dd; }
+    w *= smooth(24, 52, Math.sqrt(d2));
+    dl[(i - i0) + (j - j0) * NI] = (gmap(h) - h) * w;
+  }
+  // weich auslaufen lassen (keine Kanten im Gelände)
+  for (let pass = 0; pass < 3; pass++) { const o = dl.slice(); for (let j = 1; j < NJ - 1; j++) for (let i = 1; i < NI - 1; i++) { let s2 = 0; for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) s2 += o[(i + a) + (j + b) * NI] * (a || b ? (a && b ? 1 : 2) : 4); dl[i + j * NI] = s2 / 16; } }
+  for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const k = i + j * GN; if (H[k] > 0.3) H[k] = Math.max(0.35, H[k] + dl[(i - i0) + (j - j0) * NI]); }
+  // Dorfstraße: Höhenlinie 8 (alte Höhe) = Mitte der Terrasse, von Ost (Zufahrt) nach West (Dorfplatz)
+  const lane = []; for (let x = 340; x >= 80; x -= 20) lane.push({ x, z: BAM.zAt(8, x) + 1 });
+  BAM.lane = lane;
+  // Zufahrt: von der Straße nach Fischerhafen (die Kante behält ihren Platz in der Liste – die Häuser in Fischerhafen bleiben gleich)
+  const f = edgeThrough(402, -561, e => !e.city && !e.hwy && !e.ramp, 12);
+  if (f) {
+    const idx = edges.indexOf(f.e), ea = f.e.a;
+    const J = splitEdge(f.e, f.seg, { x: f.p.x, z: f.p.z, y: Math.max(2.5, heightAt(f.p.x, f.p.z)) }); J.junction = true;
+    const first = edges.find(e => (e.a === ea && e.b === J) || (e.b === ea && e.a === J)); if (first && idx >= 0) { edges.splice(edges.indexOf(first), 1); edges.splice(idx, 0, first); }
+    const W0 = lane[lane.length - 1], end = mkNode(W0.x - 12, BAM.zAt(8, W0.x - 12) + 2, 0, false, null); end.y = heightAt(end.x, end.z); end.spur = true; end.bam = true;
+    const ctrl = [{ x: J.x - 4, z: J.z - 30 }, { x: 390, z: -640 }, { x: 372, z: -695 }, ...lane];
+    const eL = ruralRoad(J, end, ctrl, { hw: 3.2, dirt: true, noAI: true }); eL.bam = true;
+    BAM.end = end; BAM.J = J; BAM.edge = eL;
   }
 }
 splitCrossings();
@@ -1429,7 +1508,7 @@ function stamp(x, z, y, inner, outer, maskOnly, dirtR = 0) {
 }
 for (const e of edges) if (!e.city) for (const p of e.pts) {
   if (p.el) stamp(p.x, p.z, p.y, e.hw + 2, e.hw + 4, true);
-  else stamp(p.x, p.z, p.y, e.hw + RES + 0.5, e.hw + (e.hwy ? 30 : Math.min(30, 13 + 1.7 * Math.abs(p.y - heightAt(p.x, p.z)))), false, e.hw + 2.5); // tiefer Einschnitt/hoher Damm: flachere Böschung
+  else stamp(p.x, p.z, p.y, e.hw + RES + 0.5, e.hw + (e.hwy ? 30 : Math.min(30, 13 + 1.7 * Math.abs(p.y - heightAt(p.x, p.z)))), false, e.dirt ? 0 : e.hw + 2.5); // tiefer Einschnitt/hoher Damm: flachere Böschung
 }
 for (const n of nodes) if (!n.city && !n.edges.every(e => e.pts.some(p => p.el))) stamp(n.x, n.z, n.y, n.r + RES, n.r + 20);
 for (let k = 0; k < H.length; k++) if (wBest[k] > 0) H[k] = lerp(H[k], hTgt[k], wBest[k]);
@@ -2568,7 +2647,16 @@ function pathFrames(P) {
   }
   return out;
 }
-const roadS = new Strip(), conS = new Strip(), lineWS = new Strip(), lineYS = new Strip(), gravS = new Strip();
+const roadS = new Strip(), conS = new Strip(), lineWS = new Strip(), lineYS = new Strip(), gravS = new Strip(), dirtS = new Strip();
+// Update 25: Sandpiste (Dorfstraße in Bambule): festgefahrener Sand mit zwei Reifenspuren, Muschelbruch und kleinen Steinen
+const dirtRoadMat = (() => {
+  const [c, g] = cvs(256), RN = mulberry32(2525), rr = (a, b) => a + RN() * (b - a);
+  g.fillStyle = '#c8b086'; g.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 2600; i++) { const v = rr(-26, 22); g.fillStyle = 'rgba(' + (180 + v | 0) + ',' + (158 + v | 0) + ',' + (118 + v | 0) + ',' + rr(0.25, 0.6).toFixed(2) + ')'; g.fillRect(rr(0, 256), rr(0, 256), rr(1, 4), rr(1, 4)); }
+  for (const u of [0.27, 0.73]) for (let y = 0; y < 256; y += 2) { const x = u * 256 + Math.sin(y * 0.05) * 3; g.fillStyle = 'rgba(120,100,70,' + rr(0.1, 0.22).toFixed(2) + ')'; g.fillRect(x - 15, y, 30, 2); g.fillStyle = 'rgba(95,78,52,.12)'; g.fillRect(x - 8, y, 16, 2); }
+  for (let i = 0; i < 160; i++) { g.fillStyle = RN() < 0.5 ? 'rgba(240,232,214,.8)' : 'rgba(110,100,88,.7)'; g.beginPath(); g.ellipse(rr(0, 256), rr(0, 256), rr(0.8, 2.2), rr(0.6, 1.6), rr(0, 3), 0, 6.3); g.fill(); }
+  return new THREE.MeshStandardMaterial({ color: 0xffffff, map: texOf(c), roughness: 1, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+})();
 const gravelMat = new THREE.MeshStandardMaterial({ color: 0x8a8274, map: concreteTex, roughness: 1, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
 const nearJunction = (q, e) => [e.a, e.b].some(n => n.edges.length >= 3 && !n.hwR && Math.hypot(n.x - q.x, n.z - q.z) < n.r + 7);
 const pillarItems = [], roundPalms = [], medianBushes = [], medianPosts = [];
@@ -2610,7 +2698,7 @@ for (const e of edges) {
     if (e.ramp) {
       const lo = run.map(q => (q.hu < 0 && q.hv < 10 + hw + 0.3) ? Math.min(hw, -(q.hv - 10.05)) : -hw), hi = run.map((q, k) => (q.hu > 0 && q.hv < 10 + hw + 0.3) ? Math.max(lo[k], q.hv - 10.05) : hw);
       roadS.sweepVar(run, lo.map((v, k) => Math.min(v, hi[k])), hi, hw * 2);
-    } else roadS.sweep(run, [[-hw, 0], [hw, 0]], hw * 2);
+    } else (e.dirt ? dirtS : roadS).sweep(run, [[-hw, 0], [hw, 0]], hw * 2);
     if (deck) {
       const W = hw + 0.7;
       conS.sweep(run, [[W, -0.6], [W - 2.4, -1.9], [-W + 2.4, -1.9], [-W, -0.6]], 4);
@@ -2632,7 +2720,7 @@ for (const e of edges) {
     } else {
       // Bankett (Kies/Gras-Schulter) leicht unter der Fahrbahn
       const ok = q => !(e.ramp && q.hv < 18) && !gl(q) && !gr(q);
-      sweepSplit(gravS, run, q => !ok(q), [[-hw - 1.1, -0.2], [-hw, -0.03]], null, 2); sweepSplit(gravS, run, q => !ok(q), [[hw, -0.03], [hw + 1.1, -0.2]], null, 2);
+      if (!e.dirt) { sweepSplit(gravS, run, q => !ok(q), [[-hw - 1.1, -0.2], [-hw, -0.03]], null, 2); sweepSplit(gravS, run, q => !ok(q), [[hw, -0.03], [hw + 1.1, -0.2]], null, 2); }
     }
     // Markierungen
     const yl = 0.015, runL = run.map(q => ({ ...q, y: q.y + yl })), line = (S, off, w, flag) => flag ? sweepSplit(S, runL, flag, [[off - w / 2, 0], [off + w / 2, 0]], null) : S.sweep(runL, [[off - w / 2, 0], [off + w / 2, 0]], 4);
@@ -2645,21 +2733,28 @@ for (const e of edges) {
         for (let t = (7 - acc % 7) % 7; t < L; t += 7) { const f = t / L, x = lerp(a.x, b.x, f), z = lerp(a.z, b.z, f), q = { x, z }; if (!nearJunction(q, e)) medianPosts.push({ x, y: lerp(a.y, b.y, f), z, rot: Math.atan2(b.x - a.x, b.z - a.z) }); }
         acc += L;
       }
-    } else if (!e.sub) { line(lineWS, -hw + 0.35, 0.14, q => mouthGap(e, q, -1)); line(lineWS, hw - 0.35, 0.14, q => mouthGap(e, q, 1)); }
+    } else if (!e.sub && !e.dirt) { line(lineWS, -hw + 0.35, 0.14, q => mouthGap(e, q, -1)); line(lineWS, hw - 0.35, 0.14, q => mouthGap(e, q, 1)); }
     i0 = i1;
   }
 }
 // Kreuzungsflächen auf dem Land (füllt die Lücken zwischen den Bändern)
 {
-  const S = new Strip();
+  const S = new Strip(), G = new Strip();
   for (const n of nodes) {
+    // Update 25: Sackgassen enden in einem runden Wendehammer (statt abgeschnitten im Gras)
+    if (!n.city && !n.airport && n.edges.length === 1 && !n.edges[0].hwy && !n.edges[0].ramp) {
+      const r = 9, ring = [];
+      for (let k = 0; k <= 32; k++) { const a = k / 32 * Math.PI * 2; ring.push({ x: n.x, y: n.y + ROAD_DY - 0.004, z: n.z, nx: Math.cos(a), nz: Math.sin(a), d: k }); }
+      if (n.edges[0].dirt) dirtS.sweep(ring, [[r, 0], [0, 0]], 8); else { S.sweep(ring, [[r, 0], [0, 0]], 8); G.sweep(ring, [[r + 1.2, -0.2], [r, -0.03]], 2); }
+      continue;
+    }
     if (n.city || n.hwR || n.edges.length < 2 || n.edges.some(e => e.pts.some(p => p.el && Math.hypot(p.x - n.x, p.z - n.z) < 20))) continue;
     const r = n.r + 0.5, ring = [];
     for (let k = 0; k <= 24; k++) { const a = k / 24 * Math.PI * 2; ring.push({ x: n.x, y: n.y + ROAD_DY - 0.004, z: n.z, nx: Math.cos(a), nz: Math.sin(a), d: k }); }
     // Fächer als Band von innen (u=0) nach außen (u=r)
     S.sweep(ring, [[r, 0], [0, 0]], 8);
   }
-  S.build(asphaltMat, false);
+  S.build(asphaltMat, false); G.build(gravelMat, false);
 }
 // Stadtstraßen: echte Asphaltflächen (statt eingefärbtem Gelände), Kreuzungsflächen
 {
@@ -2671,7 +2766,7 @@ for (const e of edges) {
   }
   S.build(asphaltMat, false);
 }
-for (const [S, m] of [[roadS, asphaltMat], [conS, concreteMat], [lineWS, markW], [lineYS, markY], [gravS, gravelMat]]) S.build(m, S === conS);
+for (const [S, m] of [[roadS, asphaltMat], [conS, concreteMat], [lineWS, markW], [lineYS, markY], [gravS, gravelMat], [dirtS, dirtRoadMat]]) S.build(m, S === conS);
 // Pfeiler: Säule + Querträger (Hammerkopf), echte Kollision
 {
   const S = new Strip();
@@ -2691,7 +2786,7 @@ for (const [S, m] of [[roadS, asphaltMat], [conS, concreteMat], [lineWS, markW],
       for (let s = 6; s < e.len - 6; s += 12) { const p = edgeSample(e, s); if (nearJunction(p, e)) continue; const hp = hwProject(p.x, p.z), hi = hwAt(hp.s).i; for (const sd of [-1, 1]) { if (sd > 0 ? goreR[hi] : goreL[hi]) { const o = sd * (e.hw - 0.6); dash.push([p.x - p.tz * o, p.y + ROAD_DY + 0.02, p.z + p.tx * o, Math.atan2(-p.tz, p.tx), 0, 0]); } } for (const sd of [-1, 1]) { const o = sd * e.hw * 0.46; dash.push([p.x - p.tz * o, p.y + ROAD_DY + 0.02, p.z + p.tx * o, Math.atan2(-p.tz, p.tx), 0, Math.atan2(edgeSample(e, s + 1.5).y - edgeSample(e, s - 1.5).y, 3)]); } }
       continue;
     }
-    if (e.ramp) continue;
+    if (e.ramp || e.dirt) continue;
     const sa = e.city ? boxExt(e.a, e) + 3 : 6, sb = e.city ? boxExt(e.b, e) + 3 : 6, step = e.city ? 6 : 8;
     for (let s = sa; s < e.len - sb; s += step) { const p = edgeSample(e, s); if (!e.city && nearJunction(p, e)) continue; dash.push([p.x, e.city ? CITY_H + 0.035 : p.y + ROAD_DY + 0.02, p.z, Math.atan2(-p.tz, p.tx), e.city || e.sub || e.ring ? 0 : 1, e.city ? 0 : Math.atan2(edgeSample(e, s + 1.5).y - edgeSample(e, s - 1.5).y, 3)]); }
   }
@@ -2750,6 +2845,10 @@ srSync(2890); // Zufall wie vor Update 22
 const footprints = [], treesD = [], treesC = [], parkSpots = [], houses = [];
 const animated = [];
 const doors = [], shops = [], pois = [], gangSpots = [], benchSpots = [], neonMats = [], lampPts = [];
+// Update 25: Sitzplätze für den Spieler – alle Bänke, Stühle, Hocker und Liegen der Insel (E = hinsetzen/hinlegen)
+// x/z = Sitzpunkt, y = Höhe der Füße beim Sitzen (Sitzfläche ≈ y + 0,45), rot = Blickrichtung; kind: bench | chair | stool | lounger | log
+const SEATS = [];
+function addSeat(x, z, y, rot, kind = 'bench') { const s = { x, z, y, rot, kind }; SEATS.push(s); return s; }
 const Y0 = CITY_H + 0.25;
 const accentMats = [0xff3fa4, 0xff9a3c, 0x22c7b8, 0x3fa9ff, 0xffd25c].map(c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.6 }));
 const shopGlassMat = nm(new THREE.MeshStandardMaterial({ color: 0x1a2a3a, emissive: 0xffd9a0, emissiveIntensity: 0, roughness: 0.15, metalness: 0.6 }));
@@ -2854,6 +2953,7 @@ function bench(x, z, y, rot, sit = true) {
   for (const lx of [-0.75, 0.75]) { [a, b] = P(lx, 0); box3(0.08, 0.48, 0.45, fenceMat, a, y + 0.24, b, rot); }
   addCollider(x, z, 0.9, 0.3, rot, y, y + 1);
   if (sit) benchSpots.push({ x: x + s * 0.12, z: z + c * 0.12, y, rot });
+  for (const lx of [-0.45, 0.45]) { [a, b] = P(lx, 0.12); addSeat(a, b, y, rot, 'bench'); }
 }
 function makePark(b) {
   const y0 = Y0;
@@ -3897,7 +3997,10 @@ function placeHouse(x, z, rot, o = {}) {
   return true;
 }
 const ghostCols = [];
+// Update 25: Zufall je Dorf auf den alten Stand setzen – so bleiben alle anderen Dörfer genau gleich, obwohl Windhügel fehlt
+const VILLAGE_SR = { Fischerhafen: 5913, Nordkap: 6342, Westbucht: 6469, Seedorf: 6597, 'Südstrand': 6874, Leuchtturm: 7021, Bergheim: 7218 };
 for (const v of villages) {
+  if (VILLAGE_SR[v.name] !== undefined) srSync(VILLAGE_SR[v.name]);
   const big = v.name === 'Seedorf' || v.name === 'Fischerhafen' || v.name === 'Bergheim';
   for (const e of edges) {
     if (e.city || e.hwy || e.link) continue;
@@ -4055,7 +4158,7 @@ let lighthouseBeam;
   // Wartebereich an den Gates: Sitzreihen am Glas zur Vorfeldseite
   for (const s of AIR_STANDS) for (const dz of [-22, -14, 6, 14]) {
     const z = s.z - 9 + dz, x = X1 - 6;
-    box3(1.6, 0.45, 6, M(0x1d3c6e), x, Y + 0.45, z); box3(0.25, 0.7, 6, M(0x1d3c6e), x + 0.75, Y + 0.95, z); box3(1.2, 0.4, 0.2, railMat, x, Y + 0.2, z - 2.6); box3(1.2, 0.4, 0.2, railMat, x, Y + 0.2, z + 2.6);
+    box3(1.6, 0.45, 6, M(0x1d3c6e), x, Y + 0.45, z); for (let o = -2.4; o <= 2.41; o += 1.2) addSeat(x - 0.15, z + o, Y + 0.2, -Math.PI / 2, 'chair'); box3(0.25, 0.7, 6, M(0x1d3c6e), x + 0.75, Y + 0.95, z); box3(1.2, 0.4, 0.2, railMat, x, Y + 0.2, z - 2.6); box3(1.2, 0.4, 0.2, railMat, x, Y + 0.2, z + 2.6);
     addCollider(x, z, 0.9, 3, 0, Y, Y + 1.2);
   }
   // Läden: Duty Free, Café, Kiosk (Glasfront zur Halle, Schild)
@@ -4128,6 +4231,446 @@ srSync(7585); // Zufall wie vor Update 22
       const ph = SR() * 6; animated.push((dt, t) => { boat.position.y = Math.sin(t * 1.3 + ph) * 0.18; boat.rotation.z = Math.sin(t * 0.9 + ph) * 0.04; });
     }
   }
+}
+// =====================================================================
+// BAMBULE (Update 25): Bambushütten auf Stelzen mit Strohdach, Bambuszäune, Strohschirme mit Bambusliegen, Strandbar,
+// Feuerstelle, Hängematten, Fackeln, Auslegerkanus, Surfbretter, Dorftor – alles aus Bambus, Stroh, Holz und Stoff.
+// (eigener Zufall – die übrige Welt bleibt gleich)
+// =====================================================================
+const BAM_SPOTS = { lie: [], sit: [], stand: [], bar: null, fire: null, walk: [] }; // Plätze für die Leute in Bambule
+{
+  const BR = mulberry32(2510), br = (a, b) => a + BR() * (b - a), bpick = a => a[Math.floor(BR() * a.length)];
+  // --- Texturen (Canvas) ---
+  const tex = (w, h, fn, rep = true) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); fn(g, w, h); const t = new THREE.CanvasTexture(c); if (rep) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t; };
+  // getrockneter Bambus (goldbraun): Längsfasern, Knoten mit Wulst alle 0,4 m (Kachel = 1,6 m)
+  const poleTex = (base, dark) => tex(128, 512, (g, w, h) => {
+    g.fillStyle = base; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 700; i++) { const x = br(0, w); g.fillStyle = BR() < 0.5 ? 'rgba(255,240,200,' + br(0.05, 0.18).toFixed(2) + ')' : 'rgba(70,45,15,' + br(0.05, 0.2).toFixed(2) + ')'; g.fillRect(x, br(0, h), br(0.6, 1.6), br(20, 140)); }
+    for (let k = 0; k < 4; k++) {
+      const y = (k + 0.5) * h / 4 + br(-6, 6), sh = br(-0.08, 0.08);
+      const gr = g.createLinearGradient(0, y - 22, 0, y + 22); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(0.42, 'rgba(255,245,215,.28)'); gr.addColorStop(0.5, dark); gr.addColorStop(0.58, 'rgba(60,38,12,.35)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = gr; g.fillRect(0, y - 22, w, 44); g.fillStyle = 'rgba(' + (sh > 0 ? '255,230,180' : '40,25,10') + ',' + Math.abs(sh).toFixed(2) + ')'; g.fillRect(0, y + 22, w, h / 4 - 44);
+    }
+    for (let i = 0; i < 30; i++) { g.fillStyle = 'rgba(60,40,20,' + br(0.1, 0.35).toFixed(2) + ')'; g.beginPath(); g.ellipse(br(0, w), br(0, h), br(1, 4), br(2, 9), 0, 0, 6.3); g.fill(); }
+  });
+  // Flechtwand (Sawali): geflochtene Bambusstreifen im Fischgrät-Muster (Kachel = 0,8 m)
+  const wovenTex = tex(512, 512, (g, w, h) => {
+    g.fillStyle = '#8a6a3c'; g.fillRect(0, 0, w, h);
+    const S = 16;
+    for (let j = 0; j < h / S; j++) for (let i = 0; i < w / S; i++) {
+      const over = ((i + j) >> 1) % 2 === 0, x = i * S, y = j * S, v = br(-18, 14);
+      const gr = over ? g.createLinearGradient(x, y, x + S, y) : g.createLinearGradient(x, y, x, y + S);
+      gr.addColorStop(0, 'rgb(' + (178 + v | 0) + ',' + (142 + v | 0) + ',' + (88 + v | 0) + ')'); gr.addColorStop(0.5, 'rgb(' + (236 + v | 0) + ',' + (204 + v | 0) + ',' + (146 + v | 0) + ')'); gr.addColorStop(1, 'rgb(' + (168 + v | 0) + ',' + (130 + v | 0) + ',' + (80 + v | 0) + ')');
+      g.fillStyle = gr; g.fillRect(x + 0.6, y + 0.6, S - 1.2, S - 1.2);
+      g.strokeStyle = 'rgba(90,60,25,.35)'; g.lineWidth = 0.7; g.beginPath(); if (over) { g.moveTo(x + 1, y + S * 0.33); g.lineTo(x + S - 1, y + S * 0.33); g.moveTo(x + 1, y + S * 0.7); g.lineTo(x + S - 1, y + S * 0.7); } else { g.moveTo(x + S * 0.33, y + 1); g.lineTo(x + S * 0.33, y + S - 1); g.moveTo(x + S * 0.7, y + 1); g.lineTo(x + S * 0.7, y + S - 1); } g.stroke();
+    }
+    for (let i = 0; i < 90; i++) { g.fillStyle = 'rgba(50,35,15,' + br(0.05, 0.16).toFixed(2) + ')'; g.fillRect(br(0, w), br(0, h), br(10, 60), br(10, 60)); }
+  });
+  // Stroh/Alang-Alang: Lagen aus Halmbündeln, Halme laufen die Dachneigung hinab (v), unten Schattenkante je Lage (Kachel 1,2 × 0,9 m)
+  const thatchTex = tex(512, 512, (g, w, h) => {
+    g.fillStyle = '#a58a5a'; g.fillRect(0, 0, w, h);
+    const rows = 6, rh = h / rows;
+    for (let r = rows - 1; r >= 0; r--) {
+      const y0 = r * rh;
+      for (let i = 0; i < 1400; i++) {
+        const x = br(-10, w + 10), L = br(rh * 0.7, rh * 1.35), y = y0 + br(-rh * 0.25, rh * 0.15), a = br(-0.12, 0.12), v = br(-30, 28), grey = br(0, 1) < 0.3 ? 25 : 0;
+        g.strokeStyle = 'rgba(' + (222 + v - grey | 0) + ',' + (190 + v - grey * 0.6 | 0) + ',' + (128 + v | 0) + ',' + br(0.55, 0.95).toFixed(2) + ')'; g.lineWidth = br(0.8, 2.2);
+        g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.sin(a) * L, y + L); g.stroke();
+      }
+      const gr = g.createLinearGradient(0, y0 + rh * 0.78, 0, y0 + rh * 1.02); gr.addColorStop(0, 'rgba(60,42,18,0)'); gr.addColorStop(1, 'rgba(60,42,18,.45)'); g.fillStyle = gr; g.fillRect(0, y0 + rh * 0.78, w, rh * 0.24);
+    }
+  });
+  // Fransen (Strohkante, hängt unter Dachrand und Schirmen) mit Alpha
+  const fringeTex = tex(256, 64, (g, w, h) => {
+    g.clearRect(0, 0, w, h);
+    for (let i = 0; i < 900; i++) { const x = br(0, w), L = br(h * 0.45, h * 0.98), v = br(-30, 25); g.strokeStyle = 'rgba(' + (190 + v | 0) + ',' + (156 + v | 0) + ',' + (98 + v | 0) + ',1)'; g.lineWidth = br(0.8, 1.8); g.beginPath(); g.moveTo(x, 0); g.lineTo(x + br(-3, 3), L); g.stroke(); }
+  });
+  // gespaltene Bambuslatten (Boden, Liegen, Theke)
+  const slatTex = tex(256, 256, (g, w, h) => {
+    g.fillStyle = '#4a3518'; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 16; i++) {
+      const x = i * 16, v = br(-20, 18), gr = g.createLinearGradient(x, 0, x + 15, 0);
+      gr.addColorStop(0, 'rgb(' + (150 + v | 0) + ',' + (112 + v | 0) + ',' + (60 + v | 0) + ')'); gr.addColorStop(0.45, 'rgb(' + (205 + v | 0) + ',' + (166 + v | 0) + ',' + (104 + v | 0) + ')'); gr.addColorStop(1, 'rgb(' + (128 + v | 0) + ',' + (92 + v | 0) + ',' + (48 + v | 0) + ')');
+      g.fillStyle = gr; g.fillRect(x + 1, 0, 14, h);
+      for (let k = 0; k < 2; k++) { const y = br(0, h); g.fillStyle = 'rgba(70,45,15,.55)'; g.fillRect(x + 1, y, 14, 3); g.fillStyle = 'rgba(255,240,200,.25)'; g.fillRect(x + 1, y + 3, 14, 2); }
+    }
+  });
+  // Batik-/Hippie-Stoffe: Streifen, Kreise, Batik-Wirbel
+  const clothTex = (cols, kind) => tex(128, 128, (g, w, h) => {
+    g.fillStyle = cols[0]; g.fillRect(0, 0, w, h);
+    if (kind === 0) for (let i = 0; i < 8; i++) { g.fillStyle = cols[1 + i % (cols.length - 1)]; g.fillRect(0, i * 16, w, 9); }
+    else if (kind === 1) for (let i = 0; i < 26; i++) { g.fillStyle = bpick(cols.slice(1)); g.beginPath(); g.arc(br(0, w), br(0, h), br(4, 12), 0, 6.3); g.fill(); }
+    else { const cx = w / 2, cy = h / 2; for (let r = 90; r > 4; r -= 6) { g.fillStyle = cols[(r / 6 | 0) % cols.length]; g.beginPath(); for (let a = 0; a <= 6.3; a += 0.1) { const rr2 = r + Math.sin(a * 5 + r * 0.2) * 5; g.lineTo(cx + Math.cos(a) * rr2, cy + Math.sin(a) * rr2); } g.fill(); } }
+  });
+  const stdM = (o) => new THREE.MeshStandardMaterial(Object.assign({ roughness: 0.9 }, o));
+  const tP = poleTex('#c39a57', 'rgba(92,60,22,.85)'), tP2 = poleTex('#a98048', 'rgba(70,45,16,.9)'), tPg = poleTex('#b8b06a', 'rgba(80,78,30,.85)');
+  const poleM = stdM({ map: tP, roughness: 0.7 }), poleM2 = stdM({ map: tP2, roughness: 0.75 }), poleGM = stdM({ map: tPg, roughness: 0.65 });
+  const wovenM = stdM({ map: wovenTex }), thatchM = stdM({ map: thatchTex, roughness: 1, side: THREE.DoubleSide }), thatchUnderM = stdM({ map: thatchTex, color: 0x9a8a70, roughness: 1, side: THREE.DoubleSide });
+  const fringeM = stdM({ map: fringeTex, alphaTest: 0.45, side: THREE.DoubleSide, roughness: 1 });
+  const slatM = stdM({ map: slatTex, roughness: 0.8 }), barkM = stdM({ color: 0x6e5236, roughness: 1 }), stoneM = stdM({ color: 0x8b867c, roughness: 0.95, flatShading: true });
+  const ropeM = stdM({ color: 0xb59a6a }), darkM = stdM({ color: 0x2a2018 });
+  const CLOTH = [['#d84315', '#ffb300', '#43a047', '#1e88e5'], ['#6a1b9a', '#ec407a', '#ffca28', '#26c6da'], ['#00897b', '#fdd835', '#ff7043', '#f5f5f5'], ['#3949ab', '#26a69a', '#fff176', '#ef5350'], ['#ef6c00', '#8e24aa', '#29b6f6', '#c0ca33']]
+    .flatMap((c, i) => [0, 1, 2].map(k => stdM({ map: clothTex(c, (k + i) % 3), side: THREE.DoubleSide })));
+  const flameM = nm(new THREE.MeshStandardMaterial({ color: 0xffa040, emissive: 0xff7a1a, emissiveIntensity: 0, roughness: 1 }));
+  const glowM = nm(new THREE.MeshStandardMaterial({ color: 0xffe2a8, emissive: 0xffb347, emissiveIntensity: 0, roughness: 0.6 }));
+  const bulbM = typeof bulbMat !== 'undefined' ? bulbMat : glowM;
+  // --- Bausteine ---
+  const Q = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0), V = new THREE.Vector3(), M4 = new THREE.Matrix4();
+  // Bambusrohr von A nach B (Textur in Metern: Knoten alle 0,4 m)
+  const pole = (ax, ay, az, bx, by, bz, r, mat = poleM, seg = 7) => {
+    V.set(bx - ax, by - ay, bz - az); const L = V.length(); if (L < 0.02) return;
+    const g = new THREE.CylinderGeometry(r * 0.94, r, L, seg, 1), uv = g.attributes.uv, o = BR();
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i), uv.getY(i) * L / 1.6 + o);
+    Q.setFromUnitVectors(UP, V.normalize()); g.applyMatrix4(M4.makeRotationFromQuaternion(Q)); g.translate((ax + bx) / 2, (ay + by) / 2, (az + bz) / 2); addGeo(g, mat, 0, 0, 0);
+  };
+  // Quader mit Welt-UV (Textur in Metern, s = Kachelgröße)
+  const blk = (w, h, d, mat, x, y, z, rot = 0, s = 0.8) => addGeo(buildingGeo(w, h, d, s, s), mat, x, y, z, rot);
+  // lokales Koordinatensystem (Mitte x, z, Drehung rot): (u, w) -> Welt
+  const frame = (x, z, rot) => { const c = Math.cos(rot), s = Math.sin(rot); return (u, w) => [x + u * c + w * s, z - u * s + w * c]; };
+  // Walmdach aus Stroh: Traufrechteck W × D (inkl. Überstand), Firsthöhe RH, Dicke t; Fransen an der Traufe
+  function thatchRoof(x, y, z, rot, W, D, RH, t = 0.28) {
+    const hw = W / 2, hd = D / 2, along = W >= D, r = Math.max(0.05, along ? hw - hd : hd - hw);
+    const R1 = along ? [-r, RH, 0] : [0, RH, -r], R2 = along ? [r, RH, 0] : [0, RH, r];
+    const A = [-hw, 0, -hd], B = [hw, 0, -hd], C = [hw, 0, hd], Dd = [-hw, 0, hd];
+    const faces = along ? [[Dd, C, R2, R1], [B, A, R1, R2], [A, Dd, R1], [C, B, R2]] : [[A, Dd, R2, R1], [C, B, R1, R2], [B, A, R1], [Dd, C, R2]];
+    const top = [], tuv = [], bot = [], buv = [];
+    for (const f of faces) {
+      const e0 = f[0], e1 = f[1], ex = e1[0] - e0[0], ez = e1[2] - e0[2], el = Math.hypot(ex, ez), ux = ex / el, uz = ez / el;
+      // Hangrichtung (in der Fläche, senkrecht zur Traufe, nach oben)
+      const ap = f[2], px = ap[0] - e0[0], pz = ap[2] - e0[2], along2 = px * ux + pz * uz, qx = px - ux * along2, qz = pz - uz * along2, ql = Math.hypot(qx, qz), sl = Math.hypot(ql, RH);
+      const tri = (P, U) => { for (const k of [0, 1, 2]) { top.push(...P[k]); tuv.push(...U[k]); } };
+      const uvOf = p => { const dx = p[0] - e0[0], dz = p[2] - e0[2], u = dx * ux + dz * uz, d = (dx * qx + dz * qz) / ql; return [u / 1.2, (d / ql * sl) / 0.9]; };
+      const T = f.length === 4 ? [[f[0], f[1], f[2]], [f[0], f[2], f[3]]] : [[f[0], f[1], f[2]]];
+      for (const P of T) { tri(P, P.map(uvOf)); bot.push(...P[0], ...P[2], ...P[1]); buv.push(...uvOf(P[0]), ...uvOf(P[2]), ...uvOf(P[1])); }
+    }
+    const mk = (pos, uv, dy) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos.map((v, i) => i % 3 === 1 ? v + dy : v), 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.computeVertexNormals(); return g; };
+    addGeo(mk(top, tuv, 0), thatchM, x, y, z, rot); addGeo(mk(bot, buv, -t), thatchUnderM, x, y, z, rot);
+    // Traufkante (Dicke) + Fransen ringsum
+    const rim = [[A, B], [B, C], [C, Dd], [Dd, A]];
+    for (const [p, q] of rim) {
+      const L = Math.hypot(q[0] - p[0], q[2] - p[2]), a = Math.atan2(q[0] - p[0], q[2] - p[2]), mx = (p[0] + q[0]) / 2, mz = (p[2] + q[2]) / 2, c = Math.cos(rot), s = Math.sin(rot);
+      const wx = x + mx * c + mz * s, wz = z - mx * s + mz * c;
+      const eg = new THREE.PlaneGeometry(L, t + 0.02), uv = eg.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * L / 1.2, uv.getY(i) * 0.3);
+      addGeo(eg.rotateY(a - Math.PI / 2), thatchM, wx, y - t / 2, wz, rot);
+      const fg = new THREE.PlaneGeometry(L + 0.1, 0.34), fu = fg.attributes.uv; for (let i = 0; i < fu.count; i++) fu.setXY(i, fu.getX(i) * L / 1.3, fu.getY(i));
+      const nx = (q[2] - p[2]) / L, nz = -(q[0] - p[0]) / L; // nach außen
+      addGeo(fg.rotateY(a - Math.PI / 2), fringeM, x + (mx + nx * 0.03) * c + (mz + nz * 0.03) * s, y - t - 0.12, z - (mx + nx * 0.03) * s + (mz + nz * 0.03) * c, rot);
+    }
+    // Firstabdeckung: gebundener Strohwulst + Bambusstange
+    const [fx1, fz1] = frame(x, z, rot)(R1[0], R1[2]), [fx2, fz2] = frame(x, z, rot)(R2[0], R2[2]);
+    pole(fx1, y + RH + 0.04, fz1, fx2, y + RH + 0.04, fz2, 0.17, thatchM, 9);
+    pole(fx1 - (fx2 - fx1) * 0.06, y + RH + 0.2, fz1 - (fz2 - fz1) * 0.06, fx2 + (fx2 - fx1) * 0.06, y + RH + 0.2, fz2 + (fz2 - fz1) * 0.06, 0.06, poleM2);
+  }
+  // Wand mit Öffnungen: Länge L (lokal u von -L/2..L/2), Höhe H, Öffnungen [[u0, u1, v0, v1], ...] -> Flechtwand-Stücke
+  function wallPieces(L, H, opens) {
+    const xs = [-L / 2, L / 2]; for (const o of opens) xs.push(o[0], o[1]); xs.sort((a, b) => a - b);
+    const out = [];
+    for (let i = 0; i < xs.length - 1; i++) {
+      const a = xs[i], b = xs[i + 1]; if (b - a < 0.02) continue; const m = (a + b) / 2;
+      const cut = opens.filter(o => m > o[0] && m < o[1]).sort((p, q) => p[2] - q[2]); let v = 0;
+      for (const o of cut) { if (o[2] > v) out.push([a, b, v, o[2]]); v = Math.max(v, o[3]); }
+      if (H > v) out.push([a, b, v, H]);
+    }
+    return out;
+  }
+  // --- Hütte auf Stelzen ---
+  const huts = [];
+  function hut(x, z, rot, o = {}) {
+    const W = o.W || br(4.4, 5.4), D = o.D || br(3.6, 4.4), PD = o.PD || br(1.5, 1.9), WH = 2.3, F = frame(x, z, rot);
+    const zf = D / 2, zb = -D / 2, zp = D / 2 + PD; // Vorderwand, Rückwand, Verandakante
+    let gmax = -1e9, gmin = 1e9; for (const [u, w] of [[-W / 2, zb], [W / 2, zb], [-W / 2, zp], [W / 2, zp], [0, 0], [0, zp + 1.5]]) { const [wx, wz] = F(u, w), h = heightAt(wx, wz); gmax = Math.max(gmax, h); gmin = Math.min(gmin, h); }
+    const fy = gmax + br(0.75, 1.0), c = Math.cos(rot), s = Math.sin(rot);
+    // Stelzen + Längsträger
+    for (const u of [-W / 2 + 0.12, 0, W / 2 - 0.12]) for (const w of [zb + 0.12, 0, zf, zp - 0.1]) { const [px, pz] = F(u, w), gy = heightAt(px, pz); pole(px, gy - 0.4, pz, px, fy - 0.1, pz, 0.075, poleM2); }
+    for (const w of [zb + 0.12, zf, zp - 0.1]) { const [ax, az] = F(-W / 2 - 0.15, w), [bx, bz] = F(W / 2 + 0.15, w); pole(ax, fy - 0.16, az, bx, fy - 0.16, bz, 0.07, poleM2); }
+    // Diagonale Streben zwischen den Stelzen (seitlich)
+    for (const u of [-W / 2 + 0.12, W / 2 - 0.12]) { const [ax, az] = F(u, zb + 0.12), [bx, bz] = F(u, zf); pole(ax, heightAt(ax, az) + 0.15, az, bx, fy - 0.2, bz, 0.04, poleM2, 5); }
+    // Boden aus Bambuslatten (Raum + Veranda)
+    { const [mx, mz] = F(0, (zb + zp) / 2); blk(W + 0.3, 0.12, zp - zb + 0.1, slatM, mx, fy - 0.06, mz, rot, 0.6); }
+    // Wände: Flechtwerk, Fenster mit Klappläden, Tür vorne
+    const dU = o.doorU ?? (BR() < 0.5 ? -W * 0.18 : W * 0.18), winH = [0.95, 1.85];
+    const walls = [
+      { a: [-W / 2, zf], b: [W / 2, zf], opens: [[dU - 0.45, dU + 0.45, 0, 1.95], dU < 0 ? [W * 0.12, W * 0.12 + 0.9, ...winH] : [-W * 0.12 - 0.9, -W * 0.12, ...winH]] },
+      { a: [W / 2, zb], b: [-W / 2, zb], opens: [[-0.5, 0.5, ...winH]] },
+      { a: [-W / 2, zb], b: [-W / 2, zf], opens: [[-0.45, 0.45, ...winH]] },
+      { a: [W / 2, zf], b: [W / 2, zb], opens: D > 3.9 ? [[-0.45, 0.45, ...winH]] : [] },
+    ];
+    for (const wl of walls) {
+      const L = Math.hypot(wl.b[0] - wl.a[0], wl.b[1] - wl.a[1]), mu = (wl.a[0] + wl.b[0]) / 2, mw = (wl.a[1] + wl.b[1]) / 2, du = (wl.b[0] - wl.a[0]) / L, dw = (wl.b[1] - wl.a[1]) / L;
+      const wx0 = du * c + dw * s, wz0 = -du * s + dw * c, ang = Math.atan2(-wz0, wx0); // Drehung: lokale x-Achse der Box = Wandrichtung, +z = außen
+      for (const [u0, u1, v0, v1] of wallPieces(L, WH, wl.opens)) {
+        const um = (u0 + u1) / 2, [px, pz] = F(mu + du * um, mw + dw * um);
+        const g = buildingGeo(u1 - u0, v1 - v0, 0.05, 0.8, 0.8); g.rotateY(ang); addGeo(g, wovenM, px, fy + (v0 + v1) / 2, pz);
+      }
+      // Rahmen: Pfosten an den Öffnungen, Schwelle/Sturz, Fensterläden
+      for (const op of wl.opens) {
+        for (const uu of [op[0], op[1]]) { const [px, pz] = F(mu + du * uu, mw + dw * uu); pole(px, fy + op[2], pz, px, fy + op[3], pz, 0.035, poleM, 5); }
+        const [ax, az] = F(mu + du * (op[0] - 0.08), mw + dw * (op[0] - 0.08)), [bx, bz] = F(mu + du * (op[1] + 0.08), mw + dw * (op[1] + 0.08));
+        pole(ax, fy + op[3] + 0.03, az, bx, fy + op[3] + 0.03, bz, 0.035, poleM, 5); if (op[2] > 0) pole(ax, fy + op[2] - 0.03, az, bx, fy + op[2] - 0.03, bz, 0.035, poleM, 5);
+        if (op[2] > 0) { // Klappladen: oben angeschlagen, mit Stock nach außen aufgestellt
+          const nx = -dw, nz = du, ow = op[1] - op[0], oh = op[3] - op[2], open = br(0.5, 0.95), [hx, hz] = F(mu + du * (op[0] + op[1]) / 2, mw + dw * (op[0] + op[1]) / 2);
+          const sh = buildingGeo(ow + 0.1, oh + 0.06, 0.04, 0.8, 0.8); sh.translate(0, -(oh + 0.06) / 2, 0); sh.rotateX(-open); sh.rotateY(ang);
+          const ox = nx * c + nz * s, oz = -nx * s + nz * c; // Außennormale in Welt
+          addGeo(sh, wovenM, hx + ox * 0.04, fy + op[3] + 0.03, hz + oz * 0.04);
+          const ly = fy + op[3] + 0.03 - Math.cos(open) * (oh + 0.06), lo = Math.sin(open) * (oh + 0.06);
+          pole(hx + ox * 0.05, fy + op[2] - 0.02, hz + oz * 0.05, hx + ox * (lo + 0.04), ly, hz + oz * (lo + 0.04), 0.015, poleM2, 4);
+        }
+      }
+      // Eckpfosten (bis unters Dach) + Ober-/Unterkante
+      const [ax, az] = F(wl.a[0], wl.a[1]), [bx, bz] = F(wl.b[0], wl.b[1]);
+      pole(ax, fy - 0.1, az, ax, fy + WH + 0.15, az, 0.07); pole(ax, fy + 0.06, az, bx, fy + 0.06, bz, 0.045); pole(ax, fy + WH, az, bx, fy + WH, bz, 0.05);
+    }
+    // Außenwand-Kollision (Tür bleibt offen)
+    { const [bx2, bz2] = F(0, zb); addCollider(bx2, bz2, W / 2, 0.12, rot, fy - 0.2, fy + WH + 0.3);
+      for (const sd of [-1, 1]) { const [sx2, sz2] = F(sd * W / 2, (zb + zf) / 2); addCollider(sx2, sz2, 0.12, D / 2, rot, fy - 0.2, fy + WH + 0.3); }
+      const lw = dU - 0.45 + W / 2, rw = W / 2 - (dU + 0.45);
+      { const [qx, qz] = F(-W / 2 + lw / 2, zf); addCollider(qx, qz, lw / 2, 0.12, rot, fy - 0.2, fy + WH + 0.3); }
+      { const [qx, qz] = F(W / 2 - rw / 2, zf); addCollider(qx, qz, rw / 2, 0.12, rot, fy - 0.2, fy + WH + 0.3); }
+      const [mx, mz] = F(0, (zb + zp) / 2); addCollider(mx, mz, W / 2 + 0.15, (zp - zb) / 2, rot, gmin - 1.5, fy - 0.5); // Unterbau (darunter kann man nicht laufen; oben frei für die Treppe)
+    }
+    // Veranda: Geländer (vorne mit Treppenlücke), Treppe, Pfosten fürs Vordach
+    const stU = o.stairU ?? (dU > 0 ? W * 0.18 : -W * 0.18);
+    for (const sd of [-1, 1]) { const [px, pz] = F(sd * (W / 2 - 0.1), zp - 0.1); pole(px, fy - 0.1, pz, px, fy + WH + 0.15, pz, 0.065); }
+    { const rails = [[[-W / 2 + 0.1, zf], [-W / 2 + 0.1, zp - 0.1]], [[W / 2 - 0.1, zf], [W / 2 - 0.1, zp - 0.1]], [[-W / 2 + 0.1, zp - 0.1], [stU - 0.6, zp - 0.1]], [[stU + 0.6, zp - 0.1], [W / 2 - 0.1, zp - 0.1]]];
+      for (const [p, q] of rails) {
+        const [ax, az] = F(p[0], p[1]), [bx, bz] = F(q[0], q[1]); const L = Math.hypot(bx - ax, bz - az); if (L < 0.2) continue;
+        pole(ax, fy + 0.95, az, bx, fy + 0.95, bz, 0.04); pole(ax, fy + 0.5, az, bx, fy + 0.5, bz, 0.025, poleM2, 5);
+        for (let t = 0; t <= 1.001; t += 1 / Math.max(1, Math.round(L / 0.9))) pole(lerp(ax, bx, t), fy, lerp(az, bz, t), lerp(ax, bx, t), fy + 0.97, lerp(az, bz, t), 0.03, poleM, 5);
+        addCollider((ax + bx) / 2, (az + bz) / 2, L / 2, 0.08, Math.atan2(bx - ax, bz - az) + Math.PI / 2, fy - 0.1, fy + 1.0);
+      }
+    }
+    { // Treppe: Bambusstufen auf zwei Holmen bis zum Boden
+      const gy = heightAt(...F(stU, zp + 1.6)), rise = fy - gy, n = Math.max(2, Math.round(rise / 0.22)), run = Math.min(2.4, n * 0.3);
+      for (let k = 1; k <= n; k++) { const t = k / (n + 0.4), [sx2, sz2] = F(stU, zp + t * run); blk(1.1, 0.06, 0.3, slatM, sx2, fy - (rise * k) / (n + 0.4), sz2, rot, 0.6); }
+      for (const sd of [-0.52, 0.52]) { const [ax, az] = F(stU + sd, zp), [bx, bz] = F(stU + sd, zp + run + 0.15); pole(ax, fy - 0.05, az, bx, gy - 0.05, bz, 0.045, poleM2, 5); }
+      const [rx, rz] = F(stU, zp + run / 2 + 0.05); walkAdd({ x: rx, z: rz, rot, hx: 0.62, hz: run / 2 + 0.12, y0: fy - 0.02, y1: gy, kind: 'deck' });
+    }
+    { const [mx, mz] = F(0, (zb + zp) / 2); walkAdd({ x: mx, z: mz, rot, hx: W / 2 + 0.1, hz: (zp - zb) / 2, y0: fy, kind: 'deck' }); }
+    // Dach (Walmdach mit Überstand, Veranda überdacht)
+    const ov = 0.75, RH = o.RH || br(2.0, 2.5); { const [rx, rz] = F(0, (zb + zp) / 2); thatchRoof(rx, fy + WH + 0.12, rz, rot, W + ov * 2, zp - zb + ov * 2, RH); addCollider(rx, rz, W / 2 + ov, (zp - zb) / 2 + ov, rot, fy + WH + 0.1, fy + WH + RH * 0.7); }
+    // Vorhang in der Tür (Batik), Laterne, Schlafmatte, niedriger Tisch, Kissen
+    { const cm = bpick(CLOTH), [px, pz] = F(dU, zf + 0.03); const g = new THREE.PlaneGeometry(0.86, 1.8, 6, 1), p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin(p.getX(i) * 9) * 0.03); g.rotateY(rot); addGeo(g, cm, px, fy + 1.02, pz); }
+    { const [lx, lz] = F(dU + (dU > 0 ? 0.75 : -0.75), zf + 0.45); pole(lx, fy + WH + 0.1, lz, lx, fy + WH - 0.25, lz, 0.008, ropeM, 4); addGeo(new THREE.CylinderGeometry(0.1, 0.12, 0.26, 8), glowM, lx, fy + WH - 0.38, lz); addGeo(new THREE.ConeGeometry(0.15, 0.1, 8), darkM, lx, fy + WH - 0.2, lz); }
+    { const [mx, mz] = F(-W * 0.2, zb + 1.0); blk(1.4, 0.12, 2.0, bpick(CLOTH), mx, fy + 0.06, mz, rot, 1.0); const [px, pz] = F(-W * 0.2, zb + 0.25); blk(0.6, 0.12, 0.35, bpick(CLOTH), px, fy + 0.18, pz, rot, 0.5); }
+    { const [tx, tz] = F(W * 0.22, zb + 1.2); blk(0.8, 0.05, 0.6, slatM, tx, fy + 0.38, tz, rot, 0.6); for (const [a, b] of [[-0.35, -0.25], [0.35, -0.25], [-0.35, 0.25], [0.35, 0.25]]) { const [qx, qz] = F(W * 0.22 + a, zb + 1.2 + b); pole(qx, fy, qz, qx, fy + 0.36, qz, 0.025, poleM2, 4); } }
+    // Hängematte auf der Veranda oder Surfbrett an der Wand
+    if (BR() < 0.45) { const [ax, az] = F(-W / 2 + 0.1, zf + PD * 0.55), [bx, bz] = F(W / 2 - 0.1, zf + PD * 0.55); hammock(ax, fy + 1.55, az, bx, fy + 1.55, bz, 0.55); }
+    else if (BR() < 0.7) surfboard(...F(dU > 0 ? -W / 2 - 0.25 : W / 2 + 0.25, zf - 0.4), heightAt(...F(dU > 0 ? -W / 2 - 0.25 : W / 2 + 0.25, zf - 0.4)), rot + (dU > 0 ? 0.1 : -0.1));
+    // Sitzbank auf der Veranda (zum Hinsetzen)
+    { const bu = dU > 0 ? -W * 0.25 : W * 0.25, [bx, bz] = F(bu, zf + 0.35); bambooBench(bx, fy, bz, rot + Math.PI, 1.4); }
+    const [hx, hz] = F(0, (zb + zp) / 2); houses.push({ x: hx, z: hz, w: W + 1.4, d: zp - zb + 1.4, rot, col: '#c9a46a' });
+    huts.push({ x, z, rot, W, D, PD, fy, F, front: F(stU, zp + 2.4) });
+    return true;
+  }
+  // Hängematte (Stoffbahn im Durchhang, Seile zu den Aufhängepunkten)
+  function hammock(ax, ay, az, bx, by, bz, sag = 0.6) {
+    const L = Math.hypot(bx - ax, bz - az), dx = (bx - ax) / L, dz = (bz - az) / L, nx = -dz, nz = dx, cm = bpick(CLOTH), pos = [], uv = [], idx = [], N = 14;
+    const e0 = 0.18, e1 = 0.82; // Stoff zwischen 18 % und 82 %
+    for (let i = 0; i <= N; i++) {
+      const t = lerp(e0, e1, i / N), y = lerp(ay, by, t) - sag * 4 * t * (1 - t) * 1.25, wdt = 0.42 * Math.sin(Math.PI * i / N) + 0.08;
+      for (const sd of [-1, 0, 1]) { pos.push(ax + dx * L * t + nx * sd * wdt, y + (sd ? 0.08 : 0), az + dz * L * t + nz * sd * wdt); uv.push((sd + 1) / 2, i / N * 2); }
+    }
+    for (let i = 0; i < N; i++) for (let k = 0; k < 2; k++) { const a = i * 3 + k, b = a + 3; idx.push(a, b, a + 1, a + 1, b, b + 1); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); addGeo(g, cm, 0, 0, 0);
+    const yA = lerp(ay, by, e0) - sag * 4 * e0 * (1 - e0) * 1.25;
+    pole(ax, ay, az, ax + dx * L * e0, yA, az + dz * L * e0, 0.012, ropeM, 4); pole(bx, by, bz, bx - dx * L * (1 - e1), yA, bz - dz * L * (1 - e1), 0.012, ropeM, 4);
+  }
+  // Surfbrett (flach, spitz), an Wand oder Gestell gelehnt
+  const surfM = [0xff7043, 0x29b6f6, 0xffeb3b, 0x66bb6a, 0xf06292, 0xffffff].map(c => stdM({ color: c, roughness: 0.35 }));
+  function surfboard(x, z, y, rot, lean = 0.22) {
+    const g = new THREE.SphereGeometry(1, 14, 8); g.scale(0.27, 1.05, 0.04); g.rotateX(-lean); g.rotateY(rot); addGeo(g, bpick(surfM), x, y + 1.0, z);
+    const st = new THREE.BoxGeometry(0.03, 1.9, 0.045); st.rotateX(-lean); st.rotateY(rot); addGeo(st, darkM, x + Math.sin(rot) * 0.01, y + 1.0, z + Math.cos(rot) * 0.01);
+  }
+  // Bambusbank (Sitzfläche aus 4 Rohren, Lehne, X-Beine). Sitzplatz zum Hinsetzen (rot = Blickrichtung)
+  function bambooBench(x, y, z, rot, L = 1.6, back = true) {
+    const F = frame(x, z, rot);
+    for (let k = 0; k < 4; k++) { const [ax, az] = F(-L / 2, -0.18 + k * 0.1), [bx, bz] = F(L / 2, -0.18 + k * 0.1); pole(ax, y + 0.44, az, bx, y + 0.44, bz, 0.035); }
+    for (const u of [-L / 2 + 0.12, L / 2 - 0.12]) { for (const sd of [-1, 1]) { const [ax, az] = F(u, -0.22 * sd), [bx, bz] = F(u, 0.22 * sd); pole(ax, y, az, bx, y + 0.42, bz, 0.03, poleM2, 5); } if (back) { const [px, pz] = F(u, -0.24); pole(px, y + 0.42, pz, px - Math.sin(rot) * 0.12, y + 0.95, pz - Math.cos(rot) * 0.12, 0.03, poleM2, 5); } }
+    if (back) for (const hy of [0.7, 0.88]) { const [ax, az] = F(-L / 2, -0.26 - (hy - 0.42) * 0.22), [bx, bz] = F(L / 2, -0.26 - (hy - 0.42) * 0.22); pole(ax, y + hy, az, bx, y + hy, bz, 0.03); }
+    addCollider(x, z, L / 2, 0.25, rot, y, y + 0.5);
+    for (let k = -1; k <= 1; k += 2) { if (L < 1.2 && k > 0) break; const [sx2, sz2] = F(L < 1.2 ? 0 : k * L * 0.25, 0.12); addSeat(sx2, sz2, y, rot, 'bench'); }
+  }
+  // Bambusliege mit Lattenrost, hochgestellter Rückenlehne und Kissen (zum Hinlegen); rot = Blick (Fußende)
+  function lounger(x, z, rot) {
+    const F = frame(x, z, rot), y = heightAt(x, z), cm = bpick(CLOTH);
+    for (const sd of [-0.33, 0.33]) { const [ax, az] = F(sd, -1.0), [bx, bz] = F(sd, 1.0); pole(ax, y + 0.3, az, bx, y + 0.3, bz, 0.035); for (const w of [-0.9, 0.9]) { const [px, pz] = F(sd, w); pole(px, y - 0.1, pz, px, y + 0.3, pz, 0.03, poleM2, 5); } }
+    { const [mx, mz] = F(0, 0.3); blk(0.66, 0.04, 1.35, slatM, mx, y + 0.34, mz, rot, 0.5); blk(0.6, 0.06, 1.3, cm, mx, y + 0.39, mz, rot, 0.7); }
+    { const [mx, mz] = F(0, -0.62), g = buildingGeo(0.66, 0.04, 0.78, 0.5, 0.5); g.rotateX(-0.62); g.rotateY(rot); addGeo(g, slatM, mx, y + 0.56, mz); const g2 = buildingGeo(0.6, 0.06, 0.72, 0.7, 0.7); g2.rotateX(-0.62); g2.rotateY(rot); const [cx2, cz2] = F(0, -0.6); addGeo(g2, cm, cx2, y + 0.6, cz2); }
+    addCollider(x, z, 0.36, 1.0, rot, y, y + 0.55);
+    const [sx2, sz2] = F(0, 0.95); addSeat(sx2, sz2, y + 0.3, rot, 'lounger');
+  }
+  // Strohschirm (Palapa): Bambusmast, Stroh-Kegel mit Fransen
+  function strawUmbrella(x, z, R = 1.9) {
+    const y = heightAt(x, z), H = 2.55, cr = br(0, 6);
+    pole(x, y - 0.4, z, x, y + H + 0.85, z, 0.065);
+    const top = new THREE.ConeGeometry(R, 0.95, 18, 1, true), uv = top.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 2 * Math.PI * R / 1.2, uv.getY(i) * Math.hypot(R, 0.95) / 0.9);
+    top.rotateY(cr); addGeo(top, thatchM, x, y + H + 0.475, z);
+    const und = new THREE.ConeGeometry(R - 0.02, 0.9, 18, 1, true); und.rotateY(cr); addGeo(und, thatchUnderM, x, y + H + 0.43, z);
+    const fr = new THREE.CylinderGeometry(R + 0.02, R + 0.08, 0.36, 24, 1, true), fu = fr.attributes.uv; for (let i = 0; i < fu.count; i++) fu.setXY(i, fu.getX(i) * 2 * Math.PI * R / 1.3, fu.getY(i));
+    addGeo(fr, fringeM, x, y + H - 0.16, z);
+    for (let k = 0; k < 6; k++) { const a = k / 6 * 6.283 + cr; pole(x, y + H - 0.25, z, x + Math.cos(a) * R * 0.85, y + H + 0.1, z + Math.sin(a) * R * 0.85, 0.022, poleM2, 4); }
+    addCollider(x, z, 0.1, 0.1, 0, y - 1, y + H + 1);
+    addCollider(x, z, R * 0.7, R * 0.7, 0, y + H - 0.1, y + H + 0.9, true);
+  }
+  // Fackel (Tiki): Bambusstab mit Docht-Topf; brennt abends
+  function torch(x, z, h = 1.9) {
+    const y = heightAt(x, z); pole(x, y - 0.3, z, x, y + h, z, 0.035, poleM2, 5);
+    addGeo(new THREE.CylinderGeometry(0.09, 0.06, 0.22, 8), darkM, x, y + h + 0.1, z);
+    addGeo(new THREE.ConeGeometry(0.08, 0.3, 7), flameM, x, y + h + 0.36, z);
+  }
+  // Bambuszaun: Pfosten alle 1,5 m, drei Querrohre, dazwischen senkrechte dünne Rohre
+  function fence(ax, az, bx, bz, H = 1.1) {
+    const L = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(L / 1.5));
+    for (let k = 0; k <= n; k++) { const t = k / n, x = lerp(ax, bx, t), z = lerp(az, bz, t), y = heightAt(x, z); pole(x, y - 0.3, z, x, y + H + 0.08, z, 0.045, poleM2, 6); }
+    for (let k = 0; k < n; k++) {
+      const t0 = k / n, t1 = (k + 1) / n, x0 = lerp(ax, bx, t0), z0 = lerp(az, bz, t0), x1 = lerp(ax, bx, t1), z1 = lerp(az, bz, t1), y0 = heightAt(x0, z0), y1 = heightAt(x1, z1);
+      for (const hy of [0.25, 0.65, H - 0.05]) pole(x0, y0 + hy, z0, x1, y1 + hy, z1, 0.022, poleM, 5);
+      for (let m = 1; m < 6; m++) { const t = m / 6, x = lerp(x0, x1, t), z = lerp(z0, z1, t), y = lerp(y0, y1, t); pole(x, y + 0.1, z, x, y + H - 0.12 + (m % 2) * 0.06, z, 0.016, poleGM, 4); }
+    }
+    addCollider((ax + bx) / 2, (az + bz) / 2, L / 2, 0.08, Math.atan2(bx - ax, bz - az) + Math.PI / 2, heightAt((ax + bx) / 2, (az + bz) / 2) - 0.5, heightAt((ax + bx) / 2, (az + bz) / 2) + H);
+  }
+  // Auslegerkanu aus Holz mit Paddel (liegt im Sand)
+  function canoe(x, z, rot) {
+    const y = heightAt(x, z), F = frame(x, z, rot);
+    const h = new THREE.SphereGeometry(1, 18, 8, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2); h.scale(0.38, 0.36, 2.5); h.rotateY(rot); addGeo(h, barkM, x, y + 0.3, z);
+    const rimG = new THREE.TorusGeometry(1, 0.035, 5, 28); rimG.rotateX(Math.PI / 2); rimG.scale(0.38, 1, 2.5); rimG.rotateY(rot); addGeo(rimG, poleM2, x, y + 0.31, z);
+    const [ox, oz] = F(1.3, 0); const fl = new THREE.SphereGeometry(1, 10, 6); fl.scale(0.09, 0.09, 1.5); fl.rotateY(rot); addGeo(fl, barkM, ox, heightAt(ox, oz) + 0.1, oz);
+    for (const w of [-0.8, 0.8]) { const [ax, az] = F(0.2, w), [bx, bz] = F(1.3, w); pole(ax, y + 0.36, az, bx, heightAt(bx, bz) + 0.18, bz, 0.03, poleM2, 5); }
+    const [px, pz] = F(-0.75, 0.4); const pd = new THREE.BoxGeometry(0.16, 0.025, 1.5); pd.rotateY(rot + 0.4); addGeo(pd, barkM, px, heightAt(px, pz) + 0.03, pz);
+    addCollider(x, z, 0.42, 2.5, rot, y - 0.5, y + 0.5);
+  }
+  // --- Hütten entlang der Dorfstraße ---
+  const E = BAM.edge;
+  if (E) {
+    const sea = s => { const p = edgeSample(E, s), [nx, nz] = [-p.tz, p.tx], h1 = heightAt(p.x + nx * 14, p.z + nz * 14), h2 = heightAt(p.x - nx * 14, p.z - nz * 14); return { p, side: h1 < h2 ? 1 : -1 }; };
+    const sT = E.len - 28; // Dorfplatz am Ende
+    // Strandbar (Strandseite, Mitte des Dorfs) und Feuerstelle davor am Strand
+    const sBar = E.len * 0.62, { p: pb, side: sb } = sea(sBar);
+    const reserved = [sBar], bankS = [];
+    // Hütten: Strandseite und Hangseite, abwechselnd versetzt
+    for (let s = 214, k = 0; s < sT - 6; s += br(17, 21), k++) {
+      for (const sd of [1, -1]) {
+        const { p, side } = sea(s + (sd > 0 ? 0 : br(6, 9))), beach = sd > 0, ss = beach ? side : -side, nx = -p.tz * ss, nz = p.tx * ss;
+        if (beach && reserved.some(r => Math.abs(r - s) < 17)) continue;
+        if (BR() < 0.12) continue;
+        const off = 3.2 + br(3.0, 4.2) + 1.7 + 2.1, x = p.x + nx * off, z = p.z + nz * off, rot = Math.atan2(-nx, -nz) + br(-0.12, 0.12);
+        if (pushOut(x, z, 3.2)) continue;
+        hut(x, z, rot); if (!beach) bankS.push(s);
+      }
+    }
+    // --- Strandbar „Bambule Bar“: offener Pavillon mit Bambustheke, Regal, Hockern, Lichterkette, Schild ---
+    {
+      const nx = -pb.tz * sb, nz = pb.tx * sb, cx = pb.x + nx * 14, cz = pb.z + nz * 14, rot = Math.atan2(nx, nz), F = frame(cx, cz, rot); // +w zeigt zum Meer
+      let gmax = -1e9; for (const [u, w] of [[-4, -3], [4, -3], [-4, 3], [4, 3]]) gmax = Math.max(gmax, heightAt(...F(u, w)));
+      const fy = gmax + 0.45;
+      blk(8.6, 0.14, 6.6, slatM, cx, fy - 0.07, cz, rot, 0.6); { const [mx, mz] = F(0, 0); addCollider(mx, mz, 4.3, 3.3, rot, gmax - 2, fy - 0.32); }
+      for (const u of [-4.1, 0, 4.1]) for (const w of [-3.1, 3.1]) { const [px, pz] = F(u, w), gy = heightAt(px, pz); pole(px, gy - 0.3, pz, px, fy + 2.8, pz, 0.09); addCollider(px, pz, 0.1, 0.1, 0, fy - 1, fy + 2.8); }
+      for (const w of [-3.1, 3.1]) { const [ax, az] = F(-4.3, w), [bx, bz] = F(4.3, w); pole(ax, fy + 2.72, az, bx, fy + 2.72, bz, 0.08, poleM2); }
+      walkAdd({ x: cx, z: cz, rot, hx: 4.3, hz: 3.3, y0: fy, kind: 'deck' });
+      for (const sd of [-1, 1]) { const [rx, rz] = F(sd * 2.6, -3.3 - 0.7), gy = heightAt(rx, rz); walkAdd({ x: rx, z: rz, rot, hx: 0.8, hz: 0.75, y0: gy, y1: fy, kind: 'deck' }); for (let k = 1; k <= 2; k++) { const [qx, qz] = F(sd * 2.6, -3.3 - 0.47 * k); blk(1.5, 0.06, 0.4, slatM, qx, fy - (fy - gy) * k / 3, qz, rot, 0.6); } }
+      // Theke (Front aus senkrechten Bambusrohren), Thekenplatte, Rückregal mit Flaschen und Kokosnüssen
+      { const [tx, tz] = F(0, 0.4); blk(5.6, 1.05, 0.7, wovenM, tx, fy + 0.52, tz, rot); blk(6.0, 0.08, 0.9, slatM, tx, fy + 1.08, tz, rot, 0.6); addCollider(tx, tz, 2.8, 0.45, rot, fy, fy + 1.1);
+        for (let k = 0; k < 24; k++) { const [px, pz] = F(-2.75 + k * 0.24, 0.02); pole(px, fy, pz, px, fy + 1.03, pz, 0.05, k % 3 ? poleM : poleM2, 6); } }
+      { const [sx2, sz2] = F(0, 2.7); blk(5.0, 1.8, 0.35, slatM, sx2, fy + 0.9, sz2, rot, 0.6); for (const hy of [0.85, 1.45]) { const [qx, qz] = F(0, 2.45); blk(4.8, 0.05, 0.4, poleM, qx, fy + hy, qz, rot, 1.6); }
+        const bm = [0x2e7d32, 0xc77d1e, 0x1e88e5, 0xe8f4ff, 0xc62828].map(c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.15, metalness: 0.2, transparent: true, opacity: 0.85 }));
+        for (const hy of [0.88, 1.48]) for (let k = 0; k < 13; k++) { const [qx, qz] = F(-2.2 + k * 0.36, 2.45); addGeo(new THREE.CylinderGeometry(0.05, 0.065, 0.32 + (k % 3) * 0.05, 7), bm[(k * 3 + (hy > 1 ? 1 : 0)) % 5], qx, fy + hy + 0.2, qz); }
+        for (let k = 0; k < 5; k++) { const [qx, qz] = F(-2 + k * 0.9, 0.35); addGeo(new THREE.SphereGeometry(0.11, 8, 6), barkM, qx, fy + 1.2, qz); } }
+      // Barhocker (Bambus, runder Sitz aus Latten) – zum Hinsetzen
+      BAM_SPOTS.barSeats = [];
+      for (let k = 0; k < 5; k++) { const u = -2.2 + k * 1.1, [sx2, sz2] = F(u, -0.45); pole(sx2, fy, sz2, sx2, fy + 0.72, sz2, 0.05, poleM2); addGeo(new THREE.CylinderGeometry(0.22, 0.22, 0.06, 10), slatM, sx2, fy + 0.75, sz2); addCollider(sx2, sz2, 0.18, 0.18, 0, fy, fy + 0.75); const st = addSeat(sx2, sz2, fy + 0.3, rot, 'stool'); BAM_SPOTS.barSeats.push(st); }
+      { const [tx, tz] = F(0, 1.6); BAM_SPOTS.bar = { x: tx, z: tz, y: fy, face: F(0, -2), rot }; }
+      thatchRoof(cx, fy + 2.85, cz, rot, 10.2, 8.2, 2.7);
+      addCollider(cx, cz, 4.8, 3.8, rot, fy + 2.8, fy + 4.6);
+      // Lichterkette unter dem Dachrand
+      for (const w of [-3.3, 3.3]) for (let k = 0; k <= 16; k++) { const t = k / 16, [qx, qz] = F(-4.3 + t * 8.6, w); addGeo(new THREE.SphereGeometry(0.06, 6, 4), bulbM, qx, fy + 2.62 - Math.sin(t * Math.PI * 3) ** 2 * 0.2, qz); }
+      // Schild: eingebrannte Schrift auf Treibholz
+      { const cv = document.createElement('canvas'); cv.width = 512; cv.height = 160; const g = cv.getContext('2d');
+        const gr = g.createLinearGradient(0, 0, 0, 160); gr.addColorStop(0, '#8a6038'); gr.addColorStop(1, '#5e3e22'); g.fillStyle = gr; g.fillRect(0, 0, 512, 160);
+        for (let i = 0; i < 60; i++) { g.strokeStyle = 'rgba(40,25,10,' + br(0.1, 0.3).toFixed(2) + ')'; g.lineWidth = br(1, 3); g.beginPath(); const y = br(0, 160); g.moveTo(0, y); g.bezierCurveTo(170, y + br(-8, 8), 340, y + br(-8, 8), 512, y + br(-6, 6)); g.stroke(); }
+        g.font = '700 92px Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#2a1708'; g.fillText('BAMBULE', 256, 66); g.font = '600 34px Georgia, serif'; g.fillStyle = '#f2d39a'; g.fillText('~ BAR ~ PEACE & LOVE ~', 256, 128);
+        const t = new THREE.CanvasTexture(cv), m = nm(new THREE.MeshStandardMaterial({ map: t, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0, roughness: 0.9 }));
+        for (const [w, r] of [[-3.45, Math.PI], [3.45, 0]]) { const [qx, qz] = F(0, w); const mm = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 1.06), m); mm.position.set(qx, fy + 3.25, qz); mm.rotation.y = rot + r; scene.add(mm); } }
+      footprints.push({ x: cx, z: cz, w: 9, d: 7, rot, col: '#c9a46a' }); pois.push({ x: cx, z: cz, icon: 'bar', name: 'Bambule Bar' });
+      // Surfbrett-Ständer neben der Bar
+      { const gy = heightAt(...F(5.6, -1.5)); for (const sd of [-0.7, 0.7]) { const [ax, az] = F(5.6 + sd, -2.1), [bx, bz] = F(5.6 + sd, -0.9); pole(ax, gy - 0.2, az, (ax + bx) / 2, gy + 1.3, (az + bz) / 2, 0.035, poleM2, 5); pole(bx, gy - 0.2, bz, (ax + bx) / 2, gy + 1.3, (az + bz) / 2, 0.035, poleM2, 5); }
+        for (let k = 0; k < 4; k++) { const [sx3, sz3] = F(5.2 + k * 0.28, -1.5); surfboard(sx3, sz3, gy - 0.15, rot + Math.PI / 2, -0.5 + k * 0.04); } }
+      // Feuerstelle am Strand vor der Bar: Steinring, Holzscheite, Flammen; Baumstämme und Bambusbänke rundherum
+      { const [fx, fz] = F(0, 13), gy = heightAt(fx, fz);
+        for (let k = 0; k < 11; k++) { const a = k / 11 * 6.283, g = new THREE.IcosahedronGeometry(0.2, 0); g.scale(1.2, 0.8, 1); addGeo(g, stoneM, fx + Math.cos(a) * 0.85, gy + 0.08, fz + Math.sin(a) * 0.85, a); }
+        for (let k = 0; k < 4; k++) { const a = k / 4 * 3.1416 + 0.3; pole(fx - Math.cos(a) * 0.55, gy + 0.08, fz - Math.sin(a) * 0.55, fx + Math.cos(a) * 0.15, gy + 0.42, fz + Math.sin(a) * 0.15, 0.06, barkM, 6); }
+        addGeo(new THREE.CylinderGeometry(0.5, 0.55, 0.06, 12), nm(new THREE.MeshStandardMaterial({ color: 0x3a2010, emissive: 0xff4a10, emissiveIntensity: 0, roughness: 1 })), fx, gy + 0.05, fz);
+        const fg = new THREE.Group(); fg.position.set(fx, gy + 0.1, fz); scene.add(fg);
+        const flm = new THREE.MeshBasicMaterial({ color: 0xffa040, transparent: true, opacity: 0.85, depthWrite: false, blending: THREE.AdditiveBlending });
+        const fl = []; for (let k = 0; k < 5; k++) { const m = new THREE.Mesh(new THREE.ConeGeometry(0.16 + BR() * 0.1, 0.7 + BR() * 0.5, 7), flm); m.position.set(br(-0.2, 0.2), 0.35, br(-0.2, 0.2)); fg.add(m); fl.push(m); }
+        animated.push((dt, t) => { fl.forEach((m, i) => { const k = 0.75 + 0.25 * Math.sin(t * (7 + i) + i * 1.7) + 0.1 * Math.sin(t * 19 + i); m.scale.set(1, k * (0.7 + 0.5 * nightF), 1); m.position.y = 0.3 * k; }); flm.opacity = 0.55 + 0.4 * nightF; });
+        addCollider(fx, fz, 0.9, 0.9, 0, gy - 1, gy + 0.6);
+        BAM_SPOTS.fire = { x: fx, z: fz, y: gy };
+        // Sitzkreis: 3 Baumstämme + 2 Bambusbänke
+        for (let k = 0; k < 5; k++) {
+          const a = k / 5 * 6.283 + 0.4, r = 2.7, x = fx + Math.cos(a) * r, z = fz + Math.sin(a) * r, face = Math.atan2(fx - x, fz - z), y = heightAt(x, z);
+          if (k % 2 === 0) { const L = 1.9, ca = Math.cos(face), sa = Math.sin(face); pole(x - ca * L / 2, y + 0.2, z + sa * L / 2, x + ca * L / 2, y + 0.2, z - sa * L / 2, 0.22, barkM, 10); addCollider(x, z, L / 2, 0.24, face, y - 0.5, y + 0.42); for (const o of [-0.45, 0.45]) { const st = addSeat(x + ca * o + Math.sin(face) * 0.12, z - sa * o + Math.cos(face) * 0.12, y - 0.04, face, 'log'); BAM_SPOTS.sit.push(st); } }
+          else { bambooBench(x, y, z, face, 1.6); BAM_SPOTS.sit.push(SEATS[SEATS.length - 1], SEATS[SEATS.length - 2]); }
+        }
+        for (let k = 0; k < 4; k++) { const a = k / 4 * 6.283 + 0.8; torch(fx + Math.cos(a) * 4.6, fz + Math.sin(a) * 4.6, 1.8); }
+        BAM_SPOTS.stand.push({ x: fx + 3.6, z: fz - 1.5 }, { x: fx - 3.4, z: fz + 2.0 });
+      }
+    }
+    // --- Strohschirme mit je zwei Bambusliegen in einer Reihe am Strand ---
+    {
+      const pts = []; for (let s = 220; s < sT; s += 21) { if (Math.abs(s - sBar) < 26) continue; const { p, side } = sea(s); pts.push({ p, side, s }); }
+      for (const { p, side } of pts) {
+        const nx = -p.tz * side, nz = p.tx * side; let d = 18; for (; d < 70; d += 1) if (heightAt(p.x + nx * d, p.z + nz * d) < 1.25) break;
+        const x = p.x + nx * (d - 6), z = p.z + nz * (d - 6), rot = Math.atan2(nx, nz);
+        if (pushOut(x, z, 2.8)) continue;
+        strawUmbrella(x, z);
+        for (const sd of [-1, 1]) { const lx = x + nz * sd * 1.05 - nx * 0.1, lz = z - nx * sd * 1.05 - nz * 0.1; lounger(lx, lz, rot); BAM_SPOTS.lie.push(SEATS[SEATS.length - 1]); }
+      }
+    }
+    // --- Auslegerkanus, Hängematten zwischen Bambuspfosten, Fackeln entlang der Dorfstraße, Bambuszäune ---
+    for (const s of [250, 330, 410]) { if (s > sT) continue; const { p, side } = sea(s), nx = -p.tz * side, nz = p.tx * side; let d = 18; for (; d < 70; d += 1) if (heightAt(p.x + nx * d, p.z + nz * d) < 0.6) break; const x = p.x + nx * (d - 3), z = p.z + nz * (d - 3); if (!pushOut(x, z, 3)) canoe(x, z, Math.atan2(nz, -nx) + br(-0.3, 0.3)); }
+    for (const s of [235, 300, 380]) {
+      if (s > sT) continue; const { p, side } = sea(s + 9), nx = -p.tz * side, nz = p.tx * side, x = p.x + nx * 22, z = p.z + nz * 22;
+      if (pushOut(x, z, 3)) continue;
+      const ax = x - nz * 1.7, az = z + nx * 1.7, bx = x + nz * 1.7, bz = z - nx * 1.7, ya = heightAt(ax, az), yb = heightAt(bx, bz);
+      pole(ax, ya - 0.4, az, ax, ya + 1.9, az, 0.07); pole(bx, yb - 0.4, bz, bx, yb + 1.9, bz, 0.07); addCollider(ax, az, 0.1, 0.1, 0, ya - 1, ya + 2); addCollider(bx, bz, 0.1, 0.1, 0, yb - 1, yb + 2);
+      hammock(ax, ya + 1.6, az, bx, yb + 1.6, bz, 0.7); BAM_SPOTS.walk.push({ x, z });
+    }
+    const nearHutFront = (x, z, r) => huts.some(h => Math.hypot(h.front[0] - x, h.front[1] - z) < r);
+    for (let s = 200; s < E.len - 12; s += 24) for (const sd of [-1, 1]) { const p = edgeSample(E, s + (sd > 0 ? 0 : 12)), x = p.x - p.tz * sd * 4.4, z = p.z + p.tx * sd * 4.4; if (!pushOut(x, z, 0.8) && !nearHutFront(x, z, 3.5)) torch(x, z); }
+    // Zäune: Gartenzäune quer zwischen den Hütten an der Hangseite
+    for (let k = 0; k < bankS.length - 1; k++) {
+      const sm = (bankS[k] + bankS[k + 1]) / 2; if (bankS[k + 1] - bankS[k] > 30) continue;
+      const { p, side } = sea(sm), nx = p.tz * side, nz = -p.tx * side, ax = p.x + nx * 6.5, az = p.z + nz * 6.5, bx = p.x + nx * 13, bz = p.z + nz * 13;
+      if (!pushOut((ax + bx) / 2, (az + bz) / 2, 1.2) && !nearHutFront(ax, az, 2.5)) fence(ax, az, bx, bz);
+    }
+    // --- Dorftor über der Straße (Ortseingang) und Wegweiser an der Hauptstraße ---
+    {
+      const s0 = 196, p = edgeSample(E, s0), nx = -p.tz, nz = p.tx, rot = Math.atan2(p.tx, p.tz), y = p.y;
+      for (const sd of [-1, 1]) { const x = p.x + nx * sd * 5, z = p.z + nz * sd * 5, gy = heightAt(x, z); for (const o of [-0.25, 0.25]) pole(x + p.tx * o, gy - 0.5, z + p.tz * o, x + p.tx * o, y + 6.1, z + p.tz * o, 0.11); addCollider(x, z, 0.4, 0.2, rot, gy - 1, y + 6); }
+      for (const hy of [5.6, 6.0]) pole(p.x - nx * 5.6, y + hy, p.z - nz * 5.6, p.x + nx * 5.6, y + hy, p.z + nz * 5.6, 0.1, poleM2);
+      thatchRoof(p.x, y + 6.25, p.z, rot + Math.PI / 2, 12.4, 1.6, 0.6, 0.18);
+      const cv = document.createElement('canvas'); cv.width = 768; cv.height = 200; const g = cv.getContext('2d');
+      const gr = g.createLinearGradient(0, 0, 0, 200); gr.addColorStop(0, '#9a6c40'); gr.addColorStop(1, '#6a4526'); g.fillStyle = gr; g.fillRect(0, 0, 768, 200);
+      for (let i = 0; i < 80; i++) { g.strokeStyle = 'rgba(40,25,10,' + br(0.08, 0.25).toFixed(2) + ')'; g.lineWidth = br(1, 3); g.beginPath(); const yy = br(0, 200); g.moveTo(0, yy); g.bezierCurveTo(250, yy + br(-9, 9), 500, yy + br(-9, 9), 768, yy + br(-6, 6)); g.stroke(); }
+      g.font = '700 128px Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 6; g.strokeStyle = '#f0c987'; g.strokeText('BAMBULE', 384, 96); g.fillStyle = '#24140a'; g.fillText('BAMBULE', 384, 96);
+      const t = new THREE.CanvasTexture(cv), m = new THREE.MeshStandardMaterial({ map: t, roughness: 0.9, side: THREE.DoubleSide });
+      const mm = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 1.2), m); mm.position.set(p.x, y + 4.75, p.z); mm.rotation.y = rot; scene.add(mm);
+      for (const sd of [-1.9, 1.9]) pole(p.x + nx * sd, y + 5.55, p.z + nz * sd, p.x + nx * sd, y + 5.35, p.z + nz * sd, 0.012, ropeM, 4);
+      // Wegweiser an der Einmündung
+      const J = BAM.J; if (J) { const q = edgeSample(E, 9), wx = q.x - q.tz * 5.2, wz = q.z + q.tx * 5.2, gy = heightAt(wx, wz); pole(wx, gy - 0.4, wz, wx, gy + 2.6, wz, 0.07, poleM2);
+        const c2 = document.createElement('canvas'); c2.width = 512; c2.height = 128; const g2 = c2.getContext('2d'); g2.fillStyle = '#7a5230'; g2.beginPath(); g2.moveTo(0, 10); g2.lineTo(430, 10); g2.lineTo(506, 64); g2.lineTo(430, 118); g2.lineTo(0, 118); g2.fill();
+        g2.font = '700 66px Georgia, serif'; g2.textBaseline = 'middle'; g2.fillStyle = '#f6e2b8'; g2.fillText('Bambule ›', 30, 66);
+        const m2 = new THREE.MeshStandardMaterial({ map: new THREE.CanvasTexture(c2), roughness: 0.9, side: THREE.DoubleSide, alphaTest: 0.5, transparent: false });
+        const sg = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.42), m2); sg.position.set(wx, gy + 2.25, wz); sg.rotation.y = Math.atan2(q.tx, q.tz) - Math.PI / 2; scene.add(sg); addCollider(wx, wz, 0.1, 0.1, 0, gy - 1, gy + 2.6); }
+    }
+    // Dorfplatz am Ende: Bänke unter einem großen Strohschirm, Infotafel
+    if (BAM.end) {
+      const n = BAM.end, p = edgeSample(E, E.len - 2), nx = -p.tz, nz = p.tx;
+      for (const sd of [-1, 1]) { const x = n.x + nx * sd * 13.5, z = n.z + nz * sd * 13.5; if (!pushOut(x, z, 3)) { strawUmbrella(x, z, 2.3); bambooBench(x + p.tx * 1.6, heightAt(x, z), z + p.tz * 1.6, Math.atan2(-p.tx, -p.tz), 1.8); } }
+    }
+  }
+  BAM.huts = huts;
+  if (E) villages.push({ x: BAM.x, z: BAM.z, y: 3, name: 'Bambule', noPeds: true, edges: [] }); // Karte + Ortsname; Leute dort: nur die Hippies (siehe NPCs)
 }
 // =====================================================================
 // INSTANCING MIT CHUNKS (echtes Culling + Distanz-LOD)
@@ -4410,6 +4953,7 @@ function stationSignTex(name, sub) {
         const q = F[kq], x = q.x + q.nx * sd * 7.3, z = q.z + q.nz * sd * 7.3, rot = Math.atan2(-q.nz * sd, -q.nx * sd);
         addGeo(new THREE.CylinderGeometry(0.2, 0.24, 4.5, 12), RAILM.white, x, yP + 2.25, z); addCollider(x, z, 0.3, 0.3, 0, yP - 0.5, yP + 4.5);
         const bx = q.x + q.nx * sd * 6.6, bz = q.z + q.nz * sd * 6.6, rb = Math.atan2(q.nx * sd, q.nz * sd) + Math.PI / 2;
+        if (kq % 12 === 8) for (const o of [-0.6, 0.6]) addSeat(bx + Math.cos(rb) * o + q.nx * sd * 0.06, bz - Math.sin(rb) * o + q.nz * sd * 0.06, yP, Math.atan2(q.nx * sd, q.nz * sd), 'bench');
         if (kq % 12 === 8) { addGeo(new THREE.BoxGeometry(2.4, 0.08, 0.55), RAILM.white, bx, yP + 0.46, bz, rb); addGeo(new THREE.BoxGeometry(2.4, 0.5, 0.06), RAILM.white, bx - q.nx * sd * 0.27, yP + 0.7, bz - q.nz * sd * 0.27, rb); }
       }
       for (const kq of [6, 22]) { const q = F[kq], x = q.x + q.nx * sd * 7.15, z = q.z + q.nz * sd * 7.15, g = new THREE.PlaneGeometry(3.6, 0.9); g.rotateY(Math.atan2(-q.nx * sd, -q.nz * sd)); addGeo(g, stationSignTex(st.name, st.sub), x, yP + 3.4, z); }
@@ -4657,6 +5201,17 @@ const vegAtlas = (() => {
       }
     }
   });
+  tile(3, 3, () => { // Update 25: Bambus-Blattbüschel – dünne Zweige mit fächerförmig hängenden, schmalen lanzettlichen Blättern
+    g.lineCap = 'round';
+    for (let k = 0; k < 9; k++) {
+      const x0 = rr(16, 120), y0 = rr(24, 150), a = rr(0.1, 0.9), L = rr(70, 130), x1 = x0 + Math.cos(a) * L, y1 = y0 + Math.sin(a) * L;
+      line(x0, y0, x1, y1, rr(1.2, 2.2), '#6b6a2c');
+      for (let t = 0.25; t <= 1.0; t += rr(0.14, 0.22)) {
+        const px = lerp(x0, x1, t), py = lerp(y0, y1, t), n = Math.floor(rr(3, 6));
+        for (let i = 0; i < n; i++) { const an = a + 0.5 + (i - n / 2) * rr(0.22, 0.38) + 0.35, len = rr(34, 62); leaf(px, py, len, len * rr(0.11, 0.15), an, hsl(66, 92, 45, 68, 34, 54)); }
+      }
+    }
+  });
   // transparente Pixel bekommen die Durchschnittsfarbe ihrer Kachel -> keine dunklen Säume in den Mipmaps
   const N = VA * 4, id = g.getImageData(0, 0, N, N).data, out = new Uint8Array(N * N * 4);
   for (let ty = 0; ty < 4; ty++) for (let tx = 0; tx < 4; tx++) {
@@ -4836,6 +5391,46 @@ function buildPalm(seed) {
   for (let k = 0; k < 3; k++) frond(rr(0, 6.283), rr(-0.9, -0.6), rr(2.4, 3.0), 0.3, [0.85, 0.66, 0.36], 0);
   return G.build();
 }
+// --- Update 25: Bambus-Horst: 12–18 Halme aus einem Wurzelstock, nach außen geneigt und oben überhängend, Knoten als hellere Ringe,
+// Seitenzweige mit hängenden Blattbüscheln ab etwa einem Drittel der Höhe; schwankt stark im Wind ---
+function buildBamboo(seed) {
+  const RN = mulberry32(seed), rr = (a, b) => a + RN() * (b - a), G = new VegGeo(), H = 9.5, sw = y => 0.95 * Math.pow(Math.max(0, y) / H, 1.8);
+  const [u0, v0] = TUV(1, 3, 0.5, 0.5), C = [0, 6.2, 0], R = [2.6, 3.4, 2.6];
+  const n = 15;
+  for (let k = 0; k < n; k++) {
+    const a = k / n * 6.283 + rr(-0.25, 0.25), br0 = rr(0.08, 0.55), bx = Math.cos(a) * br0, bz = Math.sin(a) * br0, Hc = rr(6.2, 10.5) * (1 - br0 * 0.35), lean = rr(0.06, 0.2) + br0 * 0.2, arch = rr(0.15, 0.45), r0 = rr(0.035, 0.055);
+    const col = RN() < 0.7 ? [rr(0.48, 0.6), rr(0.62, 0.72), rr(0.28, 0.36)] : [rr(0.7, 0.8), rr(0.68, 0.76), rr(0.34, 0.42)];
+    const P = []; const nodes = Math.round(Hc / rr(0.32, 0.42));
+    for (let i = 0; i <= nodes; i++) { const t = i / nodes, o = lean * t * Hc * 0.5 + arch * Math.pow(t, 3) * Hc * 0.35; P.push([bx + Math.cos(a) * o, Hc * t * (1 - 0.12 * Math.pow(t, 3) * arch * 2), bz + Math.sin(a) * o, r0 * (1 - 0.75 * t) + 0.006, t]); }
+    // Röhre mit Knotenringen: je Knoten ein heller, leicht verdickter Ring und 5 cm darüber wieder die normale Halmfarbe
+    const base = G.p.length / 3, sides = 5, R2 = [];
+    for (let i = 0; i < P.length; i++) { R2.push([P[i], i > 0 && i < P.length - 1 ? 1.2 : 1, 1.12]); if (i < P.length - 1) { const q = P[i + 1], f = 0.05 / Math.max(0.1, Math.hypot(q[0] - P[i][0], q[1] - P[i][1], q[2] - P[i][2])); R2.push([P[i].map((v, j) => j < 4 ? lerp(v, q[j], f) : v), 1, 1]); } }
+    for (let i = 0; i < R2.length; i++) {
+      const [p, cm, rm] = R2[i], q = R2[Math.min(R2.length - 1, i + 1)][0], pr = R2[Math.max(0, i - 1)][0];
+      let tx = q[0] - pr[0], ty = q[1] - pr[1], tz = q[2] - pr[2]; const tl = Math.hypot(tx, ty, tz) || 1; tx /= tl; ty /= tl; tz /= tl;
+      const useX = Math.abs(tz) < 0.9; let ax = useX ? 0 : ty, ay = useX ? tz : -tx, az = useX ? -ty : 0; const al = Math.hypot(ax, ay, az) || 1; ax /= al; ay /= al; az /= al;
+      const bx2 = ty * az - tz * ay, by2 = tz * ax - tx * az, bz2 = tx * ay - ty * ax, k2 = (0.8 + 0.2 * Math.min(1, p[1] / 3)) * cm;
+      for (let s = 0; s <= sides; s++) {
+        const th = s / sides * Math.PI * 2, c = Math.cos(th), sn = Math.sin(th), nx = ax * c + bx2 * sn, ny = ay * c + by2 * sn, nz = az * c + bz2 * sn, rr2 = p[3] * rm;
+        G.vert(p[0] + nx * rr2, p[1] + ny * rr2, p[2] + nz * rr2, nx, ny, nz, u0, v0, Math.min(1.2, col[0] * k2), Math.min(1.2, col[1] * k2), Math.min(1.2, col[2] * k2), sw(p[1]), 0, 0);
+      }
+    }
+    for (let i = 0; i < R2.length - 1; i++) for (let s = 0; s < sides; s++) { const a0 = base + i * (sides + 1) + s, b0 = a0 + sides + 1; G.i.push(a0, b0, a0 + 1, a0 + 1, b0, b0 + 1); }
+    // Seitenzweige mit Blattbüscheln
+    for (let i = Math.floor(P.length * rr(0.3, 0.42)); i < P.length; i += 2) {
+      const p = P[i], t = p[4], m = 2 + (RN() < 0.5 ? 1 : 0);
+      for (let j = 0; j < m; j++) {
+        const ba = a + rr(-1.4, 1.4), L = rr(0.35, 0.9) * (1.1 - t * 0.4), ex = p[0] + Math.cos(ba) * L, ez = p[2] + Math.sin(ba) * L, ey = p[1] + rr(-0.05, 0.25);
+        const s0 = rr(0.85, 1.35) * (0.8 + t * 0.4);
+        vCard(G, ex, ey - s0 * 0.25, ez, s0, s0 * rr(0.8, 1.05), ba + rr(-0.5, 0.5), rr(-0.9, -0.3), rr(-0.4, 0.4), [3, 3], C, R, sw, rr(0.85, 1.1));
+        if (RN() < 0.5) vCard(G, ex, ey - s0 * 0.3, ez, s0 * 0.9, s0 * 0.85, ba + Math.PI / 2 + rr(-0.4, 0.4), rr(-1.0, -0.4), rr(-0.4, 0.4), [3, 3], C, R, sw, rr(0.8, 1.05));
+      }
+    }
+    // Spitze: überhängendes Blattbüschel
+    const tp = P[P.length - 1]; vCard(G, tp[0], tp[1] - 0.3, tp[2], 1.3, 1.2, a, -1.1, 0, [3, 3], C, R, sw, 1.05);
+  }
+  return G.build();
+}
 // --- Wind + LOD als Shader-Erweiterung (windify): Stamm schwankt langsam, Krone stärker, Blätter flattern, Böen laufen über die Insel ---
 const VEG_VS_HEAD = `
 uniform float uWind; uniform vec4 uGust; uniform float uLod; uniform vec3 uLightDir; uniform vec3 uVegCam;
@@ -4928,7 +5523,7 @@ const vegMat = windify(new THREE.MeshLambertMaterial({ map: vegAtlas, vertexColo
 const vegDepthMat = windify(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: vegAtlas, alphaTest: 0.5 }), { near: true, depth: true });
 const SHADOW_MATS = [vegDepthMat]; // für das Vorkompilieren im Ladebildschirm
 // --- Modelle (fest per Seed) ---
-const VEG_MODELS = { oak: buildDeciduous('oak', 11), birch: buildDeciduous('birch', 12), bush: buildDeciduous('bush', 13), spruce: buildConifer(14, 10, 2.2, 15, 7), fir: buildConifer(15, 8.2, 3.0, 12, 8), palm: buildPalm(16) };
+const VEG_MODELS = { oak: buildDeciduous('oak', 11), birch: buildDeciduous('birch', 12), bush: buildDeciduous('bush', 13), spruce: buildConifer(14, 10, 2.2, 15, 7), fir: buildConifer(15, 8.2, 3.0, 12, 8), palm: buildPalm(16), bamboo: buildBamboo(18) };
 const VEG_KINDS = Object.keys(VEG_MODELS);
 // --- Billboards: jedes Modell einmal von der Seite in eine Textur rendern ---
 const vegImp = (() => {
@@ -5015,9 +5610,13 @@ const VEG_TINTS = {
   spruce: [0xe6fff0, 0xffffff, 0xd8f0f0].map(c => new THREE.Color(c)),
   fir: [0xf0ffe8, 0xe0f8f0, 0xffffff].map(c => new THREE.Color(c)),
   palm: [0xffffe8, 0xf0ffd8, 0xfff0c0, 0xe8f8e0].map(c => new THREE.Color(c)),
+  bamboo: [0xf2ffd8, 0xffffe2, 0xe2f6c4, 0xfaf8d0].map(c => new THREE.Color(c)),
 };
 function vegTint(kind, x, z) { const l = VEG_TINTS[kind], h = hash2(x | 0, z | 0, 71); return l[Math.floor(h * l.length)].clone().multiplyScalar(0.9 + hash2(z | 0, x | 0, 72) * 0.2); }
 
+// Update 25: am Strand von Bambule (Strand, Terrasse, Böschung) wachsen nur Palmen und Bambus – andere Bäume dort entfernen
+const dropCollider = (x, z, maxH = 0.5) => { const l = colGrid.get(cellKey(Math.floor(x / CELL), Math.floor(z / CELL))); if (l) for (const o of l) if (Math.abs(o.x - x) < 0.01 && Math.abs(o.z - z) < 0.01 && o.hx < maxH) { o.y0 = -1e5; o.y1 = -1e5; } };
+for (const A of [treesD, treesC]) for (let i = A.length - 1; i >= 0; i--) if (BAM.zone(A[i][0], A[i][2])) { dropCollider(A[i][0], A[i][2]); A.splice(i, 1); }
 { // Laubbäume: Art aus der Position (Straßenbäume eher Eiche/Busch); Nadelbäume: Fichte/Tanne, schmal oder breit, unterschiedlich hoch
   const by = { oak: [], birch: [], bush: [], spruce: [], fir: [] };
   const add = (k, t, rot, sx, sy, sz) => by[k].push([t[0], t[1] - 0.15, t[2], rot, sx, sy, sz, vegTint(k, t[0], t[2])]);
@@ -5063,7 +5662,7 @@ if (BAR) { // BEACH BAR
   for (const u of [-2.25, -0.75, 0.75, 2.25]) {
     part(new THREE.CylinderGeometry(0.26, 0.26, 0.1, 10), stoolMat, u, 0.6, 0.15);
     part(new THREE.CylinderGeometry(0.05, 0.07, 0.55, 6), darkWood, u, 0.32, 0.15);
-    const [x, z] = BAR.L(u, 0.3); BAR.seats.push({ x, z, rot: rot + Math.PI });
+    const [x, z] = BAR.L(u, 0.3); BAR.seats.push({ x, z, rot: rot + Math.PI }); addSeat(x, z, Y + 0.17, rot + Math.PI, 'stool');
   }
   // Liegestühle + Sonnenschirme auf dem Sand vor dem Deck
   const umbMats = [0xff5252, 0x29b6f6, 0xffca28].map(c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.8, side: THREE.DoubleSide }));
@@ -5072,6 +5671,7 @@ if (BAR) { // BEACH BAR
     sandPart(new THREE.ConeGeometry(1.7, 0.6, 10, 1, true), umbMats[i], u, 2.6, 7.2);
     for (const s of [-1, 1]) {
       sandPart(new THREE.BoxGeometry(0.7, 0.1, 1.5), loungerMat, u + s * 0.75, 0.32, 7.5);
+      { const [lx, lz] = BAR.L(u + s * 0.75, 8.15); addSeat(lx, lz, heightAt(lx, lz) + 0.22, rot, 'lounger'); }
       const back = new THREE.BoxGeometry(0.7, 0.1, 0.7); back.rotateX(0.9); sandPart(back, loungerMat, u + s * 0.75, 0.55, 6.55);
       for (const v of [6.9, 8.1]) sandPart(new THREE.BoxGeometry(0.6, 0.3, 0.06), darkWood, u + s * 0.75, 0.13, v);
     }
@@ -5124,7 +5724,36 @@ if (BAR) { // BEACH BAR
     palms.push([x, h, z, Math.atan2(-dh[1], dh[0]) + (PR2() - 0.5) * 1.4, 0.8 + PR2() * 0.4]); addCollider(x, z, 0.3, 0.3, 0, h - 1, h + 9); n++;
   } }
   if (BAR) for (const [u, v] of [[-8.5, -3], [8.8, -1], [-9.5, 3.5], [10, 4.5], [-3, -8.5], [5, -9]]) { const [x, z] = BAR.L(u, v), h = heightAt(x, z); palms.push([x, h, z, BAR.rot - Math.PI / 2 + u * 0.06, 0.9 + Math.abs(u) * 0.02]); addCollider(x, z, 0.3, 0.3, 0, h - 1, h + 9); }
+  // Update 25: Bambule – viele Palmen am Strand und zwischen den Hütten (eigener Zufall), Strandpalmen dort, wo jetzt Liegen/Wege sind, weg
+  if (BAM.edge) {
+    for (let i = palms.length - 1; i >= 0; i--) { const t = palms[i]; if (BAM.zone(t[0], t[2]) && (pushOut(t[0], t[2], 1.2) || maskAt(t[0], t[2]))) { dropCollider(t[0], t[2]); palms.splice(i, 1); } }
+    const PB = mulberry32(2531);
+    for (let t = 0, n = 0; t < 6000 && n < 95; t++) {
+      const x = BAM.x0 + PB() * (BAM.x1 - BAM.x0), z = -800 + PB() * 150, h = heightAt(x, z), k = PB(), lean = PB(), sc = PB();
+      if (!BAM.zone(x, z) || h < 0.6 || h > 6.5 || maskAt(x, z) || pushOut(x, z, 2.2)) continue;
+      if (k > (h < 2 ? 0.55 : 0.3) + 0.25 * fbm(x / 40, z / 40, 2, 83)) continue;
+      const dh = downhill(x, z); if (!dh) continue;
+      palms.push([x, h, z, Math.atan2(-dh[1], dh[0]) + (lean - 0.5) * 1.6, 0.85 + sc * 0.4]); addCollider(x, z, 0.3, 0.3, 0, h - 1, h + 9); n++;
+    }
+  }
   vegPlace('palm', palms.map(t => [t[0], t[1] - 0.25, t[2], t[3], t[4], t[4], t[4], vegTint('palm', t[0], t[2])]));
+  // Update 25: Bambus-Horste in Bambule – Haine an der Böschung, zwischen und hinter den Hütten, am Dorfplatz und an der Zufahrt
+  if (BAM.edge) {
+    const PB = mulberry32(2537), items = [];
+    for (let t = 0; t < 30000 && items.length < 260; t++) {
+      const x = BAM.x0 - 20 + PB() * (BAM.x1 - BAM.x0 + 30), z = -790 + PB() * 210, h = heightAt(x, z), k = PB(), rot = PB() * 6.283, sc = PB(), hs = PB();
+      if (!BAM.zone(x, z) && !(Math.hypot(x - 380, z - 630) < 60)) continue;
+      if (h < 2.1 || maskAt(x, z) || maskAt(x + 3, z) || maskAt(x - 3, z) || maskAt(x, z + 3) || maskAt(x, z - 3) || pushOut(x, z, 2.4)) continue;
+      if (BAM.huts.some(hh => Math.hypot(hh.front[0] - x, hh.front[1] - z) < 4.5)) continue;
+      if (items.some(o => Math.hypot(o[0] - x, o[2] - z) < 2.7)) continue;
+      const grove = fbm(x / 38, z / 38, 3, 87), bank = smooth(4, 9, h);
+      if (k > 0.02 + 0.9 * smooth(0.5, 0.64, grove) * (0.45 + 0.55 * bank)) continue;
+      const s = 0.75 + sc * 0.5; items.push([x, h - 0.15, z, rot, s * (0.9 + hs * 0.2), s, s * (0.9 + hs * 0.2), vegTint('bamboo', x, z)]);
+      addCollider(x, z, 0.55 * s, 0.55 * s, 0, h - 1, h + 7);
+    }
+    if (items.length) vegPlace('bamboo', items);
+    BAM.bamboo = items.length;
+  }
   // Badeplätze: Handtuch-Position auf dem Sand + Weg ins schwimmtiefe Wasser
   for (let t = 0; t < 50000 && beachSpots.length < 1500; t++) {
     const th = PR() * Math.PI * 2, r = coastR(th) * prand(0.84, 1.04), x = Math.cos(th) * r, z = Math.sin(th) * r, h = heightAt(x, z);
@@ -5231,7 +5860,7 @@ const villaCarSpots = [], villaClear = [];
     box(L.hw * 2 - 4, 0.32, 7.5, VM.travertine, X(-1), 0, -11.2);
     box(pw + 0.8, 0.12, 4.2, VM.white, px, 0.3, -11.6);
     box(pw, 0.08, 3.4, poolW, px, 0.36, -11.6);
-    for (let k = 0; k < 3; k++) { const lx = px + (k - 1) * 1.6 * mir + X(pw / 2 + 2.6); box(0.75, 0.32, 1.9, VM.cushion, lx, 0.32, -9.2, 0.0); box(0.75, 0.5, 0.12, VM.cushion, lx, 0.5, -8.35, -0.5); }
+    for (let k = 0; k < 3; k++) { const lx = px + (k - 1) * 1.6 * mir + X(pw / 2 + 2.6); { const [sx, sz] = lotW(L, lx, -10.0); addSeat(sx, sz, Y + 0.5, rot + Math.PI, 'lounger'); } box(0.75, 0.32, 1.9, VM.cushion, lx, 0.32, -9.2, 0.0); box(0.75, 0.5, 0.12, VM.cushion, lx, 0.5, -8.35, -0.5); }
     { const [ux, uz] = lotW(L, px + X(pw / 2 + 4.4), -11.8); addGeo(new THREE.CylinderGeometry(0.05, 0.05, 2.6, 6), VM.dark, ux, Y + 1.6, uz); addGeo(new THREE.ConeGeometry(1.7, 0.6, 12), VM.cushion, ux, Y + 2.9, uz); }
     // Hecken seitlich + hinten, weiße Mauer vorne mit Toreinfahrt, Torpfosten mit Licht
     box(1.0, 1.8, L.hd * 2 - 2, VM.hedge, -L.hw + 0.6, 0, -0.5); box(1.0, 1.8, L.hd * 2 - 2, VM.hedge, L.hw - 0.6, 0, -0.5);
@@ -5674,7 +6303,7 @@ function updateWheat() {
   const BR = mulberry32(7301), items = [], shrubG = buildDeciduous('shrub', 17);
   for (let t = 0; t < 60000 && items.length < 2600; t++) {
     const x = (BR() - 0.5) * 2300, z = (BR() - 0.5) * 2300, p = BR(), rot = BR() * 6.283, sc = 0.6 + BR() * 0.7;
-    const h = heightAt(x, z); if (h < 3 || cityE(x, z) < 1.1 || maskAtV(x, z, 0) < 0.35 || maskAt(x, z) || fieldAt(x, z)) continue;
+    const h = heightAt(x, z); if (h < 3 || cityE(x, z) < 1.1 || maskAtV(x, z, 0) < 0.35 || maskAt(x, z) || fieldAt(x, z) || BAM.zone(x, z)) continue;
     const i = clamp(Math.round((x + HW) / RES), 0, GN - 1), j = clamp(Math.round((z + HW) / RES), 0, GN - 1), fd = forestD[i + j * GN];
     const forestEdge = fd > 0.2 && fd < 1.3, roadEdge = !maskAt(x + 3, z) && !maskAt(x - 3, z) && !maskAt(x, z + 3) && !maskAt(x, z - 3) && (maskAt(x + 8, z) || maskAt(x - 8, z) || maskAt(x, z + 8) || maskAt(x, z - 8));
     if (p > (forestEdge ? 0.5 : 0) + (roadEdge ? 0.35 : 0) + 0.015) continue;
@@ -7412,6 +8041,9 @@ const CHATS = [
   ['Der Verkehr auf der Hochstraße war heute wieder schlimm.', 'Nimm doch die U-Bahn!', 'Die ist mir zu voll.'],
 ];
 const LINES = {
+  hippie: ['Peace, Bruder!', 'Alles im Fluss, Mann.', 'Schöne Vibes heute, oder?', 'Komm doch später mit ans Feuer.', 'Chill mal – das Meer läuft nicht weg.', 'Namaste, Fremder.', 'Liebe und Frieden, Kumpel.', 'Die Wellen sind heute total magisch.', 'Willkommen in Bambule!', 'Nimm dir ’ne Kokosnuss, Mann.', 'Hast du gestern die Sterne gesehen? Wahnsinn.', 'Barfuß ist das einzig wahre Leben.', 'Die Stadt? Viel zu laut, Bruder.', 'Hier zählt nur Sonne, Sand und gute Laune.'],
+  hippieChat: ['Hört ihr das? Das Meer atmet.', 'Wer hat die Gitarre gesehen?', 'Heute Abend wieder Trommeln am Feuer!', 'Der Sonnenuntergang gestern … unfassbar.', 'Ich bau mir ’ne neue Hängematte.', 'Bambus wächst einen Meter am Tag, wusstest du das?', 'Lass uns morgen surfen gehen.', 'Riecht ihr das Salz? Herrlich.', 'Alles ist verbunden, Mann.', 'Noch einen Kokos-Drink?'],
+  hippieBar: ['Frische Kokosnuss mit Limette – Peace!', 'Geht runter wie Öl, Bruder.', 'Mit extra Liebe gemixt.', 'Bambule-Spezial – schmeckt nach Sonne.'],
   plGreet: ['Hey! Na, alles fit?', 'Schönen Abend noch!', "Moin, wie läuft's?", 'Na, auch unterwegs?', 'Grüß dich!', 'Was geht, Nachbar?', 'Coole Jacke übrigens.', 'Lass dich nicht ärgern heute.', "Ganz schön was los hier, oder?", "Kennst du 'nen guten Imbiss hier?", 'Bleib entspannt!', 'Servus!', 'Guten Abend!', 'Na, Feierabend?', 'Alles klar bei dir?', 'Schöne blaue Stunde, was?'],
   friendly: ['Hey! Alles bestens, danke.', 'Dir auch einen schönen Abend!', 'Kennen wir uns? Egal – hi!', 'Läuft. Und bei dir?', 'Oh, hallo! Nett von dir.', 'Moin moin!', 'Pass auf dich auf, die Stadt ist verrückt.', 'Danke! Vom Flohmarkt.', 'Hehe, du bist ja gut drauf.', 'Ja, voll was los heute.', 'Probier den Döner an der Neonmeile!', 'Endlich mal jemand Freundliches.', 'Grüß dich zurück!', 'Bin spät dran, aber hi!', 'Schön, dass es noch höfliche Leute gibt.', 'Gleichfalls, Kumpel!'],
   rudeReply: ['Kenn ich dich?', 'Lass mich in Ruhe.', 'Keine Zeit, sorry.', 'Hä? Was willst du?', 'Ich kauf nichts!', 'Sprich mich nicht an.', 'Ja ja, schon gut.', 'Nee, danke.', 'Mir egal, Mann.', 'Such dir wen anders zum Quatschen.', 'Nicht heute.', 'Bist du von der Versicherung?', 'Hab kein Kleingeld.', 'Kopfhörer drin, sorry.', 'Jaja. Tschüss.'],
@@ -7891,6 +8523,10 @@ function poseLie(h, slope, alt) {
   if (alt) { h.armL.rotation.x = h.armR.rotation.x = -2.9; h.elbowL.rotation.x = h.elbowR.rotation.x = -1.9; h.armL.rotation.z = 0.45; h.armR.rotation.z = -0.45; }
   else { h.armL.rotation.x = h.armR.rotation.x = 0; h.elbowL.rotation.x = h.elbowR.rotation.x = -0.1; h.armL.rotation.z = 0.18; h.armR.rotation.z = -0.18; }
 }
+// Update 25: auf einer Liege liegen – Oberkörper auf der schrägen Rückenlehne, Beine gerade, Arme locker (oder hinter dem Kopf)
+function poseLounge(h, alt) { poseLie(h, 0.42, alt); h.body.position.y = 0.2; h.legL.rotation.x = h.legR.rotation.x = -0.42; h.kneeL.rotation.x = 0.06; h.kneeR.rotation.x = alt ? 0.5 : 0.08; if (alt) h.legR.rotation.x = -0.75; }
+// Sitz-/Liegehaltung für einen Sitzplatz (Spieler und Leute)
+function seatPose(h, st, ph = 0) { animHuman(h, 0, 0); if (st.kind === 'lounger') poseLounge(h, (ph | 0) % 2 === 1); else { poseSit(h); if (st.kind === 'stool') { h.legL.rotation.x = h.legR.rotation.x = -1.2; h.kneeL.rotation.x = h.kneeR.rotation.x = 1.25; } } }
 function poseSitGround(h) {
   h.body.position.y = -0.78; h.body.rotation.x = -0.12;
   h.legL.rotation.x = h.legR.rotation.x = -1.45; h.kneeL.rotation.x = 0.3; h.kneeR.rotation.x = 0.7;
@@ -7916,7 +8552,7 @@ const NPC_PHONE_GEO = (() => { const L = []; cbox(L, 0.068, 0.14, 0.011, 0x0e111
 const benchFree = b => !b.occ || !b.occ.alive || (b.occ.bench !== b && b.occ.benchRes !== b);
 // --- Update 24: Wo laufen Menschen herum? Nur in der Stadt, der Vorstadt, in Bayside und in den Dörfern –
 // nicht mehr irgendwo neben Landstraßen (das würde kein echter Mensch machen) ---
-const nearVillage = (x, z) => { let b = 1e9; for (const v of villages) { const d = Math.hypot(v.x - x, v.z - z); if (d < b) b = d; } return b; };
+const nearVillage = (x, z) => { let b = 1e9; for (const v of villages) { if (v.noPeds) continue; const d = Math.hypot(v.x - x, v.z - z); if (d < b) b = d; } return b; };
 const populated = (x, z) => cityE(x, z) < 1.42 || bayIn(x, z, -25) || nearVillage(x, z) < 70;
 const pedEdge = e => !e.hwy && !e.link && !e.ramp && !e.farm;
 // zufälliger Punkt auf einem Gehweg in der Nähe von (x, z)
@@ -8499,7 +9135,7 @@ class Ped {
     // stehen an einem Ankerpunkt (Gang, Club-Schlange, Innenräume)
     const a = this.anchor;
     if (this.role === 'dancer' || this.dance) { this.faceTo(this.danceFace ? this.danceFace.x : this.pos.x, this.danceFace ? this.danceFace.z : this.pos.z + 1, dt, 3); if (visible) poseDance(this.h, gameT + this.phase, this.dance || 1); this.mesh.position.copy(this.pos); this.mesh.rotation.y = this.yaw; return -1; }
-    if (this.seat) { this.pos.set(this.seat.x, this.ground(), this.seat.z); this.yaw = this.seat.rot; if (visible) { animHuman(this.h, 0, 0); poseSit(this.h); } this.mesh.position.copy(this.pos); this.mesh.rotation.y = this.yaw; return -1; }
+    if (this.seat) { const st = this.seat; this.pos.set(st.x, st.y !== undefined ? st.y : this.ground(), st.z); this.yaw = st.rot; if (visible) seatPose(this.h, st, this.phase); this.mesh.position.copy(this.pos); this.mesh.rotation.y = this.yaw; return -1; }
     if (this.kind === 'gang') gangIdle(this, dt, dP);
     if (this.state !== 'idle') return 0;
     if (a) {
@@ -8844,6 +9480,7 @@ function poseSwimPlayer(h, moving, dt) {
 // --- Zu Fuß ---
 let stepPhase = 0;
 function updatePlayerFoot(dt) {
+  if (player.seat) { updateSeated(dt); return; }
   if (player.action) { updateAction(dt); return; }
   const fx = Math.sin(camYaw), fz = Math.cos(camYaw), rx = -fz, rz = fx;
   let mx = 0, mz = 0;
@@ -9068,6 +9705,7 @@ function respawn(at) {
 }
 function saveMoney() { try { localStorage.setItem('bluecity_money', String(player.money)); } catch (e) { } }
 function damagePlayer(d, inv = 0.6, ignoreArmor) {
+  if (player.seat) standUpSeat();
   if (player.air && d < 500) { damageAir(player.air, d); return; }
   if (player.state !== 'alive' || (player.hurtT > 0 && d < 200)) return;
   if (player.armor > 0 && !ignoreArmor) { const a = Math.min(player.armor, d * (ARMOR_ABSORB[player.armorType] || 0.75)); player.armor -= a; d -= a; armorHit(player.armor <= 0.5); }
@@ -10223,6 +10861,45 @@ function closeShop() { if (uiOpen !== 'shop') return; uiOpen = null; shopEl.styl
 // KONTEXT-AKTIONEN [E] + NPC-MENÜ [1][2][3]
 // =====================================================================
 let ctxAct = null, talkTarget = null, playerTalkCD = 0;
+// --- Update 25: Hinsetzen auf alle Bänke, Stühle, Hocker und Liegen (E = hinsetzen/hinlegen, E/Laufen = aufstehen) ---
+const seatTaken = (x, z, y, list) => { for (const p of list) if (p.alive && (p.seat || p.state === 'sit') && Math.abs(p.pos.y - y) < 1.5 && Math.hypot(p.pos.x - x, p.pos.z - z) < 0.5) return true; return false; };
+function nearSeat(maxD = 1.3) {
+  const px = player.pos.x, pz = player.pos.z, py = player.pos.y; let best = null, bd = maxD;
+  if (player.inside && interior && !interior.metro) { // Stühle, Sofas und Bänke in Gebäuden
+    const I = interior, gy = I.group ? I.group.rotation.y : 0;
+    for (const s of I.seats || []) { const [x, z] = toWorld(s[0], s[1]), d = Math.hypot(x - px, z - pz); if (d < bd && !seatTaken(x, z, I.floorY, I.peds)) { bd = d; best = { x, z, y: I.floorY, rot: gy + s[2], kind: 'chair' }; } }
+    return best;
+  }
+  const metro = !!(player.inside && interior && interior.metro);
+  for (const s of SEATS) {
+    if (!!s.metro !== metro || Math.abs(s.x - px) > maxD || Math.abs(s.z - pz) > maxD || Math.abs(s.y - py) > 1.3) continue;
+    const d = Math.hypot(s.x - px, s.z - pz); if (d < bd && !(s.occ && s.occ.alive && s.occ.seat === s) && !seatTaken(s.x, s.z, s.y, peds)) { bd = d; best = s; }
+  }
+  if (best) best.d = bd; return best;
+}
+const seatHint = s => '<b>[E]</b> ' + (s.kind === 'lounger' ? 'Hinlegen' : 'Hinsetzen');
+function sitDown(s) {
+  player.seat = s; player.crouch = false; player.vy = 0; player.aiming = false; s.pOcc = true; if (phone.open && !phone.cam) { /* Handy bleibt offen */ }
+  player.pos.set(s.x, s.y, s.z); player.yaw = s.rot; camYaw = lerpAngle(camYaw, s.rot, 0.6);
+  showMsg(s.kind === 'lounger' ? 'Entspannen … (E oder Laufen = aufstehen)' : 'Hinsetzen … (E oder Laufen = aufstehen)', 1.6);
+}
+function standUpSeat() {
+  const s = player.seat; if (!s) return; player.seat = null; s.pOcc = false;
+  const h = player.h; h.body.rotation.set(0, 0, 0); h.body.position.y = 0;
+  const tries = s.kind === 'lounger' ? [s.rot + Math.PI / 2, s.rot - Math.PI / 2, s.rot] : [s.rot, s.rot + Math.PI / 2, s.rot - Math.PI / 2];
+  let x = s.x, z = s.z;
+  for (const a of tries) { const off = s.kind === 'lounger' ? 0.95 : 0.65, xx = s.x + Math.sin(a) * off, zz = s.z + Math.cos(a) * off; if (!pPush(xx, zz, 0.4)) { x = xx; z = zz; break; } }
+  player.pos.set(x, Math.max(s.y, pGround(x, z)), z); player.vy = 0;
+}
+function updateSeated(dt) {
+  if (keys.KeyW || keys.KeyS || keys.KeyA || keys.KeyD || keys.ArrowUp || keys.ArrowDown || keys.ArrowLeft || keys.ArrowRight || keys.Space) { standUpSeat(); return; }
+  const s = player.seat, h = player.h;
+  player.pos.set(s.x, s.y, s.z); player.yaw = s.rot; player.vy = 0;
+  seatPose(h, s, 1); player.gun.visible = false;
+  if (phone.open) posePhoneHold(h, phone.cam && phone.selfie);
+  h.mesh.position.copy(player.pos); h.mesh.rotation.y = player.yaw;
+  if (player.health < 100) player.health = Math.min(100, player.health + dt / 3); // ausruhen: Leben kommt langsam zurück
+}
 function nearestDoor(maxD) { let best = null, bd = maxD; for (const d of doors) { const dd = Math.hypot(d.x - player.pos.x, d.z - player.pos.z); if (dd < bd && Math.abs(d.y - player.pos.y) < 3) { bd = dd; best = d; } } return best; }
 function updateContext() {
   ctxAct = null; let hint = '';
@@ -10231,11 +10908,13 @@ function updateContext() {
   if (player.ride) { hud.interact.style.display = 'none'; setHint(rideHint()); return; }
   if (player.air) { hud.interact.style.display = 'none'; setHint(airHint()); return; }
   if (player.car) { hud.interact.style.display = 'none'; setHint(''); return; }
+  if (player.seat) { hud.interact.style.display = 'none'; ctxAct = standUpSeat; setHint('<b>[E]</b> Aufstehen'); return; }
   if (player.inside && interior && interior.metro) {
     const st = metroStationAt(player.pos.x, player.pos.z), [a, u] = mL(st, player.pos.x, player.pos.z), tb = trainBoardTarget();
     if (tb) { ctxAct = () => boardTrain(tb); hint = '<b>[E]</b> Einsteigen · U-Bahn, nächster Halt: ' + tb.tr.nextStation(tb.tr.s + tb.tr.dir * 5).name; }
     else if (Math.hypot(a - st.exit.a, u - st.exit.u) < 2.6) { ctxAct = () => { doorSound(true); fadeTo(() => leaveMetroNow(st)); }; hint = '<b>[E]</b> Ausgang · ' + st.name; }
     else { let nx = null; for (const tr of trains) if (tr.L.metro) { const d = tr.distTo(st) / Math.max(8, TRAIN.vmax * 0.6); if (tr.at !== st && (!nx || d < nx)) nx = d; } hint = 'U-Bahn ' + st.name + ' · nächster Zug in ca. ' + Math.max(1, Math.round((nx || 30) / 10) * 10) + ' s'; }
+    if (!tb) { const s = nearSeat(1.2); if (s) { ctxAct = () => sitDown(s); hint = seatHint(s); } }
     hud.interact.style.display = 'none'; setHint(hint); return;
   } else if (player.inside && interior) {
     const [u, w] = toLocal(player.pos.x, player.pos.z), I = interior;
@@ -10248,11 +10927,14 @@ function updateContext() {
       else if (I.door.shop) { ctxAct = () => buyHeal(10, 20, 'Snack'); hint = '<b>[E]</b> Snack kaufen ($10)'; }
       if (I.door.shop && arms.cur !== 'fist') hint += ' · <b>Zielen</b> zum Ausrauben';
     }
+    if (!ctxAct) { const s = nearSeat(1.2); if (s) { ctxAct = () => sitDown(s); hint = seatHint(s); } }
   } else {
     const d = nearestDoor(2.4);
     if (d) { ctxAct = () => enterBuilding(d); hint = '<b>[E]</b> Betreten' + (d.name ? ' · ' + d.name : ''); }
     else { const c = nearestCar(8); if (c) { ctxAct = () => startEnterCar(c); hint = '<b>[E]</b> ' + (c.driver === 'ai' ? (c.police ? 'Polizeiauto stehlen' : 'Fahrer rauszerren') : c.owned ? 'Einsteigen' : 'Auto stehlen') + ' · ' + c.T.name; } }
-    if (BAR && BAR.tender && BAR.tender.alive && BAR.tender.state === 'idle') { const [u, v] = BAR.local(player.pos.x, player.pos.z); if (Math.abs(u) < 3.8 && v > -0.6 && v < 1.8) { ctxAct = beachBarBuy; hint = '<b>[E]</b> Cocktail kaufen ($15) · Beach Bar'; } }
+    const seat = nearSeat(1.3); if (seat && (seat.d < 1.05 || !d)) { ctxAct = () => sitDown(seat); hint = seatHint(seat); }
+    if (BAR && BAR.tender && BAR.tender.alive && BAR.tender.state === 'idle') { const [u, v] = BAR.local(player.pos.x, player.pos.z); if (Math.abs(u) < 3.8 && v > -0.6 && v < 1.8 && !(seat && seat.d < 0.7)) { ctxAct = beachBarBuy; hint = '<b>[E]</b> Cocktail kaufen ($15) · Beach Bar'; } }
+    if (BAM.tender && BAM.tender.alive && BAM.tender.state === 'idle' && BAM_SPOTS.bar && Math.hypot(player.pos.x - BAM_SPOTS.bar.x, player.pos.z - BAM_SPOTS.bar.z) < 3.4 && Math.abs(player.pos.y - BAM_SPOTS.bar.y) < 1.2 && !(seat && seat.d < 0.7)) { ctxAct = bambuleBarBuy; hint = '<b>[E]</b> Kokos-Drink kaufen ($10) · Bambule Bar'; }
     const ac = nearestAir(), lf = liftNear(), tb = trainBoardTarget();
     if (tb) { ctxAct = () => boardTrain(tb); hint = '<b>[E]</b> Einsteigen · Ringlinie Richtung ' + tb.tr.nextStation(tb.tr.s + tb.tr.dir * 5).name; }
     else if (lf) { ctxAct = lf.act; hint = lf.hint; }
@@ -10266,7 +10948,7 @@ function updateContext() {
   }
   if (best && !(player.inside && best === interior.clerk && robbery)) {
     talkTarget = best; const armed = arms.cur !== 'fist';
-    const html = '<div class="h">' + (best.kind === 'gang' ? 'Lila Krähe' : best.role === 'clerk' ? 'Verkäufer' : best.role === 'resident' ? 'Bewohner' : 'Passant') + '</div><div><b>1</b>Grüßen</div><div><b>2</b>Beleidigen</div><div class="' + (armed ? '' : 'dis') + '"><b>3</b>Ausrauben' + (armed ? '' : ' <small>(Waffe ziehen)</small>') + '</div>';
+    const html = '<div class="h">' + (best.kind === 'gang' ? 'Lila Krähe' : best.role === 'clerk' ? 'Verkäufer' : best.role === 'resident' ? 'Bewohner' : best.hippie ? 'Hippie' : 'Passant') + '</div><div><b>1</b>Grüßen</div><div><b>2</b>Beleidigen</div><div class="' + (armed ? '' : 'dis') + '"><b>3</b>Ausrauben' + (armed ? '' : ' <small>(Waffe ziehen)</small>') + '</div>';
     if (hud.interact.innerHTML !== html) hud.interact.innerHTML = html;
     hud.interact.style.display = 'block';
   } else hud.interact.style.display = 'none';
@@ -10294,7 +10976,7 @@ function npcOption(k) {
       else if (gr >= 60) { say(p, say1(p.hitByP && gameT - p.hitByP < 600 ? 'grudgeHigh' : R() < 0.5 ? 'grudgeHigh' : 'sawIt'), 'angry'); p.grudge = Math.max(0, gr - 4); mood = 2; }
       else if (gr >= 25) { say(p, say1('grudgeMid'), 'angry'); p.grudge = gr - (again ? 0 : 8); mood = 1; }
       else if (gr >= 8) { say(p, say1('grudgeLow')); p.grudge = Math.max(0, gr - 10); }
-      else if (p.personality === 'mouthy' && R() < 0.35) say(p, say1('rudeReply'), 'angry'); else say(p, say1('friendly'));
+      else if (p.hippie) say(p, say1('hippie')); else if (p.personality === 'mouthy' && R() < 0.35) say(p, say1('rudeReply'), 'angry'); else say(p, say1('friendly'));
       if (mood === 2 && p.personality === 'coward') { p.scare(player.pos.x, player.pos.z, 3, false); return; }
       if (mood === 2 && p.personality === 'brawler' && gr >= 85 && R() < 0.35) { p.startFight(); p.hostT = 15; return; }
       if (!p.seat && !p.dance && p.state !== 'cower' && p.state !== 'call') { p.state = 'talk'; p.timer = 2.4; p.angry = mood; }
@@ -11421,6 +12103,56 @@ if (BAR) {
   t.reset('idle'); t.pos.set(BAR.tend.x, groundAt(BAR.tend.x, BAR.tend.z), BAR.tend.z); t.queue = true; t.anchor = { x: BAR.tend.x, z: BAR.tend.z, r: 0.8, face: BAR.front }; BAR.tender = t;
   BAR.seats.forEach((s, i) => { if (i === 1) return; const p = new Ped({ personality: pick(['coward', 'mouthy', 'brawler']), look: beachLook() }); p.reset('idle'); p.queue = true; p.seat = s; p.pos.set(s.x, groundAt(s.x, s.z), s.z); p.yaw = s.rot; });
 }
+// Update 25: BAMBULE – hier leben nur Hippies (keine zufälligen Passanten): lange Haare, Bärte, Stirnbänder, runde Sonnenbrillen,
+// barfuß und in bunten Badesachen. Sie liegen unter den Strohschirmen, sitzen am Lagerfeuer und an der Bar, tanzen, bummeln am Strand
+// und stehen im flachen Wasser. Zufällige Badegäste von anderswo kommen nicht nach Bambule.
+const HIPPIE_COLS = [0xff7043, 0xffca28, 0x8e24aa, 0x26a69a, 0xec407a, 0x7cb342, 0x29b6f6, 0xf4511e, 0xd4e157, 0xab47bc, 0x00897b, 0xffb74d];
+function hippieLook(swim = R() < 0.65) {
+  const f = R() < 0.5, skin = pick(skinTones), hair = pick([0x6b4a2a, 0x8a6a3a, 0xc8a060, 0x3a2a1a, 0xd8b878, 0x5a3a20, 0x2a1d14]);
+  const o = { skin, female: f, hair, glasses: R() < 0.45 ? 'sun' : null, bandana: R() < 0.55 ? pick(HIPPIE_COLS) : undefined, chain: R() < 0.35,
+    style: f ? pick(['long', 'long', 'wavy', 'wavy', 'curly', 'afro', 'bun']) : pick(['long', 'long', 'wavy', 'curly', 'afro', 'bun', 'long']), beard: !f && R() < 0.7 ? (R() < 0.6 ? 'full' : 'short') : null, scale: rand(0.95, 1.05) };
+  if (swim) Object.assign(o, { swim: true, outfit: 'swim', shirt: pick(HIPPIE_COLS), pants: pick(HIPPIE_COLS), shoes: skin, jacket: null });
+  else if (f && R() < 0.45) Object.assign(o, { outfit: 'dress', dress: pick(HIPPIE_COLS), shoes: pick([0x6a4a2a, 0x8a6a46]), jacket: null });
+  else Object.assign(o, { outfit: 'tank', shirt: pick(HIPPIE_COLS), pants: pick([0xe8dcc0, 0x7a6a50, 0x5d7a9a, ...HIPPIE_COLS]), bottoms: 'shorts', shoes: pick([0x6a4a2a, 0x8a6a46]), jacket: null });
+  return o;
+}
+for (let i = beachSpots.length - 1; i >= 0; i--) if (BAM.zone(beachSpots[i].x, beachSpots[i].z)) beachSpots.splice(i, 1);
+const hippies = [];
+if (BAM.edge) {
+  const mk = (swim, o = {}) => { const p = new Ped({ personality: pick(['coward', 'coward', 'mouthy']), look: Object.assign(hippieLook(swim), o) }); p.hippie = true; p.reset('idle'); p.queue = true; hippies.push(p); return p; };
+  const place = (p, x, z, y) => { p.pos.set(x, y !== undefined ? y : groundAt(x, z), z); p.mesh.position.copy(p.pos); };
+  const sitOn = (p, s) => { p.seat = s; s.occ = p; place(p, s.x, s.z, s.y); p.yaw = s.rot; };
+  BAM_SPOTS.lie.forEach(s => { if (R() < 0.42) return; sitOn(mk(true), s); });
+  BAM_SPOTS.sit.forEach(s => { if (R() < 0.3) return; sitOn(mk(R() < 0.5), s); });
+  const B = BAM_SPOTS.bar;
+  if (B) { // Barkeeper (Bambule Bar) + Gäste auf den Hockern
+    const t = mk(false, { female: false, beard: 'full', style: 'long', bandana: 0xff7043 }); place(t, B.x, B.z, B.y); t.anchor = { x: B.x, z: B.z, r: 1.2, face: { x: B.face[0], z: B.face[1] } }; BAM.tender = t;
+    (BAM_SPOTS.barSeats || []).forEach((s, i) => { if (i % 2 || R() < 0.3) return; sitOn(mk(R() < 0.4), s); });
+  }
+  const F0 = BAM_SPOTS.fire;
+  if (F0) { // tanzen am Feuer, kleine Grüppchen im Gespräch
+    for (let k = 0; k < 2; k++) { const a = k * 2.6 + 1.2, x = F0.x + Math.cos(a) * 1.9, z = F0.z + Math.sin(a) * 1.9, p = mk(R() < 0.6); place(p, x, z); p.anchor = { x, z, r: 0.25 }; p.dance = rand(0.55, 0.8); p.danceFace = { x: F0.x, z: F0.z }; }
+    for (const sp of BAM_SPOTS.stand) { const a = mk(R() < 0.6), b = mk(R() < 0.6); place(a, sp.x, sp.z); place(b, sp.x + 1.1, sp.z + 0.4); a.anchor = { x: sp.x, z: sp.z, r: 0.3, face: { x: sp.x + 1.1, z: sp.z + 0.4 } }; b.anchor = { x: sp.x + 1.1, z: sp.z + 0.4, r: 0.3, face: { x: sp.x, z: sp.z } }; }
+    // im flachen Wasser stehen (knietief) und quatschen
+    let wx = F0.x, wz = F0.z; const dx = BAM_SPOTS.bar ? F0.x - BAM_SPOTS.bar.x : 0, dz = BAM_SPOTS.bar ? F0.z - BAM_SPOTS.bar.z : -1, dl = Math.hypot(dx, dz) || 1;
+    for (let s = 0; s < 80; s += 1) { wx = F0.x + dx / dl * s; wz = F0.z + dz / dl * s; if (heightAt(wx, wz) < -0.55) break; }
+    for (const o of [-0.7, 0.7]) { const x = wx - dz / dl * o, z = wz + dx / dl * o, p = mk(true); place(p, x, z); p.anchor = { x, z, r: 0.2, face: { x: wx - dz / dl * -o, z: wz + dx / dl * -o } }; }
+  }
+  // Strandbummler: schlendern langsam zwischen Hängematten, Strand und Dorfstraße umher
+  for (const w of BAM_SPOTS.walk) for (let k = 0; k < 2; k++) { const p = mk(R() < 0.7), x = w.x + rand(-3, 3), z = w.z + rand(-3, 3); place(p, x, z); p.anchor = { x: w.x, z: w.z, r: 9 }; p.speed = 0.9; }
+  // ab und zu sagt jemand in der Nähe etwas (Hippie-Gerede)
+  let chatT = 4;
+  animated.push(dt => {
+    chatT -= dt; if (chatT > 0) return; chatT = rand(7, 14);
+    if (player.inside || Math.hypot(player.pos.x - BAM.x, player.pos.z - BAM.z) > 260) return;
+    const near = hippies.filter(p => p.alive && p.state === 'idle' && p !== BAM.tender && Math.hypot(p.pos.x - player.pos.x, p.pos.z - player.pos.z) < 30);
+    if (near.length) { const p = pick(near); p.talkCD = 0; say(p, say1('hippieChat'), '', 3); }
+  });
+}
+function bambuleBarBuy() {
+  const before = player.money; buyHeal(10, 20, 'Kokos-Drink');
+  const t = BAM.tender; if (t && player.money < before) { t.talkCD = 0; say(t, say1('hippieBar'), '', 2.2); }
+}
 // Badegäste: tagsüber an den Stränden in Spielernähe, nachts gehen sie heim
 const bathers = [];
 {
@@ -11797,7 +12529,7 @@ function metroBlocked(x, y, z) {
     // Schilder, Bänke, Ausgang mit Treppe nach oben
     for (const a of [-24, 0, 24]) { const m = box(5.2, 1.3, 0.05, nameM, st, a, Y + 2.8, -3.28); m.rotation.y += Math.PI; }
     for (const a of [-27, 13]) { const m = box(4.2, 1.05, 0.05, nameM, st, a, Y + 3.4, 7.78); }
-    for (const a of [-16, -5, 16, 27]) { box(2.6, 0.08, 0.6, RAILM.steel, st, a, Y + 0.48, 6.9); box(2.6, 0.5, 0.06, RAILM.steel, st, a, Y + 0.75, 7.2); }
+    for (const a of [-16, -5, 16, 27]) { for (const o of [-0.6, 0.6]) { const [sx, sz] = mW(st, a + o, 6.75); addSeat(sx, sz, Y, Math.atan2(-st.rx, -st.rz), 'bench').metro = true; } box(2.6, 0.08, 0.6, RAILM.steel, st, a, Y + 0.48, 6.9); box(2.6, 0.5, 0.06, RAILM.steel, st, a, Y + 0.75, 7.2); }
     // Treppenhaus zum Ausgang: 16 massive Stufen nach oben (u 8,1 … 13,2), oberer Absatz, Wände, Decke, Licht
     for (let k = 0; k < 16; k++) { const hh = (k + 1) * 0.2; box(3.6, hh, 0.33, floorM, st, -7, Y + hh / 2, 8.1 + k * 0.32 + 0.16); box(3.6, 0.02, 0.06, RAILM.yellow, st, -7, Y + hh + 0.01, 8.1 + k * 0.32 + 0.04); }
     box(3.6, 3.2, 2.3, floorM, st, -7, Y + 1.6, 14.35);

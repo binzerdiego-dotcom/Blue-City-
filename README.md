@@ -172,3 +172,17 @@ Hier stehen alle Updates untereinander. **Das neueste Update steht immer ganz un
 - **Inselerweiterung besser eingepasst:** alte Insel und neue Ostküste gehen weich ineinander über (keine spitzen Kerben mehr in der Küste), die neue Küste hat jetzt die gleichen flachen Strände und den gleichen sanften Meeresgrund wie der Rest der Insel
 - **Kristallsee wie das Meer:** gleicher Wasser-Shader (Farbe nach Tiefe, Wellen, Glitzern, Spiegelung, Schaum am Ufer); Autos und Flugzeuge gehen im See jetzt auch unter
 - Neue Karten „Neu in Blue City“ im Menü und neue Ladebildschirm-Tipps
+
+### Update 25 – 17.12.2026 – Bambule, Hippies und Hinsetzen
+- **Windhügel ist weg:** das letzte Haus ist abgerissen, dort laufen keine zufälligen Leute mehr herum
+- **Straßen aufgeräumt:** die Landstraße Windhügel–Nordkap (lief direkt neben der Autobahn her) ist weg, die enge T-Kreuzung am Autobahnanschluss ist verschwunden – die Stadtstraße geht jetzt in einer weichen Kurve zur Ausfahrt, die jetzt **„Bambule“** heißt
+- **Bergstraße „Sunset Hills“** führt nicht mehr ins Leere: sie endet direkt nach der letzten Villa in einem runden **Wendehammer** (alle Sackgassen auf der Insel haben jetzt einen Wendehammer)
+- **Neues Dorf „Bambule“** am Nordstrand vor dem alten Windhügel: breiter Sandstrand, dahinter eine Terrasse mit einer Sandpiste als Dorfstraße (Wegweiser an der Straße nach Fischerhafen, Dorftor mit Schild)
+- **Bambushütten auf Stelzen:** Wände aus geflochtenem Bambus, Fensterläden zum Aufklappen, dicke Strohdächer mit Fransen, Veranda mit Geländer und Treppe (man kann hinaufgehen), Batik-Vorhang in der Tür, Schlafmatte, Laterne, Hängematten und Surfbretter
+- **Bambule Bar:** offener Strohdach-Pavillon mit Bambustheke, Hockern, Flaschenregal und Lichterkette – frische **Kokos-Drinks für 10 $**
+- **Lagerfeuer am Strand** mit Baumstämmen und Bambusbänken, Fackeln entlang der Dorfstraße, Auslegerkanus im Sand, Bambuszäune
+- **Strohschirme** (Palapas) mit je zwei **Bambusliegen** in einer Reihe am Strand
+- **Nur Palmen und Bambus:** am Strand von Bambule wachsen keine anderen Bäume mehr – dafür viele Palmen und überall **Bambus-Haine** (echte Halme mit Knoten, schmale hängende Blätter, schwanken im Wind)
+- **Hippies:** in Bambule leben nur Hippies – lange Haare, Bärte, Stirnbänder, Sonnenbrillen, barfuß in bunten Badesachen. Sie liegen unter den Strohschirmen, sitzen am Feuer und an der Bar, tanzen, quatschen, bummeln am Strand und stehen im Wasser („Peace, Bruder!“)
+- **Hinsetzen überall:** auf jede Bank, jeden Stuhl, jeden Barhocker und jede Liege auf der ganzen Karte mit **E** – in der Stadt, an Bahnhöfen, in der U-Bahn, im Flughafen, an der Beach Bar, an den Villen-Pools, in Bars und Läden und in Bambule. Auf Liegen legt man sich hin. **E** oder Loslaufen = aufstehen. Ausruhen bringt langsam Leben zurück
+- Neue Karten „Neu in Blue City“ im Menü und neue Ladebildschirm-Tipps
