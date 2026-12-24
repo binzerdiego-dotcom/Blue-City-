@@ -2517,7 +2517,7 @@ ${WAVES.map(w => `  q = ${_gf(w.x)} * p.x + ${_gf(w.z)} * p.y - t * ${_gf(w.w)};
   return r;
 }
 // Dämpfung in flachem Wasser und Brandung (sd = Abstand zum Ufer in m)
-float waveAtt(float depth) { return 0.10 + 0.90 * smoothstep(0.2, 6.5, depth); }
+float waveAtt(float depth) { return 0.10 + 0.90 * smoothstep(0.2, 4.2, depth); }
 float surfPh(vec2 p, float sd, float t) { return sd * 0.066 + t * 0.17 + 0.32 * sin(p.x * 0.019 + 1.7) + 0.28 * sin(p.y * 0.024 + 0.6); }
 float surfH(vec2 p, float sd, float t) { float c = 0.5 + 0.5 * cos(6.28318 * surfPh(p, sd, t)); return c * c * c * smoothstep(1.0, 9.0, sd) * (1.0 - smoothstep(26.0, 52.0, sd)); }`;
 const WATER_VS = `
@@ -2634,6 +2634,7 @@ void main() {
   // --- Wasserkörper: Farbe nach Tiefe, Durchsichtigkeit nach Weglänge ---
   vec3 body = mix(vec3(0.30, 0.84, 0.76), vec3(0.03, 0.47, 0.50), smoothstep(0.2, 3.5, depth));
   body = mix(body, vec3(0.012, 0.10, 0.24), smoothstep(2.5, 11.0, depth));
+  body = mix(body, vec3(0.05, 0.20, 0.21), chop * 0.75 * smoothstep(1.0, 5.0, depth)); // aufgewühlte See: graugrün statt blau
   body *= uAmb * 0.85 + uSunCol * max(uLightDir.y, 0.0) * 0.6;
   float aB = 1.0 - exp(-depth * (1.0 + 1.0 / max(V.y, 0.1)) * 0.3);
   // Licht scheint durch die Wellenkämme (Türkis)
@@ -2664,6 +2665,8 @@ void main() {
   // Schaumkronen: bei ruhiger See selten, im Sturm auf fast jedem Kamm
   float caps = smoothstep(0.72, 0.9, n1 * 0.6 + n2 * 0.6 - 0.1) * smoothstep(4.0, 10.0, depth) * 0.35 * uSurf;
   caps += smoothstep(mix(0.72, 0.16, chop), mix(1.0, 0.62, chop), wv.x * wAt) * smoothstep(0.3, 0.55, n2 + chop * 0.15) * uSurf * (0.45 + 0.5 * chop) * (1.0 - smoothstep(350.0, 1100.0, dist));
+  // Sturm: Gischtstreifen, die der Wind über das Wasser zieht
+  if (chop > 0.02) { vec2 q = vec2(dot(p, vec2(0.80, 0.60)), dot(p, vec2(-0.60, 0.80))); float st = texture2D(uNoise, q * vec2(0.012, 0.075) - vec2(t * 0.012, 0.0)).r; caps += smoothstep(0.52, 0.8, st) * chop * 0.55 * smoothstep(2.0, 6.0, depth) * (1.0 - smoothstep(250.0, 900.0, dist)); }
   foam = clamp(shore * 1.25 + waves + caps, 0.0, 1.0);
   foam = smoothstep(0.25, 0.75, foam * (0.45 + 0.85 * net));
 #else
@@ -2735,11 +2738,11 @@ function waterLevelAt(x, z) {
   const depth = Math.max(-mix4(0), 0), sd = mix4(1); let h = 0;
   for (const w of WAVES) h += (Math.exp(Math.sin(w.x * x + w.z * z - t * w.w) - 1) - 0.466) * w.a;
   const c = 0.5 + 0.5 * Math.cos(6.28318 * (sd * 0.066 + t * 0.17 + 0.32 * Math.sin(x * 0.019 + 1.7) + 0.28 * Math.sin(z * 0.024 + 0.6)));
-  return A * (0.10 + 0.90 * smooth(0.2, 6.5, depth)) * h + (0.25 + 0.35 * A) * c * c * c * smooth(1, 9, sd) * (1 - smooth(26, 52, sd));
+  return A * (0.10 + 0.90 * smooth(0.2, 4.2, depth)) * h + (0.25 + 0.35 * A) * c * c * c * smooth(1, 9, sd) * (1 - smooth(26, 52, sd));
 }
 function updateWater(dt) {
   envU.time.value += dt;
-  waterMat.uniforms.uAmp.value = 0.5 + 0.35 * WX.wind + 1.15 * WX.storm; waterMat.uniforms.uRain.value = waterMatLake.uniforms.uRain.value = WX.rain; // Seegang nach Wetter
+  waterMat.uniforms.uAmp.value = 0.55 + 0.4 * WX.wind + 1.45 * WX.storm; waterMat.uniforms.uRain.value = waterMatLake.uniforms.uRain.value = WX.rain; // Seegang nach Wetter
   const cp = camera.position; waterMesh.position.set(Math.round(cp.x), 0, Math.round(cp.z));
   FOGX.w = cp.y - 2; // Talnebel: Kamerahöhe über dem Talgrund
   const under = !player.inside && cp.y < waterLevelAt(cp.x, cp.z) - 0.02;
@@ -6696,7 +6699,8 @@ AU.norm = (d, rms) => { let s = 0; for (let i = 0; i < d.length; i++) s += d[i] 
 AU.gain = v => { const g = audio.ctx.createGain(); g.gain.value = v; return g; };
 AU.filt = (type, f, q = 0.7, gain = 0) => { const n = audio.ctx.createBiquadFilter(); n.type = type; n.frequency.value = f; n.Q.value = q; n.gain.value = gain; return n; };
 AU.chain = (...n) => { for (let i = 0; i < n.length - 1; i++) n[i].connect(n[i + 1]); return n[n.length - 1]; };
-AU.to = (p, v, tc = 0.08) => { if (p && isFinite(v)) p.setTargetAtTime(v, audio.ctx.currentTime, tc); };
+// nur echte Änderungen weitergeben: spart dem Tonsystem tausende Aufträge pro Sekunde
+AU.to = (p, v, tc = 0.08) => { if (!p || !isFinite(v) || Math.abs(v - p._v) <= Math.abs(v) * 0.004 + 1e-5) return; p._v = v; p.setTargetAtTime(v, audio.ctx.currentTime, tc); };
 AU.loop = (buf, rate = 1) => { const s = audio.ctx.createBufferSource(); s.buffer = buf; s.loop = true; if (buf.loopLen) s.loopEnd = buf.loopLen; s.playbackRate.value = rate; s.start(0, Math.random() * (buf.loopLen || buf.duration)); return s; };
 AU.pan = v => { const c = audio.ctx; if (!c.createStereoPanner) return AU.gain(1); const p = c.createStereoPanner(); p.pan.value = v; return p; };
 
@@ -8506,7 +8510,6 @@ function updatePolice(c, dt) {
   driveAI(c, t.ax, t.az, (t.e.hwy ? 46 : t.e.city ? 34 : 42) * (1 - Math.min(1, diff) * 0.65), dt);
 }
 // Zufälliger Punkt im Straßennetz (gleichmäßig nach Länge verteilt; bevorzugt nahe am Spieler)
-let edgeCum = null;
 // --- Gesprächsgruppen in der Stadt ---
 const socialSpots = [], groups = [];
 function buildSocialSpots() {
@@ -8547,23 +8550,32 @@ function groupTick(g, dt, dP) {
   }
   if (g.life <= 0) for (const p of g.m.slice()) { leaveGroup(p); p.state = 'walk'; p.rejoin(); if (!p.leader) p.planGoal(true); }
 }
+// Update 26: Die Straßenliste in Spielernähe wird gemerkt und nur neu gebaut, wenn man ein Stück gefahren ist.
+// Vorher wurde für jeden einzelnen Versuch das ganze Straßennetz durchsucht – auf dem Land kostete das bis zu 2 Sekunden (starkes Ruckeln)
+const _nearE = new Map(), anyEdge = () => true;
+function nearEdges(maxD, filter) {
+  const f = filter || anyEdge, px = player.pos.x, pz = player.pos.z; let N = _nearE.get(f); if (!N) _nearE.set(f, N = []);
+  let q = N.find(o => o.maxD === maxD); if (!q) N.push(q = { maxD, x: 1e9, z: 1e9, list: [], cum: [], tot: 0 });
+  if (Math.abs(q.x - px) > 14 || Math.abs(q.z - pz) > 14) {
+    if (maxD > 1e8 && q.list.length) return q;
+    q.x = px; q.z = pz; q.list.length = q.cum.length = 0; q.tot = 0; const m = maxD + 14;
+    for (const e of edges) if (px > e.minX - m && px < e.maxX + m && pz > e.minZ - m && pz < e.maxZ + m && f(e)) { q.list.push(e); q.cum.push(q.tot += e.len * (e.hwy && maxD < 1e8 ? 3 : 1)); }
+  }
+  return q;
+}
 function randomEdgePoint(minD, maxD, ruralProb = 1, filter) {
-  if (!edgeCum) { let t = 0; edgeCum = edges.map(e => t += e.len); }
-  const tot = edgeCum[edgeCum.length - 1], px = player.pos.x, pz = player.pos.z;
-  // Kandidaten in der Nähe zuerst (Kanten, deren Hüllbox den Ring minD..maxD berührt)
-  const near = edges.filter(e => px > e.minX - maxD && px < e.maxX + maxD && pz > e.minZ - maxD && pz < e.maxZ + maxD && (!filter || filter(e)));
-  for (let t = 0; t < 120; t++) {
-    let e;
-    if (near.length && t < 90) { const wt = o => o.len * (o.hwy ? 3 : 1); let L = 0; for (const o of near) L += wt(o); let r = R() * L; e = near[near.length - 1]; for (const o of near) { r -= wt(o); if (r <= 0) { e = o; break; } } }
-    else { const r = R() * tot; let lo = 0, hi = edgeCum.length - 1; while (lo < hi) { const m = (lo + hi) >> 1; if (edgeCum[m] < r) lo = m + 1; else hi = m; } e = edges[lo]; if (filter && !filter(e)) continue; }
-    if (!e.city && !e.hwy && R() > ruralProb) continue;
+  const q = nearEdges(maxD, filter), n = q.list.length, px = player.pos.x, pz = player.pos.z; if (!n) return null;
+  for (let t = 0; t < 60; t++) {
+    const r = R() * q.tot; let lo = 0, hi = n - 1; while (lo < hi) { const m = (lo + hi) >> 1; if (q.cum[m] < r) lo = m + 1; else hi = m; }
+    const e = q.list[lo]; if (!e.city && !e.hwy && R() > ruralProb) continue;
     const s = R() * e.len, p = edgeSample(e, s), d = Math.hypot(p.x - px, p.z - pz);
     if (d >= minD && d <= maxD) return { e, s, p };
   }
   return null;
 }
+const aiEdge = e => !e.noAI && e.len > 30, parkEdge = e => !e.hwy && !e.elev && !e.ramp;
 function spawnTrafficCar(car, minD = 130, maxD = 300) {
-  const r = randomEdgePoint(minD, maxD, 0.55, e => !e.noAI && e.len > 30); if (!r) return null;
+  const r = randomEdgePoint(minD, maxD, 0.55, aiEdge); if (!r) return null;
   const R0 = Math.max(nodeR(r.e.a), nodeR(r.e.b)) + 8; if (r.s < R0 || r.s > r.e.len - R0) return null; // nicht mitten in eine Kreuzung
   const dir = r.e.ow || R() < 0.5 ? 1 : -1, st = dir > 0 ? r.s : r.e.len - r.s, lane = r.e.hwy && R() < 0.45 ? 1 : 0, lp = lanePoint(r.e, dir, st, r.e.hwy ? (lane ? r.e.hw * 0.66 : r.e.hw * 0.26) : r.e.ramp ? 0 : r.e.hw * 0.48);
   if (cars.some(o => o !== car && Math.hypot(o.pos.x - lp.x, o.pos.z - lp.z) < 16 && Math.abs(o.pos.y - lp.y) < 4)) return null;
@@ -8576,7 +8588,7 @@ function spawnTrafficCar(car, minD = 130, maxD = 300) {
   return c;
 }
 function spawnParked(onlyCity) {
-  const r = randomEdgePoint(0, 1e9, onlyCity ? 0 : 0.3, e => !e.hwy && !e.elev && !e.ramp); if (!r) return;
+  const r = randomEdgePoint(0, 1e9, onlyCity ? 0 : 0.3, parkEdge); if (!r) return;
   const R0 = Math.max(nodeR(r.e.a), nodeR(r.e.b)) + 7; if (r.s < R0 || r.s > r.e.len - R0) return; // nicht in Kreuzungen parken
   // am Bordstein (Stadt) bzw. auf dem Seitenstreifen (Land) – weit genug weg von der Fahrspur
   const side = R() < 0.5 ? 1 : -1, lp = lanePoint(r.e, 1, r.s, side * (r.e.city ? r.e.hw - 1.05 : r.e.hw + 1.3));
@@ -9130,6 +9142,8 @@ const benchFree = b => !b.occ || !b.occ.alive || (b.occ.bench !== b && b.occ.ben
 const nearVillage = (x, z) => { let b = 1e9; for (const v of villages) { if (v.noPeds) continue; const d = Math.hypot(v.x - x, v.z - z); if (d < b) b = d; } return b; };
 const populated = (x, z) => cityE(x, z) < 1.42 || bayIn(x, z, -25) || nearVillage(x, z) < 70;
 const pedEdge = e => !e.hwy && !e.link && !e.ramp && !e.farm;
+const pedPop = e => { if (e.popd === undefined) { e.popd = false; if (pedEdge(e)) for (let s = 0; s <= e.len; s += 12) { const p = edgeSample(e, s); if (populated(p.x, p.z)) { e.popd = true; break; } } } return e.popd; }; // Straße mit bewohnter Umgebung
+const pedCity = e => pedEdge(e) && e.city;
 // zufälliger Punkt auf einem Gehweg in der Nähe von (x, z)
 function edgePointNear(x, z, minD, maxD) {
   const near = edges.filter(e => pedEdge(e) && x > e.minX - maxD && x < e.maxX + maxD && z > e.minZ - maxD && z < e.maxZ + maxD);
@@ -9234,8 +9248,8 @@ class Ped {
   get alive() { return this.state !== 'dead'; }
   placeNear(minD, maxD) {
     let r = null;
-    for (let t = 0; t < 40 && !r; t++) { const q = randomEdgePoint(minD, maxD, 1, pedEdge); if (q && populated(q.p.x, q.p.z)) r = q; }
-    for (let t = 0; t < 80 && !r; t++) { const q = randomEdgePoint(0, 1e9, 1, e => pedEdge(e) && e.city); if (q) r = q; }
+    for (let t = 0; t < 12 && !r; t++) { const q = randomEdgePoint(minD, maxD, 1, pedPop); if (!q) break; if (populated(q.p.x, q.p.z)) r = q; }
+    this.rsT = 0; if (!r) { this.rsT = gameT + rand(1.5, 4); for (let t = 0; t < 20 && !r; t++) r = randomEdgePoint(0, 1e9, 1, pedCity); } // niemand wohnt hier: wartet unsichtbar in der Stadt und versucht es später wieder
     this.e = r.e; this.dir = R() < 0.5 ? 1 : -1; this.side = R() < 0.5 ? 1 : -1; this.s = this.dir > 0 ? r.s : r.e.len - r.s;
     const t = this.target(); this.pos.set(t.x, groundAt(t.x, t.z), t.z);
     this.reset('walk'); this.speed = rand(1.05, 1.55); this.bench = null; this.forget(); this.latOff = 0;
@@ -10170,7 +10184,7 @@ function updatePlayerCar(dt) {
   if (grounded) {
     let yr = c.speed * Math.tan(c.steer) / T.wb;
     if (hb && av > 6) yr = yr * 1.75 + c.steer * 0.6 * Math.sign(c.speed);
-    const k = hb ? 3.2 : 10 + T.grip * 0.3;
+    const k = hb ? 3.2 : (10 + T.grip * 0.3) * (1 - 0.14 * WX.wet);
     c.yawRate += (yr - c.yawRate) * (1 - Math.exp(-k * dt));
   } else { c.yawRate = lerp(c.yawRate, st * 0.5, Math.min(1, dt * 0.8)); } // etwas Luftkontrolle
   const vx = c.fx * c.speed - c.fz * c.lat, vz = c.fz * c.speed + c.fx * c.lat;
@@ -10179,7 +10193,7 @@ function updatePlayerCar(dt) {
   c.speed = vx * nfx + vz * nfz; let lat = vx * -nfz + vz * nfx;
   if (grounded) {
     // Seitenführung: Querrutschen wird abgebaut; mit Handbremse viel weniger -> kontrollierter Drift
-    const kl = hb ? 1.1 : T.grip * 0.95 * (road ? 1 : 0.65);
+    const kl = hb ? 1.1 : T.grip * 0.95 * (road ? 1 : 0.65) * (1 - 0.2 * WX.wet); // nasse Straße: weniger Halt
     lat *= Math.exp(-kl * dt);
     lat -= Math.sign(lat) * Math.min(Math.abs(lat), (hb ? 2 : 6) * dt);
     c.speed -= Math.sign(c.speed) * Math.min(Math.abs(c.speed), Math.abs(lat) * 0.22 * dt);
@@ -12975,14 +12989,18 @@ function updatePosts(dt) {
   }
   if (dirty) posts.im.instanceMatrix.needsUpdate = true;
 }
+const carSort = [];
 const carCircles = c => { const fx = c.fx * 1.25, fz = c.fz * 1.25; return [[c.pos.x + fx, c.pos.z + fz], [c.pos.x - fx, c.pos.z - fz]]; };
 function interactions(dt) {
   if (playerTalkCD > 0) playerTalkCD -= dt;
-  const circ = cars.map(carCircles);
-  for (let i = 0; i < cars.length; i++) for (let j = i + 1; j < cars.length; j++) {
-    const A = cars[i], B = cars[j];
+  // Autos nach x sortiert (die Liste bleibt fast sortiert): statt jedes mit jedem nur noch echte Nachbarn vergleichen
+  const srt = carSort; if (srt.length !== cars.length || srt.n0 !== cars[0] || srt.n1 !== cars[cars.length - 1]) { srt.length = 0; for (const c of cars) srt.push(c); srt.n0 = cars[0]; srt.n1 = cars[cars.length - 1]; }
+  for (let i = 1; i < srt.length; i++) { const c = srt[i], x = c.pos.x; let j = i - 1; while (j >= 0 && srt[j].pos.x > x) { srt[j + 1] = srt[j]; j--; } srt[j + 1] = c; }
+  for (let i = 0; i < srt.length; i++) for (let j = i + 1; j < srt.length; j++) {
+    const A = srt[i], B = srt[j]; if (B.pos.x - A.pos.x > 7) break;
     if (Math.abs(A.pos.x - B.pos.x) > 6 || Math.abs(A.pos.z - B.pos.z) > 6 || Math.abs(A.pos.y - B.pos.y) > 3) continue;
-    for (const ca of circ[i]) for (const cb of circ[j]) {
+    const c1 = carCircles(A), c2 = carCircles(B);
+    for (const ca of c1) for (const cb of c2) {
       const dx = ca[0] - cb[0], dz = ca[1] - cb[1], d = Math.hypot(dx, dz);
       if (d < 2.3 && d > 1e-4) {
         const nx = dx / d, nz = dz / d, o = (2.3 - d) / 2;
@@ -13003,10 +13021,11 @@ function interactions(dt) {
   }
   for (let i = 0; i < cars.length; i++) {
     const c = cars[i], sp = Math.abs(c.speed); if (sp < 2.5 || player.inside && c !== player.car) continue;
+    const cir = carCircles(c);
     for (const p of peds) {
       if (!p.alive || p.state === 'thrown' || Math.abs(p.pos.x - c.pos.x) > 6 || Math.abs(p.pos.z - c.pos.z) > 6) continue;
       let hit = false;
-      for (const cc of circ[i]) if (Math.hypot(p.pos.x - cc[0], p.pos.z - cc[1]) < 1.5) {
+      for (const cc of cir) if (Math.hypot(p.pos.x - cc[0], p.pos.z - cc[1]) < 1.5) {
         hit = true;
         if (sp > 6) {
           if (p.state !== 'down') { p.hit(sp * 6, c === player.car ? 'player' : null); noise(0.2, 0.2, 'lowpass', 500); if (p.alive) { p.knockDown(2.2); p.after = 'provoke'; } }
@@ -13021,12 +13040,12 @@ function interactions(dt) {
     }
     for (const p of cops) {
       if (p.state !== 'chase' || Math.abs(p.pos.x - c.pos.x) > 4 || Math.abs(p.pos.z - c.pos.z) > 4) continue;
-      for (const cc of circ[i]) {
+      for (const cc of cir) {
         const dx = p.pos.x - cc[0], dz = p.pos.z - cc[1], d = Math.hypot(dx, dz);
         if (d < 1.5) { if (sp > 6) { p.damage(sp * 6, c === player.car); noise(0.2, 0.2); } else { p.pos.x += dx / (d || 1) * 0.6; p.pos.z += dz / (d || 1) * 0.6; } break; }
       }
     }
-    if (!player.car && !player.inside && !player.action && player.state === 'alive' && Math.abs(player.pos.y - c.pos.y) < 1.6) for (const cc of circ[i]) {
+    if (!player.car && !player.inside && !player.action && player.state === 'alive' && Math.abs(player.pos.y - c.pos.y) < 1.6) for (const cc of cir) {
       const dx = player.pos.x - cc[0], dz = player.pos.z - cc[1], d = Math.hypot(dx, dz);
       if (d < 1.55) { damagePlayer(sp * 2.2); player.vy = 6; player.pos.x += dx / (d || 1) * 1.5; player.pos.z += dz / (d || 1) * 1.5; if (c.driver === 'ai' && R() < 0.6) npcShout(c, 'honk'); break; }
     }
@@ -13418,11 +13437,11 @@ function update(dt) {
     else if (player.state === 'dead') { player.fallT = (player.fallT || 0) + dt; poseFallen(player.h, Math.min(1, player.fallT * 2.5), 1); player.h.mesh.position.copy(player.pos); }
     if (player.stateT <= 0) respawn(player.state === 'dead' ? HOSPITAL : POLICE_HQ);
   }
-  const tgt = player.pos;
+  const tgt = player.pos; let rsBudget = 3; // höchstens drei Autos/Fußgänger pro Bild neu einsetzen, damit nichts hakt
   for (const c of cars.slice()) {
     const d = Math.hypot(c.pos.x - tgt.x, c.pos.z - tgt.z);
     setCarLod(c, d);
-    if (c.mode === 'traffic') { updateTraffic(c, dt); if (d > 340) spawnTrafficCar(c); }
+    if (c.mode === 'traffic') { updateTraffic(c, dt); if (d > 340 && !(c.rsT > gameT) && rsBudget > 0) { rsBudget--; if (!spawnTrafficCar(c)) c.rsT = gameT + rand(0.15, 0.5); } }
     else if (c.mode === 'police') updatePolice(c, dt);
     else if (c.mode === 'policeStop') updatePoliceStop(c, dt);
     else if (c.mode === 'parked' && Math.abs(c.speed) > 0.01) { c.speed *= (1 - 3 * dt); c.steer *= 0.9; moveCar(c, dt); }
@@ -13432,6 +13451,7 @@ function update(dt) {
   updateAircraft(dt);
   updateTrains(dt);
   updateBathers(dt, tgt);
+  rsBudget += 2;
   for (const p of peds) {
     if (p.beach) {
       if (p.bm === 'parked') continue;
@@ -13442,8 +13462,9 @@ function update(dt) {
     }
     const d = Math.hypot(p.pos.x - tgt.x, p.pos.z - tgt.z); humanLod(p.h, d);
     if (p.kind === 'gang' || p.queue) { if (d < 200 || p.state === 'fight') p.update(dt); else p.mesh.visible = false; continue; }
+    if (d > 230 && p.state !== 'fight' && (p.rsT > gameT || (rsBudget <= 0 && !p.leader))) { p.mesh.visible = false; continue; }
     p.update(dt);
-    if (p.state !== 'thrown' && p.state !== 'dead' && p.state !== 'sit' && p.state !== 'away' && !p.leader && d > 230) p.respawnNear(60, 180);
+    if (p.state !== 'thrown' && p.state !== 'dead' && p.state !== 'sit' && p.state !== 'away' && !p.leader && d > 230) { rsBudget--; p.respawnNear(60, 180); }
   }
   for (const c of cops) { humanLod(c.h, Math.hypot(c.pos.x - tgt.x, c.pos.z - tgt.z)); c.update(dt); }
   if (player.inside) updateInterior(dt);
@@ -13497,7 +13518,7 @@ function updateCamera(dt, snap) {
   swimCam = lerp(swimCam, !inCar && player.swim ? (player.swimLie || 0) : 0, Math.min(1, dt * 4));
   const mode = inCar ? 'v' : player.inside ? 'i' : 'f'; if (mode !== camWas) { camWas = mode; snap = true; }
   const ty = tgt.y + (player.air ? player.air.T.camY : inCar ? 1.8 : 1.52 - 0.45 * crouchCam - 0.85 * swimCam);
-  camTY = snap || Math.abs(ty - camTY) > 2.5 ? ty : lerp(camTY, ty, Math.min(1, dt * (inCar ? 14 : 18))); // Stufen und Bodenwellen glätten
+  camTY = snap || player.air || Math.abs(ty - camTY) > 2.5 ? ty : lerp(camTY, ty, Math.min(1, dt * (inCar ? 14 : 18))); // Stufen und Bodenwellen glätten
   camTarget.set(tgt.x, camTY, tgt.z);
   if (aimF > 0.01) { camTarget.x += -Math.cos(camYaw) * 0.85 * aimF; camTarget.z += Math.sin(camYaw) * 0.85 * aimF; camTarget.y += 0.1 * aimF; }
   // Bahn der Kamera: beim Blick nach oben sinkt sie nur noch wenig ab und rückt näher an die Figur
@@ -13509,7 +13530,7 @@ function updateCamera(dt, snap) {
     let lo = want * (k - 1) / n, hi = want * k / n; for (let j = 0; j < 5; j++) { const m = (lo + hi) / 2; if (at(m)) hi = m; else lo = m; }
     dd = Math.max(dmin, lo - 0.3); break;
   }
-  camD = snap ? dd : lerp(camD, dd, Math.min(1, dt * (dd < camD ? 26 : 4)));
+  camD = snap ? dd : lerp(camD, dd, Math.min(1, dt * (dd < camD ? (inCar ? 18 : 26) : 4)));
   camPos.set(camTarget.x + ox * camD, camTarget.y + oy * camD, camTarget.z + oz * camD);
   const fl = camFloor(camPos.x, camPos.z, Math.max(camPos.y, player.pos.y + 0.7)), lift = Math.max(0, fl - camPos.y); // Hang hinter der Figur hebt die Kamera an
   camLift = snap ? lift : lift > camLift ? lerp(camLift, lift, Math.min(1, dt * 20)) : lerp(camLift, lift, Math.min(1, dt * 7));
