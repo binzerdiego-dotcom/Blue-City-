@@ -13021,8 +13021,8 @@ let fpsAcc = 0, fpsN = 0; window.bcFPS = 0;
 function loop(now) {
   requestAnimationFrame(loop);
   perfTick(now - last); PERF.frame++;
-  const realDt = Math.min(0.05, (now - last) / 1000); last = now;
-  fpsAcc += realDt; fpsN++; if (fpsAcc > 1) { window.bcFPS = Math.round(fpsN / fpsAcc); fpsAcc = 0; fpsN = 0; }
+  const rawDt = Math.max(0, (now - last) / 1000), realDt = Math.min(0.05, rawDt); last = now;
+  fpsAcc += rawDt; fpsN++; if (fpsAcc > 1) { window.bcFPS = Math.round(fpsN / fpsAcc); fpsAcc = 0; fpsN = 0; }
   timeScale = lerp(timeScale, uiOpen === 'wheel' ? 0.2 : 1, Math.min(1, realDt * 12));
   const dt = realDt * timeScale;
   const live = running && !paused && !mapOpen;
@@ -13203,7 +13203,8 @@ function setPerf(l) {
 function perfTick(rawMs) {
   const A = perfAuto;
   if (!BC_SET.auto) { if (PERF.lvl) setPerf(0); return; }
-  if (document.hidden || rawMs > 400 || !running || paused || mapOpen) { A.ms = A.n = A.t = 0; A.hold = Math.max(A.hold, 1.5); return; }
+  A.slow = rawMs > 400 ? (A.slow || 0) + 1 : 0;
+  if (document.hidden || (rawMs > 400 && A.slow < 4) || !running || paused || mapOpen) { A.ms = A.n = A.t = 0; A.hold = Math.max(A.hold, 1.5); return; }
   if (A.hold > 0) { A.hold -= rawMs / 1000; return; }
   A.ms += rawMs; A.n++; A.t += rawMs / 1000; if (A.t < 1) return;
   const ms = A.ms / A.n; A.ms = A.n = A.t = 0;
