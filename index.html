@@ -1113,6 +1113,82 @@ for (const [n, rn, d] of subLinks) {
   if (ne) { const o = out(ne), p1 = { x: ne.x + o[0] * 30, z: ne.z + o[1] * 30 };
     ruralRoad(ne, ring[0], [p1, { x: 1500, z: 500 }, { x: 1592, z: 290 }, { x: 1612, z: 30 }, { x: 1545, z: -250 }, { x: 1340, z: -488 }, { x: 1070, z: -585 }, { x: 830, z: -590 }, { x: 680, z: -530 }], { hw: 5 }); }
 }
+// =====================================================================
+// NEUE ORTE (Update 26): Sonnental, Azur-Ring, Fort Azur, Port Azur, Azur Arena, Blue Pier, Golfclub, Gefängnis, Solarpark,
+// Autokino, Camping, Sternwarte. Hier: Gelände einebnen und Straßen; die Gebäude folgen weiter unten („NEUE ORTE – GEBÄUDE“).
+// (eigener Zufall, keine SR()-Aufrufe – die übrige Insel bleibt gleich)
+// =====================================================================
+// f = Breite der Böschung, open = Bäume/Wiese erlaubt (kein Sperrgebiet für Pflanzen), hw/hd = halbe Maße
+const SITES = [
+  { id: 'town', name: 'Sonnental', x0: 1165, x1: 1435, z0: -168, z1: 78, y: 14.5, f: 70, open: true },
+  { id: 'speed', name: 'Azur-Ring', x0: 1128, x1: 1500, z0: 186, z1: 424, y: 14, f: 55 },
+  { id: 'fort', name: 'Fort Azur', x0: 1266, x1: 1486, z0: -470, z1: -270, y: 12.5, f: 60 },
+  { id: 'port', name: 'Port Azur', x0: 1105, x1: 1345, z0: -772, z1: -652, y: 3.2, f: 46 },
+  { id: 'prison', name: 'JVA Nordost', x0: 645, x1: 752, z0: -492, z1: -406, y: 13.5, f: 34 },
+  { id: 'arena', name: 'Azur Arena', x0: 628, x1: 737, z0: 296, z1: 434, y: 6.8, f: 24 },
+  { id: 'pier', name: 'Blue Pier', x0: 985, x1: 1131, z0: 896, z1: 978, y: 7.6, f: 26 },
+  { id: 'golf', name: 'Golfclub Südkap', x0: 1484, x1: 1534, z0: 636, z1: 694, y: 12, f: 26 },
+  { id: 'cinema', name: 'Autokino', x0: -52, x1: 52, z0: 750, z1: 798, y: 6, f: 18 },
+  { id: 'camp', name: 'Camping Nordstrand', x0: -312, x1: -205, z0: -694, z1: -642, y: 6.2, f: 24 },
+  { id: 'obs', name: 'Sternwarte', x0: -800, x1: -752, z0: -306, z1: -262, y: 12.5, f: 24 },
+  { id: 'tower', name: 'Funkturm', x0: -78, x1: -38, z0: -392, z1: -352, y: 18, f: 18 },
+];
+const SITE = {}; for (const s of SITES) { SITE[s.id] = s; s.cx = (s.x0 + s.x1) / 2; s.cz = (s.z0 + s.z1) / 2; }
+const siteD = (s, x, z) => Math.hypot(Math.max(0, s.x0 - x, x - s.x1), Math.max(0, s.z0 - z, z - s.z1));
+function siteAt(x, z, pad = 0) { for (const s of SITES) if (x > s.x0 - pad && x < s.x1 + pad && z > s.z0 - pad && z < s.z1 + pad) return s; return null; }
+for (const s of SITES) {
+  const m = s.f + 6, i0 = Math.max(0, Math.floor((s.x0 - m + HW) / RES)), i1 = Math.min(GN - 1, Math.ceil((s.x1 + m + HW) / RES)), j0 = Math.max(0, Math.floor((s.z0 - m + HW) / RES)), j1 = Math.min(GN - 1, Math.ceil((s.z1 + m + HW) / RES));
+  for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+    const x = -HW + i * RES, z = -HW + j * RES, d = siteD(s, x, z), k = i + j * GN;
+    // zum Meer hin steil (Kaimauer), sonst eine weiche Böschung mit leichtem Rauschen
+    const f = s.id === 'port' && z < s.z0 + 40 && H[k] < 1 ? 12 : s.f * (0.75 + 0.5 * fbm(x / 60, z / 60, 2, 57));
+    let w = 1 - smooth(0, f, d); if (w <= 0) continue;
+    w *= (1 - Math.max(cityMask(x, z), bayMask(x, z))) * smooth(0, 40, apSD(x, z));
+    H[k] = lerp(H[k], s.y, w);
+  }
+}
+const NEW_NODES = {};
+{
+  const land = e => !e.city && !e.hwy && !e.ramp, N = NEW_NODES;
+  const at = (x, z, tol = 60) => { const c = edgeThrough(x, z, land, tol); if (!c) return mkNode(x, z, Math.max(2.5, heightAt(x, z)), false, null); const n = splitEdge(c.e, c.seg, { x: c.p.x, z: c.p.z, y: Math.max(2.5, heightAt(c.p.x, c.p.z)) }); n.junction = true; return n; };
+  const nd = (x, z, spur) => { const n = mkNode(x, z, Math.max(2.2, heightAt(x, z)), false, null); if (spur) n.spur = true; return n; };
+  const P = (...a) => { const o = []; for (let i = 0; i < a.length; i += 2) o.push({ x: a[i], z: a[i + 1] }); return o; };
+  const bayN = (x, z) => bayNodes.filter(n => n.edges.length < 4).reduce((b, n) => !b || Math.hypot(n.x - x, n.z - z) < Math.hypot(b.x - x, b.z - z) ? n : b, null);
+  const sub = { hw: 5, sub: true }, road = { hw: 5 };
+  // --- Osten: Küstenstraße an drei Stellen anbinden ---
+  const jN = at(1205, -545), jE = at(1612, 40), jE2 = at(1596, 250), jS = at(1500, 500), jP = at(1080, -583);
+  // Sonnental: 3 × 3 Kreuzungen, gerade Dorfstraßen
+  const T = N.town = [1190, 1300, 1410].map(x => [-140, -45, 50].map(z => { const n = nd(x, z); n.y = SITE.town.y; n.town = true; return n; }));
+  for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) { if (i < 2) ruralRoad(T[i][j], T[i + 1][j], [], sub).town = true; if (j < 2) ruralRoad(T[i][j], T[i][j + 1], [], sub).town = true; }
+  // Ostallee: Küstenstraße Nord – Fort – Sonnental – Azur-Ring – Bayside
+  const G = N.fortGate = nd(1240, -365); ruralRoad(jN, G, P(1226, -500, 1236, -430), road); ruralRoad(G, T[0][0], P(1236, -280, 1202, -205), road);
+  const gE = N.fortIn = nd(1290, -365, true); ruralRoad(G, gE, [], { hw: 5, noAI: true });
+  const sA = N.speedW = nd(1104, 172); ruralRoad(T[0][2], sA, P(1168, 112), road);
+  const bN = bayN(1088, 480); ruralRoad(sA, bN, P(1088, 290, 1086, 400, bN.x, bN.z - 34), road);
+  const sN = N.speedN = nd(1310, 158); ruralRoad(T[1][2], sN, P(1301, 100), sub); ruralRoad(sA, sN, P(1200, 160), road);
+  ruralRoad(sN, jE2, P(1420, 160, 1520, 190), road); ruralRoad(T[2][1], jE, P(1490, -38, 1560, 10), road);
+  // Azur-Ring: geschlossene Rennstrecke (kein Verkehr), Einfahrt von Norden
+  const tA = N.trackA = nd(1310, 213), tB = N.trackB = nd(1326, 409); tA.y = tB.y = SITE.speed.y; ruralRoad(sN, tA, [], { hw: 5, noAI: true }).track = true;
+  const e1 = ruralRoad(tA, tB, P(1422, 212, 1472, 236, 1480, 290, 1440, 322, 1388, 320, 1356, 346, 1366, 384), { hw: 7, noAI: true }), e2 = ruralRoad(tB, tA, P(1230, 407, 1172, 398, 1146, 360, 1160, 318, 1206, 298, 1214, 268, 1160, 250, 1148, 224, 1196, 212), { hw: 7, noAI: true });
+  e1.track = e2.track = true; N.track = [e1, e2];
+  // Containerhafen: Rampe von der Küstenstraße hinunter zum Kai
+  const pG = N.portGate = nd(1128, -668), pE = N.portIn = nd(1322, -668, true); ruralRoad(jP, pG, P(1082, -618, 1098, -652), { hw: 5.5 }); ruralRoad(pG, pE, [], { hw: 5.5 });
+  // Gefängnis, Arena, Blue Pier
+  const jJ = at(697, -536), jv = N.prison = nd(697, -500, true); ruralRoad(jJ, jv, [], { hw: 4.6, noAI: true });
+  const jA = at(617, 306, 40), aE = N.arena = nd(664, 308, true); ruralRoad(jA, aE, [], { hw: 5, sub: true });
+  const b1 = bayN(1027, 880), b2 = bayNodes.filter(n => n !== b1 && n.edges.length < 4).reduce((b, n) => !b || Math.hypot(n.x - 1095, n.z - 880) < Math.hypot(b.x - 1095, b.z - 880) ? n : b, null), pp = N.pier = nd(1058, 936);
+  ruralRoad(b1, pp, P(b1.x, b1.z + 34), sub); ruralRoad(b2, pp, P(b2.x, b2.z + 34), sub);
+  // Golfclub + Leuchtturm: von Bayside um das Südkap zur Küstenstraße
+  const gN = N.golf = nd(1424, 750), b3 = bayN(1346, 745); ruralRoad(b3, gN, P(b3.x + 34, b3.z), road); ruralRoad(gN, jS, P(1462, 706, 1474, 620, 1490, 552), road);
+  const lh = N.light = nd(1406, 862, true); ruralRoad(gN, lh, P(1412, 806), { hw: 4.6, noAI: true });
+  // Südküste: unter der Autobahn hindurch zum Autokino und weiter zum Strand und nach Bayside
+  const jF = at(-106, 533), cN = N.cinema = nd(-22, 728), bb = N.beach = nd(400, 700), b4 = bayN(493, 680);
+  ruralRoad(jF, cN, P(-109, 600, -109, 660, -92, 702), road); ruralRoad(cN, bb, P(60, 736, 140, 726, 220, 703, 300, 690), road); ruralRoad(bb, b4, P(448, 686), road);
+  const cE = nd(-22, 764, true); ruralRoad(cN, cE, [], { hw: 5, noAI: true }); const bE = nd(402, 752, true); ruralRoad(bb, bE, P(402, 726), { hw: 3.4, dirt: true, noAI: true });
+  // Solarpark am Nordhang
+  const jL = at(62, -292), sE = N.solar = nd(8, -286, true); ruralRoad(jL, sE, [], { hw: 4, noAI: true });
+  const tE = N.tower = nd(-46, -346, true); ruralRoad(sE, tE, P(-26, -306), { hw: 4, noAI: true }); sE.spur = false;
+}
 // --- Autobahn: geschlossene Schleife um das Inselinnere, mitten durch die Stadt als Hochstraße über dem Boulevard ---
 const cityLine = nodes.filter(n => n.city && n.gi === iS), zCityN = Math.min(...cityLine.map(n => n.z)), zCityS = Math.max(...cityLine.map(n => n.z));
 const HWY = { hw: 10 }, HW_X = []; // HW_X: Stellen, an denen eine Straße unter der Autobahn durchführt
@@ -1445,6 +1521,12 @@ const BAM = { name: 'Bambule', x: 205, z: -736, x0: -10, x1: 430, z0: -830, z1: 
     BAM.end = end; BAM.J = J; BAM.edge = eL;
   }
 }
+{ // Update 26: Camping am Nordstrand (Sandpiste weiter nach Westen) und Sternwarte (Verlängerung des Ocean Drive)
+  const nd = (x, z) => { const n = mkNode(x, z, Math.max(2.2, heightAt(x, z)), false, null); n.spur = true; return n; };
+  if (BAM.end) { const c = NEW_NODES.camp = nd(-214, -668); BAM.end.spur = false; ruralRoad(BAM.end, c, [{ x: 30, z: -694 }, { x: -40, z: -674 }, { x: -130, z: -666 }], { hw: 3.2, dirt: true, noAI: true }); }
+  const oN = edges.filter(e => e.vr === 'sea').flatMap(e => [e.a, e.b]).reduce((b, n) => !b || n.z < b.z ? n : b, null);
+  if (oN) { const o = NEW_NODES.obs = nd(-776, -258); oN.spur = false; ruralRoad(oN, o, [{ x: -832, z: -196 }, { x: -800, z: -236 }], { hw: 4.6 }); }
+}
 splitCrossings();
 // --- Straßenhöhen glätten und ins Gelände einarbeiten (Autobahn hat ihr eigenes Profil) ---
 // Update 24: Längsprofil wie bei echten Straßen – keine Wellen mehr (früher folgte die Straße jeder Bodenwelle am Berg,
@@ -1508,6 +1590,7 @@ for (const n of nodes) {
 }
 const wBest = new Float32Array(GN * GN), hTgt = new Float32Array(GN * GN), roadMask = new Uint8Array(GN * GN), dirtMask = new Uint8Array(GN * GN);
 for (let j = 0; j < GN; j++) for (let i = 0; i < GN; i++) if (apSD(-HW + i * RES, -HW + j * RES) < 8) roadMask[i + j * GN] = 1; // Flughafen: keine Bäume/Häuser
+for (const s of SITES) if (!s.open) for (let j = Math.floor((s.z0 - 4 + HW) / RES); j <= Math.ceil((s.z1 + 4 + HW) / RES); j++) for (let i = Math.floor((s.x0 - 4 + HW) / RES); i <= Math.ceil((s.x1 + 4 + HW) / RES); i++) roadMask[i + j * GN] = 1; // Update 26: neue Orte
 function stamp(x, z, y, inner, outer, maskOnly, dirtR = 0) {
   const i0 = Math.max(0, Math.floor((x - outer + HW) / RES)), i1 = Math.min(GN - 1, Math.ceil((x + outer + HW) / RES));
   const j0 = Math.max(0, Math.floor((z - outer + HW) / RES)), j1 = Math.min(GN - 1, Math.ceil((z + outer + HW) / RES));
