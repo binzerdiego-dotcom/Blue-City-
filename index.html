@@ -307,7 +307,7 @@
 <script>
 "use strict";
 // ===================== EINSTELLUNGEN (vor dem Spiel geladen) =====================
-var BC_DEFAULTS = { quality: 'high', res: 1, view: 1, fov: 68, vol: 0.8, muted: false, sens: 1, steer: 1, invY: false, shake: true, minimap: true, fps: false };
+var BC_DEFAULTS = { quality: 'high', res: 1, view: 1, fov: 68, vol: 0.8, muted: false, sens: 1, steer: 1, invY: false, shake: true, minimap: true, fps: false, auto: true };
 var BC_SET = Object.assign({}, BC_DEFAULTS);
 try { Object.assign(BC_SET, JSON.parse(localStorage.getItem('bluecity_settings') || '{}')); } catch (e) { }
 function bcSaveSettings() { try { localStorage.setItem('bluecity_settings', JSON.stringify(BC_SET)); } catch (e) { } if (window.bcApplySettings) bcApplySettings(); }
@@ -542,6 +542,7 @@ var bcLoader = (function () {
       <div class="tabs"><button class="tab on" data-tab="gfx">Grafik</button><button class="tab" data-tab="snd">Audio</button><button class="tab" data-tab="ctl">Steuerung</button><button class="tab" data-tab="game">Spiel</button></div>
       <div data-tabv="gfx">
         <div class="set"><div>Qualität<small>Schatten &amp; Auflösung</small></div><div class="seg2" data-seg="quality"><button data-v="low">Niedrig</button><button data-v="mid">Mittel</button><button data-v="high">Hoch</button><button data-v="ultra">Ultra</button></div></div>
+        <div class="set"><div>Automatische Leistung<small>Passt Details an, damit es nie ruckelt</small></div><button class="tgl" data-tgl="auto"></button></div>
         <div class="set"><div>Renderauflösung<small>Weniger = mehr FPS</small></div><div class="rng"><input type="range" data-rng="res" min="0.5" max="1" step="0.05"><output></output></div></div>
         <div class="set"><div>Sichtweite</div><div class="rng"><input type="range" data-rng="view" min="0.5" max="1.6" step="0.05"><output></output></div></div>
         <div class="set"><div>Sichtfeld (FOV)</div><div class="rng"><input type="range" data-rng="fov" min="55" max="95" step="1"><output></output></div></div>
@@ -4740,6 +4741,61 @@ const BAM_SPOTS = { lie: [], sit: [], stand: [], bar: null, fire: null, walk: []
 // INSTANCING MIT CHUNKS (echtes Culling + Distanz-LOD)
 // =====================================================================
 const lodChunks = [];
+// Update 26: Nahe Pflanzen als EINE bewegliche Liste pro Art: nur was wirklich im Bild steht, wird gezeichnet (vorher ganze 200-m-Blöcke,
+// auch hinter der Kamera). Bis 42 m volles Modell, danach dünnere Stämme; der Schatten nutzt ein eigenes, sehr einfaches Modell.
+const vegNear = new Map(), _vf = new THREE.Frustum(), _vm = new THREE.Matrix4(), _vs = new THREE.Sphere(), _vLast = { x: 1e9, z: 1e9, r: 0 };
+function thinVeg(geo, cell, leafStep) { // Stämme zusammenfassen, bei leafStep 2 nur jede zweite Blattkarte
+  const p = geo.attributes.position, w = geo.attributes.aW, ix = geo.index.array, map = new Map(), rp = new Int32Array(p.count), I = []; let card = -1, la = -1, lb = -1, lc = -1;
+  for (let i = 0; i < p.count; i++) { if (w.getZ(i) > 0.5) { rp[i] = i; continue; } const k = Math.round(p.getX(i) / cell) + ',' + Math.round(p.getY(i) / (cell * 4)) + ',' + Math.round(p.getZ(i) / cell); let r = map.get(k); if (r === undefined) map.set(k, r = i); rp[i] = r; }
+  for (let t = 0; t < ix.length; t += 3) {
+    const a = ix[t], b = ix[t + 1], c = ix[t + 2];
+    if (w.getZ(a) > 0.5) { const sh = [a, b, c].filter(v => v === la || v === lb || v === lc).length; if (sh < 2) card++; la = a; lb = b; lc = c; if (card % leafStep === 0) I.push(a, b, c); continue; }
+    const x = rp[a], y = rp[b], z = rp[c]; if (x !== y && y !== z && x !== z) I.push(x, y, z);
+  }
+  const g = new THREE.BufferGeometry(); for (const n in geo.attributes) g.setAttribute(n, geo.attributes[n]); g.setIndex(I); return g;
+}
+function vegNearAdd(geo, mat, depth, items) { let S = vegNear.get(geo); if (!S) vegNear.set(geo, S = { geo, mat, depth, items: [] }); for (const it of items) S.items.push(it); }
+function vegNearBuild() {
+  const m4 = new THREE.Matrix4();
+  for (const S of vegNear.values()) {
+    const n = S.n = S.items.length; S.M = new Float32Array(n * 16); S.C = new Float32Array(n * 3); S.P = new Float32Array(n * 4); S.grid = new Map(); S.cand = []; S.sc = 0;
+    S.geo.computeBoundingSphere(); const bs = S.geo.boundingSphere, cap = Math.min(n, 1100);
+    S.items.forEach((it, i) => {
+      placeM(m4, it[0], it[1], it[2], it[3], it[4], it[5], it[6]); m4.toArray(S.M, i * 16); it[7].toArray(S.C, i * 3);
+      const s = Math.max(it[4], it[5], it[6]); S.P[i * 4] = it[0]; S.P[i * 4 + 1] = it[1] + bs.center.y * it[5]; S.P[i * 4 + 2] = it[2]; S.P[i * 4 + 3] = (bs.radius + Math.hypot(bs.center.x, bs.center.z)) * s + 0.5;
+      const k = Math.floor(it[0] / 48) * 4096 + Math.floor(it[2] / 48); let l = S.grid.get(k); if (!l) S.grid.set(k, l = []); l.push(i);
+    });
+    const mk = (geo, sh) => { const g = new THREE.BufferGeometry(); for (const a in geo.attributes) g.setAttribute(a, geo.attributes[a]); g.setIndex(geo.index); const m = new THREE.InstancedMesh(g, S.mat, cap); m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(cap * 3), 3); m.instanceColor.setUsage(THREE.DynamicDrawUsage); m.count = 0; m.frustumCulled = false; m.matrixAutoUpdate = false; m.castShadow = !!sh; if (sh) { m.customDepthMaterial = S.depth; m.visible = false; } scene.add(m); return m; };
+    S.full = mk(S.geo); S.mid = mk(thinVeg(S.geo, 0.16, 1)); S.shad = mk(thinVeg(S.geo, 0.2, 2), true); S.items = null;
+    shadowProxies.push({ m: S.shad, small: false, veg: true });
+  }
+}
+function updateVegNear(cp) {
+  const vl = vegLodU.value, mv = Math.hypot(cp.x - _vLast.x, cp.z - _vLast.z) > 10 || Math.abs(vl - _vLast.r) > 1;
+  camera.updateMatrixWorld(); _vm.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); _vf.setFromProjectionMatrix(_vm);
+  if (mv) { _vLast.x = cp.x; _vLast.z = cp.z; _vLast.r = vl; }
+  const put = (S, m, k, i) => { m.instanceMatrix.array.set(S.M.subarray(i * 16, i * 16 + 16), k * 16); m.instanceColor.array.set(S.C.subarray(i * 3, i * 3 + 3), k * 3); };
+  const done = (m, k) => { m.count = k; if (k) { m.instanceMatrix.updateRange.count = k * 16; m.instanceMatrix.needsUpdate = true; m.instanceColor.updateRange.count = k * 3; m.instanceColor.needsUpdate = true; } };
+  for (const S of vegNear.values()) {
+    if (!S.full) continue; const cap = S.full.instanceMatrix.count;
+    if (mv) {
+      S.cand.length = 0; const r = vl + 16, r2 = r * r, sr = Math.min(vl, 90) + 8, sr2 = sr * sr; let sk = 0;
+      for (let gx = Math.floor((cp.x - r) / 48); gx <= Math.floor((cp.x + r) / 48); gx++) for (let gz = Math.floor((cp.z - r) / 48); gz <= Math.floor((cp.z + r) / 48); gz++) {
+        const l = S.grid.get(gx * 4096 + gz); if (!l) continue;
+        for (const i of l) { const dx = S.P[i * 4] - cp.x, dz = S.P[i * 4 + 2] - cp.z, d2 = dx * dx + dz * dz; if (d2 > r2) continue; S.cand.push(i); if (d2 < sr2 && sk < cap) { put(S, S.shad, sk++, i); } }
+      }
+      done(S.shad, sk);
+    }
+    let a = 0, b = 0; const vl2 = (vl + 3) * (vl + 3), nr = 42 * PERF.lod, nr2 = nr * nr;
+    for (const i of S.cand) {
+      const x = S.P[i * 4], y = S.P[i * 4 + 1], z = S.P[i * 4 + 2], dx = x - cp.x, dz = z - cp.z, d2 = dx * dx + dz * dz; if (d2 > vl2) continue;
+      _vs.center.set(x, y, z); _vs.radius = S.P[i * 4 + 3]; if (!_vf.intersectsSphere(_vs)) continue;
+      if (d2 < nr2) { if (a < cap) put(S, S.full, a++, i); } else if (b < cap) put(S, S.mid, b++, i);
+    }
+    done(S.full, a); done(S.mid, b); S.full.visible = a > 0; S.mid.visible = b > 0;
+  }
+}
+const shadowProxies = []; // Netze, die nur im Schatten-Durchgang gezeichnet werden (siehe optimizeStatic)
 function instChunks(geo, mat, items, mk, opts = {}) {
   const cell = opts.cell || 160, groups = new Map(), m4 = new THREE.Matrix4(), col = new THREE.Color();
   for (const it of items) { const k = Math.floor(it[0] / cell) * 4096 + Math.floor(it[2] / cell); let l = groups.get(k); if (!l) groups.set(k, l = []); l.push(it); }
@@ -4756,10 +4812,38 @@ function instChunks(geo, mat, items, mk, opts = {}) {
     lodChunks.push({ m: im, x: cx, z: cz, r, far: opts.far || 700, near: !!opts.near });
   }
 }
+// Update 26: Autos und Menschen – nah volles Modell, weiter weg Fernmodell, sehr weit gar nicht
+const _camD = new THREE.Vector3();
+function updateActorLOD() {
+  const cp = camera.position, zoom = 60 / clamp(camera.fov, 10, 75), nearC = 40 * PERF.lod * zoom, farC = 330 * PERF.view * Math.max(1, zoom * 0.8), farP = 150 * PERF.lod * zoom, shP = 42 * PERF.lod;
+  camera.getWorldDirection(_camD);
+  for (const c of cars) {
+    const dx = c.mesh.position.x - cp.x, dy = c.mesh.position.y - cp.y, dz = c.mesh.position.z - cp.z, d = Math.sqrt(dx * dx + dy * dy + dz * dz);
+    if (!running) c.mesh.visible = d < 420; else if (d > farC && c !== player.car) c.mesh.visible = false;
+    if (!c.mesh.visible) continue;
+    const full = !c.lod || c === player.car || c.doorA > 0.05 || d < (c.full.visible ? nearC + 4 : nearC);
+    if (c.full.visible !== full) c.full.visible = full;
+    if (c.lod && c.lod.visible === full) c.lod.visible = !full;
+    c.shadowMesh.visible = d < 170;
+  }
+  const act = (h, me) => {
+    const m = h.mesh; if (!m.visible) return;
+    const dx = m.position.x - cp.x, dy = m.position.y - cp.y, dz = m.position.z - cp.z, d = Math.sqrt(dx * dx + dy * dy + dz * dz);
+    const vis = me || d < 12 || (d < farP && dx * _camD.x + dy * _camD.y + dz * _camD.z > -6 - (d < 40 ? 30 : 0));
+    if (h.body.visible !== vis) { h.body.visible = vis; h.skin.visible = vis; }
+    h.skin.castShadow = me || d < shP;
+  };
+  for (const p of peds) act(p.h, p.indoor); for (const c of cops) act(c.h, false); act(player.h, true);
+  for (const tr of trains) if (!tr.L.metro) for (const c of tr.cars) {
+    const d = Math.hypot(c.pos.x - cp.x, c.pos.z - cp.z), v = d < 1100 * PERF.view, nr = d < 130 * Math.max(0.7, PERF.lod);
+    if (c.g.visible !== v) c.g.visible = v; if (v && c.nr !== nr) { c.nr = nr; for (const m of c.doors) m.visible = nr; }
+  }
+}
 function updateLOD() {
-  const cp = camera.position, lm = BC_SET.view * (running && player.air && !player.air.ground ? 1.8 : 1); vegCamU.value.copy(cp);
+  const cp = camera.position, lm = BC_SET.view * PERF.view * (running && player.air && !player.air.ground ? 1.8 : 1); vegCamU.value.copy(cp);
   for (const c of lodChunks) c.m.visible = Math.hypot(c.x - cp.x, c.z - cp.z) - c.r < (c.near ? vegLodU.value + 4 : c.far * lm); // near: Detailmodelle nur bis zur LOD-Grenze
-  updateTerrainLOD(cp);
+  const vq = (QUALITY[BC_SET.quality] || QUALITY.high).vl * (0.5 + 0.5 * PERF.lod); if (Math.abs(vq - vegLodU.value) > 0.5) vegLodU.value = vq;
+  updateTerrainLOD(cp); updateActorLOD(); updateStatics(); updateVegNear(cp);
 }
 function mergeGeometries(list) {
   let nv = 0, ni = 0; for (const g of list) { nv += g.attributes.position.count; ni += g.index ? g.index.count : g.attributes.position.count; }
@@ -5130,12 +5214,13 @@ const lampItems = [], poolItems = [];
 const lampLights = [];
 for (let i = 0; i < 6; i++) { const l = new THREE.PointLight(0xffc27a, 0, 22, 2); scene.add(l); lampLights.push(l); }
 let lampLightT = 0;
+let lampN = 6; // Update 26: Zahl der echten Laternenlichter je nach Qualität (jedes Licht kostet auf dem ganzen Bild)
 function updateLampLights(dt, tgt) {
   lampLightT -= dt; if (lampLightT > 0) return; lampLightT = 0.4;
   const best = [];
   for (const p of lampPts) { const d = Math.abs(p.x - tgt.x) + Math.abs(p.z - tgt.z); if (d > 120) continue; best.push([d, p]); }
   best.sort((a, b) => a[0] - b[0]);
-  lampLights.forEach((l, i) => { const p = best[i]; if (p) { l.position.set(p[1].x, p[1].y - 0.4, p[1].z); l.intensity = nightF * 1.6; } else l.intensity = 0; });
+  lampLights.forEach((l, i) => { const p = i < lampN && best[i]; if (p) { l.position.set(p[1].x, p[1].y - 0.4, p[1].z); l.intensity = nightF * 1.6; } else l.intensity = 0; });
 }
 
 srSync(9970); // Zufall wie vor Update 22
@@ -5661,7 +5746,7 @@ function fitPalms(items) {
 function vegPlace(kind, items) {
   if (kind === 'palm') items = fitPalms(items);
   const fr = vegImp.frames[kind];
-  instChunks(VEG_MODELS[kind], vegMat, items, (it, m4, c) => { placeM(m4, it[0], it[1], it[2], it[3], it[4], it[5], it[6]); c.copy(it[7]); }, { cell: 200, near: true, shadow: true, color: true, h: 7, pad: 16, depth: vegDepthMat });
+  vegNearAdd(VEG_MODELS[kind], vegMat, vegDepthMat, items);
   for (const it of items) vegBBItems.push([it[0], it[1] + fr.y0 * it[5], it[2], it[3], fr.size * (it[4] + it[6]) / 2, fr.size * it[5], fr.tile, it[7]]);
 }
 function vegBillboards() {
@@ -6227,7 +6312,7 @@ vec2 atl(vec2 tile, vec2 uv) { return vec2((tile.x + 0.015 + uv.x * 0.97) * 0.25
 })();
 function updateGrass() {
   const q = GRASS_Q[BC_SET.quality] || GRASS_Q.high;
-  grassMesh.visible = q[0] > 0 && !player.inside; grassMesh.geometry.instanceCount = q[0]; grassU.R.value = q[1];
+  const gk = PERF.grass; grassMesh.visible = q[0] * gk > 0 && !player.inside && camera.position.y < 260; grassMesh.geometry.instanceCount = q[0] * gk | 0; grassU.R.value = q[1] * Math.sqrt(0.25 + 0.75 * gk);
   grassU.cam.value.copy(camera.position);
 }
 
@@ -6361,7 +6446,7 @@ float terrH(vec2 p) { vec2 gq = clamp((p + HW_) / RES_, 0.0, GN_ - 1.001), i = f
 function updateWheat() {
   const q = WHEAT_Q[BC_SET.quality] || WHEAT_Q.high, cp = camera.position;
   const nearField = cp.x > FMASK.x0 - 40 && cp.x < FMASK.x0 + FMASK.W + 40 && cp.z > FMASK.z0 - 40 && cp.z < FMASK.z0 + FMASK.H + 40 && cp.y < 120;
-  wheatMesh.visible = q[0] > 0 && !player.inside && nearField; wheatMesh.geometry.instanceCount = q[0]; wheatU.R.value = q[1];
+  wheatMesh.visible = q[0] > 0 && !player.inside && nearField; wheatMesh.geometry.instanceCount = q[0] * Math.max(0.2, PERF.grass) | 0; wheatU.R.value = q[1] * Math.sqrt(0.25 + 0.75 * Math.max(0.2, PERF.grass));
 }
 // --- Sträucher an Wald- und Straßenrändern (ohne Kollision) ---
 {
@@ -6375,7 +6460,7 @@ function updateWheat() {
     if (pushOut(x, z, 1.4)) continue;
     items.push([x, h - 0.1, z, rot, sc, sc * (0.8 + BR() * 0.4), sc, vegTint('bush', x, z)]);
   }
-  instChunks(shrubG, vegMat, items, (it, m4, c) => { placeM(m4, it[0], it[1], it[2], it[3], it[4], it[5], it[6]); c.copy(it[7]); }, { cell: 200, near: true, shadow: true, color: true, h: 1, pad: 4, depth: vegDepthMat });
+  vegNearAdd(shrubG, vegMat, vegDepthMat, items);
 }
 // --- Felsbrocken (mit Kollision) und Geröll an den Berghängen ---
 {
@@ -6736,7 +6821,7 @@ void main() {
 }` })));
   const mats = []; let rt = pm.fromScene(es, 0, 0.1, 50), lastT = -1, lastN = -1;
   function update(force) {
-    if (!force && Math.abs(dayTime - lastT) < 0.005 && Math.abs(nightF - lastN) < 0.04) return;
+    if (!force && Math.abs(dayTime - lastT) < 0.02 && Math.abs(nightF - lastN) < 0.12) return; // Update 26: seltener (war alle paar Sekunden ein kleiner Ruckler)
     lastT = dayTime; lastN = nightF;
     U.top.value.copy(skyU.top.value); U.hor.value.copy(skyU.hor.value).lerp(skyU.glow.value, 0.3);
     U.gnd.value.copy(scene.fog.color).multiplyScalar(0.28); U.sd.value.copy(envU.lightDir.value); U.sc.value.copy(envU.sunCol.value); U.nt.value = nightF;
@@ -6754,6 +6839,16 @@ const pbrTex = (() => {
   const t = new THREE.DataTexture(d, 8, 1, THREE.RGBAFormat); t.magFilter = t.minFilter = THREE.NearestFilter; t.needsUpdate = true; return t;
 })();
 const carDetailMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 1, roughnessMap: pbrTex, metalnessMap: pbrTex, envMap: carEnv.tex, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
+// Update 26: Fernmodell-Material. Ein einziges Netz pro Auto (Lack, Glas, Räder, Leuchten); Spalten 8–11 = Lack-Finish, 12 = Glas, 15 = Leuchten
+const carLodMat = (() => {
+  const RM = [[0.92, 0], [0.62, 0], [0.16, 0.05], [0.05, 1], [0.3, 0.85], [0.7, 0], [0.26, 0.3], [0.06, 0.2], [0.14, 0.1], [0.24, 0.6], [0.16, 0.4], [0.6, 0.12], [0.04, 0.3], [0.5, 0], [0.5, 0], [1, 0]], d = new Uint8Array(64);
+  RM.forEach(([r, m], i) => { d[i * 4] = 255; d[i * 4 + 1] = r * 255; d[i * 4 + 2] = m * 255; d[i * 4 + 3] = 255; });
+  const t = new THREE.DataTexture(d, 16, 1, THREE.RGBAFormat); t.magFilter = t.minFilter = THREE.NearestFilter; t.needsUpdate = true;
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 1, roughnessMap: t, metalnessMap: t, envMap: carEnv.tex });
+  m.userData.lamp = { value: 1 };
+  m.onBeforeCompile = s => { s.uniforms.uLamp = m.userData.lamp; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uLamp;').replace('#include <emissivemap_fragment>', 'if (vUv.x > 0.94) { totalEmissiveRadiance = vColor * uLamp; diffuseColor.rgb = vec3(0.0); }'); };
+  carEnv.mats.push(m); return m;
+})();
 const carGlassMat = new THREE.MeshPhysicalMaterial({ color: 0x0a1118, metalness: 0.15, roughness: 0.02, clearcoat: 1, clearcoatRoughness: 0.01, transparent: true, opacity: 0.84, envMap: carEnv.tex, envMapIntensity: 2.2 });
 const carLampMat = new THREE.MeshBasicMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
 const carBurntMat = new THREE.MeshStandardMaterial({ color: 0x1a1918, roughness: 0.95, metalness: 0.15 });
@@ -7505,6 +7600,7 @@ const CAR_CLASS = { normal: ['pico', 'aurora', 'terra', 'prarie'], mid: ['bastio
 const sirenRed = new THREE.MeshStandardMaterial({ color: 0x550000, emissive: 0xff0000, emissiveIntensity: 0 });
 const sirenBlue = new THREE.MeshStandardMaterial({ color: 0x000055, emissive: 0x2060ff, emissiveIntensity: 0 });
 const humanMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8 });
+const humanSkinMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, skinning: true }); // Update 26: ein Netz pro Mensch, die Gelenke bewegen es
 // --- Auto zusammensetzen ---
 const carShadowGeo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), carBeamGeo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), sirenGeo = new THREE.BoxGeometry(0.42, 0.1, 0.24);
 // Lack auflösen: leer → zufällig aus der Modellpalette, Zahl → Farbe (Metallic), Objekt → { c, f, name, rim, cal }
@@ -7515,10 +7611,58 @@ function resolvePaint(M, p) {
   else { const q = pick(M.paints); e = { c: q[0], f: q[1], name: q[2] }; }
   return { c: e.c, f: e.f || 'metal', name: e.name || '', rim: e.rim || pick(M.rims), cal: e.cal !== undefined ? e.cal : (M.cal ? pick(M.cal) : null) };
 }
+// Update 26: vereinfachtes Netz – Eckpunkte in einem Raster zusammenfassen (getrennt nach Blickrichtung und Bauteil)
+// parts: { g, cell, push, col(r,g,b,u) → [r,g,b,tag], uv(u) → u, skip(u), ox, oy, oz }
+function clusterGeo(parts) {
+  const P = [], N = [], C = [], T = [], U = [], I = [];
+  for (const q of parts) {
+    if (!q.g) continue;
+    const g = q.g, p = g.attributes.position, n = g.attributes.normal, c = g.attributes.color, uv = g.attributes.uv, map = new Map(), id = new Int32Array(p.count), acc = [], cs = q.cell;
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i) + (q.ox || 0), y = p.getY(i) + (q.oy || 0), z = p.getZ(i) + (q.oz || 0), nx = n.getX(i), ny = n.getY(i), nz = n.getZ(i), ax = Math.abs(nx), ay = Math.abs(ny), az = Math.abs(nz);
+      const o = ax > ay && ax > az ? (nx > 0 ? 0 : 1) : ay > az ? (ny > 0 ? 2 : 3) : nz > 0 ? 4 : 5, u = uv ? uv.getX(i) : 0;
+      if (q.skip && q.skip(u)) { id[i] = -1; continue; }
+      const k = Math.floor(x / cs + 100) + ',' + Math.floor(y / cs + 100) + ',' + Math.floor(z / cs + 100) + ',' + o + ',' + Math.floor(u * 16);
+      let a = map.get(k); if (a === undefined) { a = acc.length; map.set(k, a); acc.push([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, u]); }
+      const A = acc[a]; A[0] += x; A[1] += y; A[2] += z; A[3] += nx; A[4] += ny; A[5] += nz; A[6] += c ? c.getX(i) : 1; A[7] += c ? c.getY(i) : 1; A[8] += c ? c.getZ(i) : 1; A[9]++; id[i] = a;
+    }
+    const base = P.length / 3;
+    for (const A of acc) { const l = Math.hypot(A[3], A[4], A[5]) || 1, w = A[9], ps = q.push || 0; P.push(A[0] / w + A[3] / l * ps, A[1] / w + A[4] / l * ps, A[2] / w + A[5] / l * ps); N.push(A[3] / l, A[4] / l, A[5] / l); C.push(A[6] / w, A[7] / w, A[8] / w); T.push(q.tag || 0); U.push(q.uv ? q.uv(A[10]) : A[10], 0.5); }
+    const seen = new Set(), ix = g.index, cnt = ix ? ix.count : p.count;
+    for (let i = 0; i < cnt; i += 3) {
+      const a = id[ix ? ix.getX(i) : i], b = id[ix ? ix.getX(i + 1) : i + 1], d = id[ix ? ix.getX(i + 2) : i + 2];
+      if (a < 0 || b < 0 || d < 0 || a === b || b === d || a === d) continue;
+      const m = Math.min(a, b, d), k = m === a ? a + '|' + b + '|' + d : m === b ? b + '|' + d + '|' + a : d + '|' + a + '|' + b; if (seen.has(k)) continue; seen.add(k); I.push(base + a, base + b, base + d);
+    }
+  }
+  return { P, N, C, T, U, I };
+}
+const carLodBase = new Map(), carLodCache = new Map(), PAINT_COL = { gloss: 8, metal: 9, pearl: 10, matte: 11 };
+function carLodGeo(kind, P) {
+  const key = [kind, P.c, P.f, P.rim[0]].join('|'); let g = carLodCache.get(key); if (g) return g;
+  let B = carLodBase.get(kind);
+  if (!B) {
+    const G = buildCarGeo(kind), M = CAR_MODELS[kind], h = G.hinge, U8 = u => u / 2, wb = new CGB(), rb = new CGB();
+    const tx = M.trackX || (M.W / 2 - M.tw / 2 - 0.035);
+    for (const [x, z, r] of [[tx, M.axF, M.wrF || M.wr], [-tx, M.axF, M.wrF || M.wr], [tx, M.axR, M.wr], [-tx, M.axR, M.wr]]) { const s = Math.sign(x); gCylX(wb, r, r, M.tw, x, r, z, 0x141415, 'rubber', 14); gCylX(rb, M.rr * 0.96, M.rr * 0.96, 0.02, x + s * M.tw * 0.5, r, z, 0xffffff, 'alu', 12); }
+    const raw = bb => ({ g: bb.build(), cell: 0.02 });
+    B = clusterGeo([
+      { g: G.paint, cell: 0.21, tag: 1 }, { g: G.dPaint, cell: 0.21, tag: 1, ox: h[0], oy: h[1], oz: h[2] },
+      { g: G.det, cell: 0.17, push: 0.022, uv: U8, skip: u => u > 0.62 && u < 0.75 }, { g: G.glass, cell: 0.21, tag: 3, push: 0.008 }, { g: G.dGlass, cell: 0.21, tag: 3, push: 0.008, ox: h[0], oy: h[1], oz: h[2] },
+      { g: G.lamp, cell: 0.14, push: 0.045, tag: 4 }, { ...raw(wb), uv: U8 }, { ...raw(rb), uv: U8, tag: 2 }]);
+    carLodBase.set(kind, B);
+    B.pos = new THREE.Float32BufferAttribute(B.P, 3); B.nrm = new THREE.Float32BufferAttribute(B.N, 3); B.ix = new THREE.BufferAttribute(new Uint16Array(B.I), 1);
+  }
+  const n = B.T.length, C = new Float32Array(B.C), U = new Float32Array(B.U), pc = new THREE.Color(P.c), rc = new THREE.Color(P.rim[0]), pu = ((PAINT_COL[P.f] || 9) + 0.5) / 16;
+  for (let i = 0; i < n; i++) { const t = B.T[i], k = i * 3; if (t === 1) { C[k] *= pc.r; C[k + 1] *= pc.g; C[k + 2] *= pc.b; U[i * 2] = pu; } else if (t === 2) { C[k] = rc.r; C[k + 1] = rc.g; C[k + 2] = rc.b; } else if (t === 3) { C[k] = 0.03; C[k + 1] = 0.045; C[k + 2] = 0.06; U[i * 2] = 12.5 / 16; } else if (t === 4) U[i * 2] = 15.5 / 16; }
+  g = new THREE.BufferGeometry(); g.setAttribute('position', B.pos); g.setAttribute('normal', B.nrm); g.setAttribute('color', new THREE.BufferAttribute(C, 3)); g.setAttribute('uv', new THREE.BufferAttribute(U, 2)); g.setIndex(B.ix); g.computeBoundingSphere();
+  carLodCache.set(key, g); return g;
+}
 function makeCarMesh(paint, kind) {
-  const M = CAR_MODELS[kind], G = buildCarGeo(kind), P = resolvePaint(M, paint), pm = paintMat(P.c, P.f), g = new THREE.Group();
+  const M = CAR_MODELS[kind], G = buildCarGeo(kind), P = resolvePaint(M, paint), pm = paintMat(P.c, P.f), outer = new THREE.Group(), g = new THREE.Group();
+  outer.add(g); // g = Detailmodell (nur in der Nähe sichtbar), daneben liegt das Fernmodell
   const mk = (geo, mat, shadow) => { if (!geo) return null; const m = new THREE.Mesh(geo, mat); m.castShadow = m.receiveShadow = !!shadow; g.add(m); return m; };
-  const body = mk(G.paint, pm, true), det = mk(G.det, carDetailMat, true); mk(G.glass, carGlassMat); const lights = mk(G.lamp, carLampMat);
+  const body = mk(G.paint, pm, true), det = mk(G.det, carDetailMat, true); if (det) det.castShadow = false; mk(G.glass, carGlassMat); const lights = mk(G.lamp, carLampMat);
   // Fahrertür (links = +x), Scharnier vorne (Flügeltüren schwenken nach oben)
   const doorPiv = new THREE.Group(); doorPiv.position.set(...G.hinge);
   if (G.dPaint) { const d = new THREE.Mesh(G.dPaint, pm); d.castShadow = true; doorPiv.add(d); }
@@ -7535,19 +7679,20 @@ function makeCarMesh(paint, kind) {
     g.add(piv); wheels.push(w); if (z > 0) front.push(piv);
   }
   // Kontaktschatten und Scheinwerferkegel
-  const sh = new THREE.Mesh(carShadowGeo, carShadowMat); sh.scale.set(M.W * 1.25, 1, M.L * 1.12); sh.position.y = 0.03; sh.renderOrder = 1; g.add(sh);
-  const beam = new THREE.Mesh(carBeamGeo, carBeamMat); beam.scale.set(5, 1, 13); beam.position.set(0, 0.05, M.L / 2 + 6.2); beam.visible = false; g.add(beam);
-  if (M.sirens) for (const [s, mat] of [[1, sirenRed], [-1, sirenBlue]]) { const m = new THREE.Mesh(sirenGeo, mat); m.position.set(s * 0.28, 1.58, -0.3); g.add(m); }
+  const sh = new THREE.Mesh(carShadowGeo, carShadowMat); sh.scale.set(M.W * 1.25, 1, M.L * 1.12); sh.position.y = 0.03; sh.renderOrder = 1; outer.add(sh);
+  const beam = new THREE.Mesh(carBeamGeo, carBeamMat); beam.scale.set(5, 1, 13); beam.position.set(0, 0.05, M.L / 2 + 6.2); beam.visible = false; outer.add(beam);
+  if (M.sirens) for (const [s, mat] of [[1, sirenRed], [-1, sirenBlue]]) { const m = new THREE.Mesh(sirenGeo, mat); m.position.set(s * 0.28, 1.58, -0.3); outer.add(m); }
+  const lod = new THREE.Mesh(carLodGeo(kind, P), carLodMat); lod.castShadow = lod.receiveShadow = true; lod.visible = false; outer.add(lod);
   const roofY = M.gh ? M.gh.keys.reduce((a, k) => Math.max(a, k[1]), 0) : 1.2, e = M.ex && M.ex[0];
   const ex = e ? [-e[0], e[1], e[2] - 0.1] : kind === 'bastion' ? [-1.08, 0.46, -0.95] : [-(M.W / 2 - 0.45), 0.4, -M.L / 2 - 0.1];
-  return { group: g, wheels, front, door: doorPiv, driver, body, lights, beam, shadow: sh, ex, seatY: M.seat.y, seatZ: M.seat.z, seatX: sx, roofY, paint: P };
+  return { group: outer, full: g, lod, wheels, front, door: doorPiv, driver, body, lights, beam, shadow: sh, ex, seatY: M.seat.y, seatZ: M.seat.z, seatX: sx, roofY, paint: P };
 }
 const cars = [];
 class Car {
   constructor(paint, kind = 'aurora') {
     kind = CAR_ALIAS[kind] || kind; if (!CAR_MODELS[kind]) kind = 'aurora';
     this.kind = kind; this.T = VTYPES[kind]; this.police = kind === 'police'; this.sporty = this.T.cls === 'mid' || this.T.cls === 'hyper';
-    const m = makeCarMesh(paint, kind); this.paint = m.paint; this.beam = m.beam; this.seatX = m.seatX; this.mesh = m.group; this.wheels = m.wheels; this.front = m.front; this.doorPiv = m.door; this.driverMesh = m.driver; this.bodyMesh = m.body; this.lightMesh = m.lights; this.shadowMesh = m.shadow; this.ex = m.ex; this.seatY = m.seatY; this.seatZ = m.seatZ; this.roofY = m.roofY;
+    const m = makeCarMesh(paint, kind); this.paint = m.paint; this.beam = m.beam; this.seatX = m.seatX; this.mesh = m.group; this.full = m.full; this.lod = m.lod; this.wheels = m.wheels; this.front = m.front; this.doorPiv = m.door; this.driverMesh = m.driver; this.bodyMesh = m.body; this.lightMesh = m.lights; this.shadowMesh = m.shadow; this.ex = m.ex; this.seatY = m.seatY; this.seatZ = m.seatZ; this.roofY = m.roofY;
     scene.add(this.mesh);
     this.pos = new THREE.Vector3(); this.heading = 0; this.speed = 0; this.lat = 0; this.steer = 0; this.pitch = 0; this.roll = 0;
     this.yawRate = 0; this.vy = 0; this.air = false; this.airT = 0; this.bodyP = 0; this.bodyR = 0; this.susp = 0; this.suspV = 0; this.acc = 0;
@@ -8524,7 +8669,26 @@ function makeHuman(o = {}) {
   const H = []; buildHead(H, { female: f, skin, hair, style, hatCol, iris: o.iris ?? (skinTones.indexOf(skin) >= 5 ? pick([0x2d1c12, 0x3b2416, 0x24160e]) : pick(IRIS)), bandana: o.bandana, beard: o.beard !== undefined ? o.beard : !f && R() < 0.22 ? (R() < 0.5 ? 'short' : 'full') : null, stubble: o.stubble ?? (!f && R() < 0.35), glasses: o.glasses !== undefined ? o.glasses : R() < 0.1 ? (R() < 0.5 ? 'sun' : 'reg') : null, chain: o.chain });
   const headMesh = new THREE.Mesh(mergeColored(H), humanMat); headMesh.castShadow = true; head.add(headMesh);
   outer.scale.setScalar((o.scale ?? 1) * (f ? 0.94 : 1));
-  return { mesh: outer, body: g, bodyMesh: body, legL, legR, kneeL, kneeR, armL, armR, elbowL, elbowR, hand, head, female: f, torso: T, bump, top, outfit };
+  const skinM = skinHuman(outer, g);
+  return { mesh: outer, body: g, skin: skinM, legL, legR, kneeL, kneeR, armL, armR, elbowL, elbowR, hand, head, female: f, torso: T, bump, top, outfit };
+}
+// Update 26: alle Körperteile zu einem einzigen Netz verschmelzen (1 statt 9 Zeichenaufrufe pro Person und noch mal 9 im Schatten)
+const _idM = new THREE.Matrix4();
+function skinHuman(outer, g) {
+  const bones = [], parts = []; let nv = 0, ni = 0;
+  (function walk(o) { if (o.isMesh) { const b = bones.indexOf(o.parent), i = b < 0 ? bones.push(o.parent) - 1 : b; parts.push([o, i]); nv += o.geometry.attributes.position.count; ni += o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count; } for (const c of o.children) walk(c); })(g);
+  const P = new Float32Array(nv * 3), N = new Float32Array(nv * 3), C = new Float32Array(nv * 3), S = new Uint8Array(nv * 4), W = new Uint8Array(nv * 4), I = new Uint16Array(ni); let v = 0, k = 0;
+  for (const [m, b] of parts) {
+    const G = m.geometry, n = G.attributes.position.count; P.set(G.attributes.position.array, v * 3); N.set(G.attributes.normal.array, v * 3); C.set(G.attributes.color.array, v * 3);
+    for (let i = 0; i < n; i++) { S[(v + i) * 4] = b; W[(v + i) * 4] = 255; }
+    if (G.index) { const a = G.index.array; for (let i = 0; i < a.length; i++) I[k++] = a[i] + v; } else for (let i = 0; i < n; i++) I[k++] = v + i;
+    v += n; m.parent.remove(m); G.dispose();
+  }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(P, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(N, 3)); geo.setAttribute('color', new THREE.BufferAttribute(C, 3));
+  geo.setAttribute('skinIndex', new THREE.BufferAttribute(S, 4)); geo.setAttribute('skinWeight', new THREE.BufferAttribute(W, 4, true)); geo.setIndex(new THREE.BufferAttribute(I, 1));
+  geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.85, 0), 1.7);
+  const m = new THREE.SkinnedMesh(geo, humanSkinMat); m.castShadow = true;
+  m.bind(new THREE.Skeleton(bones, bones.map(() => new THREE.Matrix4())), _idM); outer.add(m); return m;
 }
 function animHuman(h, phase, amp) {
   const s = Math.sin(phase) * amp;
@@ -10599,6 +10763,10 @@ function moneyChanged(d) {
   fx.classList.remove('go'); void fx.offsetWidth; fx.classList.add('go');
   hud.money.classList.remove('gain', 'loss'); hud.money.classList.add(d > 0 ? 'gain' : 'loss'); clearTimeout(moneyChanged.t); moneyChanged.t = setTimeout(() => hud.money.classList.remove('gain', 'loss'), 900);
 }
+// Update 26: Texte/HTML nur schreiben, wenn sie sich wirklich ändern (spart in jedem Bild Layout-Arbeit im Browser)
+function setTxt(el, s) { s = String(s); if (el._t !== s) { el._t = s; el.textContent = s; } }
+function setHtml(el, s) { if (el._h !== s) { el._h = s; el.innerHTML = s; } }
+function setSty(el, k, v) { const c = el._s || (el._s = {}); if (c[k] !== v) { c[k] = v; el.style[k] = v; } }
 function updateHUD(dt) {
   // Geld mit Hochzähl-Animation
   if (moneyTarget === null) { moneyTarget = shownMoney = player.money; hud.money.textContent = '$' + player.money.toLocaleString('de-DE'); }
@@ -10611,32 +10779,32 @@ function updateHUD(dt) {
   const blink = wanted > 0 && seenT > 3;
   const sk = wanted + '|' + blink;
   if (sk !== starsKey) { starsKey = sk; let s = ''; for (let i = 0; i < 5; i++) s += '<span class="' + (i < wanted ? 'on' : 'off') + '">' + STAR_SVG + '</span>'; hud.stars.innerHTML = s; hud.stars.classList.toggle('blink', blink); }
-  hud.hp.style.width = Math.max(0, player.health) + '%'; hud.ar.style.width = Math.max(0, player.armor) + '%'; hud.ar.classList.toggle('heavy', player.armorType === 'heavy'); syncVest();
+  setSty(hud.hp, 'width', Math.max(0, player.health).toFixed(1) + '%'); setSty(hud.ar, 'width', Math.max(0, player.armor).toFixed(1) + '%'); hud.ar.classList.toggle('heavy', player.armorType === 'heavy'); syncVest();
   const pv = player.car || player.air;
   if (pv) {
-    hud.speedo.style.display = 'block'; hud.speedo.querySelector('b').textContent = Math.round(Math.abs(pv.speed) * 3.6); hud.speedo.querySelector('.vn').textContent = pv.T.name;
+    setSty(hud.speedo, 'display', 'block'); setTxt(hud.spB || (hud.spB = hud.speedo.querySelector('b')), Math.round(Math.abs(pv.speed) * 3.6)); setTxt(hud.spN || (hud.spN = hud.speedo.querySelector('.vn')), pv.T.name);
     const a = player.air, sm = a ? 'km/h · Höhe ' + Math.max(0, Math.round(a.pos.y - airSurface(a.pos.x, a.pos.z, a.pos.y).y)) + ' m' + (a.heli ? '' : ' · Schub ' + Math.round(a.thr * 100) + '%') : 'km/h';
-    const smEl = hud.speedo.querySelector('small'); if (smEl.textContent !== sm) smEl.textContent = sm;
-    hud.carHpW.style.display = 'block'; hud.carHp.style.width = Math.max(0, pv.health) + '%';
-  } else { hud.speedo.style.display = 'none'; hud.carHpW.style.display = 'none'; }
+    setTxt(hud.spS || (hud.spS = hud.speedo.querySelector('small')), sm);
+    setSty(hud.carHpW, 'display', 'block'); setSty(hud.carHp, 'width', Math.max(0, pv.health).toFixed(1) + '%');
+  } else { setSty(hud.speedo, 'display', 'none'); setSty(hud.carHpW, 'display', 'none'); }
   const onFoot = !player.car && !player.air && player.state === 'alive', w = WEAPONS[arms.cur];
   let ws = '';
   if (onFoot) {
     ws = iconSvg(arms.cur) + '<div class="wn">' + w.name + '</div>';
     if (w.mag) ws += '<div class="wa">' + (arms.clip[arms.cur] || 0) + ' <small>/ ' + (arms.ammo[arms.cur] || 0) + '</small></div>' + (arms.reloadT > 0 ? '<div class="wr">NACHLADEN…</div>' : '');
   }
-  if (hud.weapon.innerHTML !== ws) hud.weapon.innerHTML = ws;
-  hud.weapon.style.display = onFoot ? 'block' : 'none';
-  hud.cross.style.display = onFoot && !w.melee && !player.swim && uiOpen !== 'shop' && !phone.open ? 'block' : 'none';
+  setHtml(hud.weapon, ws);
+  setSty(hud.weapon, 'display', onFoot ? 'block' : 'none');
+  setSty(hud.cross, 'display', onFoot && !w.melee && !player.swim && uiOpen !== 'shop' && !phone.open ? 'block' : 'none');
   hud.cross.classList.toggle('aim', aimF > 0.5); hud.cross.classList.toggle('hit', hitMarkT > 0);
   if (dmgFlash > 0) dmgFlash = Math.max(0, dmgFlash - dt * 2.5);
   const dv = Math.max(dmgFlash, player.health < 30 ? 0.5 : 0);
-  hud.dmg.style.boxShadow = 'inset 0 0 120px 30px rgba(200,0,30,' + (dv * 0.55).toFixed(2) + ')';
-  if (mission) { hud.mission.style.display = 'block'; hud.mission.innerHTML = mission.title + '<div class="t">' + Math.ceil(mission.time) + 's · ' + 'Belohnung: ' + mission.reward + '</div>'; }
-  else hud.mission.style.display = 'none';
+  setSty(hud.dmg, 'boxShadow', 'inset 0 0 120px 30px rgba(200,0,30,' + (dv * 0.55).toFixed(2) + ')'); setSty(hud.dmg, 'display', dv > 0.004 ? 'block' : 'none');
+  if (mission) { setSty(hud.mission, 'display', 'block'); setHtml(hud.mission, mission.title + '<div class="t">' + Math.ceil(mission.time) + 's · ' + 'Belohnung: ' + mission.reward + '</div>'); }
+  else setSty(hud.mission, 'display', 'none');
   const hrs = dayTime * 24, hh = Math.floor(hrs), mi = Math.floor((hrs - hh) * 60);
-  hud.clock.textContent = String(hh).padStart(2, '0') + ':' + String(mi).padStart(2, '0');
-  { const b = player.breath === undefined ? 1 : player.breath, show = player.dive || b < 0.999; $('airWrap').style.display = show ? 'block' : 'none'; if (show) { const ab = $('airBar'); ab.style.width = (b * 100).toFixed(1) + '%'; ab.style.background = b < 0.25 ? 'linear-gradient(90deg,#ff3f6a,#ffb0c0)' : ''; } }
+  setTxt(hud.clock, String(hh).padStart(2, '0') + ':' + String(mi).padStart(2, '0'));
+  { const b = player.breath === undefined ? 1 : player.breath, show = player.dive || b < 0.999; setSty(hud.airW || (hud.airW = $('airWrap')), 'display', show ? 'block' : 'none'); if (show) { const ab = $('airBar'); ab.style.width = (b * 100).toFixed(1) + '%'; ab.style.background = b < 0.25 ? 'linear-gradient(90deg,#ff3f6a,#ffb0c0)' : ''; } }
   // Gebiet + Viertel-Banner
   const an = player.inside && interior ? (interior.door.name || 'Wohnung') : areaAt(player.pos.x, player.pos.z);
   if (an !== areaName) { areaName = an; hud.area.textContent = an; }
@@ -10648,7 +10816,7 @@ function updateHUD(dt) {
   if (bannerT > 0) { bannerT -= dt; if (bannerT <= 0) hud.banner.classList.remove('show'); }
   if (msgT > 0) { msgT -= dt; if (msgT <= 0) hud.msg.style.opacity = 0; }
   updateContext();
-  drawMinimap();
+  if (PERF.frame & 1 && BC_SET.minimap) drawMinimap(); // Karte mit halber Bildrate reicht völlig
 }
 
 // =====================================================================
@@ -11194,9 +11362,16 @@ function updateSky(dt, target) {
   // Sonne tagsüber, Mond nachts als Lichtquelle
   const sd = new THREE.Vector3(Math.cos(ang), elev, 0.35).normalize();
   skyU.sunDir.value.copy(elev > -0.4 ? sd : sd.clone().negate()); // Abendglühen bleibt lange am Untergangspunkt
-  const ld = elev > -0.05 ? new THREE.Vector3(sd.x, Math.max(0.22, sd.y), sd.z) : new THREE.Vector3(-sd.x, Math.max(0.3, -sd.y), -sd.z);
+  // Lichtrichtung in feinen Stufen (¼°), damit die Schattenkarte zwischen den Stufen völlig ruhig steht
+  const aq = Math.round(ang * 229.2) / 229.2, eq = Math.sin(aq), sq = new THREE.Vector3(Math.cos(aq), eq, 0.35).normalize();
+  const ld = elev > -0.05 ? new THREE.Vector3(sq.x, Math.max(0.22, sq.y), sq.z) : new THREE.Vector3(-sq.x, Math.max(0.3, -sq.y), -sq.z);
   ld.normalize();
-  sun.position.set(target.x + ld.x * 300, target.y + ld.y * 300, target.z + ld.z * 300); sun.target.position.set(target.x, target.y, target.z);
+  { // Update 26: Schattenkarte rastet auf ihre Bildpunkte ein → Schattenkanten flimmern beim Laufen und Fahren nicht mehr
+    const ts = 200 / sun.shadow.mapSize.x, rl = Math.hypot(ld.z, ld.x) || 1, rx = ld.z / rl, rz = -ld.x / rl, a = target.x * rx + target.z * rz, da = Math.round(a / ts) * ts - a;
+    const vx = ld.y * rz, vy = ld.z * rx - ld.x * rz, vz = -ld.y * rx, b = target.x * vx + target.y * vy + target.z * vz, db = Math.round(b / ts) * ts - b;
+    const tx = target.x + rx * da + vx * db, ty = target.y + vy * db, tz = target.z + rz * da + vz * db;
+    sun.position.set(tx + ld.x * 300, ty + ld.y * 300, tz + ld.z * 300); sun.target.position.set(tx, ty, tz);
+  }
   sun.color.copy(skyLerp(i, f, 4, _c2.clone())); sun.intensity = lerp(A[5], B[5], f);
   hemi.intensity = lerp(A[6], B[6], f); hemi.color.copy(skyU.top.value).lerp(_c1.setHex(0xcfe4ff), 0.5); hemi.groundColor.setHex(nightF > 0.5 ? 0x141a28 : 0x30402a);
   skyDome.position.copy(camera.position);
@@ -11213,7 +11388,7 @@ function updateSky(dt, target) {
   envU.amb.value.copy(hemi.color).multiplyScalar(hemi.intensity);
   envU.lightDir.value.copy(ld); envU.night.value = nightF;
   // Autos: Umgebungsreflexion nachführen, Leuchten nachts heller, Lichtkegel auf der Straße
-  carLampMat.color.setScalar(0.8 + nightF * 0.2); carBeamMat.opacity = nightF * 0.5; carEnv.update();
+  carLampMat.color.setScalar(0.8 + nightF * 0.2); carLodMat.userData.lamp.value = 0.8 + nightF * 0.2; carBeamMat.opacity = nightF * 0.5; carEnv.update();
 }
 
 // =====================================================================
@@ -12100,7 +12275,7 @@ function tractorWheelGeo(r, w, rim) {
 function makeTractor(body, rim, name, roofCol) {
   const c = new Car({ c: body, f: 'solid', name }, 'terra');
   const keep = new Set(c.wheels.map(w => w.parent));
-  for (const ch of c.mesh.children) if (!keep.has(ch) && ch.geometry !== carShadowGeo && ch.geometry !== carBeamGeo && ch !== c.driverMesh) ch.visible = false;
+  for (const ch of c.full.children) if (!keep.has(ch) && ch !== c.driverMesh) ch.visible = false;
   const B = [], dark = 0x2a2b2e, blk = 0x111214;
   cbox(B, 0.72, 0.5, 3.1, dark, 0, 0.78, 0.45);                       // Rahmen
   cbox(B, 1.02, 0.86, 2.25, body, 0, 1.46, 1.32);                      // Motorhaube
@@ -12118,11 +12293,11 @@ function makeTractor(body, rim, name, roofCol) {
   cbox(B, 0.12, 1.35, 0.12, blk, 0.36, 2.25, 0.85); cbox(B, 0.16, 0.12, 0.16, 0xb8bcc2, 0.36, 2.95, 0.85); // Auspuff
   cbox(B, 0.9, 0.15, 0.25, dark, 0, 0.9, -1.75); for (const sx of [-1, 1]) cbox(B, 0.08, 0.5, 0.5, dark, sx * 0.4, 0.7, -1.9, 0.5); // Dreipunkt-Hydraulik
   cbox(B, 0.3, 0.06, 0.25, 0x888a8e, 0.72, 0.62, -0.1); cbox(B, 0.3, 0.06, 0.25, 0x888a8e, 0.72, 0.92, -0.1); // Trittstufen
-  const m = new THREE.Mesh(mergeColored(B), tractorMat); m.castShadow = m.receiveShadow = true; c.mesh.add(m);
+  const m = new THREE.Mesh(mergeColored(B), tractorMat); m.castShadow = m.receiveShadow = true; c.full.add(m); c.mesh.remove(c.lod); c.lod = null;
   const G = []; for (const [x, z] of [[-0.74, -0.6], [0.74, -0.6]]) G.push(new THREE.BoxGeometry(0.03, 1.5, 1.7).translate(x, 2.02, z));
   G.push(new THREE.BoxGeometry(1.42, 1.4, 0.03).translate(0, 2.05, 0.3), new THREE.BoxGeometry(1.42, 1.4, 0.03).translate(0, 2.05, -1.5));
-  c.mesh.add(new THREE.Mesh(mergeGeometries(G), carGlassMat));
-  for (const sx of [-0.32, 0.32]) { const l = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.12, 0.05), tractorLamp); l.position.set(sx, 1.62, 2.52); c.mesh.add(l); }
+  c.full.add(new THREE.Mesh(mergeGeometries(G), carGlassMat));
+  for (const sx of [-0.32, 0.32]) { const l = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.12, 0.05), tractorLamp); l.position.set(sx, 1.62, 2.52); c.full.add(l); }
   const rearG = tractorWheelGeo(0.86, 0.5, rim), frontG = tractorWheelGeo(0.52, 0.32, rim);
   c.wheels.forEach((w, i) => { const front = i < 2, piv = w.parent; w.geometry = front ? frontG : rearG; w.material = tractorMat; piv.position.set((i % 2 ? -1 : 1) * (front ? 0.84 : 1.0), front ? 0.52 : 0.86, front ? 1.75 : -0.75); for (const ch of piv.children) if (ch !== w) ch.visible = false; });
   c.driverMesh.position.set(0, 1.5, -0.75);
@@ -12835,10 +13010,17 @@ function updateCamera(dt, snap) {
   } else headlight.intensity = 0;
   updateSky(dt, tgt);
 }
+// Update 26: Schatten nicht in jedem Bild neu, wenn wenig Leistung da ist und die Kamera sich kaum bewegt (beim Fahren immer)
+const shTick = { n: 0, x: 0, z: 0 };
+function shadowTick() {
+  const S = renderer.shadowMap, t = sun.target.position; S.autoUpdate = false;
+  if (++shTick.n >= PERF.shadowEvery || Math.hypot(t.x - shTick.x, t.z - shTick.z) > 0.35) { shTick.n = 0; shTick.x = t.x; shTick.z = t.z; S.needsUpdate = true; }
+}
 // FPS-Messung (für Tests: window.bcFPS)
 let fpsAcc = 0, fpsN = 0; window.bcFPS = 0;
 function loop(now) {
   requestAnimationFrame(loop);
+  perfTick(now - last); PERF.frame++;
   const realDt = Math.min(0.05, (now - last) / 1000); last = now;
   fpsAcc += realDt; fpsN++; if (fpsAcc > 1) { window.bcFPS = Math.round(fpsN / fpsAcc); fpsAcc = 0; fpsN = 0; }
   timeScale = lerp(timeScale, uiOpen === 'wheel' ? 0.2 : 1, Math.min(1, realDt * 12));
@@ -12850,6 +13032,7 @@ function loop(now) {
   if (running) updateCamera(live ? dt : realDt * 0.2); else menuCamera(realDt);
   updateGrass(); updateWheat();
   if (!player.inside) { updateLOD(); updateWater(realDt); }
+  shadowTick();
   renderer.render(player.inside ? iScene : scene, camera);
   if (phone.snap) phoneCapture();
 }
@@ -12889,16 +13072,159 @@ function menuCamera(dt) {
   updateSky(0, menuTgt);
 }
 // =====================================================================
+// UPDATE 26: LEISTUNG – statische Welt zusammenfassen
+// Vorher lag jede Farbe als ein Netz über der ganzen Karte und wurde immer komplett gezeichnet (auch für den Schatten).
+// Jetzt: einfarbige Teile teilen sich EIN Material (Farbe/Rauheit/Metall stecken in den Eckpunkten) und werden in Karten-Zellen
+// aufgeteilt. Kleinteile verschwinden früher, große Gebäude bleiben bis in den Nebel sichtbar. Schatten: einfache Netze pro Zelle.
+// =====================================================================
+const statics = [];
+const staticMats = [THREE.FrontSide, THREE.DoubleSide].map(side => {
+  const m = new THREE.MeshStandardMaterial({ side });
+  m.onBeforeCompile = s => {
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aC; attribute vec4 aM; varying vec3 vSC; varying vec2 vSR;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvSC = aC.rgb; vSR = vec2(aC.a, aM.r);');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vSC; varying vec2 vSR;').replace('#include <color_fragment>', 'diffuseColor.rgb *= vSC;').replace('#include <roughnessmap_fragment>', 'float roughnessFactor = vSR.x;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = vSR.y;');
+  };
+  m.customProgramCacheKey = () => 'static'; return m;
+});
+function optimizeStatic() {
+  const S_CELL = 256, SH_CELL = 160, MAP_CELL = 400, defOBC = THREE.Material.prototype.onBeforeCompile, list = [];
+  scene.updateMatrixWorld(true);
+  for (const o of scene.children) {
+    if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || o.userData.opt || o.userData.dyn || o.children.length || !o.frustumCulled || !o.visible || Array.isArray(o.material) || o.geometry.isInstancedBufferGeometry) continue;
+    if (o.material.isShaderMaterial || o === moonMesh || o === skyDome || !o.geometry.attributes.normal) continue;
+    const at = Object.keys(o.geometry.attributes); if (at.some(k => !['position', 'normal', 'uv', 'color'].includes(k))) continue;
+    list.push(o);
+  }
+  const plain = new Map(), prox = new Map(), idm = new THREE.Matrix4(), nmx = new THREE.Matrix3(), V = new THREE.Vector3(), W2 = new THREE.Vector3();
+  const isPlain = m => m.type === 'MeshStandardMaterial' && !m.map && !m.transparent && !m.alphaTest && !m.polygonOffset && !m.envMap && !m.emissiveMap && !m.roughnessMap && !m.metalnessMap && !m.normalMap && !m.bumpMap && !m.flatShading && m.onBeforeCompile === defOBC && !nightMats.includes(m) && !neonMats.includes(m) && m.emissive.getHex() === 0 && m.side !== THREE.BackSide && m.fog !== false;
+  const farOf = d => d < 1.3 ? 230 : d < 3 ? 420 : d < 9 ? 850 : 1e9;
+  const reg = (m, far) => { m.userData.opt = true; m.matrixAutoUpdate = false; if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere(); const s = m.geometry.boundingSphere.clone().applyMatrix4(m.matrixWorld); statics.push({ m, x: s.center.x, y: s.center.y, z: s.center.z, r: s.radius, far, prox: false }); };
+  const HN = 1 << 21, hk = new Int32Array(HN), par = new Int32Array(1 << 20);
+  const find = a => { while (par[a] !== a) { par[a] = par[par[a]]; a = par[a]; } return a; };
+  for (const o of list) {
+    const g = o.geometry, m = o.material, p = g.attributes.position, n = g.attributes.normal, nv = p.count, ix = g.index, cnt = Math.min(ix ? ix.count : nv, g.drawRange.count === Infinity ? 1e12 : g.drawRange.count), id = o.matrixWorld.equals(idm);
+    // Weltkoordinaten
+    let P = p.array, N = n.array; const cl = P.length === nv * 3;
+    if (!id || !cl) { const P2 = new Float32Array(nv * 3), N2 = new Float32Array(nv * 3); nmx.getNormalMatrix(o.matrixWorld); for (let i = 0; i < nv; i++) { V.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld); P2[i * 3] = V.x; P2[i * 3 + 1] = V.y; P2[i * 3 + 2] = V.z; V.fromBufferAttribute(n, i).applyMatrix3(nmx).normalize(); N2[i * 3] = V.x; N2[i * 3 + 1] = V.y; N2[i * 3 + 2] = V.z; } P = P2; N = N2; }
+    const tri = cnt / 3 | 0, pl = isPlain(m), sh = o.castShadow && !m.transparent && !m.alphaTest, split = pl || tri > 1100;
+    // zusammenhängende Teile finden (gleiche Punkte verschmelzen) → Größe und Mittelpunkt pro Bauteil
+    let comp = null, info = null;
+    if (nv < par.length) {
+      hk.fill(-1); for (let i = 0; i < nv; i++) par[i] = i;
+      for (let i = 0; i < nv; i++) {
+        const a = Math.round(P[i * 3] * 50), b = Math.round(P[i * 3 + 1] * 50), c = Math.round(P[i * 3 + 2] * 50); let h = (Math.imul(a, 73856093) ^ Math.imul(b, 19349663) ^ Math.imul(c, 83492791)) & (HN - 1);
+        for (;;) { const j = hk[h]; if (j < 0) { hk[h] = i; break; } if (Math.round(P[j * 3] * 50) === a && Math.round(P[j * 3 + 1] * 50) === b && Math.round(P[j * 3 + 2] * 50) === c) { par[find(i)] = find(j); break; } h = (h + 1) & (HN - 1); }
+      }
+      for (let t = 0; t < tri; t++) { const a = find(ix ? ix.getX(t * 3) : t * 3), b = find(ix ? ix.getX(t * 3 + 1) : t * 3 + 1), c = find(ix ? ix.getX(t * 3 + 2) : t * 3 + 2); par[b] = a; par[find(c)] = a; }
+      comp = new Int32Array(nv); info = new Map();
+      for (let i = 0; i < nv; i++) { const r = find(i); comp[i] = r; let q = info.get(r); if (!q) info.set(r, q = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9, 0]); const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2]; if (x < q[0]) q[0] = x; if (y < q[1]) q[1] = y; if (z < q[2]) q[2] = z; if (x > q[3]) q[3] = x; if (y > q[4]) q[4] = y; if (z > q[5]) q[5] = z; }
+      for (const q of info.values()) q[6] = Math.hypot(q[3] - q[0], q[4] - q[1], q[5] - q[2]);
+    }
+    const buckets = new Map(), pb = new Map();
+    for (let t = 0; t < tri; t++) {
+      const a = ix ? ix.getX(t * 3) : t * 3, b = ix ? ix.getX(t * 3 + 1) : t * 3 + 1, c = ix ? ix.getX(t * 3 + 2) : t * 3 + 2, q = info ? info.get(comp[a]) : null, d = q ? q[6] : 99;
+      // kleine Bauteile bleiben zusammen, große werden dreiecksweise auf Zellen verteilt
+      const cx = q && d < 60 ? (q[0] + q[3]) / 2 : (P[a * 3] + P[b * 3] + P[c * 3]) / 3, cz = q && d < 60 ? (q[2] + q[5]) / 2 : (P[a * 3 + 2] + P[b * 3 + 2] + P[c * 3 + 2]) / 3;
+      if (split) { const cs = pl ? S_CELL : MAP_CELL, k = (Math.floor(cx / cs) + 64) * 1024 + (Math.floor(cz / cs) + 64) * 8 + (pl ? (d < 1.3 ? 0 : d < 3 ? 1 : d < 9 ? 2 : 3) : 0); let l = buckets.get(k); if (!l) buckets.set(k, l = []); l.push(a, b, c); }
+      if (sh) { const k = (Math.floor(cx / SH_CELL) + 64) * 1024 + (Math.floor(cz / SH_CELL) + 64) * 8 + (d < 1.3 ? 1 : 0) + (m.side === THREE.DoubleSide ? 2 : 0); let l = pb.get(k); if (!l) pb.set(k, l = []); l.push(a, b, c); }
+    }
+    for (const [k, l] of pb) { let q = prox.get(k); if (!q) prox.set(k, q = []); q.push({ P, l }); }
+    if (sh) o.castShadow = false;
+    if (pl) {
+      const col = g.attributes.color, key0 = (m.side === THREE.DoubleSide ? 1 : 0) + (o.receiveShadow ? 2 : 0);
+      for (const [k, l] of buckets) { const kk = key0 + '|' + k; let q = plain.get(kk); if (!q) plain.set(kk, q = { side: m.side === THREE.DoubleSide ? 1 : 0, rs: o.receiveShadow, cls: k & 7, src: [] }); q.src.push({ P, N, l, m, col: m.vertexColors ? col : null, dr: o.renderOrder }); }
+      scene.remove(o); o.userData.opt = true; g.dispose();
+    } else if (split && buckets.size > 1) {
+      const uv = g.attributes.uv, col = g.attributes.color;
+      for (const l of buckets.values()) {
+        const map = new Map(), I = new Array(l.length); for (let i = 0; i < l.length; i++) { let j = map.get(l[i]); if (j === undefined) map.set(l[i], j = map.size); I[i] = j; }
+        const n2 = map.size, A = new Float32Array(n2 * 3), B = new Float32Array(n2 * 3), U = uv && new Float32Array(n2 * 2), C = col && new Float32Array(n2 * 3);
+        for (const [s, j] of map) { for (let e = 0; e < 3; e++) { A[j * 3 + e] = P[s * 3 + e]; B[j * 3 + e] = N[s * 3 + e]; } if (U) { U[j * 2] = uv.getX(s); U[j * 2 + 1] = uv.getY(s); } if (C) { C[j * 3] = col.getX(s); C[j * 3 + 1] = col.getY(s); C[j * 3 + 2] = col.getZ(s); } }
+        const g2 = new THREE.BufferGeometry(); g2.setAttribute('position', new THREE.BufferAttribute(A, 3)); g2.setAttribute('normal', new THREE.BufferAttribute(B, 3)); if (U) g2.setAttribute('uv', new THREE.BufferAttribute(U, 2)); if (C) g2.setAttribute('color', new THREE.BufferAttribute(C, 3));
+        g2.setIndex(n2 > 65535 ? new THREE.BufferAttribute(new Uint32Array(I), 1) : new THREE.BufferAttribute(new Uint16Array(I), 1));
+        const o2 = new THREE.Mesh(g2, m); o2.castShadow = o.castShadow; o2.receiveShadow = o.receiveShadow; o2.renderOrder = o.renderOrder; scene.add(o2); reg(o2, 1e9);
+      }
+      scene.remove(o); o.userData.opt = true; g.dispose();
+    } else { // eigenes Bild (Schilder, Fassaden …): bleibt ein Netz, wird aber nach Größe ausgeblendet
+      if (!g.boundingSphere) g.computeBoundingSphere(); const r = g.boundingSphere.radius; let mx = 0; if (info) for (const q of info.values()) mx = Math.max(mx, q[6]);
+      reg(o, !info ? 1e9 : Math.max(220, mx * 65));
+    }
+  }
+  for (const q of plain.values()) {
+    let ni = 0, nvT = 0; for (const s of q.src) { ni += s.l.length; const map = s.map = new Map(); for (const v of s.l) if (!map.has(v)) map.set(v, nvT + map.size); nvT += map.size; }
+    const A = new Float32Array(nvT * 3), B = new Int8Array(nvT * 4), C = new Uint8Array(nvT * 4), M = new Uint8Array(nvT * 4), I = nvT > 65535 ? new Uint32Array(ni) : new Uint16Array(ni); let k = 0;
+    for (const s of q.src) {
+      const c = s.m.color, ro = Math.round(clamp(s.m.roughness, 0, 1) * 255), me = Math.round(clamp(s.m.metalness, 0, 1) * 255);
+      for (const [v, j] of s.map) {
+        for (let e = 0; e < 3; e++) { A[j * 3 + e] = s.P[v * 3 + e]; B[j * 4 + e] = Math.round(clamp(s.N[v * 3 + e], -1, 1) * 127); }
+        C[j * 4] = Math.round(clamp(c.r * (s.col ? s.col.getX(v) : 1), 0, 1) * 255); C[j * 4 + 1] = Math.round(clamp(c.g * (s.col ? s.col.getY(v) : 1), 0, 1) * 255); C[j * 4 + 2] = Math.round(clamp(c.b * (s.col ? s.col.getZ(v) : 1), 0, 1) * 255); C[j * 4 + 3] = ro; M[j * 4] = me;
+      }
+      for (const v of s.l) I[k++] = s.map.get(v); s.map = null;
+    }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(A, 3)); g.setAttribute('normal', new THREE.BufferAttribute(B, 4, true)); g.setAttribute('aC', new THREE.BufferAttribute(C, 4, true)); g.setAttribute('aM', new THREE.BufferAttribute(M, 4, true)); g.setIndex(new THREE.BufferAttribute(I, 1));
+    const o = new THREE.Mesh(g, staticMats[q.side]); o.receiveShadow = q.rs; scene.add(o); reg(o, [230, 420, 850, 1e9][q.cls]);
+  }
+  const pm = [new THREE.MeshBasicMaterial(), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })];
+  for (const [k, src] of prox) {
+    let ni = 0, nvT = 0; for (const s of src) { ni += s.l.length; const map = s.map = new Map(); for (const v of s.l) if (!map.has(v)) map.set(v, nvT + map.size); nvT += map.size; }
+    const A = new Float32Array(nvT * 3), I = nvT > 65535 ? new Uint32Array(ni) : new Uint16Array(ni); let i = 0;
+    for (const s of src) { for (const [v, j] of s.map) for (let e = 0; e < 3; e++) A[j * 3 + e] = s.P[v * 3 + e]; for (const v of s.l) I[i++] = s.map.get(v); s.map = null; }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(A, 3)); g.setIndex(new THREE.BufferAttribute(I, 1)); g.computeBoundingSphere();
+    const o = new THREE.Mesh(g, pm[k & 2 ? 1 : 0]); o.castShadow = true; o.visible = false; o.matrixAutoUpdate = false; o.userData.opt = true; scene.add(o); shadowProxies.push({ m: o, small: !!(k & 1) });
+  }
+}
+// Schatten-Netze sind nur während des Schatten-Durchgangs sichtbar (das Hauptbild kennt sie nicht)
+{
+  const um = sun.shadow.updateMatrices; sun.shadow.updateMatrices = function (l) { um.call(this, l); for (const p of shadowProxies) p.m.visible = p.veg ? p.m.count > 0 : !p.small || PERF.lvl < 2; };
+  const rr = renderer.render.bind(renderer); renderer.render = function (s, c) { rr(s, c); for (const p of shadowProxies) p.m.visible = false; };
+}
+function updateStatics() {
+  const cp = camera.position, zoom = Math.max(0.8, 60 / clamp(camera.fov, 8, 75)), k = Math.max(0.6, BC_SET.view) * PERF.view * zoom, fogR = 2.05 / scene.fog.density;
+  for (const s of statics) { const dx = s.x - cp.x, dy = s.y - cp.y, dz = s.z - cp.z, d = Math.sqrt(dx * dx + dy * dy + dz * dz) - s.r, v = d < s.far * k && d < fogR; if (s.m.visible !== v) s.m.visible = v; }
+}
+// =====================================================================
 // EINSTELLUNGEN ANWENDEN
 // =====================================================================
 // wq = Wasser/Gelände-Effekte (0 einfach, 1 mittel, 2 voll)
-const QUALITY = { low: { pr: 0.75, sh: 0, wq: 0, vl: 70 }, mid: { pr: 1, sh: 1024, wq: 1, vl: 100 }, high: { pr: 1.5, sh: 2048, wq: 2, vl: 130 }, ultra: { pr: 2, sh: 4096, wq: 2, vl: 170 } };
+const QUALITY = { low: { pr: 0.75, sh: 0, wq: 0, vl: 70, ll: 2 }, mid: { pr: 1, sh: 1024, wq: 1, vl: 95, ll: 3 }, high: { pr: 1.5, sh: 2048, wq: 2, vl: 120, ll: 5 }, ultra: { pr: 2, sh: 4096, wq: 2, vl: 170, ll: 6 } };
 // Shader-Stufe setzen (Neukompilierung nur bei Änderung)
 function setDefine(mat, k, v) { if (mat.defines[k] !== v) { mat.defines[k] = v; mat.needsUpdate = true; } }
+// --- Update 26: Automatische Leistung. Misst laufend die Bildzeit. Wird es knapp, sinken zuerst Auflösung und Fernsicht der Kleinteile
+// ganz leicht; ist wieder Luft, geht es zurück nach oben. Keine Shader-Neukompilierung, also selbst kein Ruckler. ---
+const PERF_LV = [ // [Auflösung, Sichtweite, Detailstufen, Gras, Schatten alle n Bilder]
+  [1, 1, 1, 1, 1], [0.88, 0.95, 0.88, 0.7, 1], [0.78, 0.86, 0.75, 0.45, 1], [0.68, 0.76, 0.62, 0.28, 2], [0.6, 0.66, 0.5, 0.14, 2], [0.52, 0.56, 0.42, 0, 3], [0.44, 0.48, 0.36, 0, 4]];
+const perfAuto = { ms: 0, n: 0, t: 0, bad: 0, good: 0, need: 10, hold: 4, before: 0, noGain: 0, raised: 0, w: 0 };
+function bcPixelRatio() { const q = QUALITY[BC_SET.quality] || QUALITY.high; return Math.min(devicePixelRatio, q.pr) * BC_SET.res * PERF.res; }
+function setPerf(l) {
+  l = clamp(l | 0, 0, PERF_LV.length - 1); const L = PERF_LV[l]; PERF.lvl = l; PERF.res = L[0]; PERF.view = L[1]; PERF.lod = L[2]; PERF.grass = L[3]; PERF.shadowEvery = L[4];
+  const pr = bcPixelRatio(); if (Math.abs(renderer.getPixelRatio() - pr) > 0.001) { renderer.setPixelRatio(pr); }
+  try { localStorage.setItem('bluecity_perf', l); } catch (e) { }
+}
+function perfTick(rawMs) {
+  const A = perfAuto;
+  if (!BC_SET.auto) { if (PERF.lvl) setPerf(0); return; }
+  if (document.hidden || rawMs > 400 || !running || paused || mapOpen) { A.ms = A.n = A.t = 0; A.hold = Math.max(A.hold, 1.5); return; }
+  if (A.hold > 0) { A.hold -= rawMs / 1000; return; }
+  A.ms += rawMs; A.n++; A.t += rawMs / 1000; if (A.t < 1) return;
+  const ms = A.ms / A.n; A.ms = A.n = A.t = 0;
+  if (A.before) { // hat das Absenken etwas gebracht? (sonst bremst etwas anderes, z. B. ein 30-Hz-Bildschirm)
+    if (ms > A.before * 0.95) A.noGain++; else A.noGain = 0;
+    A.before = 0; if (A.noGain >= 3) { A.noGain = 0; A.hold = 60; A.need = 60; setPerf(Math.max(0, PERF.lvl - 3)); return; }
+  }
+  if (ms > 19.6) {
+    A.good = 0; if (++A.bad >= (ms > 28 ? 1 : 2) && PERF.lvl < PERF_LV.length - 1) { if (A.raised > 0) { A.need = Math.min(240, A.need * 2); A.raised = 0; } A.before = ms; A.bad = 0; setPerf(PERF.lvl + (ms > 34 ? 2 : 1)); A.hold = 0.8; }
+  } else {
+    A.bad = 0; if (A.raised > 0) A.raised--;
+    if (ms < 17.6 && PERF.lvl > 0 && ++A.good >= A.need) { A.good = 0; A.raised = 6; setPerf(PERF.lvl - 1); A.hold = 0.6; }
+  }
+}
+try { const l = parseInt(localStorage.getItem('bluecity_perf') || '0'); if (BC_SET.auto && l > 0) setPerf(Math.min(l, 4)); } catch (e) { }
 window.bcApplySettings = function () {
   const q = QUALITY[BC_SET.quality] || QUALITY.high;
-  renderer.setPixelRatio(Math.min(devicePixelRatio, q.pr) * BC_SET.res);
+  if (!BC_SET.auto) setPerf(0); perfAuto.hold = 2;
+  renderer.setPixelRatio(bcPixelRatio());
   renderer.setSize(innerWidth, innerHeight);
+  lampN = q.ll; lampLights.forEach((l, i) => { l.visible = i < q.ll; });
   const wantShadow = q.sh > 0;
   if (sun.castShadow !== wantShadow) sun.castShadow = wantShadow;
   if (wantShadow && sun.shadow.mapSize.x !== q.sh) { sun.shadow.mapSize.set(q.sh, q.sh); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }
@@ -12907,6 +13233,7 @@ window.bcApplySettings = function () {
   $('mmWrap').style.display = BC_SET.minimap ? '' : 'none'; $('area').style.display = BC_SET.minimap ? '' : 'none';
   $('fpsBox').style.display = BC_SET.fps ? 'block' : 'none';
 };
+optimizeStatic(); vegNearBuild();
 bcApplySettings();
 setInterval(() => { if (BC_SET.fps) $('fpsBox').textContent = window.bcFPS + ' FPS'; }, 500);
 requestAnimationFrame(loop);
@@ -12918,8 +13245,12 @@ setTimeout(() => {
     // Schatten-Materialien (customDepthMaterial) kurz an Platzhalter hängen, damit sie mitkompiliert werden
     const tmp = SHADOW_MATS.map(m => { const o = new THREE.InstancedMesh(VEG_MODELS.oak, m, 1); o.frustumCulled = false; scene.add(o); return o; });
     renderer.compile(scene, camera); renderer.compile(iScene, camera);
-    tmp.forEach(o => scene.remove(o));
-  } catch (e) { }
+    // Update 26: alles einmal unsichtbar klein zeichnen → Texturen und Netze sind schon auf der Grafikkarte, kein Ruckeln beim ersten Umdrehen
+    const un = []; scene.traverse(o => { if (o === scene) return; un.push(o, o.visible, o.frustumCulled); o.visible = true; o.frustumCulled = false; });
+    const rt = new THREE.WebGLRenderTarget(32, 32); renderer.shadowMap.needsUpdate = true; renderer.setRenderTarget(rt); renderer.render(scene, camera); renderer.setRenderTarget(null); rt.dispose();
+    for (let i = 0; i < un.length; i += 3) { un[i].visible = un[i + 1]; un[i].frustumCulled = un[i + 2]; }
+    tmp.forEach(o => scene.remove(o)); updateLOD();
+  } catch (e) { console.warn('Vorwärmen', e); }
   bcLoader.set(90, 'Schalte Straßenlaternen ein');
   setTimeout(() => bcLoader.done(), 450);
 }, 60);
