@@ -462,7 +462,7 @@ function bcSaveSettings() { try { localStorage.setItem('bluecity_settings', JSON
 })();
 // ===================== LADEFORTSCHRITT =====================
 var bcLoader = (function () {
-  var TIPS = ['Im <span style="color:#ff3fa4">Kanalviertel</span> regiert die Gang – geh nur mit Waffe hin.', 'Halte <b style="margin:0">F</b> für das Waffenrad. Die Zeit verlangsamt sich dabei.', 'Die Polizei vergisst schneller, wenn du außer Sichtweite bist.', 'Mit <b style="margin:0">M</b> öffnest du die Karte und setzt Wegpunkte.', 'Läden ausrauben bringt Geld – aber auch Sterne.', 'Abends taucht die Stadt in violettes Licht – die schönste Stunde für eine Spritztour.', 'Dein blauer Sportwagen parkt direkt neben dem Start.', 'Bei <span style="color:#ff3f9e">Sunset Motors</span> in Westbucht stehen Hypercars – Klauen löst aber Alarm aus.', 'In <span style="color:#ffb26b">Westbucht</span> wohnen die Reichen. Dort parken die teuren Autos.', 'Auf dem Land fahren eher Pick-ups und Kombis, in der Stadt Limousinen und Kleinwagen.', 'Die <span style="color:#ffb347">Autobahn A1</span> führt einmal um die Insel – und als Hochstraße mitten über die Innenstadt.', 'Die <b style="margin:0">schwere Schutzweste</b> im Waffenladen fängt 90 % des Schadens ab.', 'Mit Tempo über eine Kuppe? Dann hebt dein Auto ab. Je schneller, desto weiter.', 'Handbremse (<b style="margin:0">Leertaste</b>) in der Kurve bringt das Heck zum Driften.', 'Bei 5 Sternen starten die <span style="color:#3fa9ff">Polizeihubschrauber</span> vom Revierdach – und sie schießen.', 'Das Flughafen-Terminal ist begehbar. Auf dem Vorfeld stehen kleine Propellerflugzeuge.', 'Verhaftet? Kostet nur 100 $ Kaution (unter 100 $ nur 20 $) – deine Waffen behältst du.', 'Die <span style="color:#ff3fa4">Ringbahn</span> fährt einmal um die Insel und hält am Flughafen, am Hauptbahnhof und in Westbucht – mit <b style="margin:0">E</b> einsteigen.', 'Die <span style="color:#3f7fff">U-Bahn</span> fährt unter der Innenstadt im Kreis. Eingänge haben ein blaues U-Schild.', 'Auf den Feldern bei Seedorf stehen grüne und rote <b style="margin:0">Traktoren</b> – langsam, aber sie kommen überall durch.', 'Autobahn-Ausfahrten gibt es an beiden Stadtenden, in Westbucht, Seedorf und Bambule.', 'Neben der Bahnbrücke im Nordosten liegt ein stilles Tal … schau dich dort mal genauer um.', 'Drück <b style="margin:0">P</b> für dein B Phone – mit der Kamera machst du Fotos für die Galerie.', 'Im Auto schaltest du mit <b style="margin:0">F</b> das Radio <span style="color:#3fa9ff">BLUE MUSIC</span> ein.', 'Mit <b style="margin:0">Strg</b> oder <b style="margin:0">C</b> schleichst du – so passt du auch unter niedrige Stellen.', 'Ziel im Laden mit der Waffe auf den Verkäufer – er rückt das Geld aus der Kasse raus.', 'Im Wasser tauchst du mit <b style="margin:0">C</b> ab. Behalte deine Luft im Auge!', 'Neu: <span style="color:#3ff0ff">Bayside</span> – die Skyline an der neuen Ostküste.', 'Wenn du jemanden angreifst, kommt nicht sofort die Polizei – erst wenn ein <span style="color:#ffb347">Zeuge zum Handy greift</span>. Halte ihn auf oder hau ab!', 'Die Leute merken sich, wenn du sie schlägst oder beleidigst. Ein „Hallo“ macht das nicht sofort wieder gut.', 'Viele Passanten sind zu zweit unterwegs, gehen in Läden, setzen sich auf Bänke oder bleiben bei Bekannten stehen.', 'Neu: <span style="color:#e0b060">Bambule</span> – das Bambushütten-Dorf am Nordstrand. Folge dem Wegweiser an der Straße nach Fischerhafen.', 'Mit <b style="margin:0">E</b> setzt du dich auf jede Bank, jeden Stuhl und jeden Barhocker – und legst dich auf Liegen. Ausruhen bringt langsam Leben zurück.', 'In der <span style="color:#e0b060">Bambule Bar</span> gibt es frische Kokos-Drinks für 10 $.', 'Abends brennen in Bambule die Fackeln und das Lagerfeuer – die Hippies tanzen drumherum.'];
+  var TIPS = ['Im <span style="color:#ff3fa4">Kanalviertel</span> regiert die Gang – geh nur mit Waffe hin.', 'Halte <b style="margin:0">F</b> für das Waffenrad. Die Zeit verlangsamt sich dabei.', 'Die Polizei vergisst schneller, wenn du außer Sichtweite bist.', 'Mit <b style="margin:0">M</b> öffnest du die Karte und setzt Wegpunkte.', 'Läden ausrauben bringt Geld – aber auch Sterne.', 'Abends taucht die Stadt in violettes Licht – die schönste Stunde für eine Spritztour.', 'Dein blauer Sportwagen parkt direkt neben dem Start.', 'Bei <span style="color:#ff3f9e">Sunset Motors</span> in Westbucht stehen Hypercars – Klauen löst aber Alarm aus.', 'In <span style="color:#ffb26b">Westbucht</span> wohnen die Reichen. Dort parken die teuren Autos.', 'Auf dem Land fahren eher Pick-ups und Kombis, in der Stadt Limousinen und Kleinwagen.', 'Die <span style="color:#ffb347">Autobahn A1</span> führt einmal um die Insel – und als Hochstraße mitten über die Innenstadt.', 'Die <b style="margin:0">schwere Schutzweste</b> im Waffenladen fängt 90 % des Schadens ab.', 'Mit Tempo über eine Kuppe? Dann hebt dein Auto ab. Je schneller, desto weiter.', 'Handbremse (<b style="margin:0">Leertaste</b>) in der Kurve bringt das Heck zum Driften.', 'Bei 5 Sternen starten die <span style="color:#3fa9ff">Polizeihubschrauber</span> vom Revierdach – und sie schießen.', 'Das Flughafen-Terminal ist begehbar. Auf dem Vorfeld stehen kleine Propellerflugzeuge.', 'Verhaftet? Kostet nur 100 $ Kaution (unter 100 $ nur 20 $) – deine Waffen behältst du.', 'Die <span style="color:#ff3fa4">Ringbahn</span> fährt einmal um die Insel und hält am Flughafen, am Hauptbahnhof und in Westbucht – mit <b style="margin:0">E</b> einsteigen.', 'Die <span style="color:#3f7fff">U-Bahn</span> fährt unter der Innenstadt im Kreis. Eingänge haben ein blaues U-Schild.', 'Auf den Feldern bei Seedorf stehen grüne und rote <b style="margin:0">Traktoren</b> – langsam, aber sie kommen überall durch.', 'Autobahn-Ausfahrten gibt es an beiden Stadtenden, in Westbucht, Seedorf und Bambule.', 'Neben der Bahnbrücke im Nordosten liegt ein stilles Tal … schau dich dort mal genauer um.', 'Drück <b style="margin:0">P</b> für dein B Phone – mit der Kamera machst du Fotos für die Galerie.', 'Im Auto schaltest du mit <b style="margin:0">F</b> das Radio <span style="color:#3fa9ff">BLUE MUSIC</span> ein.', 'Mit <b style="margin:0">Strg</b> oder <b style="margin:0">C</b> schleichst du – so passt du auch unter niedrige Stellen.', 'Ziel im Laden mit der Waffe auf den Verkäufer – er rückt das Geld aus der Kasse raus.', 'Im Wasser tauchst du mit <b style="margin:0">C</b> ab. Behalte deine Luft im Auge!', '<span style="color:#3ff0ff">Bayside</span> ist die Skyline an der Ostküste.', 'Wenn du jemanden angreifst, kommt nicht sofort die Polizei – erst wenn ein <span style="color:#ffb347">Zeuge zum Handy greift</span>. Halte ihn auf oder hau ab!', 'Die Leute merken sich, wenn du sie schlägst oder beleidigst. Ein „Hallo“ macht das nicht sofort wieder gut.', 'Viele Passanten sind zu zweit unterwegs, gehen in Läden, setzen sich auf Bänke oder bleiben bei Bekannten stehen.', '<span style="color:#e0b060">Bambule</span> ist das Bambushütten-Dorf am Nordstrand. Folge dem Wegweiser an der Straße nach Fischerhafen.', 'Mit <b style="margin:0">E</b> setzt du dich auf jede Bank, jeden Stuhl und jeden Barhocker – und legst dich auf Liegen. Ausruhen bringt langsam Leben zurück.', 'In der <span style="color:#e0b060">Bambule Bar</span> gibt es frische Kokos-Drinks für 10 $.', 'Abends brennen in Bambule die Fackeln und das Lagerfeuer – die Hippies tanzen drumherum.', 'Folge der Linie auf der Minikarte zum <span style="color:#ffcc3f">gelben Licht</span> – dort geht die Geschichte weiter.', 'Nebenjobs startest du an den farbigen Lichtern mit <b style="margin:0">J</b>. Zweimal <b style="margin:0">J</b> bricht einen Auftrag ab.', 'Auf dem B Phone (<b style="margin:0">P</b>) zeigt die App <span style="color:#ffcc3f">Aufträge</span> alle Missionen und Jobs – ein Klick stellt das Navi ein.', 'Haftbomben: erst werfen, dann mit <b style="margin:0">R</b> alle auf einmal zünden.', 'Mit dem <span style="color:#ff4d5e">Scharfschützengewehr</span> schaust du durch das Zielfernrohr: rechte Maustaste halten.', 'Am <span style="color:#22c7ff">Yachthafen Azur</span> liegen Motorboote und Jetskis am Steg. <b style="margin:0">E</b> = einsteigen, <b style="margin:0">Shift</b> = Turbo.', 'Im Wasser neben einem Steg? Mit <b style="margin:0">E</b> kletterst du hinauf.', 'Das <span style="color:#7a8a4a">Fort Azur</span> ist Sperrgebiet. Dort stehen ein Panzer und ein Kampfhubschrauber …', '30 <span style="color:#ff7ac8">Glücks-Flamingos</span> sind auf der Insel versteckt. Wer alle findet, bekommt den Azur-Laser.', 'Mit dem Aufzug geht es auf die Dachterrasse vom <span style="color:#3ff0ff">Strandhotel Azur</span> – und auf den Funkturm.', 'Auf dem <span style="color:#ff3fa4">Blue Pier</span> kannst du Riesenrad und Achterbahn fahren.', 'Ruckelt es? In den Einstellungen regelt <b style="margin:0">Automatische Leistung</b> die Grafik von selbst.'];
   var ti = Math.floor(Math.random() * TIPS.length), tipEl = document.getElementById('ldTip');
   function tip() { tipEl.style.opacity = 0; setTimeout(function () { tipEl.innerHTML = '<b>TIPP</b>' + TIPS[ti++ % TIPS.length]; tipEl.style.opacity = .85; }, 400); }
   tip(); var tipI = setInterval(tip, 4200);
@@ -538,14 +538,14 @@ var bcLoader = (function () {
     <button class="mbtn" data-panel="controls"><span class="ix">02</span>STEUERUNG</button>
     <button class="mbtn" data-panel="about"><span class="ix">03</span>ÜBER DAS SPIEL</button>
   </div>
-  <div id="mnFoot"><b>v2.5</b> · Bambule-Update · ESC im Spiel = Pause</div>
+  <div id="mnFoot"><b>v2.6</b> · Volle Insel · ESC = Pause</div>
   <div id="mnLoc"><span class="k">LIVE</span><span id="mnLocN">Blue City</span><span id="mnClock">19:00</span></div>
   <div id="mnNews">
     <div class="h">NEU IN BLUE CITY</div>
-    <div class="it"><i style="--c:#e0b060"></i><b>Bambule</b><span>Bambushütten-Dorf am Nordstrand mit Bar &amp; Lagerfeuer</span></div>
-    <div class="it"><i style="--c:#ff7043"></i><b>Hippies</b><span>Strohschirme, Liegen, Tanzen am Feuer – Peace!</span></div>
-    <div class="it"><i style="--c:#7cb342"></i><b>Bambus &amp; Palmen</b><span>Echte Bambushaine, breiter Sandstrand</span></div>
-    <div class="it"><i style="--c:#3fa9ff"></i><b>Hinsetzen</b><span>Auf jede Bank, jeden Stuhl und jede Liege – mit E</span></div>
+    <div class="it"><i style="--c:#ffcc3f"></i><b>17 Missionen</b><span>Eine ganze Geschichte und 12 Nebenjobs – folge der Navi-Linie</span></div>
+    <div class="it"><i style="--c:#ff4d5e"></i><b>14 neue Waffen</b><span>Minigun, Raketenwerfer, Scharfschütze, Flammenwerfer, Katana …</span></div>
+    <div class="it"><i style="--c:#7cb342"></i><b>Volle Insel</b><span>Freizeitpark, Stadion, Rennstrecke, Fort, Hafen, Strandhotel, Weingut …</span></div>
+    <div class="it"><i style="--c:#3fa9ff"></i><b>Boote &amp; Panzer</b><span>Motorboot, Jetski, Panzer und Kampfhubschrauber zum Mitnehmen</span></div>
   </div>
   <div id="mnPanel" class="panel">
     <div data-view="settings">
@@ -583,27 +583,31 @@ var bcLoader = (function () {
         <b>Leertaste</b><span>Springen / Handbremse / Auftauchen</span>
         <b>Maus</b><span>Kamera</span>
         <b>Linke Maustaste</b><span>Schlagen / Schießen</span>
-        <b>Rechte Maustaste</b><span>Zielen</span>
-        <b>R</b><span>Nachladen</span>
+        <b>Rechte Maustaste</b><span>Zielen · Zielfernrohr</span>
+        <b>R</b><span>Nachladen · Haftbomben zünden</span>
         <b>F (halten)</b><span>Waffenrad · im Auto: Radio BLUE MUSIC an/aus</span>
         <b>Strg / C</b><span>Schleichen an/aus · im Wasser: abtauchen</span>
         <b>P</b><span>B Phone (Kamera, Galerie, Telefon, Nachrichten)</span>
         <b>Q / Mausrad</b><span>Waffe wechseln</span>
-        <b>E</b><span>Einsteigen / Aussteigen / Betreten</span>
+        <b>E</b><span>Einsteigen / Aussteigen / Betreten · Mission starten · Gespräch weiter</span>
+        <b>J</b><span>Nebenjob starten · 2× J = Auftrag abbrechen · nach dem Scheitern: nochmal</span>
         <b>1 / 2 / 3</b><span>NPC: Grüßen / Beleidigen / Ausrauben</span>
         <b>M</b><span>Karte</span>
         <b>H</b><span>Hupe</span>
+        <b>Boot</b><span>W/S Gas · A/D Lenken · Shift Turbo · Leertaste Bremsen · E Aussteigen</span>
+        <b>Panzer</b><span>Maus Turm · Linke Maustaste Kanone</span>
+        <b>Kampfhubschrauber</b><span>Linke Maustaste Raketen · Rechte Bordkanone</span>
         <b>N</b><span>Ton an/aus</span>
         <b>ESC</b><span>Pause</span>
       </div>
     </div>
     <div data-view="about">
       <h2>BLUE CITY</h2><div class="hint">Worum geht's?</div>
-      <p style="font-size:18px;line-height:1.5;color:#cfe4ff;margin:0">Geld gibt es nur noch auf die harte Tour: Läden und Passanten ausrauben.
+      <p style="font-size:18px;line-height:1.5;color:#cfe4ff;margin:0">Du bist neu auf der Insel und willst nach oben. Folge der Geschichte in <span style="color:var(--mPeach)">17 Missionen</span> (gelbes Licht), verdiene Geld mit <span style="color:var(--mPeach)">12 Nebenjobs</span> – oder raube Läden aus.
         Waffen kaufst du im <span style="color:var(--orange)">Waffenladen</span> (Pistolen-Symbol auf der Karte).
         In <span style="color:var(--mPeach)">Westbucht</span> stehen die Villen der Reichen – und bei <span style="color:var(--mPink)">Sunset Motors</span> warten Hypercars darauf, geklaut zu werden.
         Meide das <span style="color:var(--pink)">Kanalviertel</span>, wenn dir dein Leben lieb ist.</p>
-      <p style="font-size:16px;color:#8fb3d6">Aufträge findest du an den farbigen Lichtsäulen: Lieferungen, Rennen und Fluchten.</p>
+      <p style="font-size:16px;color:#8fb3d6">Entdecken lohnt sich: Freizeitpark, Rennstrecke, Stadion, Sperrgebiet, Containerhafen, Gefängnis, Strandhotel, Yachthafen, Weingut – und 30 versteckte Glücks-Flamingos.</p>
     </div>
   </div>
 </div>
@@ -659,6 +663,7 @@ var bcMenu = (function () {
 </script>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>window.THREE || document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>');</script>
 <script>bcLoader.set(38, 'Baue Blue City');</script>
 <script>
 "use strict";
@@ -5404,7 +5409,7 @@ let nPlankM = null;
 const BOAT_BERTHS = [];
 {
   const SB = mulberry32(260726), sbr = (a, b) => a + SB() * (b - a), sL = (x, z, rot) => { const c = Math.cos(rot), s = Math.sin(rot); return (lx, lz) => [x + lx * c + lz * s, z - lx * s + lz * c]; };
-  const sHull = new THREE.MeshStandardMaterial({ color: 0xf6f8fa, roughness: 0.35, side: THREE.DoubleSide }), sHullB = new THREE.MeshStandardMaterial({ color: 0x1b3f73, roughness: 0.4, side: THREE.DoubleSide }), sSail = new THREE.MeshStandardMaterial({ color: 0xfbf7ea, roughness: 0.9, side: THREE.DoubleSide }), awns = [nBlue, nRed, nYel, nGreen, nOr], sWall = (r, g, b) => archStd(RESI_T.map, RESI_T.lit[0], new THREE.Color(r, g, b)), nHotel = sWall(1.9, 1.84, 1.72), nHafen = sWall(1.5, 1.62, 1.75), nGut = sWall(1.75, 1.5, 1.05);
+  const sHull = new THREE.MeshStandardMaterial({ color: 0xf6f8fa, roughness: 0.35, side: THREE.DoubleSide }), sHullB = new THREE.MeshStandardMaterial({ color: 0x1b3f73, roughness: 0.4, side: THREE.DoubleSide }), sSail = new THREE.MeshStandardMaterial({ color: 0xfbf7ea, roughness: 0.9, side: THREE.DoubleSide }), awns = [nBlue, nRed, nYel, nGreen, nOr], sWall = (r, g, b) => archStd(RESI_T.map, RESI_T.lit[2], new THREE.Color(r, g, b)), nHotel = sWall(1.9, 1.84, 1.72), nHafen = sWall(1.5, 1.62, 1.75), nGut = sWall(1.75, 1.5, 1.05);
   // Sonnenliege, Schirm, Tisch mit Stühlen
   const loung = (x, z, y, rot, m = nWhite) => { const L = sL(x, z, rot); box3(0.7, 0.1, 1.5, m, x, y + 0.32, z, rot); for (const lz of [-0.6, 0.6]) { const [a, b] = L(0, lz); box3(0.62, 0.28, 0.07, nWoodD, a, y + 0.14, b, rot); } const g = new THREE.BoxGeometry(0.7, 0.1, 0.7); g.rotateX(0.9); const [bx, bz] = L(0, -0.95); addGeo(g, m, bx, y + 0.55, bz, rot); const [sx, sz] = L(0, 0.65); addSeat(sx, sz, y + 0.22, rot, 'lounger'); };
   const brella = (x, z, y, m, r = 1.7) => { nCyl(0.05, 0.05, 2.5, nWhite, x, y, z, 6); addGeo(new THREE.ConeGeometry(r, 0.55, 10), m, x, y + 2.6, z); addGeo(new THREE.CylinderGeometry(r + 0.02, r + 0.02, 0.14, 10, 1, true), nWhite, x, y + 2.3, z); };
@@ -13106,11 +13111,11 @@ function makeBoatMesh(kind, col) {
   const cyl = (r0, r1, h, c, x, y, z, rx = 0, rz = 0, s = 8) => { const q = new THREE.CylinderGeometry(r0, r1, h, s); if (rx) q.rotateX(rx); if (rz) q.rotateZ(rz); q.translate(x, y, z); paint(q, c); L.push(q); };
   if (kind === 'jetski') {
     boatHull(L, [[-1.45, 0.52, -0.28, 0.42], [0, 0.58, -0.3, 0.46], [0.9, 0.44, -0.2, 0.56], [1.6, 0.04, 0.25, 0.7]], col, dk, W);
-    cbox(L, 0.42, 0.34, 1.35, dk, 0, 0.62, -0.5); cbox(L, 0.62, 0.42, 0.9, col, 0, 0.72, 0.62, 0.35); cbox(L, 0.5, 0.26, 0.06, 0x9fd8f0, 0, 1.06, 0.72, -0.6); cyl(0.03, 0.03, 0.78, dk, 0, 1.05, 0.36, 0, Math.PI / 2); cbox(L, 0.16, 0.36, 0.16, dk, 0, 0.92, 0.4, -0.3); cbox(L, 0.9, 0.05, 0.4, dk, 0, 0.44, -1.2);
+    cbox(L, 0.96, 0.1, 1.9, W, 0, 0.44, -0.5); cbox(L, 0.46, 0.3, 1.5, col, 0, 0.6, -0.45); cbox(L, 0.4, 0.12, 1.3, dk, 0, 0.79, -0.45); cbox(L, 0.4, 0.26, 0.12, dk, 0, 0.86, -1.1, -0.3); cbox(L, 0.7, 0.42, 1.1, col, 0, 0.72, 0.68, 0.32); cbox(L, 0.5, 0.06, 0.8, W, 0, 0.94, 0.78, 0.32); for (const s of [-1, 1]) cbox(L, 0.1, 0.16, 1.7, dk, s * 0.54, 0.42, -0.4); cbox(L, 0.5, 0.26, 0.06, 0x9fd8f0, 0, 1.06, 0.72, -0.6); cyl(0.03, 0.03, 0.78, dk, 0, 1.05, 0.36, 0, Math.PI / 2); cbox(L, 0.16, 0.36, 0.16, dk, 0, 0.92, 0.4, -0.3); cbox(L, 0.9, 0.05, 0.4, dk, 0, 0.44, -1.2);
   } else if (kind === 'sail') {
     boatHull(L, [[-4.6, 0.8, -0.5, 0.95], [-1.5, 1.5, -0.8, 0.95], [2, 1.15, -0.6, 1.05], [5, 0.04, 0.4, 1.25]], W, col, tan);
     cbox(L, 1.5, 0.55, 3, W, 0, 1.2, -0.4); cbox(L, 1.54, 0.2, 2.2, dk, 0, 1.25, -0.3); cyl(0.05, 0.08, 12, 0xd8dde2, 0, 6.9, 0.9); cyl(0.05, 0.05, 4.6, 0xd8dde2, 0, 2.2, -1.4, Math.PI / 2);
-    const tri = (a, b, c, k) => { const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute([...a, ...b, ...c, ...a, ...c, ...b], 3)); q.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(12), 2)); q.setIndex([0, 1, 2, 3, 4, 5]); q.computeVertexNormals(); paint(q, k); L.push(q); };
+    const tri = (a, b, c, k) => { const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute([...a, ...b, ...c, ...a, ...c, ...b], 3)); q.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(12), 2)); q.setIndex([0, 1, 2, 3, 4, 5]); q.setAttribute('normal', new THREE.Float32BufferAttribute([0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0], 3)); paint(q, k); L.push(q); };
     tri([0.05, 2.4, 0.75], [0.7, 2.4, -3.6], [0.05, 12.6, 0.8], 0xfdfaf0); tri([0, 11.4, 1], [0.05, 1.5, 4.8], [0.75, 2.2, 1.2], col); { const p = new THREE.SphereGeometry(0.2, 8, 6); p.translate(0.3, 2.2, -3); paint(p, 0xd8a078); L.push(p); } cbox(L, 0.42, 0.7, 0.3, 0x2463b4, 0.3, 1.7, -3);
   } else {
     boatHull(L, [[-3.3, 1.1, -0.45, 0.8], [-0.5, 1.22, -0.5, 0.84], [1.6, 1.0, -0.4, 0.95], [2.9, 0.5, 0, 1.08], [3.6, 0.03, 0.55, 1.16]], W, col, tan);
@@ -13687,6 +13692,7 @@ function thinkPath(c, dt) {
   for (let k = 0; k < 12; k++) { const p = at(P.i); if (Math.hypot(p.x - c.pos.x, p.z - c.pos.z) > look) { const q = at(P.i + 1); if ((q.x - c.pos.x) * c.fx + (q.z - c.pos.z) * c.fz > 0 && (p.x - c.pos.x) * c.fx + (p.z - c.pos.z) * c.fz < 0 && !(c.reverseT > 0)) { P.i++; continue; } break; } if (!P.loop && P.i >= n - 1) { P.done = true; break; } P.i++; if (P.loop && P.i % n === 0) P.lap++; }
   // Kurventempo: engste Stelle der nächsten Meter
   let lim = P.v, s = 0, a = at(P.i), prev = Math.atan2(a.x - c.pos.x, a.z - c.pos.z); for (let k = 0; k < 14 && s < 14 + v * 1.6; k++) { const p = at(P.i + k), q = at(P.i + k + 1), l = Math.hypot(q.x - p.x, q.z - p.z); if (l < 0.5) continue; const h = Math.atan2(q.x - p.x, q.z - p.z), kp = Math.abs(wrapAngle(h - prev)) / Math.max(5, l); prev = h; if (kp > 0.004) lim = Math.min(lim, Math.max(6, Math.sqrt(Math.sqrt(P.grip * P.grip / (kp * kp)) + 2 * 7 * s))); s += l; }
+  if (!P.loop && P.i >= n - 2) { const e = Math.abs(wrapAngle(Math.atan2(a.x - c.pos.x, a.z - c.pos.z) - Math.atan2(c.fx, c.fz))); if (e > 0.35) lim = Math.min(lim, Math.max(4.5, Math.sqrt(3.2 * Math.hypot(a.x - c.pos.x, a.z - c.pos.z) / Math.sin(Math.min(1.57, e))))); } // nicht um das Ziel kreisen
   const q = at(P.i + 1), dx = q.x - a.x, dz = q.z - a.z, l = Math.hypot(dx, dz) || 1, o = P.off;
   // Hindernis (andere Autos) direkt voraus: kurz ausweichen
   let av = 0; for (const u of cars) { if (u === c || Math.abs(u.pos.x - c.pos.x) > 22 || Math.abs(u.pos.z - c.pos.z) > 22) continue; const ex = u.pos.x - c.pos.x, ez = u.pos.z - c.pos.z, f = ex * c.fx + ez * c.fz, r = ex * c.fz - ez * c.fx; if (f > 1 && f < 9 + v * 0.7 && Math.abs(r) < 2.6 && u.speed < v + 1) { av = r > 0 ? -3 : 3; if (f < 7) lim = Math.min(lim, Math.max(4, u.speed + 2)); break; } }
@@ -13803,7 +13809,7 @@ function storyContext() {
 let abortT = 0;
 function storyKey() { // Taste J
   if (mission) { if (gameT < abortT) { abortT = 0; if (mission.def && mission.def.endless) finishStory(mission); else if (mission.type === 'story') failStory('Abgebrochen'); else failMission(); } else { abortT = gameT + 3; showMsg('Nochmal [J] drücken, um abzubrechen', 2.5); } return; }
-  if (SM.retry) { retryStory(); return; } const c = storyContext(); if (c && c.j) startStory(c.j.def ? c.j.def() : c.j);
+  const c = storyContext(); if (c && c.j) { startStory(c.j.def ? c.j.def() : c.j); return; } if (SM.retry) retryStory(); // was im Hinweis steht, gilt
 }
 
 // ---------------------------------------------------------------------
