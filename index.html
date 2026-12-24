@@ -6679,148 +6679,350 @@ const mapImg = document.createElement('canvas'); mapImg.width = mapImg.height = 
 }
 
 // =====================================================================
-// AUDIO (alles mit der Web Audio API erzeugt, keine Dateien)
+// AUDIO (alles mit der Web Audio API erzeugt, keine Dateien) – Update 26: komplett neu
+//  · Motoren: für jede Bauart werden echte Zündfolgen berechnet (Auspuffstöße mit Rohr-Resonanzen, unrunder Lauf je Zylinder)
+//    und in mehreren Drehzahlen als Schleifen abgespielt, die beim Hochdrehen ineinander übergehen
+//  · Raumklang: links/rechts je nach Blickrichtung, dumpfer mit der Entfernung, Hall für Schüsse, Donner und Explosionen
+//  · Umgebung: Stadtrauschen, Meer, Wind, Regen, Donner, Vögel, Möwen, Grillen
 // =====================================================================
-const audio = { ctx: null, muted: !!BC_SET.muted, nextKick: 0, kickN: 0, hornT: 8, alarmT: 0 };
+const audio = { ctx: null, muted: !!BC_SET.muted, nextKick: 0, kickN: 0, hornT: 8, birdT: 2, loops: {}, engines: {}, duck: 1 };
+const AU = {}; // Klang-Baukasten
+AU.buf = (sec, fn, ch = 1, sr = 44100) => { const n = Math.floor(sec * sr), b = new AudioBuffer({ numberOfChannels: ch, length: n, sampleRate: sr }); AU.sl = 0; for (let k = 0; k < ch; k++) fn(b.getChannelData(k), n, sr, k); b.loopLen = (AU.sl || n) / sr; return b; };
+// Alles Aufwendige einmal vorab rechnen (im Ladebildschirm), damit später nichts hakt
+AU.pre = {}; AU.once = (k, f) => AU.pre[k] || (AU.pre[k] = f());
+// Anfang und Ende weich überblenden → nahtlose Schleife
+AU.seam = (d, n, sr, t = 0.12) => { const m = Math.floor(t * sr); for (let i = 0; i < m; i++) { const f = i / m; d[i] = d[i] * Math.sqrt(f) + d[n - m + i] * Math.sqrt(1 - f); } return AU.sl = n - m; };
+AU.norm = (d, rms) => { let s = 0; for (let i = 0; i < d.length; i++) s += d[i] * d[i]; const k = rms / Math.sqrt(s / d.length || 1); for (let i = 0; i < d.length; i++) d[i] = Math.tanh(d[i] * k); };
+AU.gain = v => { const g = audio.ctx.createGain(); g.gain.value = v; return g; };
+AU.filt = (type, f, q = 0.7, gain = 0) => { const n = audio.ctx.createBiquadFilter(); n.type = type; n.frequency.value = f; n.Q.value = q; n.gain.value = gain; return n; };
+AU.chain = (...n) => { for (let i = 0; i < n.length - 1; i++) n[i].connect(n[i + 1]); return n[n.length - 1]; };
+AU.to = (p, v, tc = 0.08) => { if (p && isFinite(v)) p.setTargetAtTime(v, audio.ctx.currentTime, tc); };
+AU.loop = (buf, rate = 1) => { const s = audio.ctx.createBufferSource(); s.buffer = buf; s.loop = true; if (buf.loopLen) s.loopEnd = buf.loopLen; s.playbackRate.value = rate; s.start(0, Math.random() * (buf.loopLen || buf.duration)); return s; };
+AU.pan = v => { const c = audio.ctx; if (!c.createStereoPanner) return AU.gain(1); const p = c.createStereoPanner(); p.pan.value = v; return p; };
+
+AU.prep = () => {
+  const drops = (dens, f0, f1, dec, base) => AU.buf(4, (d, n, sr) => { if (base) { let l = 0; for (let i = 0; i < n; i++) { const w = R() * 2 - 1; l += 0.35 * (w - l); d[i] = (w - l) * base; } } for (let k = 0; k < dens * 4; k++) { const p = Math.floor(R() * n), a = Math.pow(R(), 3), f = (f0 + R() * (f1 - f0)) * 6.283 / sr, m = Math.floor(sr * dec * 5); for (let j = 0; j < m; j++) d[(p + j) % n] += a * Math.sin(f * j) * Math.exp(-j / (sr * dec)); } AU.norm(d, 0.2); });
+  AU.once('white', () => AU.buf(3, (d, n) => { for (let i = 0; i < n; i++) d[i] = R() * 2 - 1; }));
+  AU.once('pink', () => AU.buf(5, (d, n, sr) => { let a = 0, b = 0, c = 0, e = 0; for (let i = 0; i < n; i++) { const w = R() * 2 - 1; a = 0.997 * a + 0.029591 * w; b = 0.985 * b + 0.032534 * w; c = 0.95 * c + 0.048056 * w; e = 0.55 * e + 0.0803 * w; d[i] = (a + b + c + e + w * 0.02) * 1.6; } AU.seam(d, n, sr, 0.3); AU.norm(d, 0.22); }));
+  AU.once('brown', () => AU.buf(5, (d, n, sr) => { let v = 0; for (let i = 0; i < n; i++) { v = (v + (R() * 2 - 1) * 0.02) * 0.998; d[i] = v; } AU.seam(d, n, sr, 0.3); AU.norm(d, 0.25); }));
+  AU.once('rain', () => drops(900, 1800, 6500, 0.0016, 0.5)); AU.once('roof', () => drops(170, 240, 900, 0.009, 0));
+  AU.once('slap', () => AU.buf(1, (d, n, sr) => { for (let k = 0; k < 10; k++) { const s = Math.floor(k / 10 * n), a = 0.8 + 0.2 * (k % 2); let lp = 0; for (let i = 0; i < sr * 0.095; i++) { const t = i / sr; lp += 0.2 * ((R() * 2 - 1) - lp); const e = Math.exp(-Math.pow((t - 0.022) / 0.016, 2)); d[(s + i) % n] += a * (e * (0.9 * Math.sin(6.283 * 62 * t) + lp * 2.6) + 0.5 * Math.exp(-t / 0.02) * Math.sin(6.283 * 105 * t)); } } AU.norm(d, 0.26); }));
+};
 function initAudio() {
   if (audio.ctx) return;
   try {
-    const ctx = new (window.AudioContext || window.webkitAudioContext)(); audio.ctx = ctx;
-    audio.master = ctx.createGain(); audio.master.gain.value = audio.muted ? 0 : BC_SET.vol; audio.master.connect(ctx.destination);
-    // Rauschpuffer (wiederverwendet)
-    const len = ctx.sampleRate * 2, buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
-    for (let i = 0; i < len; i++) d[i] = R() * 2 - 1;
-    audio.noiseBuf = buf;
-    // Motor: zwei Oszillatoren
-    const eng = ctx.createOscillator(), eng2 = ctx.createOscillator(); eng.type = 'sawtooth'; eng2.type = 'square';
-    const ef = ctx.createBiquadFilter(); ef.type = 'lowpass'; ef.frequency.value = 520;
-    audio.engGain = ctx.createGain(); audio.engGain.gain.value = 0;
-    const g2 = ctx.createGain(); g2.gain.value = 0.35;
-    eng.connect(ef); eng2.connect(g2).connect(ef); ef.connect(audio.engGain).connect(audio.master); eng.start(); eng2.start(); audio.eng = eng; audio.eng2 = eng2; audio.engF = ef;
-    // Auto-Motor (realistischer, leiser): Zündimpulse als Wellenform mit nach oben abfallenden Obertönen,
-    // Unterton für das Brummen, leichtes Schwanken (unrunder Leerlauf), Ansaug-/Auspuffrauschen, Tiefpass je nach Last
-    {
-      const N = 40, re = new Float32Array(N), im = new Float32Array(N);
-      for (let n = 1; n < N; n++) { const a = Math.pow(n, -1.25) * (n % 2 ? 1 : 0.62) * (n % 3 === 0 ? 1.25 : 1); re[n] = a * Math.cos(n * 1.7) * 0.6; im[n] = a * Math.sin(n * 0.9); }
-      const M = audio.motor = {}; M.wave = ctx.createPeriodicWave(re, im);
-      M.osc = ctx.createOscillator(); M.osc.setPeriodicWave(M.wave);
-      M.sub = ctx.createOscillator(); M.sub.type = 'triangle';
-      M.lfo = ctx.createOscillator(); M.lfo.frequency.value = 9; M.lfoG = ctx.createGain(); M.lfoG.gain.value = 0.6; M.lfo.connect(M.lfoG); M.lfoG.connect(M.osc.frequency); M.lfoG.connect(M.sub.frequency);
-      M.shape = ctx.createWaveShaper(); { const cv = new Float32Array(1024); for (let i = 0; i < 1024; i++) { const x = i / 511.5 - 1; cv[i] = Math.tanh(x * 1.6) / Math.tanh(1.6); } M.shape.curve = cv; }
-      M.lp = ctx.createBiquadFilter(); M.lp.type = 'lowpass'; M.lp.frequency.value = 400; M.lp.Q.value = 0.9;
-      M.body = ctx.createBiquadFilter(); M.body.type = 'peaking'; M.body.frequency.value = 120; M.body.gain.value = 5; M.body.Q.value = 0.8;
-      const oscG = ctx.createGain(); oscG.gain.value = 0.55; const subG = ctx.createGain(); subG.gain.value = 0.45;
-      M.osc.connect(oscG).connect(M.shape); M.sub.connect(subG).connect(M.shape);
-      M.nz = ctx.createBufferSource(); M.nz.buffer = buf; M.nz.loop = true; M.nzF = ctx.createBiquadFilter(); M.nzF.type = 'bandpass'; M.nzF.Q.value = 0.9; M.nzG = ctx.createGain(); M.nzG.gain.value = 0;
-      M.nz.connect(M.nzF).connect(M.nzG).connect(M.lp);
-      M.shape.connect(M.lp); M.out = ctx.createGain(); M.out.gain.value = 0; M.lp.connect(M.body).connect(M.out).connect(audio.master);
-      M.osc.frequency.value = 27; M.sub.frequency.value = 13.5;
-      M.osc.start(); M.sub.start(); M.lfo.start(); M.nz.start();
-      M.gear = 1; M.rpm = 800; M.shiftT = 0;
-    }
-    // Sirene
-    const sir = ctx.createOscillator(); sir.type = 'square'; const sf = ctx.createBiquadFilter(); sf.type = 'lowpass'; sf.frequency.value = 1800;
-    audio.sirGain = ctx.createGain(); audio.sirGain.gain.value = 0; sir.connect(sf).connect(audio.sirGain).connect(audio.master); sir.start(); audio.sir = sir;
-    // Stadt-Atmosphäre: gefiltertes Rauschen in Schleife
-    const amb = ctx.createBufferSource(); amb.buffer = buf; amb.loop = true;
-    const af = ctx.createBiquadFilter(); af.type = 'lowpass'; af.frequency.value = 380;
-    audio.ambGain = ctx.createGain(); audio.ambGain.gain.value = 0; amb.connect(af).connect(audio.ambGain).connect(audio.master); amb.start();
-    // Club-Bass (Tiefpass für "durch die Wand")
-    audio.clubF = ctx.createBiquadFilter(); audio.clubF.type = 'lowpass'; audio.clubF.frequency.value = 220;
-    audio.clubGain = ctx.createGain(); audio.clubGain.gain.value = 0; audio.clubF.connect(audio.clubGain).connect(audio.master);
-  } catch (e) { audio.ctx = null; }
+    const ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' }); audio.ctx = ctx;
+    audio.master = AU.gain(audio.muted ? 0 : BC_SET.vol);
+    const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.knee.value = 12; comp.ratio.value = 5; comp.attack.value = 0.004; comp.release.value = 0.22;
+    audio.master.connect(comp).connect(ctx.destination);
+    audio.world = AU.gain(1); audio.muf = AU.filt('lowpass', 20000, 0.5); audio.world.connect(audio.muf).connect(audio.master); // alles aus der Welt (wird unter Wasser und in Pause gedämpft)
+    // Rauschen: weiß, rosa, braun
+    AU.prep(); audio.noiseBuf = AU.pre.white; audio.pink = AU.pre.pink; audio.brown = AU.pre.brown;
+    // Hall (Straßenschlucht): dichte, schnell dumpfer werdende Rückwürfe
+    audio.rev = ctx.createConvolver(); audio.rev.buffer = AU.buf(1.9, (d, n, sr) => { let lp = 0; for (let i = 0; i < n; i++) { const t = i / sr, e = Math.exp(-t * 3.4) * (t < 0.012 ? 0 : 1), k = 0.55 * Math.exp(-t * 2.2) + 0.03; lp += k * ((R() * 2 - 1) - lp); d[i] = lp * e; } for (const [t, a] of [[0.031, 0.7], [0.058, -0.5], [0.097, 0.42], [0.151, -0.3]]) { const i = Math.floor((t + R() * 0.008) * sr); d[i] += a; } }, 2, ctx.sampleRate);
+    audio.revG = AU.gain(0.55); audio.rev.connect(audio.revG).connect(audio.world);
+    // Dauergeräusche
+    const L = audio.loops, mk = (name, src, ...fx) => { const g = AU.gain(0); AU.chain(src, ...fx, g).connect(audio.world); L[name] = { src, g, fx }; return L[name]; };
+    mk('city', AU.loop(audio.brown), AU.filt('lowpass', 420), AU.filt('peaking', 140, 0.8, 5));
+    mk('wind', AU.loop(audio.pink), AU.filt('bandpass', 420, 0.9), AU.filt('lowpass', 1600));
+    mk('whistle', AU.loop(audio.pink), AU.filt('bandpass', 760, 9));
+    mk('sea', AU.loop(audio.pink), AU.filt('lowpass', 900, 0.4)); mk('surf', AU.loop(audio.noiseBuf, 0.9), AU.filt('bandpass', 1500, 0.45));
+    // Regen: Rauschen aus tausenden Tropfen; dazu das Trommeln auf Autodach und Vordach
+    mk('rain', AU.loop(AU.pre.rain), AU.filt('highpass', 500), AU.filt('lowpass', 9000)); mk('roof', AU.loop(AU.pre.roof), AU.filt('lowpass', 1400));
+    // Reifen: Rollgeräusch, Quietschen, Fahrtwind
+    mk('tyre', AU.loop(audio.brown, 1.6), AU.filt('bandpass', 240, 0.7)); mk('air', AU.loop(audio.pink), AU.filt('highpass', 500), AU.filt('lowpass', 2600)); mk('wetT', AU.loop(audio.noiseBuf), AU.filt('bandpass', 3400, 0.6));
+    { const src = AU.loop(audio.noiseBuf), g = AU.gain(0), a = AU.filt('bandpass', 980, 16), b = AU.filt('bandpass', 1470, 20), saw = ctx.createOscillator(), sg = AU.gain(0.05), l = ctx.createOscillator(), lg = AU.gain(26); saw.type = 'sawtooth'; saw.frequency.value = 920; l.frequency.value = 17; l.connect(lg).connect(saw.frequency); src.connect(a).connect(g); src.connect(b).connect(g); saw.connect(sg).connect(a); g.connect(audio.world); saw.start(); l.start(); L.skid = { src, g, fx: [a, b], saw }; }
+    // Bahn
+    mk('train', AU.loop(audio.brown, 1.3), AU.filt('lowpass', 520), AU.filt('peaking', 90, 1, 6)); { const o = ctx.createOscillator(); o.type = 'triangle'; o.frequency.value = 200; o.start(); mk('trainE', o, AU.filt('bandpass', 700, 0.8)); }
+    // Sirene: Druckkammerhorn, auf- und abschwellend
+    { const o = ctx.createOscillator(), o2 = ctx.createOscillator(), sh = ctx.createWaveShaper(), g = AU.gain(0), p = AU.pan(0), k = AU.gain(0.5); o.type = 'sawtooth'; o2.type = 'square'; sh.curve = AU.curve(3); o.connect(k); o2.connect(AU.gain(0.25)).connect(k); AU.chain(k, sh, AU.filt('bandpass', 1250, 0.8), AU.filt('peaking', 2100, 1.4, 6), g, p, audio.world); g.connect(AU.gain(0.25)).connect(audio.rev); o.start(); o2.start(); audio.sir = { o, o2, g, p, ph: 0 }; }
+    // Club-Bass (Tiefpass für „durch die Wand“)
+    audio.clubF = AU.filt('lowpass', 220); audio.clubGain = AU.gain(0); audio.clubF.connect(audio.clubGain).connect(audio.world);
+    audio.motor = AU.motor(); audio.traffic = [0, 1, 2].map(() => AU.voice()); audio.fly = AU.flyers();
+  } catch (e) { console.warn('Audio', e); audio.ctx = null; }
 }
-function beep(freq, dur, type = 'square', vol = 0.08, slideTo) {
+AU.curve = k => { const c = new Float32Array(1024); for (let i = 0; i < 1024; i++) { const x = i / 511.5 - 1; c[i] = Math.tanh(x * k) / Math.tanh(k); } return c; };
+
+// ---------------- MOTOREN ----------------
+// cyl: Zylinder, bank: Zündverteilung auf die beiden Auspuffseiten (V8 mit Kreuzkurbelwelle = blubbernd), f: Rohr-Resonanzen [Hz, Stärke, Abklingzeit s]
+const ENG_T = {
+  r4: { cyl: 4, bank: [0, 0, 0, 0], f: [[92, 1, 0.022], [188, 0.75, 0.014], [410, 0.4, 0.008], [860, 0.2, 0.005]], rough: 0.10, noise: 0.35, idle: 820, red: 6400, vol: 0.8 },
+  v6: { cyl: 6, bank: [0, 1, 0, 1, 0, 1], f: [[84, 1, 0.024], [172, 0.85, 0.016], [365, 0.45, 0.009], [790, 0.22, 0.005]], rough: 0.12, noise: 0.3, idle: 760, red: 6300, vol: 0.9 },
+  v8: { cyl: 8, bank: [0, 1, 1, 0, 1, 0, 0, 1], f: [[62, 1.15, 0.032], [128, 1, 0.022], [270, 0.6, 0.012], [560, 0.3, 0.007], [1250, 0.12, 0.003]], rough: 0.2, noise: 0.34, idle: 720, red: 7000, vol: 1.05 },
+  v12: { cyl: 12, bank: [0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1], f: [[118, 0.8, 0.018], [255, 1, 0.013], [540, 0.75, 0.008], [1150, 0.45, 0.004], [2300, 0.16, 0.002]], rough: 0.07, noise: 0.26, idle: 950, red: 8700, vol: 0.95 },
+  f6: { cyl: 6, bank: [0, 1, 0, 1, 0, 1], f: [[104, 1, 0.02], [222, 0.95, 0.014], [470, 0.65, 0.008], [980, 0.36, 0.0045], [1900, 0.12, 0.002]], rough: 0.14, noise: 0.32, idle: 860, red: 8400, vol: 0.95 },
+  prop: { cyl: 4, bank: [0, 0, 0, 0], f: [[74, 1.2, 0.03], [150, 0.9, 0.02], [310, 0.5, 0.01]], rough: 0.16, noise: 0.5, idle: 800, red: 2700, vol: 1 },
+};
+const ENG_R = [900, 1900, 3600, 6400]; // Drehzahlen der Schleifen
+AU.engine = key => { // Schleifen einer Bauart berechnen (einmal, danach geteilt)
+  if (audio.engines[key]) return audio.engines[key];
+  const E = ENG_T[key], sr = 44100, RN = mulberry32(key.length * 977 + E.cyl * 31), out = [];
+  for (const rpm of ENG_R) {
+    const Tc = 120 / rpm, cyc = Math.max(9, Math.round(1.3 / Tc)), n = Math.round(cyc * Tc * sr), b = new AudioBuffer({ numberOfChannels: 1, length: n, sampleRate: sr }), d = b.getChannelData(0);
+    const hi = rpm / 6400, pulses = [];
+    // Auspuffstoß: steiler Druckanstieg, danach schwingen die Rohre nach; dazu Strömungsrauschen (3 Varianten)
+    for (let v = 0; v < 3; v++) {
+      const m = Math.floor(sr * 0.075), p = new Float32Array(m); let lp = 0;
+      for (let i = 0; i < m; i++) {
+        const t = i / sr; let y = 1.6 * Math.exp(-t / 0.0016) * Math.sin(Math.min(1, t / 0.0004) * 1.57) - 0.5 * Math.exp(-Math.pow((t - 0.006) / 0.0035, 2));
+        for (const [f, a, dc] of E.f) y += a * Math.sin(6.283 * f * (1 + 0.02 * (v - 1)) * t * (1 + 0.12 * Math.exp(-t / 0.01))) * Math.exp(-t / dc) * (1 - Math.exp(-t / 0.0006));
+        lp += 0.45 * ((RN() * 2 - 1) - lp); y += lp * E.noise * (0.7 + 1.1 * hi) * Math.exp(-t / 0.007) * 1.8; p[i] = y;
+      }
+      pulses.push(p);
+    }
+    const cylA = Array.from({ length: E.cyl }, () => 1 + (RN() - 0.5) * E.rough * 1.6), cylT = Array.from({ length: E.cyl }, () => (RN() - 0.5) * E.rough * 0.05);
+    for (let c = 0; c < cyc; c++) for (let k = 0; k < E.cyl; k++) {
+      const jit = (RN() - 0.5) * E.rough * (rpm < 1200 ? 0.05 : 0.015), t0 = (c + (k + cylT[k] + jit) / E.cyl) * Tc + (E.bank[k] ? 0.0021 : 0), a = cylA[k] * (1 + (RN() - 0.5) * E.rough * (rpm < 1200 ? 1.6 : 0.7)) * (E.bank[k] ? 0.84 : 1), p = pulses[Math.floor(RN() * 3)], s = Math.round(t0 * sr);
+      for (let i = 0; i < p.length; i++) { let q = (s + i) % n; if (q < 0) q += n; d[q] += p[i] * a; }
+      // Ventiltrieb: feines Ticken
+      if (rpm < 2500) { const s2 = Math.round((t0 + Tc / E.cyl * 0.5) * sr), w = 0.05 * (0.6 + RN() * 0.8); for (let i = 0; i < 90; i++) { let q = (s2 + i) % n; if (q < 0) q += n; d[q] += w * Math.sin(i * 0.55 + k) * Math.exp(-i / 18); } }
+    }
+    // Gleichanteil entfernen, auf gleiche Lautheit bringen
+    let mean = 0; for (let i = 0; i < n; i++) mean += d[i]; mean /= n; for (let i = 0; i < n; i++) d[i] -= mean; AU.norm(d, 0.3); out.push(b);
+  }
+  return audio.engines[key] = out;
+};
+// Motor des eigenen Autos: vier Schleifen + Ansaugrauschen → Verzerrer (Last) → Klangfarbe
+AU.motor = () => {
+  const M = { key: null, lay: null, rpm: 800, gear: 1, shiftT: 0, thr: 0, popT: 0 };
+  M.sum = AU.gain(1); M.sh = audio.ctx.createWaveShaper(); M.sh.curve = AU.curve(2.2); M.drive = AU.gain(0.6); M.lp = AU.filt('lowpass', 900, 0.8); M.body = AU.filt('peaking', 110, 0.9, 5); M.pres = AU.filt('peaking', 2400, 0.8, 0); M.out = AU.gain(0);
+  AU.chain(M.sum, M.drive, M.sh, M.lp, M.body, M.pres, M.out, audio.world);
+  M.inS = AU.loop(audio.noiseBuf); M.inF = AU.filt('bandpass', 600, 1.1); M.inG = AU.gain(0); AU.chain(M.inS, M.inF, M.inG, M.out); return M;
+};
+AU.setEngine = (M, key) => {
+  if (M.key === key) return; M.key = key; if (M.lay) for (const l of M.lay) { try { l.s.stop(); } catch (e) { } l.g.disconnect(); }
+  M.lay = AU.engine(key).map(b => { const s = AU.loop(b), g = AU.gain(0); s.connect(g).connect(M.sum); return { s, g }; });
+};
+// Schleifen je nach Drehzahl mischen (gleichlaut überblenden) und auf die richtige Tonhöhe bringen
+AU.blend = (lay, rpm, tc) => {
+  const x = Math.log(rpm); for (let i = 0; i < lay.length; i++) {
+    const a = i ? Math.log(ENG_R[i - 1]) : -99, b = Math.log(ENG_R[i]), c = i < lay.length - 1 ? Math.log(ENG_R[i + 1]) : 99;
+    const w = x <= b ? (i ? clamp((x - a) / (b - a), 0, 1) : 1) : (i < lay.length - 1 ? clamp((c - x) / (c - b), 0, 1) : 1);
+    AU.to(lay[i].g.gain, Math.sin(w * Math.PI / 2), tc); AU.to(lay[i].s.playbackRate, clamp(rpm / ENG_R[i], 0.3, 3), tc);
+  }
+};
+const engineOf = c => { const T = c.T; return c.kind === 'fulmine' ? 'v12' : c.kind === 'tempesta' ? 'f6' : T.cls === 'hyper' ? 'v12' : c.kind === 'vento' ? 'f6' : T.cls === 'mid' || c.police ? 'v8' : c.kind === 'prarie' ? 'v8' : c.kind === 'terra' || c.kind === 'aurora' ? 'v6' : 'r4'; };
+
+// Drehzahl aus Tempo und Gang (Automatik), Last aus Gaspedal
+function updateMotorSound(dt) {
+  const M = audio.motor, L = audio.loops; if (!M) return;
+  const c = player.car, on = c && !c.dead && player.state === 'alive';
+  if (!on) { AU.to(M.out.gain, 0, 0.12); M.rpm = 800; M.gear = 1; M.startT = 0; for (const k of ['tyre', 'air', 'skid', 'wetT']) AU.to(L[k].g.gain, k === 'air' && player.air ? 0.1 * clamp(player.air.speed / 70, 0, 1) : 0, 0.15); return; }
+  const key = engineOf(c), E = ENG_T[key], T = c.T; AU.setEngine(M, key);
+  if (!M.startT) { M.startT = 1; M.rpm = 250; starterSound(); M.crank = 0.55; } // Anlasser
+  if (M.crank > 0) M.crank -= dt;
+  const NG = T.cls === 'normal' ? 5 : 6, v = Math.abs(c.speed), vmax = Math.max(20, c.maxSpeed), top = g => vmax * (0.25 + 0.75 * (g - 1) / (NG - 1));
+  const thr = keys.KeyW || keys.ArrowUp ? 1 : 0, brake = keys.KeyS || keys.ArrowDown ? 1 : 0; M.thr = lerp(M.thr, thr, Math.min(1, dt * (thr ? 11 : 8)));
+  if (M.shiftT > 0) M.shiftT -= dt;
+  if (M.gear < NG && v > top(M.gear) * (thr ? 0.93 : 0.6) && M.shiftT <= 0) { M.gear++; M.shiftT = 0.26; shiftSound(E, true); }
+  if (M.gear > 1 && v < top(M.gear - 1) * (thr ? 0.62 : 0.42) && M.shiftT <= 0) { M.gear--; M.shiftT = 0.2; if (v > 8) shiftSound(E, false); }
+  let tgt = E.idle + (E.red - E.idle) * clamp(v / top(M.gear), 0, 1);
+  if (v < 4 && thr) tgt = Math.max(tgt, E.idle + (E.red - E.idle) * 0.34);                // schleifende Kupplung
+  if ((c.air || Math.abs(c.lat || 0) > 4) && thr) tgt = Math.min(E.red, tgt + 1600);      // Räder drehen durch
+  if (M.shiftT > 0.1) tgt *= 0.84;
+  if (M.crank > 0) tgt = 260; else if (M.crank > -0.5 && M.crank <= 0) { tgt = Math.max(tgt, E.idle * 1.9); M.crank -= dt; }
+  const wob = Math.sin(gameT * 7.3) * Math.sin(gameT * 3.1) * E.rough * 90 * (v < 2 ? 1 : 0.2);
+  M.rpm = lerp(M.rpm, tgt, Math.min(1, dt * (tgt > M.rpm ? 6 : 3.6)));
+  const rpm = Math.max(240, M.rpm + wob), r = clamp(rpm / E.red, 0, 1), load = clamp((0.16 + 0.84 * M.thr) * (M.shiftT > 0.1 ? 0.35 : 1) * (brake ? 0.7 : 1), 0, 1);
+  AU.blend(M.lay, rpm, 0.025);
+  AU.to(M.drive.gain, 0.45 + 0.9 * load, 0.05); AU.to(M.lp.frequency, 420 + 900 * r + load * (900 + 4600 * r), 0.05); AU.to(M.pres.gain, -4 + 9 * load * r, 0.06);
+  AU.to(M.body.frequency, 80 + 90 * r, 0.1); AU.to(M.inF.frequency, 350 + 1500 * r, 0.06); AU.to(M.inG.gain, 0.22 * load * (0.2 + r), 0.06);
+  AU.to(M.out.gain, E.vol * (0.075 + 0.05 * r + 0.10 * load * (0.45 + 0.55 * r)) * (radio.on ? 0.7 : 1) * (M.crank > 0 ? 0 : 1), 0.05);
+  // Auspuff-Knallen beim Gaswegnehmen (sportliche Autos)
+  if (M.was > 0.6 && thr === 0 && r > 0.55 && E.cyl >= 6 && T.cls !== 'normal') M.pops = randi(2, 5); M.was = M.thr;
+  if (M.pops > 0) { M.popT -= dt; if (M.popT <= 0) { M.popT = rand(0.05, 0.16); M.pops--; noise(0.07, rand(0.08, 0.2), 'bandpass', rand(260, 620), 1.1); beep(rand(70, 110), 0.07, 'sine', 0.16, 40); } }
+  // Reifen und Fahrtwind
+  const k = clamp(v / 45, 0, 1.3), road = onRoadAt(c.pos.x, c.pos.z, c.pos.y), gr = c.air ? 0 : 1, slip = gr * clamp((Math.abs(c.lat || 0) - 2.2) / 6, 0, 1) * clamp(v / 8, 0, 1) + gr * (brake && c.speed > 14 ? 0.18 : 0) + gr * (thr && v < 5 && v > 0.3 && T.cls !== 'normal' ? 0.3 : 0);
+  AU.to(L.tyre.g.gain, gr * k * (road ? 0.16 : 0.34), 0.1); AU.to(L.tyre.fx[0].frequency, (road ? 200 : 130) + 380 * k, 0.1); AU.to(L.air.g.gain, 0.05 * k * k, 0.15); AU.to(L.wetT.g.gain, gr * WX.wet * k * 0.09, 0.15);
+  AU.to(L.skid.g.gain, (road ? 0.5 : 0.05) * slip * (1 - 0.6 * WX.wet), 0.04); const sf = 860 + 260 * slip + 80 * Math.sin(gameT * 9); AU.to(L.skid.fx[0].frequency, sf, 0.05); AU.to(L.skid.fx[1].frequency, sf * 1.52, 0.05); AU.to(L.skid.saw.frequency, sf * 0.98, 0.05);
+}
+function starterSound() { if (!audio.ctx) return; for (let i = 0; i < 6; i++) setTimeout(() => { noise(0.07, 0.06, 'bandpass', 900 + 120 * (i % 2), 2.4); beep(96 + 12 * (i % 2), 0.08, 'sawtooth', 0.035, 74); }, i * 85); }
+function shiftSound(E, up) { noise(0.05, 0.05, 'lowpass', 420); if (up && E.cyl >= 6) setTimeout(() => { noise(0.05, 0.07, 'bandpass', 420, 1.2); }, 70); }
+
+// ---------------- VERKEHR UND LUFTFAHRT ----------------
+AU.voice = () => { const V = { lay: null, key: null, car: null, sum: AU.gain(1), g: AU.gain(0), lp: AU.filt('lowpass', 1200), p: AU.pan(0), ty: AU.gain(0) }; AU.chain(V.sum, V.lp, V.g, V.p, audio.world); const s = AU.loop(audio.pink); AU.chain(s, AU.filt('bandpass', 700, 0.5), V.ty, V.g); return V; };
+AU.flyers = () => {
+  // Hubschrauber: Rotorschläge + Turbine; Jet: Strahlrauschen + Verdichter-Pfeifen; Propeller: Kolbenmotor + Luftschraube
+  const slap = AU.pre.slap;
+  const mk = (srcs) => { const g = AU.gain(0), lp = AU.filt('lowpass', 6000, 0.5), p = AU.pan(0); for (const s of srcs) s.connect(lp); AU.chain(lp, g, p, audio.world); return { g, lp, p }; };
+  const tone = (type, f, v) => { const o = audio.ctx.createOscillator(); o.type = type; o.frequency.value = f; o.start(); const g = AU.gain(v); o.connect(g); g.o = o; return g; };
+  const F = {}; { const r = AU.loop(slap), w = tone('sawtooth', 1900, 0.018), n = AU.gain(0.2); AU.loop(audio.pink).connect(AU.filt('bandpass', 2600, 1.2)).connect(n); F.heli = mk([r, w, n]); F.heli.r = r; F.heli.w = w.o; }
+  { const b = AU.gain(1.1), h = AU.gain(0.35), w = tone('triangle', 2400, 0.05), hf = AU.filt('bandpass', 1300, 0.5); AU.loop(audio.brown, 1.5).connect(b); AU.loop(audio.pink).connect(hf).connect(h); F.jet = mk([b, h, w]); F.jet.w = w.o; F.jet.hf = hf; }
+  { const s = AU.gain(1); F.prop = mk([s]); F.prop.s = s; F.prop.lay = null; }
+  return F;
+};
+// Ort im Raum: Lautstärke, links/rechts, Dämpfung und Doppler gegenüber der Kamera
+const _hr = { v: 0, pan: 0, cut: 20000, d: 0 };
+function hear(x, y, z, range) {
+  const cp = camera.position, dx = x - cp.x, dy = y - cp.y, dz = z - cp.z, d = Math.hypot(dx, dy, dz), k = clamp(1 - d / range, 0, 1);
+  _hr.d = d; _hr.v = k * k; _hr.pan = d < 0.5 ? 0 : clamp((-dx * Math.cos(camYaw) + dz * Math.sin(camYaw)) / (d + 3), -1, 1) * 0.85; _hr.cut = 700 + 17000 * k * k * k; return _hr;
+}
+function updateVehicleSounds(dt) {
+  // die drei nächsten Autos im Verkehr sind einzeln zu hören
+  const near = audio._near || (audio._near = []); audio.trT = (audio.trT || 0) - dt;
+  if (audio.trT <= 0) { audio.trT = 0.25; near.length = 0; if (!player.inside) { for (const c of cars) { if (c === player.car || c.dead || c.driver === 'none' || c.exploded) continue; const d = c.pos.distanceTo(player.pos); if (d < 85) near.push([d, c]); } near.sort((a, b) => a[0] - b[0]); near.length = Math.min(3, near.length); }
+    const used = new Set(); for (const V of audio.traffic) { if (V.car && near.some(n => n[1] === V.car)) used.add(V.car); else V.car = null; }
+    for (const V of audio.traffic) if (!V.car) { const n = near.find(n => !used.has(n[1])); if (n) { V.car = n[1]; used.add(n[1]); V.pd = 0; const key = engineOf(n[1]); if (V.key !== key) { AU.setEngine(V, key); } } } }
+  for (const V of audio.traffic) {
+    const c = V.car; if (!c || c.dead) { AU.to(V.g.gain, 0, 0.12); continue; }
+    const E = ENG_T[V.key], h = hear(c.pos.x, c.pos.y + 0.6, c.pos.z, 85), v = Math.abs(c.speed), rel = V.pd ? clamp((V.pd - h.d) / Math.max(dt, 1e-3), -45, 45) : 0; V.pd = h.d; V.dop = lerp(V.dop || 1, 1 / (1 - rel / 343), Math.min(1, dt * 8));
+    const gear = v < 7 ? 0 : v < 14 ? 1 : v < 22 ? 2 : 3, rpm = clamp(E.idle + (v - [0, 5, 11, 17][gear]) * [330, 230, 170, 130][gear] + [0, 700, 800, 900][gear], E.idle, E.red * 0.7);
+    AU.blend(V.lay, rpm * V.dop, 0.06); AU.to(V.p.pan ? V.p.pan : V.ty.gain, V.p.pan ? h.pan : 0, 0.06); AU.to(V.lp.frequency, Math.min(h.cut, 900 + v * 60), 0.08); AU.to(V.g.gain, h.v * 0.15 * (player.car ? 0.55 : 1), 0.07); AU.to(V.ty.gain, clamp(v / 22, 0, 1.4) * (0.8 + 1.2 * WX.wet), 0.1);
+  }
+  // Luftfahrzeuge: je Art das lauteste
+  const F = audio.fly, best = { heli: null, jet: null, prop: null }, bv = { heli: 0, jet: 0, prop: 0 };
+  if (!player.inside) for (const a of aircraft) { if (a.dead) continue; const own = a === player.air, k = a.heli ? 'heli' : a.isProp ? 'prop' : 'jet', run = a.heli ? a.spin > 0.05 : own || Math.abs(a.speed) > 4; if (!run) continue; const h = hear(a.pos.x, a.pos.y + 2, a.pos.z, k === 'jet' ? 900 : k === 'heli' ? 420 : 480), v = own ? 1.2 : h.v; if (v > bv[k]) { bv[k] = v; best[k] = { a, own, v, pan: own ? 0 : h.pan, cut: own ? 7000 : h.cut }; } }
+  for (const k in F) {
+    const f = F[k], b = best[k]; if (!b) { AU.to(f.g.gain, 0, 0.25); continue; } const a = b.a;
+    if (f.p.pan) AU.to(f.p.pan, b.pan, 0.1); AU.to(f.lp.frequency, b.cut, 0.1); const thr = b.own ? clamp(a.thr || 0, 0, 1) : clamp(a.speed / 60, 0.3, 0.8);
+    if (k === 'heli') { AU.to(f.r.playbackRate, 0.25 + 0.95 * a.spin, 0.15); AU.to(f.w.frequency, 500 + 1500 * a.spin + (b.own && keys.Space ? 160 : 0), 0.3); AU.to(f.g.gain, 0.24 * b.v * (0.3 + 0.7 * a.spin), 0.1); }
+    else if (k === 'jet') { AU.to(f.w.frequency, 900 + 2600 * thr, 0.4); AU.to(f.hf.frequency, 500 + 1500 * thr, 0.3); AU.to(f.g.gain, (0.07 + 0.2 * thr) * b.v, 0.2); }
+    else { if (!f.lay) { f.sum = f.s; f.lay = AU.engine('prop').map(bf => { const s = AU.loop(bf), g = AU.gain(0); s.connect(g).connect(f.s); return { s, g }; }); } AU.blend(f.lay, 850 + 1750 * thr, 0.12); AU.to(f.g.gain, (0.1 + 0.12 * thr) * b.v, 0.12); }
+  }
+  // Bahn: Rollen und Elektromotor
+  let td = 1e9, tr = null; for (const t of trains) { const m = !!(player.inside && interior && interior.metro); if (!!t.L.metro !== m && !(player.ride && player.ride.tr === t)) continue; for (const c of t.cars) { const d = c.pos.distanceTo(player.pos); if (d < td) { td = d; tr = t; } } }
+  const L = audio.loops, tv = tr ? clamp(1 - td / 130, 0, 1) * clamp(tr.v / 9, 0, 1) : 0, ride = player.ride ? 0.6 : 1; AU.to(L.train.g.gain, tv * tv * 0.5 * ride, 0.15); AU.to(L.trainE.g.gain, tv * tv * 0.05, 0.15); if (tr) { AU.to(L.trainE.src.frequency, 90 + tr.v * 26, 0.2); AU.to(L.train.src.playbackRate, 0.8 + tr.v * 0.035, 0.2); }
+  if (tv > 0.1) { audio.railT = (audio.railT || 0) - dt * tr.v; if (audio.railT <= 0) { audio.railT = 21; for (const o of [0, 0.09]) setTimeout(() => { noise(0.05, 0.14 * tv, 'bandpass', 520, 1.6); beep(150, 0.05, 'sine', 0.1 * tv, 90); }, o * 1000 * 12 / Math.max(6, tr.v)); } } // Schienenstöße
+}
+
+// ---------------- EINZELGERÄUSCHE ----------------
+// einfacher Ton mit weichem Anschlag
+function beep(freq, dur, type = 'sine', vol = 0.08, slideTo, dest) {
   if (!audio.ctx) return; const c = audio.ctx, t = c.currentTime, o = c.createOscillator(), g = c.createGain();
   o.type = type; o.frequency.setValueAtTime(freq, t); if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
-  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur); o.connect(g).connect(audio.master); o.start(t); o.stop(t + dur + 0.02);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol), t + Math.min(0.006, dur * 0.3)); g.gain.exponentialRampToValueAtTime(0.0005, t + dur);
+  if (type === 'square' || type === 'sawtooth') { const f = AU.filt('lowpass', Math.min(5000, freq * 5)); o.connect(f).connect(g); } else o.connect(g);
+  g.connect(dest || audio.world); o.start(t); o.stop(t + dur + 0.03);
 }
-function noise(dur, vol = 0.2, ftype, freq, q = 1, dest) {
+function noise(dur, vol = 0.2, ftype, freq, q = 1, dest, sweep) {
   if (!audio.ctx) return; const c = audio.ctx, t = c.currentTime, s = c.createBufferSource(), g = c.createGain();
-  s.buffer = audio.noiseBuf; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-  let node = s; if (ftype) { const f = c.createBiquadFilter(); f.type = ftype; f.frequency.value = freq; f.Q.value = q; s.connect(f); node = f; }
-  node.connect(g).connect(dest || audio.master); s.start(t, R() * 1.5, dur + 0.05);
+  s.buffer = audio.noiseBuf; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol), t + 0.002); g.gain.exponentialRampToValueAtTime(0.0005, t + dur);
+  let node = s; if (ftype) { const f = AU.filt(ftype, freq, q); if (sweep) f.frequency.exponentialRampToValueAtTime(sweep, t + dur); s.connect(f); node = f; }
+  node.connect(g).connect(dest || audio.world); s.start(t, R() * 2.4, dur + 0.05);
 }
 const distVol = (x, z, range = 160) => clamp(1 - Math.hypot(x - player.pos.x, z - player.pos.z) / range, 0, 1);
-const SHOT_SND = {
-  pistol: [0.12, 'bandpass', 1400, 0.9, 95], smg: [0.07, 'bandpass', 1900, 0.8, 120], shotgun: [0.32, 'lowpass', 1600, 0.7, 60], rifle: [0.16, 'highpass', 700, 0.6, 85],
+// Ausgang an einem Ort: leiser und dumpfer mit der Entfernung, links/rechts, mit Hallanteil. null = nicht zu hören
+function spot(x, z, range, rev = 0) {
+  if (!audio.ctx) return null; if (x === undefined) { if (!rev) return audio.world; const g = AU.gain(1); g.connect(audio.world); g.connect(AU.gain(rev)).connect(audio.rev); return g; }
+  const h = hear(x, player.pos.y + 1, z, range); if (h.v <= 0.0005) return null;
+  const g = AU.gain(h.v), f = AU.filt('lowpass', h.cut, 0.5), p = AU.pan(h.pan); AU.chain(f, g, p, audio.world); if (rev) p.connect(AU.gain(rev * (0.5 + 0.5 * (h.d / range)))).connect(audio.rev); return f;
+}
+// Metall-/Glas-Klang: mehrere unharmonische Töne, die verschieden schnell ausklingen
+function pling(dest, base, parts, dur, vol) { for (const [m, a, k] of parts) beep(base * m * rand(0.985, 1.015), dur * k, 'sine', vol * a, undefined, dest); }
+const SHOT_SND = { // [Knall-Dauer, Filter, Frequenz, tiefer Schlag Hz, Schlag-Stärke, Hall, mechanisches Klicken]
+  pistol: { d: 0.13, f: 2100, th: 150, tv: 0.9, rev: 0.7, cl: 2600 }, smg: { d: 0.09, f: 2700, th: 175, tv: 0.65, rev: 0.5, cl: 3100 },
+  shotgun: { d: 0.3, f: 1300, th: 85, tv: 1.35, rev: 1.1, cl: 1500 }, rifle: { d: 0.18, f: 3300, th: 120, tv: 1.0, rev: 1.0, cl: 3600 },
 };
 function shotSound(type, x, z, vol = 0.3) {
-  const f = distVol(x, z, 220); if (f <= 0) return; const s = SHOT_SND[type] || SHOT_SND.pistol;
-  noise(s[0], vol * f, s[1], s[2], s[3]); beep(s[4] * rand(0.9, 1.1), s[0] * 0.8, 'sawtooth', vol * 0.35 * f, 30);
+  const S = SHOT_SND[type] || SHOT_SND.pistol, own = Math.hypot(x - player.pos.x, z - player.pos.z) < 2, o = own ? spot(undefined, 0, 0, S.rev * vol * 1.6) : spot(x, z, 320, S.rev * vol * 2.2); if (!o) return;
+  const v = vol * 1.5; noise(0.012, v * 1.5, 'highpass', S.cl, 0.7, o); noise(S.d, v * 1.25, 'bandpass', S.f, 0.45, o, S.f * 0.3); noise(S.d * 1.8, v * 0.8, 'lowpass', 420, 0.6, o, 120); beep(S.th * rand(0.94, 1.06), S.d * 0.9, 'sine', v * S.tv, 38, o);
+  if (type === 'shotgun' && own) setTimeout(() => { noise(0.05, 0.1, 'bandpass', 1700, 2); setTimeout(() => noise(0.06, 0.12, 'bandpass', 1100, 2), 130); }, 330);
+  if (own && !player.inside) setTimeout(() => pling(audio.world, rand(3600, 4600), [[1, 1, 1], [1.62, 0.5, 0.6]], 0.09, 0.012), rand(320, 480)); // Hülse fällt
 }
-function swingSound() { noise(0.12, 0.05, 'bandpass', 900, 2); }
-function hitSound() { noise(0.1, 0.22, 'lowpass', 600); beep(90, 0.08, 'sine', 0.15); }
-function stepSound(vol = 0.03) { noise(0.05, vol, 'bandpass', rand(500, 900), 1.5); }
+function swingSound() { noise(0.2, 0.09, 'bandpass', 420, 1.6, undefined, 1500); }
+function hitSound() { noise(0.05, 0.3, 'bandpass', 1300, 0.7); noise(0.14, 0.34, 'lowpass', 340); beep(105, 0.12, 'sine', 0.3, 48); }
+// Schritte je nach Untergrund: Asphalt, Gras, Sand, Holz/Boden innen – bei Nässe mit Platschen
+let stepL = 0;
+function stepSound(vol = 0.03) {
+  if (!audio.ctx) return; stepL = 1 - stepL; const x = player.pos.x, z = player.pos.z, k = vol * rand(0.8, 1.15) * 2.2, p = rand(0.92, 1.08) * (stepL ? 1.04 : 1);
+  const s = player.inside ? 'floor' : onRoadAt(x, z, player.pos.y) || cityBlockAt(x, z) || player.pos.y > heightAt(x, z) + 0.7 ? 'stone' : heightAt(x, z) < 2.6 ? 'sand' : 'grass';
+  if (s === 'stone') { noise(0.022, k * 1.1, 'bandpass', 2300 * p, 1.2); noise(0.06, k * 0.9, 'lowpass', 520 * p); beep(118 * p, 0.05, 'sine', k * 1.2, 62); setTimeout(() => noise(0.035, k * 0.5, 'bandpass', 1500 * p, 1.4), 55); }
+  else if (s === 'floor') { noise(0.03, k * 0.8, 'bandpass', 1400 * p, 1.4); beep(142 * p, 0.07, 'sine', k * 1.7, 78); }
+  else if (s === 'sand') { noise(0.13, k * 0.8, 'bandpass', 1150 * p, 0.5, undefined, 520); noise(0.07, k * 0.5, 'highpass', 3200); }
+  else { noise(0.1, k * 0.7, 'highpass', 2600 * p, 0.6); noise(0.07, k * 0.9, 'lowpass', 380); setTimeout(() => noise(0.07, k * 0.4, 'bandpass', 3800, 0.8), 40); }
+  if (!player.inside && WX.wet > 0.45 && s !== 'sand') { noise(0.12, k * WX.wet * 1.1, 'bandpass', 2600 * p, 0.7, undefined, 900); setTimeout(() => beep(rand(700, 1300), 0.03, 'sine', k * 0.25, 1800), rand(30, 90)); }
+}
 function glassSound(x, z) {
-  const f = distVol(x, z, 80); if (f <= 0) return;
-  noise(0.45, 0.3 * f, 'highpass', 3200); for (let i = 0; i < 7; i++) setTimeout(() => beep(rand(2600, 5200), 0.12, 'sine', 0.04 * f), i * rand(15, 50));
+  const o = spot(x, z, 110, 0.25); if (!o) return; noise(0.05, 0.5, 'highpass', 2500, 0.7, o); noise(0.5, 0.24, 'highpass', 4800, 0.7, o);
+  for (let i = 0; i < 16; i++) setTimeout(() => pling(o, rand(2300, 7200), [[1, 1, 1], [1.47, 0.6, 0.7], [2.09, 0.3, 0.5]], rand(0.05, 0.22), 0.055), i * i * 2.4 + rand(0, 50));
 }
-function doorSound(open = true) { noise(0.14, 0.12, 'lowpass', 300); beep(open ? 160 : 120, 0.18, 'triangle', 0.05, open ? 220 : 80); }
+// Autotür: Griff klickt, Blech schwingt, Schloss fällt mit sattem „Wumm“ zu
+function doorSound(open = true) {
+  if (open) { noise(0.018, 0.16, 'bandpass', 2600, 2); setTimeout(() => { noise(0.05, 0.11, 'bandpass', 900, 1.4); beep(135, 0.09, 'sine', 0.1, 95); }, 45); setTimeout(() => noise(0.16, 0.025, 'bandpass', 700, 3, undefined, 1100), 110); }
+  else { noise(0.03, 0.2, 'bandpass', 1500, 1.2); noise(0.13, 0.36, 'lowpass', 300); beep(88, 0.16, 'sine', 0.34, 44); setTimeout(() => noise(0.016, 0.12, 'bandpass', 2900, 2.4), 28); }
+}
 function hornSound(x, z, vol = 0.07) {
-  const f = x === undefined ? 1 : distVol(x, z, 90); if (f <= 0) return;
-  beep(392, 0.42, 'square', vol * f); beep(466, 0.42, 'square', vol * 0.8 * f);
+  const o = spot(x, z, 130, 0.18); if (!o) return; const c = audio.ctx, t = c.currentTime, d = x === undefined ? 0.5 : pick([0.18, 0.35, 0.6]), g = AU.gain(0), f = AU.filt('bandpass', 1150, 0.55), b = x === undefined ? 1 : rand(0.88, 1.12), sh = c.createWaveShaper(); sh.curve = AU.curve(2.5);
+  for (const [fr, a] of [[405, 0.6], [508, 0.5]]) for (const dt2 of [-2.2, 1.9]) { const q = c.createOscillator(); q.type = 'sawtooth'; q.frequency.setValueAtTime(fr * b * 0.97, t); q.frequency.linearRampToValueAtTime(fr * b, t + 0.03); q.detune.value = dt2 * 3; q.connect(AU.gain(a * 0.5)).connect(sh); q.start(t); q.stop(t + d + 0.12); }
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol * 2.6, t + 0.018); g.gain.setValueAtTime(vol * 2.6, t + d); g.gain.linearRampToValueAtTime(0, t + d + 0.07); AU.chain(sh, f, AU.filt('peaking', 2300, 1.2, 5), g, o);
 }
-function explosionSound(x, z) { const f = distVol(x, z, 300); if (f <= 0) return; noise(1.4, 0.6 * f, 'lowpass', 500); beep(60, 0.9, 'sine', 0.4 * f, 25); }
-function thunderSound(d) { setTimeout(() => { noise(2.5, 0.35, 'lowpass', 220); }, d / 0.34); }
-function cashSound() { beep(1200, 0.08, 'sine', 0.08); setTimeout(() => beep(1600, 0.1, 'sine', 0.08), 70); setTimeout(() => beep(2000, 0.12, 'sine', 0.06), 140); }
-function screamSound(x, z) { const f = distVol(x, z, 60); if (f <= 0) return; beep(rand(700, 1000), 0.5, 'sawtooth', 0.025 * f, rand(1100, 1400)); }
+// Blechschaden: Aufprall, verbiegendes Metall, Splitter
+function crashSound(x, z, p) {
+  const o = spot(x, z, 150, 0.35 * p); if (!o) return; p = clamp(p, 0.08, 1); noise(0.02, 0.5 * p, 'highpass', 1800, 0.7, o); noise(0.16 + 0.2 * p, 0.75 * p, 'lowpass', 700, 0.7, o, 160); beep(78, 0.22, 'sine', 0.7 * p, 34, o);
+  pling(o, rand(210, 300), [[1, 1, 1], [1.83, 0.8, 0.8], [2.71, 0.6, 0.6], [4.19, 0.45, 0.4], [6.4, 0.25, 0.3]], 0.3 + 0.35 * p, 0.12 * p); noise(0.3 + 0.3 * p, 0.2 * p, 'bandpass', 2600, 1.4, o, 1200);
+  if (p > 0.35) for (let i = 0; i < 9 * p; i++) setTimeout(() => pling(o, rand(1800, 6000), [[1, 1, 1], [1.5, 0.5, 0.6]], rand(0.04, 0.16), 0.05 * p), 40 + i * rand(25, 70));
+}
+function explosionSound(x, z) {
+  const o = spot(x, z, 700, 1.6); if (!o) return; noise(0.03, 1.1, 'highpass', 900, 0.6, o); noise(0.5, 1.25, 'lowpass', 1500, 0.5, o, 180); noise(2.4, 0.8, 'lowpass', 260, 0.5, o, 55); beep(74, 1.1, 'sine', 1.1, 22, o);
+  for (let i = 0; i < 14; i++) setTimeout(() => { noise(rand(0.03, 0.09), rand(0.05, 0.16), 'bandpass', rand(500, 2600), 1.6, o); if (R() < 0.4) pling(o, rand(500, 2200), [[1, 1, 1], [2.3, 0.5, 0.6]], 0.14, 0.04); }, 180 + i * rand(50, 120));
+}
+function cashSound() { noise(0.03, 0.08, 'bandpass', 1700, 2); setTimeout(() => pling(audio.world, 2093, [[1, 1, 1], [2.01, 0.55, 0.7], [3.02, 0.25, 0.4]], 0.5, 0.05), 40); for (let i = 0; i < 5; i++) setTimeout(() => pling(audio.world, rand(3900, 6100), [[1, 1, 1], [1.41, 0.6, 0.8]], 0.12, 0.03), 110 + i * 48); }
+// Schrei: Stimme aus Kehlkopfton + zwei Vokal-Formanten
+function screamSound(x, z) {
+  const o = spot(x, z, 80, 0.3); if (!o) return; const c = audio.ctx, t = c.currentTime, fem = R() < 0.55, f0 = fem ? rand(480, 640) : rand(260, 340), d = rand(0.45, 0.95), s = c.createOscillator(), v = c.createOscillator(), vg = AU.gain(f0 * 0.025), g = AU.gain(0);
+  s.type = 'sawtooth'; s.frequency.setValueAtTime(f0 * 0.8, t); s.frequency.linearRampToValueAtTime(f0 * 1.35, t + d * 0.25); s.frequency.linearRampToValueAtTime(f0 * 0.85, t + d); v.frequency.value = rand(5.5, 8); v.connect(vg).connect(s.frequency);
+  for (const [f, q, a] of [[fem ? 950 : 780, 7, 1], [fem ? 1500 : 1250, 8, 0.7], [fem ? 3100 : 2700, 6, 0.3]]) s.connect(AU.filt('bandpass', f, q)).connect(AU.gain(a)).connect(g); const br = c.createBufferSource(); br.buffer = audio.noiseBuf; br.connect(AU.filt('bandpass', 2400, 0.8)).connect(AU.gain(0.05)).connect(g);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.34, t + 0.05); g.gain.setValueAtTime(0.3, t + d * 0.6); g.gain.linearRampToValueAtTime(0, t + d); g.connect(o); s.start(t); v.start(t); br.start(t, R()); s.stop(t + d + 0.05); v.stop(t + d + 0.05); br.stop(t + d + 0.05);
+}
+function splashSound(vol = 1) { noise(0.5, 0.3 * vol, 'lowpass', 2400, 0.5, undefined, 300); noise(0.3, 0.14 * vol, 'highpass', 2600); for (let i = 0; i < 6; i++) setTimeout(() => beep(rand(300, 900), 0.06, 'sine', 0.05 * vol, rand(900, 1700)), 120 + i * rand(30, 80)); }
+function reloadSound(dur) { noise(0.03, 0.13, 'bandpass', 2100, 2); setTimeout(() => { noise(0.05, 0.1, 'bandpass', 900, 1.6); }, 110); setTimeout(() => { noise(0.03, 0.16, 'bandpass', 1500, 1.8); beep(190, 0.05, 'sine', 0.09, 120); }, dur * 620); setTimeout(() => noise(0.035, 0.15, 'bandpass', 2500, 1.8), dur * 850); setTimeout(() => noise(0.03, 0.18, 'bandpass', 1700, 1.8), dur * 850 + 90); }
+// Donner: naher Blitz kracht, ferner grollt – und kommt später an (340 m pro Sekunde)
+function thunderSound(d) {
+  if (!audio.ctx) return; setTimeout(() => {
+    if (!audio.ctx || !running) return; const c = audio.ctx, t = c.currentTime, k = clamp(1 - d / 2000, 0.2, 1) * (player.inside ? 0.45 : 1), s = c.createBufferSource(), g = AU.gain(0), f = AU.filt('lowpass', player.inside ? 160 : 140 + 700 * k * k, 0.5), L = 4 + R() * 3;
+    s.buffer = audio.brown; s.loop = true; s.loopEnd = audio.brown.loopLen; let q = t; g.gain.setValueAtTime(0, t); while (q < t + L) { const w = rand(0.09, 0.42), fall = Math.pow(1 - (q - t) / L, 1.4); g.gain.linearRampToValueAtTime(1.7 * k * fall * rand(0.25, 1), q + w * 0.35); q += w; } g.gain.linearRampToValueAtTime(0, t + L + 0.3);
+    s.connect(f).connect(g).connect(audio.world); g.connect(AU.gain(0.5)).connect(audio.rev); s.start(t, R() * 4); s.stop(t + L + 0.5);
+    if (d < 950 && !player.inside) for (let i = 0; i < 7; i++) setTimeout(() => noise(rand(0.04, 0.16), 0.75 * k * rand(0.4, 1), 'bandpass', rand(900, 2600), 0.6, undefined, 260), i * rand(18, 60));
+  }, d / 0.34);
+}
+
+// ---------------- UMGEBUNG ----------------
+function chirp(o) { // Vogel: kurze Strophe aus schnellen Pfeiftönen
+  const b = rand(2300, 4600), n = randi(2, 7), st = rand(70, 150), up = R() < 0.5 ? 1.28 : 0.76; for (let i = 0; i < n; i++) setTimeout(() => beep(b * rand(0.93, 1.08), rand(0.05, 0.11), 'sine', 0.05, b * up * rand(0.95, 1.05), o), i * st);
+}
+function gull(o) { const n = randi(2, 5), b = rand(1000, 1300); for (let i = 0; i < n; i++) setTimeout(() => { beep(b * 1.25, 0.24, 'triangle', 0.09, b * 0.72, o); beep(b * 2.5, 0.2, 'sine', 0.03, b * 1.45, o); }, i * 290); }
+function cricket(o) { const f = rand(4100, 4900); for (let j = 0; j < 3; j++) for (let i = 0; i < 4; i++) setTimeout(() => beep(f, 0.018, 'sine', 0.035, f * 0.99, o), j * 230 + i * 27); }
 function updateAudio(dt) {
   if (!audio.ctx) return;
-  const c = audio.ctx, t = c.currentTime;
-  const city = cityE(player.pos.x, player.pos.z) < 1.1;
-  audio.ambGain.gain.setTargetAtTime(player.inside ? 0.008 : city ? 0.05 : 0.025, t, 0.5);
-  // gelegentliche entfernte Hupen
-  if (city && !player.inside) { audio.hornT -= dt; if (audio.hornT <= 0) { audio.hornT = rand(6, 18); beep(rand(330, 440), 0.3, 'square', 0.012); } }
-  // Club-Bass: 128 BPM Kick + Bass
-  let clubV = 0;
-  if (interior && interior.kind === 'club') clubV = 0.5;
-  else if (clubPos && !player.inside) clubV = clamp(1 - Math.hypot(clubPos.x - player.pos.x, clubPos.z - player.pos.z) / 90, 0, 1) * 0.35;
-  audio.clubGain.gain.setTargetAtTime(clubV, t, 0.3);
-  audio.clubF.frequency.setTargetAtTime(interior && interior.kind === 'club' ? 4000 : 220, t, 0.2);
+  const c = audio.ctx, t = c.currentTime, L = audio.loops, px = player.pos.x, pz = player.pos.z, inn = !!player.inside, car = !!player.car;
+  updateMotorSound(dt); updateVehicleSounds(dt);
+  AU.to(audio.muf.frequency, player.dive ? 420 : 20000, 0.12); AU.to(audio.world.gain, 1, 0.1);
+  if (player.swim && !audio.wasSwim) splashSound(0.8); audio.wasSwim = player.swim;
+  const E = cityE(px, pz), city = clamp(1.35 - E, 0, 1), alt = clamp((camera.position.y - 40) / 200, 0, 1), day = 1 - nightF;
+  // Abstand zum Meer aus der Geländetabelle
+  const gi = clamp(Math.round((px + HW) / RES), 0, GN - 1), gj = clamp(Math.round((pz + HW) / RES), 0, GN - 1), sd = Math.abs(terrInfo[(gi + gj * GN) * 4 + 1]), coast = heightAt(px, pz) < -1 ? 1 : Math.pow(clamp(1 - sd / 170, 0, 1), 2), sea = coast * (inn ? 0.1 : car ? 0.5 : 1) * (1 - alt * 0.8);
+  AU.to(L.city.g.gain, inn ? 0.015 : (0.02 + 0.13 * city * (0.55 + 0.45 * day)) * (1 - alt * 0.7), 0.6);
+  const swell = 0.5 + 0.5 * Math.sin(gameT * 0.62) * Math.sin(gameT * 0.23 + 1), sw2 = Math.pow(0.5 + 0.5 * Math.sin(gameT * 0.95 + 0.6), 3); // Brandung kommt und geht
+  AU.to(L.sea.g.gain, sea * (0.1 + 0.1 * swell) * (1 + 1.3 * WX.storm), 0.3); AU.to(L.surf.g.gain, sea * (0.012 + 0.07 * sw2) * (1 + 1.6 * WX.storm), 0.25); AU.to(L.surf.fx[0].frequency, 900 + 1300 * sw2, 0.3);
+  const gz = gustU.value.z, wv = inn ? 0.12 : car ? 0.4 : 1; AU.to(L.wind.g.gain, wv * (0.018 + 0.03 * gz + 0.3 * WX.wind * (0.4 + 0.5 * gz) + 0.12 * alt), 0.25); AU.to(L.wind.fx[0].frequency, 260 + 260 * gz + 260 * WX.wind, 0.3); AU.to(L.whistle.g.gain, wv * WX.storm * 0.32 * clamp(gz - 0.5, 0, 1.2), 0.3); AU.to(L.whistle.fx[0].frequency, 520 + 420 * gz, 0.35);
+  AU.to(L.rain.g.gain, WX.rain * (inn ? 0.06 : car ? 0.12 : 0.26) * (player.dive ? 0.4 : 1), 0.3); AU.to(L.rain.fx[1].frequency, inn ? 700 : car ? 2200 : 9500, 0.2); AU.to(L.roof.g.gain, WX.rain * (car ? 0.42 : inn && !(interior && interior.metro) ? 0.14 : WX.shel * 0.2), 0.3);
+  // Tiere und ferne Stadtgeräusche
+  audio.birdT -= dt; if (audio.birdT <= 0 && !inn && !player.dive) {
+    audio.birdT = rand(1.2, 4.5); const a = R() * 6.283, r = rand(12, 45), o = spot(camera.position.x + Math.cos(a) * r, camera.position.z + Math.sin(a) * r, 80, 0.2);
+    if (o && WX.rain < 0.15 && alt < 0.3) { if (coast > 0.35 && day > 0.4 && R() < 0.45) gull(o); else if (day > 0.35 && R() < 1.15 - city) chirp(o); else if (nightF > 0.5 && city < 0.55) { cricket(o); audio.birdT = rand(0.5, 1.4); } }
+  }
+  if (city > 0.2 && !inn) { audio.hornT -= dt; if (audio.hornT <= 0) { audio.hornT = rand(9, 26); const a = R() * 6.283; hornSound(camera.position.x + Math.cos(a) * 95, camera.position.z + Math.sin(a) * 95, 0.09); } }
+  // Sirene: Heulton, nah dran wechselt sie auf schnelles „Yelp“
+  let nd = 1e9, nc = null; for (const q of cars) if ((q.mode === 'police' || q.mode === 'policeStop') && !q.dead) { const d = q.pos.distanceTo(player.pos); if (d < nd) { nd = d; nc = q; } }
+  const S = audio.sir, son = wanted > 0 && nd < 190 && !inn; if (son) { const h = hear(nc.pos.x, nc.pos.y + 1.5, nc.pos.z, 190), yelp = nd < 45; S.ph = (S.ph + dt * (yelp ? 3.1 : 0.24)) % 1; const w = yelp ? (S.ph < 0.5 ? S.ph * 2 : 2 - S.ph * 2) : S.ph < 0.35 ? S.ph / 0.35 : 1 - (S.ph - 0.35) / 0.65, f = 620 + 820 * w; AU.to(S.o.frequency, f, 0.02); AU.to(S.o2.frequency, f * 1.004, 0.02); if (S.p.pan) AU.to(S.p.pan, h.pan, 0.08); AU.to(S.g.gain, 0.17 * h.v, 0.1); } else AU.to(S.g.gain, 0, 0.15);
+  // Club: 124 BPM – Kick, Offbeat-Bass, Klatschen, Hi-Hats und Akkorde
+  let clubV = 0; if (interior && interior.kind === 'club') clubV = 0.5; else if (clubPos && !inn) clubV = clamp(1 - Math.hypot(clubPos.x - px, clubPos.z - pz) / 90, 0, 1) * 0.35;
+  AU.to(audio.clubGain.gain, clubV, 0.3); const inC = interior && interior.kind === 'club'; AU.to(audio.clubF.frequency, inC ? 14000 : 220, 0.2);
   if (clubV > 0.01) {
-    if (audio.nextKick < t) audio.nextKick = t + 0.05;
+    if (audio.nextKick < t) audio.nextKick = t + 0.05; const B = 60 / 124, dst = audio.clubF;
+    const nt = (type, f, at, len, v, cut) => { const o = c.createOscillator(), g = AU.gain(0); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(v, at + 0.008); g.gain.exponentialRampToValueAtTime(0.001, at + len); o.connect(AU.filt('lowpass', cut, 3)).connect(g).connect(dst); o.start(at); o.stop(at + len + 0.02); };
+    const hat = (at, len, v, f) => { const s = c.createBufferSource(), g = AU.gain(0); s.buffer = audio.noiseBuf; g.gain.setValueAtTime(v, at); g.gain.exponentialRampToValueAtTime(0.001, at + len); s.connect(AU.filt('highpass', f)).connect(g).connect(dst); s.start(at, R() * 2, len + 0.02); };
     while (audio.nextKick < t + 0.2) {
-      const k = audio.nextKick, n = audio.kickN++;
-      const o = c.createOscillator(), g = c.createGain(); o.frequency.setValueAtTime(130, k); o.frequency.exponentialRampToValueAtTime(42, k + 0.18);
-      g.gain.setValueAtTime(0.9, k); g.gain.exponentialRampToValueAtTime(0.001, k + 0.3); o.connect(g).connect(audio.clubF); o.start(k); o.stop(k + 0.32);
-      const bassN = [55, 55, 65.4, 49][Math.floor(n / 4) % 4];
-      const b = c.createOscillator(), bg = c.createGain(); b.type = 'sawtooth'; b.frequency.value = bassN; bg.gain.setValueAtTime(0, k + 0.23); bg.gain.linearRampToValueAtTime(0.18, k + 0.25); bg.gain.exponentialRampToValueAtTime(0.001, k + 0.45);
-      b.connect(bg).connect(audio.clubF); b.start(k + 0.22); b.stop(k + 0.47);
-      if (interior && interior.kind === 'club') { const s = c.createBufferSource(), hg = c.createGain(), hf = c.createBiquadFilter(); hf.type = 'highpass'; hf.frequency.value = 7000; s.buffer = audio.noiseBuf; hg.gain.setValueAtTime(0.08, k + 0.234); hg.gain.exponentialRampToValueAtTime(0.001, k + 0.3); s.connect(hf).connect(hg).connect(audio.clubF); s.start(k + 0.234, R(), 0.08); }
-      audio.nextKick += 60 / 128;
+      const k = audio.nextKick, n = audio.kickN++, bar = Math.floor(n / 4) % 4, root = [55, 43.65, 65.41, 49][bar];
+      const o = c.createOscillator(), g = AU.gain(0); o.frequency.setValueAtTime(165, k); o.frequency.exponentialRampToValueAtTime(46, k + 0.11); g.gain.setValueAtTime(1, k); g.gain.exponentialRampToValueAtTime(0.001, k + 0.34); o.connect(g).connect(dst); o.start(k); o.stop(k + 0.36);
+      nt('sawtooth', root, k + B * 0.5, 0.2, 0.3, 520); nt('sawtooth', root, k + B * 0.75, 0.12, 0.2, 420);
+      if (inC) { hat(k + B * 0.5, 0.09, 0.13, 7500); hat(k + B * 0.25, 0.03, 0.05, 9000); hat(k + B * 0.75, 0.03, 0.05, 9000); if (n % 2) { hat(k, 0.14, 0.2, 1500); } if (n % 4 === 0 || n % 4 === 2) for (const m of [4, 4 * 1.1892, 6, 4 * 1.7818]) nt('sawtooth', root * m, k + (n % 4 ? B * 0.25 : 0), 0.32, 0.045, 1700); }
+      audio.nextKick += B;
     }
   }
 }
-
-// Motorsound: Drehzahl aus Tempo und Gang (automatisches Schalten), Zündfrequenz = Drehzahl/60 × Zylinder/2
-function updateMotorSound(dt, t) {
-  const M = audio.motor; if (!M) return;
-  const c = player.car;
-  if (!c || c.dead || player.state !== 'alive') { M.out.gain.setTargetAtTime(0, t, 0.15); M.nzG.gain.setTargetAtTime(0, t, 0.15); M.rpm = 800; M.gear = 1; return; }
-  const T = c.T, cyl = T.cls === 'hyper' ? 12 : T.cls === 'mid' || c.police ? 8 : c.kind === 'prarie' || c.kind === 'terra' ? 6 : 4;
-  const NG = T.cls === 'normal' ? 5 : 6, v = Math.abs(c.speed), vmax = Math.max(20, c.maxSpeed);
-  const top = g => vmax * (0.25 + 0.75 * (g - 1) / (NG - 1)); // Höchsttempo je Gang (1. Gang ≈ 25 %)
-  const thr = keys.KeyW || keys.ArrowUp ? 1 : 0, brake = keys.KeyS || keys.ArrowDown ? 1 : 0;
-  if (M.shiftT > 0) M.shiftT -= dt;
-  // Automatik: bei Vollgas spät hochschalten, beim Rollen früh
-  if (M.gear < NG && v > top(M.gear) * (thr ? 0.92 : 0.6) && M.shiftT <= 0) { M.gear++; M.shiftT = 0.28; }
-  if (M.gear > 1 && v < top(M.gear - 1) * (thr ? 0.62 : 0.42) && M.shiftT <= 0) { M.gear--; M.shiftT = 0.18; }
-  const idle = cyl >= 8 ? 900 : 800, red = T.cls === 'hyper' ? 8500 : T.cls === 'mid' ? 7200 : 6200;
-  let tgt = idle + (red - idle) * clamp(v / top(M.gear), 0, 1);
-  if (v < 3 && thr) tgt = Math.max(tgt, idle + 1800); // Anfahren mit schleifender Kupplung
-  if (c.air && thr) tgt = Math.min(red, M.rpm + 2500);
-  if (M.shiftT > 0.1) tgt *= 0.82;
-  M.rpm = lerp(M.rpm, tgt, Math.min(1, dt * (tgt > M.rpm ? 7 : 4)));
-  const r = clamp(M.rpm / red, 0, 1), load = (thr ? 1 : brake ? 0.12 : 0.22) * (M.shiftT > 0.1 ? 0.3 : 1);
-  const f = M.rpm / 60 * cyl / 2;
-  M.osc.frequency.setTargetAtTime(f, t, 0.03); M.sub.frequency.setTargetAtTime(f / 2, t, 0.03);
-  M.lfo.frequency.setTargetAtTime(6 + r * 14, t, 0.1); M.lfoG.gain.setTargetAtTime(f * (0.022 - r * 0.014), t, 0.1);
-  M.lp.frequency.setTargetAtTime(180 + f * (1.6 + 2.6 * load) + r * 500, t, 0.06);
-  M.body.frequency.setTargetAtTime(Math.max(60, f * 0.9), t, 0.1);
-  M.nzF.frequency.setTargetAtTime(500 + f * 4, t, 0.08); M.nzG.gain.setTargetAtTime(0.12 * load * (0.3 + r), t, 0.08);
-  M.out.gain.setTargetAtTime((0.014 + 0.022 * load * (0.35 + 0.65 * r) + 0.006 * r) * (radio.on ? 0.75 : 1), t, 0.07);
-}
+// Pause und Karte: Welt wird leise, statt dass der Motor weiterdröhnt
+function audioIdle() { if (audio.ctx) AU.to(audio.world.gain, 0.0001, 0.12); }
 // =====================================================================
 // RADIO „BLUE MUSIC“ (im Auto mit F an/aus) – Musik ist in die Datei eingebettet (ganz unten), läuft „live“ weiter
 // =====================================================================
@@ -7900,7 +8102,7 @@ function moveCar(c, dt) {
     const dot = (fx * nx + fz * nz) * Math.sign(c.speed);
     if (dot < -0.1) {
       const impact = Math.abs(c.speed) * -dot; c.speed *= 1 - (-dot) * 0.95;
-      if (impact > 8) { damageCar(c, impact * 0.9); if (c === player.car) { noise(0.25, Math.min(0.4, impact / 60), 'lowpass', 900); shake = Math.min(1, impact / 30); } }
+      if (impact > 8) { damageCar(c, impact * 0.9); if (c === player.car) { crashSound(undefined, 0, impact / 34); shake = Math.min(1, impact / 30); } }
     }
   }
   // yRef: Brückendecks zählen erst, wenn das Auto fast auf ihrer Höhe ist (sonst „klettern“ Autos unter flachen Rampen hoch)
@@ -7938,7 +8140,7 @@ function moveCar(c, dt) {
         const imp = gv - c.vy; c.pos.y = gy; c.air = false; c.vy = gv;
         if (c.airT > 0.12) {
           c.suspV -= Math.min(imp, 18) * 0.06;
-          if (imp > 5 && distVol(c.pos.x, c.pos.z, 80) > 0) noise(0.18, Math.min(0.35, imp / 50) * distVol(c.pos.x, c.pos.z, 80), 'lowpass', 300);
+          if (imp > 5) crashSound(c.pos.x, c.pos.z, imp / 38);
           // Landungen machen keinen Schaden mehr – egal wie hoch der Sprung war
           if (c === player.car) shake = Math.max(shake, Math.min(0.7, imp / 30));
           c.speed *= 1 - Math.min(0.25, imp * 0.008);
@@ -9792,7 +9994,7 @@ function meleeAttack() {
       if (!p.alive || p.state === 'thrown') continue;
       if (inFront(p.pos, w.range)) { p.hit(w.dmg, 'player'); hitSound(); fxPuff(new THREE.Vector3(p.pos.x, p.pos.y + 1.4, p.pos.z), bloodMat, arms.cur === 'knife' ? 4 : 1); if (arms.cur === 'bat' && p.alive && R() < 0.6) p.knockDown(1.5); return; }
     }
-    if (!player.inside) for (const c of cars) if (!c.exploded && inFront(c.pos, w.range + 1.6)) { damageCar(c, w.dmg * 0.12); noise(0.12, 0.15, 'bandpass', 700); if (c.driver === 'ai' && R() < 0.5) npcShout(c, 'honk'); return; }
+    if (!player.inside) for (const c of cars) if (!c.exploded && inFront(c.pos, w.range + 1.6)) { damageCar(c, w.dmg * 0.12); crashSound(undefined, 0, 0.12); if (c.driver === 'ai' && R() < 0.5) npcShout(c, 'honk'); return; }
   }, 120);
 }
 // --- Schwimmen & Tauchen ---
@@ -9800,7 +10002,7 @@ function meleeAttack() {
 // Blickrichtung, Leertaste = auftauchen, C halten = tiefer. Luft reicht ca. 30 Sekunden.
 const CAM_UP = -1.52, CAM_DOWN = 1.25; // Blickwinkel: fast senkrecht nach oben / steil nach unten
 const diveEl = () => clamp(-(camPitch - 0.15) * 1.4, -1.25, 1.05);
-function startDive() { if (!player.swim || player.dive) return; player.dive = true; player.vy = -1.5; noise(0.35, 0.08, 'lowpass', 600); showMsg('Abtauchen · Leertaste = auftauchen', 1.6); }
+function startDive() { if (!player.swim || player.dive) return; player.dive = true; player.vy = -1.5; splashSound(0.6); showMsg('Abtauchen · Leertaste = auftauchen', 1.6); }
 function updateSwim(dt, l, g, wl0, mx, mz) {
   const wl = wl0 + (wl0 ? 0 : waterLevelAt(player.pos.x, player.pos.z)); // Update 26: man schwimmt auf den Wellen
   player.vy = 0; if (player.breath === undefined) player.breath = 1;
@@ -9818,7 +10020,7 @@ function updateSwim(dt, l, g, wl0, mx, mz) {
     if (keys.Space) vy += 2.6; if (keys.KeyC) vy -= 2.2;
     if (!l && !keys.Space && !keys.KeyC) vy += 0.25; // langsamer Auftrieb
     player.pos.y = clamp(player.pos.y + vy * dt, Math.min(floor, wl - 1.4), wl - 0.42);
-    if (player.pos.y >= wl - 0.5 && vy > 0) { player.dive = false; noise(0.25, 0.07, 'highpass', 1200); if (player.breath < 0.6) say(player, 'Puh… Luft!', 'me', 1.4); }
+    if (player.pos.y >= wl - 0.5 && vy > 0) { player.dive = false; splashSound(0.45); if (player.breath < 0.6) say(player, 'Puh… Luft!', 'me', 1.4); }
     player.breath = Math.max(0, player.breath - dt / 30);
     if (player.breath <= 0) { damagePlayer(dt * 14, 0, true); if (R() < dt * 2) showMsg('Keine Luft mehr – auftauchen!', 1); }
     player.bubT = (player.bubT || 0) - dt;
@@ -9986,7 +10188,7 @@ function updatePlayerCar(dt) {
   if (grounded && Math.abs(lat) > 3.5 && Math.abs(c.speed) > 6) {
     const fx = c.fx, fz = c.fz;
     c.skidT = (c.skidT || 0) - dt;
-    if (c.skidT <= 0) { c.skidT = 0.04; for (const s of [-1, 1]) fxParticle(new THREE.Vector3(c.pos.x - fx * (T.len / 2 - 0.8) - fz * s * 0.9, c.pos.y + 0.3, c.pos.z - fz * (T.len / 2 - 0.8) + fx * s * 0.9), 'tire', 1.2, 1.1); if (R() < 0.3) noise(0.12, 0.03, 'bandpass', 1800, 4); }
+    if (c.skidT <= 0) { c.skidT = 0.04; for (const s of [-1, 1]) fxParticle(new THREE.Vector3(c.pos.x - fx * (T.len / 2 - 0.8) - fz * s * 0.9, c.pos.y + 0.3, c.pos.z - fz * (T.len / 2 - 0.8) + fx * s * 0.9), 'tire', 1.2, 1.1); }
   }
   moveCar(c, dt);
   player.pos.copy(c.pos);
@@ -10180,7 +10382,7 @@ function giveWeapon(t, n) {
 function startReload() {
   const t = arms.cur, w = WEAPONS[t]; if (!w.mag || arms.reloadT > 0) return;
   if (arms.clip[t] >= w.mag || !(arms.ammo[t] > 0)) return;
-  arms.reloadT = w.reload; noise(0.06, 0.06, 'highpass', 2000); setTimeout(() => noise(0.08, 0.08, 'bandpass', 1200), w.reload * 700);
+  arms.reloadT = w.reload; reloadSound(w.reload);
 }
 function updateArms(dt) {
   if (arms.cool > 0) arms.cool -= dt;
@@ -12515,8 +12717,6 @@ function updateAircraft(dt) {
     if (!a.mesh.visible) continue;
     const pd = Math.hypot(a.pos.x - player.pos.x, a.pos.z - player.pos.z);
     if (a.smokeT > 0) { a.smokeT -= dt; a.fxT -= dt; if (pd < 450 && a.fxT <= 0) { a.fxT = 0.12; const p = a.local(rand(-4, 4), 2, rand(-6, 6)); if (a.smokeT > 18) fxParticle(p, 'fire', a.heli ? 1.6 : 3.2, 0.8); fxParticle(p, 'smoke', a.heli ? 2.5 : 5, 3); } }
-    if (a.mode === 'ai' && !a.heli && a.speed > 15) { a.sndT -= dt; if (a.sndT <= 0) { a.sndT = 0.4; if (a.isProp) { const f = distVol(a.pos.x, a.pos.z, 400); if (f > 0) noise(0.45, 0.05 * f, 'bandpass', 160, 2); } else jetRoar(a, a.ai.st === 'over' ? 0.05 : 0.12, 0.6); } }
-    if (a.mode === 'police') { a.sndT -= dt; if (a.sndT <= 0) { a.sndT = 0.12; const f = distVol(a.pos.x, a.pos.z, 300); if (f > 0) noise(0.12, 0.08 * f, 'lowpass', 140, 1.5); } }
   }
   managePoliceHelis(dt);
   // Nachschub: neue Linienflüge und ein neuer Hubschrauber
@@ -12530,7 +12730,7 @@ function updateAircraft(dt) {
     const v = player.car, p = v ? v.pos : player.pos, ap = airPushOut(p.x, p.z, p.y, v ? 1.3 : 0.45);
     if (ap) {
       p.x += ap[0]; p.z += ap[1];
-      if (v) { if (Math.abs(v.speed) > 8) { damageCar(v, Math.abs(v.speed) * 0.8); noise(0.3, 0.3, 'lowpass', 800); shake = 0.6; } v.speed *= 0.3; }
+      if (v) { if (Math.abs(v.speed) > 8) { damageCar(v, Math.abs(v.speed) * 0.8); crashSound(v.pos.x, v.pos.z, 0.6); shake = 0.6; } v.speed *= 0.3; }
       else if (ap[2].speed > 2.5 && player.hurtT <= 0) { damagePlayer(10 + ap[2].speed * 2); player.vy = 5; }
     }
   }
@@ -12793,7 +12993,7 @@ function interactions(dt) {
           const imp = -vrel; A.speed *= 0.6; B.speed *= 0.6;
           if (A === player.car || B === player.car) {
             const other = A === player.car ? B : A;
-            if (imp > 5) { damageCar(player.car, imp * 0.6); damageCar(other, imp * 0.8); noise(0.3, Math.min(0.45, imp / 40), 'lowpass', 900); shake = Math.min(1, imp / 25); }
+            if (imp > 5) { damageCar(player.car, imp * 0.6); damageCar(other, imp * 0.8); crashSound(undefined, 0, imp / 30); shake = Math.min(1, imp / 25); }
             if (other.police && other.driver === 'ai' && imp > 4 && wanted === 0) addWanted(1, 'Polizei gerammt');
             if (other.mode === 'traffic' && imp > 4) { if (R() < 0.5) npcShout(other, 'car'); if (imp > 12 && R() < 0.3) reportCrime(other.pos.x, other.pos.z, 1, 'Unfall mit Fahrerflucht'); }
           } else if (imp > 6) { damageCar(A, imp * 0.5); damageCar(B, imp * 0.5); }
@@ -13266,16 +13466,7 @@ function update(dt) {
   if (spire) spire.material.emissiveIntensity = 0.7 + Math.sin(gameT * 2) * 0.3;
   sirenPhase += dt;
   const on = Math.floor(sirenPhase * 5) % 2; sirenRed.emissiveIntensity = on ? 3 : 0.1; sirenBlue.emissiveIntensity = on ? 0.1 : 3;
-  if (audio.ctx) {
-    const t = audio.ctx.currentTime;
-    audio.engGain.gain.setTargetAtTime(player.air && !player.air.dead ? 0.04 : 0, t, 0.1);
-    updateMotorSound(dt, t);
-    if (player.air) { const a = player.air, f = a.heli ? 22 + a.spin * 12 + (keys.Space ? 5 : 0) : 40 + a.thr * 75 + a.speed * 0.25; audio.eng.frequency.setTargetAtTime(f, t, 0.1); audio.eng2.frequency.setTargetAtTime(f * 0.5, t, 0.1); audio.engF.frequency.setTargetAtTime(a.heli ? 240 : 380 + a.thr * 900, t, 0.1); }
-    let nd = 1e9; for (const c of cars) if (c.mode === 'police' || c.mode === 'policeStop') nd = Math.min(nd, c.pos.distanceTo(player.pos));
-    audio.sirGain.gain.setTargetAtTime(wanted > 0 && nd < 120 && !player.inside ? 0.035 * (1 - nd / 120) : 0, t, 0.1);
-    audio.sir.frequency.setTargetAtTime((sirenPhase * 1.6) % 1 < 0.5 ? 960 : 720, t, 0.02);
-    updateAudio(dt);
-  }
+  updateAudio(dt);
 }
 // Update 26: Kamera komplett neu.
 //  · Blickrichtung = genau die Mausrichtung (vorher lief die Kamera dem Ziel hinterher und drehte sich über lookAt → Ruckeln)
@@ -13346,7 +13537,7 @@ function loop(now) {
   timeScale = lerp(timeScale, uiOpen === 'wheel' ? 0.2 : 1, Math.min(1, realDt * 12));
   const dt = realDt * timeScale;
   const live = running && !paused && !mapOpen;
-  if (live) { update(dt); updateHUD(realDt); updateBubbles(realDt); }
+  if (live) { update(dt); updateHUD(realDt); updateBubbles(realDt); } else if (running) audioIdle();
   updateRadio(realDt);
   if (mapOpen) { drawFullMap(); return; }
   if (running) updateCamera(live ? dt : realDt * 0.2); else { menuCamera(realDt); for (const c of cars) setCarLod(c, Math.hypot(c.pos.x - camera.position.x, c.pos.z - camera.position.z) * 0.6); }
@@ -13423,6 +13614,7 @@ setTimeout(() => {
     renderer.compile(scene, camera); renderer.compile(iScene, camera);
     tmp.forEach(o => scene.remove(o));
   } catch (e) { }
+  try { AU.prep(); for (const k in ENG_T) AU.engine(k); } catch (e) { }
   bcLoader.set(90, 'Schalte Straßenlaternen ein');
   setTimeout(() => bcLoader.done(), 450);
 }, 60);
