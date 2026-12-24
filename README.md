@@ -199,3 +199,23 @@ Hier stehen alle Updates untereinander. **Das neueste Update steht immer ganz un
 - **Neuer Ladebildschirm** mit vier Bildern aus dem Spiel und einer Sonne, die mit dem Laden aufgeht
 - **Neues Startmenü** mit neuem Logo und neun Kamerafahrten über die lebendige Insel – vom Sonnenaufgang bis zum Unwetter; eigenes Pausenmenü
 - **Fehler behoben:** Flugzeuge können am Boden mit **S** rückwärts rollen (vorher kam man mit einem Jet nie vom Terminal weg); Handy-Selfie mit ausgestrecktem Arm; Kartenlegende ordentlich in einer Zeile; keine halben Fenster mehr an Hausecken
+
+### Update 27 – 24.12.2026 – Casino „Blue Diamond“ und viele Fehler behoben
+- **Neues Casino „Blue Diamond“** in der Neonmeile: runder Glasturm mit drehendem Diamanten auf dem Dach, Leuchtschrift, rotem Teppich, Brunnen, Luxusautos und Türstehern; eigenes Chip-Symbol auf der Karte
+- **Großer Spielsaal** zum Hineingehen: Kronleuchter, Teppich, Bar, Kasse, Croupiers, Gäste, Security, Lounge-Musik und ein Auto auf dem Drehteller
+- **Automaten „Diamond Rush“:** 3 Walzen, 5 Linien, bis zum 1.500-fachen des Linieneinsatzes
+- **Roulette:** richtiger Tisch zum Setzen mit Chips (Zahlen, Rot/Schwarz, Gerade/Ungerade, Dutzend, Kolonne)
+- **Blackjack** mit Verdoppeln und Teilen – ein Blackjack zahlt 3 zu 2
+- **Pferderennen „Blue Derby“:** sechs Pferde mit eigenen Quoten, das Rennen läuft live
+- **Glücksrad:** eine Drehung pro Spieltag gratis (alle 20 Minuten) – Geld, Munition, Weste oder das **Auto**. Gewonnene Autos (bis zu drei) parken danach immer neben dem Startpunkt
+- **VIP-Club** an der Kasse: Gast, Silber, Gold, Diamant – mit höherem Einsatz-Limit und gratis Cocktails; dazu eine Statistik
+- **Überfall aufs Casino:** viel Beute, aber bewaffnete Security, drei Sterne und Hausverbot; mit drei oder mehr Sternen kommt man nicht hinein
+- Neue Gespräche, Tipps, Handy-Nachrichten und eine Kamerafahrt im Menü zum Casino
+- **Fehler behoben:**
+  - Fast alle Leute hielten dauernd ein Handy in der Hand
+  - Aus dem Auto gezerrte Leute verschwanden einfach
+  - Bewohner und Gäste blieben im Sofa oder Stuhl stecken, wenn sie aufstehen, kämpfen oder sich ducken
+  - Der DJ im Club steckte in der Bühne – jetzt steht er hinter seinem Pult
+  - Bei vier Villen am Hang lag das Auto unter der Einfahrt begraben
+  - Autos parkten in Häusern, und Bänke schwebten am Stadtrand in der Luft
+  - Nach dem Tod blieb man manchmal im Sitzen, Schleichen oder Schwimmen hängen

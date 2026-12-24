@@ -173,6 +173,30 @@
   #shop .row .k{width:24px;height:24px;line-height:24px;text-align:center;border-radius:6px;background:rgba(63,169,255,.25);font-size:14px;flex:none}
   #shop .row .nm{flex:1}#shop .row .st{font-size:13px;color:#9fd0ff;font-weight:500}
   #shop .row .pr{font-family:'Bebas Neue';font-size:24px;color:#7dffb0}
+  /* Update 27: Casino-Fenster */
+  #casino{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(1080px,96vw);max-height:96vh;overflow:auto;display:none;z-index:9;pointer-events:auto;box-sizing:border-box;padding:16px 24px 12px;border-radius:20px;color:#eaf2ff;font-family:'Rajdhani',sans-serif;background:radial-gradient(120% 90% at 50% 0,#1c2c66 0,#0d1538 52%,#080c22 100%);border:2px solid #d9a93f;box-shadow:0 0 0 5px #0a0f28,0 0 0 6px rgba(217,169,63,.5),0 30px 90px rgba(0,0,0,.65),0 0 0 200vmax rgba(4,8,24,.5);user-select:none;-webkit-user-select:none}
+  #casino h2{margin:0;font-family:'Bebas Neue',Impact,sans-serif;font-weight:400;font-size:44px;line-height:1;letter-spacing:3px;color:#ffd36b;text-shadow:0 0 22px rgba(255,190,70,.45)}
+  #casino .ch{display:flex;align-items:center;gap:16px;padding-bottom:10px;border-bottom:1px solid rgba(217,169,63,.4)}#casino .ch>div:first-child{flex:1}#casino .sub{font-size:14px;font-weight:600;letter-spacing:2px;color:#8fc4ff}
+  #casino .cr{text-align:right}#casino .cm{font-family:'Bebas Neue',Impact,sans-serif;font-size:34px;line-height:1;color:#7dffb0}#casino .cv{font-size:14px;letter-spacing:1px}#casino .cv i{display:block;height:4px;width:120px;margin:3px 0 3px auto;border-radius:3px;background:rgba(255,255,255,.15);overflow:hidden}#casino .cv u{display:block;height:100%;background:#ffd36b}
+  #casino .cx{width:38px;height:38px;line-height:38px;text-align:center;font-size:20px;border-radius:10px;background:rgba(255,255,255,.08);cursor:pointer}#casino .cx:hover{background:#c4243c}
+  #casino .cb{display:flex;gap:20px;justify-content:center;align-items:center;padding:14px 0 4px;min-height:200px}
+  #casino .cres{min-height:32px;text-align:center;font-size:23px;line-height:32px;font-weight:600;color:#b9cdea}#casino .cres.win{color:#ffd36b;text-shadow:0 0 18px rgba(255,200,80,.6)}#casino .cres.bad{color:#ff8a9a}#casino .cres.go{animation:casPop .32s ease-out}@keyframes casPop{0%{transform:scale(.8);opacity:0}70%{transform:scale(1.07)}100%{transform:none;opacity:1}}
+  #casino .cf{display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap;padding:8px 0 6px;min-height:58px}#casino .ct{text-align:center;font-size:14px;color:#8ba6cc}#casino .ct b{color:#dfeaff}
+  #casino .btn{display:inline-flex;flex-direction:column;justify-content:center;align-items:center;min-width:104px;min-height:50px;box-sizing:border-box;padding:4px 16px;border-radius:12px;font-size:18px;font-weight:700;line-height:1.1;letter-spacing:.5px;cursor:pointer;background:linear-gradient(#2c57c8,#1c3a94);border:1px solid #6f9bff}#casino .btn small{font-size:12px;font-weight:600;opacity:.7}#casino .btn:hover{filter:brightness(1.2)}#casino .btn:active{transform:translateY(1px)}
+  #casino .btn.big{color:#2a1400;background:linear-gradient(#ffe39a,#e0a02c);border-color:#fff0c4;min-width:170px;font-size:20px}#casino .btn.off{opacity:.38;cursor:default;filter:none}#casino .btn.sq{min-width:44px;min-height:44px;padding:0;font-size:26px}
+  #casino .stk{display:flex;align-items:center;gap:8px;font-size:15px;color:#9fc0ec}#casino .stk>b{font-family:'Bebas Neue',Impact,sans-serif;font-weight:400;font-size:30px;color:#fff;min-width:92px;text-align:center}
+  #casino .mach{padding:12px;border-radius:18px;background:linear-gradient(#ffe08a,#b87a1c);box-shadow:inset 0 0 0 3px #7a4a0c,0 0 34px rgba(255,190,70,.3)}#casino .mach canvas{display:block;width:min(516px,50vw);border-radius:10px}
+  #casino .pay{width:230px}#casino .pay table{width:100%;border-spacing:0;font-size:19px;font-weight:700}#casino .pay td{padding:1px 8px;border-bottom:1px solid rgba(255,255,255,.08)}#casino .pay td:first-child{display:flex;align-items:center;gap:6px;color:#b9cdea}#casino .pay td:last-child{text-align:right;color:#ffd36b}#casino .pay tr.hit td{background:rgba(255,211,107,.25)}#casino .pay canvas{width:42px;height:32px}#casino .pay small{color:#8ba6cc}
+  #casino .rl{width:300px;flex:none;text-align:center}#casino .rl canvas{width:300px;height:300px;display:block}#casino .rh{display:flex;gap:4px;justify-content:center;min-height:26px;margin-top:8px}#casino .rh span{width:22px;height:24px;line-height:24px;border-radius:5px;font-size:14px;font-weight:700;background:#14151c}#casino .rh .r,#casino .rg .r{background:#c4182e}#casino .rh .z,#casino .rg .z{background:#0f8a44}#casino .rh .f{outline:2px solid #ffd36b}
+  #casino .rg{flex:1;display:grid;grid-template-columns:repeat(13,1fr) 1.15fr;grid-template-rows:repeat(3,54px) 42px 42px;gap:3px;padding:12px;border-radius:14px;background:#0b5a3a;box-shadow:inset 0 0 0 2px rgba(255,255,255,.25),inset 0 0 40px rgba(0,0,0,.35)}#casino .rc{position:relative;display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.5);border-radius:5px;font-size:18px;font-weight:700;cursor:pointer}#casino .rg .b{background:#14151c}#casino .rc:hover{outline:2px solid #fff;z-index:1}#casino .rc.won{outline:3px solid #ffd36b;box-shadow:0 0 18px #ffd36b;z-index:2}
+  #casino .chip{position:absolute;right:50%;top:50%;transform:translate(50%,-50%);min-width:30px;height:30px;line-height:24px;box-sizing:border-box;padding:0 2px;text-align:center;border-radius:50%;border:3px dashed #fff;background:#2a62e0;color:#fff;font-size:12px;box-shadow:0 2px 6px rgba(0,0,0,.6);pointer-events:none}
+  #casino .bt{flex:1;padding:14px 20px 12px;border-radius:120px 120px 26px 26px/60px 60px 26px 26px;background:radial-gradient(90% 100% at 50% 0,#1d63a8,#0e3a68);box-shadow:inset 0 0 0 7px #4a2412,inset 0 0 0 9px #d9a93f,inset 0 0 60px rgba(0,0,0,.4);text-align:center}#casino .bl{font-size:15px;letter-spacing:2px;color:#bcd8f5}#casino .bl b{display:inline-block;min-width:26px;font-size:20px;color:#fff}#casino .arc{margin:7px 0;font-size:16px;font-weight:600;letter-spacing:1px;color:rgba(255,211,107,.85)}
+  #casino .hand{display:flex;justify-content:center;height:112px}#casino .card{position:relative;width:78px;height:110px;flex:none;border-radius:8px;background:#fdfcf7;color:#16181f;box-shadow:0 3px 9px rgba(0,0,0,.45);text-align:left}#casino .card+.card{margin-left:-34px}#casino .card.rd{color:#cf1530}#casino .card b{position:absolute;left:7px;top:5px;font-size:21px;line-height:.95;text-align:center;font-family:Arial,sans-serif}#casino .card i{position:absolute;right:7px;bottom:3px;font-style:normal;font-size:44px;line-height:1;font-family:Arial,sans-serif}#casino .card.bk{background:repeating-linear-gradient(45deg,#1b3f9c 0 7px,#2a5ad0 7px 14px);border:5px solid #fdfcf7;box-sizing:border-box}#casino .card.sl{background:none;border:2px dashed rgba(255,255,255,.3);box-shadow:none;box-sizing:border-box}#casino .card.sl+.card.sl{margin-left:10px}#casino .card.nw{animation:casCard .28s ease-out}@keyframes casCard{0%{transform:translate(180px,-120px) rotate(24deg);opacity:0}100%{transform:none;opacity:1}}
+  #casino .hands{display:flex;justify-content:center;gap:34px}#casino .ph{padding:6px 14px;border-radius:14px;border:2px solid transparent}#casino .ph.on{border-color:#ffd36b;background:rgba(255,211,107,.1)}#casino .ph.w{border-color:#7dffb0}#casino .ph.l{opacity:.6}#casino .pv{margin-top:5px;font-size:17px;height:26px}#casino .pv b{font-size:23px;margin-right:10px}#casino .pv span{color:#ffd36b;font-weight:700}#casino .pv em{font-style:normal;margin-left:10px;font-weight:700}#casino .ph.w em{color:#7dffb0}
+  #casino .lw canvas{display:block;height:min(480px,54vh)}#casino .li{width:330px;font-size:18px;line-height:1.35;color:#cfe0f7}#casino .li h3{margin:0 0 6px;font-size:23px;color:#fff}#casino .li p{margin:0 0 10px}
+  #casino .hr{width:100%}#casino .hr canvas{display:block;width:100%;border-radius:12px;border:2px solid #d9a93f;box-sizing:border-box}#casino .hl{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:10px}#casino .hh{display:flex;align-items:center;gap:10px;padding:5px 12px;border-radius:10px;background:rgba(255,255,255,.07);border:2px solid transparent;cursor:pointer;font-size:18px;font-weight:700;line-height:1.05}#casino .hh:hover{background:rgba(255,255,255,.14)}#casino .hh.on{border-color:#ffd36b}#casino .hh.w{background:rgba(125,255,176,.22)}#casino .hh.off{cursor:default}#casino .hh s{text-decoration:none;width:26px;height:26px;line-height:26px;text-align:center;border-radius:7px;color:#fff;flex:none}#casino .hh div{flex:1}#casino .hh small{display:block;font-size:13px;font-weight:500;color:#9fbce0}#casino .hh b{font-size:21px;color:#ffd36b}
+  #casino .ca{width:100%}#casino .vt{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}#casino .vb{padding:9px 14px;border-radius:12px;background:rgba(255,255,255,.05);border:2px solid rgba(255,255,255,.1);opacity:.6}#casino .vb.ok{opacity:.85}#casino .vb.on{opacity:1;border-color:var(--c);box-shadow:0 0 18px rgba(255,211,107,.18)}#casino .vb b{display:block;font-size:24px;color:var(--c)}#casino .vb span{display:block;font-size:15px;color:#b9cdea}#casino .ca table{width:100%;margin-top:12px;border-spacing:0;font-size:17px;font-weight:600}#casino .ca td{padding:3px 8px;border-bottom:1px solid rgba(255,255,255,.08)}#casino .ca td:last-child{text-align:right}#casino .ca p{margin:10px 0 0;font-size:15px;color:#9fbce0;text-align:center}
+  @media (max-height:720px),(max-width:900px){#casino{padding:8px 14px}#casino h2{font-size:32px}#casino .cb{padding:8px 0 2px;gap:12px}#casino .mach canvas{width:min(430px,50vw)}#casino .hr canvas{width:84%;margin:0 auto}#casino .hl{margin-top:7px;gap:5px}#casino .rl,#casino .rl canvas{width:220px;height:auto}#casino .rg{grid-template-rows:repeat(3,44px) 34px 34px;padding:8px}#casino .rc{font-size:14px}#casino .li{width:240px;font-size:15px}#casino .hand{height:96px}#casino .card{width:66px;height:94px}#casino .pay td{padding:0 6px;font-size:16px}}
   #shop .ft{margin-top:12px;font-size:15px;color:#9fd0ff;display:flex;justify-content:space-between}
   #mapView{position:fixed;inset:0;display:none;z-index:6;background:#0a2a55;cursor:crosshair}
   #mapTitle{position:absolute;top:14px;left:24px;font-family:'Bebas Neue';font-size:46px;letter-spacing:4px;color:#bfe4ff;pointer-events:none}
@@ -321,7 +345,7 @@ var BC_ART = ["data:image/webp;base64,UklGRq5LAgBXRUJQVlA4IKJLAgCwjwedASpABoQDPo
 document.querySelectorAll('#ldArt .sl>i').forEach(function (e, k) { e.style.backgroundImage = 'url(' + BC_ART[k] + ')'; });
 // ===================== LADEFORTSCHRITT =====================
 var bcLoader = (function () {
-  var TIPS = ['Bei <span style="color:#8fcfff">Sturm</span> sind die Straßen nass und rutschig. Bremse früher!', 'Schau nach oben: Die Sonne geht im Osten auf und im Westen unter – der Mond auch.', 'Das Wetter kannst du in den Einstellungen unter „Spiel“ selbst festlegen.', 'Bei Unwetter schlagen die Wellen am Strand viel höher.', 'Im <span style="color:#ff3fa4">Kanalviertel</span> regiert die Gang – geh nur mit Waffe hin.', 'Halte <b style="margin:0">F</b> für das Waffenrad. Die Zeit verlangsamt sich dabei.', 'Die Polizei vergisst schneller, wenn du außer Sichtweite bist.', 'Mit <b style="margin:0">M</b> öffnest du die Karte und setzt Wegpunkte.', 'Läden ausrauben bringt Geld – aber auch Sterne.', 'Abends taucht die Stadt in violettes Licht – die schönste Stunde für eine Spritztour.', 'Dein blauer Sportwagen parkt direkt neben dem Start.', 'Bei <span style="color:#ff3f9e">Sunset Motors</span> in Westbucht stehen Hypercars – Klauen löst aber Alarm aus.', 'In <span style="color:#ffb26b">Westbucht</span> wohnen die Reichen. Dort parken die teuren Autos.', 'Auf dem Land fahren eher Pick-ups und Kombis, in der Stadt Limousinen und Kleinwagen.', 'Die <span style="color:#ffb347">Autobahn A1</span> führt einmal um die Insel – und als Hochstraße mitten über die Innenstadt.', 'Die <b style="margin:0">schwere Schutzweste</b> im Waffenladen fängt 90 % des Schadens ab.', 'Mit Tempo über eine Kuppe? Dann hebt dein Auto ab. Je schneller, desto weiter.', 'Handbremse (<b style="margin:0">Leertaste</b>) in der Kurve bringt das Heck zum Driften.', 'Bei 5 Sternen starten die <span style="color:#3fa9ff">Polizeihubschrauber</span> vom Revierdach – und sie schießen.', 'Das Flughafen-Terminal ist begehbar. Auf dem Vorfeld stehen kleine Propellerflugzeuge.', 'Verhaftet? Kostet nur 100 $ Kaution (unter 100 $ nur 20 $) – deine Waffen behältst du.', 'Die <span style="color:#ff3fa4">Ringbahn</span> fährt einmal um die Insel und hält am Flughafen, am Hauptbahnhof und in Westbucht – mit <b style="margin:0">E</b> einsteigen.', 'Die <span style="color:#3f7fff">U-Bahn</span> fährt unter der Innenstadt im Kreis. Eingänge haben ein blaues U-Schild.', 'Auf den Feldern bei Seedorf stehen grüne und rote <b style="margin:0">Traktoren</b> – langsam, aber sie kommen überall durch.', 'Autobahn-Ausfahrten gibt es an beiden Stadtenden, in Westbucht, Seedorf und Bambule.', 'Neben der Bahnbrücke im Nordosten liegt ein stilles Tal … schau dich dort mal genauer um.', 'Drück <b style="margin:0">P</b> für dein B Phone – mit der Kamera machst du Fotos für die Galerie.', 'Im Auto schaltest du mit <b style="margin:0">F</b> das Radio <span style="color:#3fa9ff">BLUE MUSIC</span> ein.', 'Mit <b style="margin:0">Strg</b> oder <b style="margin:0">C</b> schleichst du – so passt du auch unter niedrige Stellen.', 'Ziel im Laden mit der Waffe auf den Verkäufer – er rückt das Geld aus der Kasse raus.', 'Im Wasser tauchst du mit <b style="margin:0">C</b> ab. Behalte deine Luft im Auge!', 'Neu: <span style="color:#3ff0ff">Bayside</span> – die Skyline an der neuen Ostküste.', 'Wenn du jemanden angreifst, kommt nicht sofort die Polizei – erst wenn ein <span style="color:#ffb347">Zeuge zum Handy greift</span>. Halte ihn auf oder hau ab!', 'Die Leute merken sich, wenn du sie schlägst oder beleidigst. Ein „Hallo“ macht das nicht sofort wieder gut.', 'Viele Passanten sind zu zweit unterwegs, gehen in Läden, setzen sich auf Bänke oder bleiben bei Bekannten stehen.', 'Neu: <span style="color:#e0b060">Bambule</span> – das Bambushütten-Dorf am Nordstrand. Folge dem Wegweiser an der Straße nach Fischerhafen.', 'Mit <b style="margin:0">E</b> setzt du dich auf jede Bank, jeden Stuhl und jeden Barhocker – und legst dich auf Liegen. Ausruhen bringt langsam Leben zurück.', 'In der <span style="color:#e0b060">Bambule Bar</span> gibt es frische Kokos-Drinks für 10 $.', 'Abends brennen in Bambule die Fackeln und das Lagerfeuer – die Hippies tanzen drumherum.'];
+  var TIPS = ['Bei <span style="color:#8fcfff">Sturm</span> sind die Straßen nass und rutschig. Bremse früher!', 'Schau nach oben: Die Sonne geht im Osten auf und im Westen unter – der Mond auch.', 'Das Wetter kannst du in den Einstellungen unter „Spiel“ selbst festlegen.', 'Bei Unwetter schlagen die Wellen am Strand viel höher.', 'Im <span style="color:#ff3fa4">Kanalviertel</span> regiert die Gang – geh nur mit Waffe hin.', 'Halte <b style="margin:0">F</b> für das Waffenrad. Die Zeit verlangsamt sich dabei.', 'Die Polizei vergisst schneller, wenn du außer Sichtweite bist.', 'Mit <b style="margin:0">M</b> öffnest du die Karte und setzt Wegpunkte.', 'Läden ausrauben bringt Geld – aber auch Sterne.', 'Abends taucht die Stadt in violettes Licht – die schönste Stunde für eine Spritztour.', 'Dein blauer Sportwagen parkt direkt neben dem Start.', 'Bei <span style="color:#ff3f9e">Sunset Motors</span> in Westbucht stehen Hypercars – Klauen löst aber Alarm aus.', 'In <span style="color:#ffb26b">Westbucht</span> wohnen die Reichen. Dort parken die teuren Autos.', 'Auf dem Land fahren eher Pick-ups und Kombis, in der Stadt Limousinen und Kleinwagen.', 'Die <span style="color:#ffb347">Autobahn A1</span> führt einmal um die Insel – und als Hochstraße mitten über die Innenstadt.', 'Die <b style="margin:0">schwere Schutzweste</b> im Waffenladen fängt 90 % des Schadens ab.', 'Mit Tempo über eine Kuppe? Dann hebt dein Auto ab. Je schneller, desto weiter.', 'Handbremse (<b style="margin:0">Leertaste</b>) in der Kurve bringt das Heck zum Driften.', 'Bei 5 Sternen starten die <span style="color:#3fa9ff">Polizeihubschrauber</span> vom Revierdach – und sie schießen.', 'Das Flughafen-Terminal ist begehbar. Auf dem Vorfeld stehen kleine Propellerflugzeuge.', 'Verhaftet? Kostet nur 100 $ Kaution (unter 100 $ nur 20 $) – deine Waffen behältst du.', 'Die <span style="color:#ff3fa4">Ringbahn</span> fährt einmal um die Insel und hält am Flughafen, am Hauptbahnhof und in Westbucht – mit <b style="margin:0">E</b> einsteigen.', 'Die <span style="color:#3f7fff">U-Bahn</span> fährt unter der Innenstadt im Kreis. Eingänge haben ein blaues U-Schild.', 'Auf den Feldern bei Seedorf stehen grüne und rote <b style="margin:0">Traktoren</b> – langsam, aber sie kommen überall durch.', 'Autobahn-Ausfahrten gibt es an beiden Stadtenden, in Westbucht, Seedorf und Bambule.', 'Neben der Bahnbrücke im Nordosten liegt ein stilles Tal … schau dich dort mal genauer um.', 'Im <span style="color:#7fdcff">Casino Blue Diamond</span> ist eine Drehung am Glücksrad pro Tag gratis.', 'Das Casino erkennst du am drehenden <span style="color:#7fdcff">Diamanten</span> auf dem Dach – mitten in der Neonmeile.', 'Im Casino passt bewaffnete Security auf. Ein Überfall bringt viel Geld, aber drei Sterne und Hausverbot.', 'Auf Dauer gewinnt im Casino immer die Bank. Hör auf, solange du vorne liegst!', 'Drück <b style="margin:0">P</b> für dein B Phone – mit der Kamera machst du Fotos für die Galerie.', 'Im Auto schaltest du mit <b style="margin:0">F</b> das Radio <span style="color:#3fa9ff">BLUE MUSIC</span> ein.', 'Mit <b style="margin:0">Strg</b> oder <b style="margin:0">C</b> schleichst du – so passt du auch unter niedrige Stellen.', 'Ziel im Laden mit der Waffe auf den Verkäufer – er rückt das Geld aus der Kasse raus.', 'Im Wasser tauchst du mit <b style="margin:0">C</b> ab. Behalte deine Luft im Auge!', 'Neu: <span style="color:#3ff0ff">Bayside</span> – die Skyline an der neuen Ostküste.', 'Wenn du jemanden angreifst, kommt nicht sofort die Polizei – erst wenn ein <span style="color:#ffb347">Zeuge zum Handy greift</span>. Halte ihn auf oder hau ab!', 'Die Leute merken sich, wenn du sie schlägst oder beleidigst. Ein „Hallo“ macht das nicht sofort wieder gut.', 'Viele Passanten sind zu zweit unterwegs, gehen in Läden, setzen sich auf Bänke oder bleiben bei Bekannten stehen.', 'Neu: <span style="color:#e0b060">Bambule</span> – das Bambushütten-Dorf am Nordstrand. Folge dem Wegweiser an der Straße nach Fischerhafen.', 'Mit <b style="margin:0">E</b> setzt du dich auf jede Bank, jeden Stuhl und jeden Barhocker – und legst dich auf Liegen. Ausruhen bringt langsam Leben zurück.', 'In der <span style="color:#e0b060">Bambule Bar</span> gibt es frische Kokos-Drinks für 10 $.', 'Abends brennen in Bambule die Fackeln und das Lagerfeuer – die Hippies tanzen drumherum.'];
   var ti = Math.floor(Math.random() * TIPS.length), tipEl = document.getElementById('ldTip');
   function tip() { tipEl.style.opacity = 0; setTimeout(function () { tipEl.innerHTML = '<b class="t">TIPP</b>' + TIPS[ti++ % TIPS.length]; tipEl.style.opacity = 1; }, 400); }
   tip(); var tipI = setInterval(tip, 4200);
@@ -377,6 +401,7 @@ var bcLoader = (function () {
 <div id="fade"></div>
 <div id="wheel"><svg id="wheelSvg" viewBox="-220 -220 440 440"></svg><div id="wheelInfo"></div></div>
 <div id="shop" class="panel"></div>
+<div id="casino"></div>
 <div id="bphone"><div class="frame"><div class="scr"><div class="island"></div><div class="sb"><span class="tm">20:00</span><span class="r">▂▄▆█ 5G <span class="bat"></span></span></div><div class="view" id="bpView"></div><div class="homebar"></div></div></div>
   <div id="bpHelp" class="panel"></div></div>
 <div id="bpCam"><div class="mode" id="bpMode">KAMERA</div><div class="c c1"></div><div class="c c2"></div><div class="c c3"></div><div class="c c4"></div><img class="thumb" id="bpThumb"><div class="bar"><span>↑↓ SELFIE</span><div class="shut"></div><span>⌫ ZURÜCK</span></div></div>
@@ -391,10 +416,10 @@ var bcLoader = (function () {
   <div id="mnBrand"><div class="bcLogo"><span class="b">BLUE</span><span class="c">CITY</span></div><div class="bcTag">Die Stadt schläft nie</div><div id="mnPause">PAUSE</div></div>
   <div id="mnLoc"><div id="mnSky"><div id="mnSunA"></div></div><div><span id="mnLocN">Blue City</span><span id="mnWx">Klar</span></div><span id="mnClock">19:00</span></div>
   <div id="mnNews">
-    <button class="it" data-panel="news"><span class="new">NEU</span><b>Sonne &amp; Mond ziehen über die Stadt</b></button>
-    <button class="it" data-panel="news"><span class="new">NEU</span><b>Regen, Sturm &amp; hohe Wellen</b></button>
-    <button class="it" data-panel="news"><span class="new">NEU</span><b>Alle Häuser neu gebaut</b></button>
-    <button class="it" data-panel="news"><span class="new">NEU</span><b>Neue Figuren &amp; echte Motoren</b></button>
+    <button class="it" data-panel="news"><span class="new">NEU</span><b>Casino „Blue Diamond“ hat eröffnet</b></button>
+    <button class="it" data-panel="news"><span class="new">NEU</span><b>Glücksrad: Gewinne einen Sportwagen</b></button>
+    <button class="it" data-panel="news"><b>Sonne, Mond, Regen &amp; Sturm</b></button>
+    <button class="it" data-panel="news"><b>Neue Häuser, Figuren &amp; Motoren</b></button>
   </div>
   <div id="mnDock">
     <button id="play" class="mbtn">SPIELEN</button>
@@ -404,7 +429,7 @@ var bcLoader = (function () {
     <button class="mbtn" data-panel="about"><svg viewBox="0 0 24 24"><path d="M4 20.5V9.5h5v11M9 20.5v-17h6v17M15 20.5v-8h5v8M2.5 20.5h19M11.5 7h1M11.5 11h1M11.5 15h1"/></svg>Über das Spiel</button>
     <div id="mnCash"><small>Dein Geld</small><span id="mnCashV">$400</span></div>
   </div>
-  <div id="mnFoot">Version 2.6 · ESC im Spiel öffnet die Pause</div>
+  <div id="mnFoot">Version 2.7 · ESC im Spiel öffnet die Pause</div>
   <div id="mnPanel" class="panel">
     <div data-view="settings">
       <h2>EINSTELLUNGEN</h2><div class="hint">Werden automatisch gespeichert</div>
@@ -430,7 +455,7 @@ var bcLoader = (function () {
         <div class="set"><div>Wetter<small>Automatisch wechselt es von selbst</small></div><div class="seg2" data-seg="weather"><button data-v="auto">Auto</button><button data-v="klar">Klar</button><button data-v="regen">Regen</button><button data-v="sturm">Sturm</button></div></div>
         <div class="set"><div>Minimap anzeigen</div><button class="tgl" data-tgl="minimap"></button></div>
         <div class="set"><div>Einstellungen zurücksetzen</div><button class="resetBtn" id="rsSet">ZURÜCKSETZEN</button></div>
-        <div class="set"><div>Spielstand löschen<small>Geld, Waffen &amp; Weste – lädt neu</small></div><button class="resetBtn" id="rsGame">LÖSCHEN</button></div>
+        <div class="set"><div>Spielstand löschen<small>Geld, Waffen, Weste &amp; Casino – lädt neu</small></div><button class="resetBtn" id="rsGame">LÖSCHEN</button></div>
       </div>
     </div>
     <div data-view="controls">
@@ -447,7 +472,7 @@ var bcLoader = (function () {
         <b>Strg / C</b><span>Schleichen an/aus · im Wasser: abtauchen</span>
         <b>P</b><span>B Phone (Kamera, Galerie, Telefon, Nachrichten)</span>
         <b>Q / Mausrad</b><span>Waffe wechseln</span>
-        <b>E</b><span>Einsteigen / Aussteigen / Betreten</span>
+        <b>E</b><span>Einsteigen / Aussteigen / Betreten / Spielen</span>
         <b>1 / 2 / 3</b><span>NPC: Grüßen / Beleidigen / Ausrauben</span>
         <b>M</b><span>Karte</span>
         <b>H</b><span>Hupe</span>
@@ -456,8 +481,14 @@ var bcLoader = (function () {
       </div>
     </div>
     <div data-view="news">
-      <h2>NEUIGKEITEN</h2><div class="hint">Update 26</div>
+      <h2>NEUIGKEITEN</h2><div class="hint">Update 27</div>
       <ul>
+        <li><b>Casino „Blue Diamond“:</b> in der Neonmeile, mit dem großen Diamanten auf dem Dach (Chip-Symbol auf der Karte).</li>
+        <li><b>Spiele:</b> Automaten, Roulette, Blackjack, Pferderennen und ein Glücksrad – eine Drehung am Tag ist gratis.</li>
+        <li><b>Hauptgewinn:</b> das Auto auf dem Drehteller. Gewonnene Autos parken danach immer neben deinem Startpunkt.</li>
+        <li><b>VIP-Club:</b> je mehr du setzt, desto höher dein Limit – und die Cocktails sind gratis.</li>
+        <li><b>Repariert:</b> Leute halten nicht mehr dauernd ein Handy, stecken nicht mehr in Möbeln und verschwinden nicht mehr. Die Autos der Villen am Hang stehen wieder in der Einfahrt.</li>
+        <li class="old" style="color:#8fb3d6">Davor in Update 26:</li>
         <li><b>Flüssiger:</b> die Stadt lädt und läuft leichter, das Umschauen ruckelt und springt nicht mehr.</li>
         <li><b>Himmel:</b> du kannst bis ganz nach oben schauen. Sonne und Mond gehen im Osten auf und im Westen unter.</li>
         <li><b>Wetter:</b> Wolken, Regen mit nassen Straßen und Sturm mit Wind, Blitz und Donner.</li>
@@ -469,8 +500,9 @@ var bcLoader = (function () {
     </div>
     <div data-view="about">
       <h2>BLUE CITY</h2><div class="hint">Worum geht's?</div>
-      <p style="font-size:18px;line-height:1.5;color:#cfe4ff;margin:0">Geld gibt es nur noch auf die harte Tour: Läden und Passanten ausrauben.
+      <p style="font-size:18px;line-height:1.5;color:#cfe4ff;margin:0">Geld gibt es vor allem auf die harte Tour: Läden und Passanten ausrauben.
         Waffen kaufst du im <span style="color:var(--orange)">Waffenladen</span> (Pistolen-Symbol auf der Karte).
+        Im <span style="color:#7fdcff">Casino Blue Diamond</span> kannst du dein Geld verspielen – oder ein Auto gewinnen.
         In <span style="color:var(--mPeach)">Westbucht</span> stehen die Villen der Reichen – und bei <span style="color:var(--mPink)">Sunset Motors</span> warten Hypercars darauf, geklaut zu werden.
         Meide das <span style="color:var(--mPink)">Kanalviertel</span>, wenn dir dein Leben lieb ist.</p>
       <p style="font-size:16px;color:#8fb3d6">Aufträge findest du an den farbigen Lichtsäulen: Lieferungen, Rennen und Fluchten.</p>
@@ -519,8 +551,8 @@ var bcMenu = (function () {
   });
   document.getElementById('rsSet').addEventListener('click', function () { BC_SET = Object.assign({}, BC_DEFAULTS); bcSaveSettings(); refresh(); });
   document.getElementById('rsGame').addEventListener('click', function () {
-    if (!confirm('Spielstand wirklich löschen? Geld, Waffen und Weste gehen verloren.')) return;
-    try { localStorage.removeItem('bluecity_money'); localStorage.removeItem('bluecity_arms'); } catch (e) { }
+    if (!confirm('Spielstand wirklich löschen? Geld, Waffen, Weste, VIP-Status und gewonnene Autos gehen verloren.')) return;
+    try { localStorage.removeItem('bluecity_money'); localStorage.removeItem('bluecity_arms'); localStorage.removeItem('bluecity_casino'); } catch (e) { }
     location.reload();
   });
   addEventListener('keydown', function (e) { if (e.code === 'Escape' && cur && ov.style.display !== 'none') { show(cur); e.stopImmediatePropagation(); } }, true);
@@ -3015,7 +3047,7 @@ function addDoor(x, z, y, ox, oz, kind, o = {}) {
   const d = { x: x + ox * 1.0, z: z + oz * 1.0, fx: x, fz: z, y, ox, oz, kind, name: o.name || '', seed: (doors.length + 1) * 7919, locked: !!o.locked, shop: null };
   doors.push(d); return d;
 }
-const SHOP_ICON = { gunshop: 'gun', shop: 'shop', gas: 'gas', kiosk: 'kiosk', bar: 'bar', club: 'club' };
+const SHOP_ICON = { gunshop: 'gun', shop: 'shop', gas: 'gas', kiosk: 'kiosk', bar: 'bar', club: 'club', casino: 'casino' };
 function addShop(kind, door, name) { const s = { kind, door, name, robbedUntil: 0 }; door.shop = s; door.name = name; shops.push(s); pois.push({ x: door.x, z: door.z, icon: SHOP_ICON[kind], name }); return s; }
 // --- Hilfen für Grundstücke ---
 function bsp(r, min, depth, out) {
@@ -4118,12 +4150,89 @@ const ENT_MAT = (() => {
   return m;
 })();
 METRO_ST_XZ.forEach(([sx, sz], k) => { let best = null, bd = 1e9; for (const b of blocks) { if (special.has(b) || metroPlazas.has(b) || b.w < 40 || b.d < 40) continue; const d = blockDist(b, sx, sz); if (d < bd) { bd = d; best = b; } } if (best) metroPlazas.set(best, k); });
+// =====================================================================
+// UPDATE 27: CASINO „BLUE DIAMOND“ in der Neonmeile (Außenbau)
+// Sockelbau mit Leuchtfassade, Hotelturm mit drehendem Riesen-Diamanten, Vorfahrt, Brunnen, roter Teppich, Suchscheinwerfer
+// =====================================================================
+const CASINO = { b: null, pos: null, door: null, cars: [], doormen: [], drop: null };
+const casinoB = blocks.filter(b => b.dist === 'nightlife' && !special.has(b) && !metroPlazas.has(b) && b.w >= 52 && b.d >= 54).sort((a, b) => blockDist(a, 456, 255) - blockDist(b, 456, 255))[0] || null;
+function buildCasino(b) {
+  const srS = _srA, arS = _arS; // eigener Zufall, damit die übrige Stadt genau gleich bleibt
+  const y0 = Y0, W = 40, D = 26, H = 12.5, cx = b.cx, fz = b.z0 + 21, cz = fz + D / 2;
+  const gold = new THREE.MeshStandardMaterial({ color: 0xe0b04a, roughness: 0.28, metalness: 0.75 }), red = new THREE.MeshStandardMaterial({ color: 0xa3122a, roughness: 0.95 }), night = new THREE.MeshStandardMaterial({ color: 0x141c3c, roughness: 0.35, metalness: 0.35 });
+  reflectMats.push(gold, night);
+  // Leuchtfassade: Rautenmuster aus Lichtpunkten
+  const tx = (() => {
+    const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); g.fillStyle = '#0c1330'; g.fillRect(0, 0, 256, 256);
+    const dia = (x, y, r) => { g.beginPath(); g.moveTo(x, y - r); g.lineTo(x + r * 0.72, y); g.lineTo(x, y + r); g.lineTo(x - r * 0.72, y); g.closePath(); };
+    for (let y = 0; y <= 2; y++) for (let x = 0; x <= 2; x++) for (const o of [0, 1]) { const px = (x + o * 0.5) * 128, py = (y + o * 0.5) * 128; g.lineWidth = 5; g.strokeStyle = o ? '#2f9dff' : '#ffd36b'; dia(px, py, 60); g.stroke(); g.fillStyle = o ? 'rgba(60,190,255,.9)' : 'rgba(255,214,120,.9)'; dia(px, py, 15); g.fill(); }
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t;
+  })();
+  const deco = new THREE.MeshStandardMaterial({ map: tx, emissive: 0xffffff, emissiveMap: tx, emissiveIntensity: 0.5, roughness: 0.4 }); neonMats.push(deco);
+  // Sockelbau
+  const P = rrectP(cx, cz, W, D, 4);
+  addGeo(wallsGeo(P, y0, y0 + 5, 6, 5, y0), lobbyMat, 0, 0, 0);
+  slab(P, y0 + 5.7, 0.7, gold, 0.9); addGeo(wallsGeo(offsetP(P, 0.95), y0 + 5.2, y0 + 5.45, 4, 4), ledMats[2], 0, 0, 0);
+  addGeo(wallsGeo(P, y0 + 5.7, y0 + H, 5, 5, y0 + 5.7), deco, 0, 0, 0);
+  alongP(P, 5, 0.16, (x, z, nx, nz) => { addGeo(new THREE.BoxGeometry(0.34, H - 5.7, 0.5), gold, x, y0 + 5.7 + (H - 5.7) / 2, z, Math.atan2(nx, nz)); addGeo(new THREE.CylinderGeometry(0.24, 0.24, 5, 10), gold, x + nx * 0.25, y0 + 2.5, z + nz * 0.25); });
+  slab(P, y0 + H, 0.6, gold, 0.7); addGeo(wallsGeo(offsetP(P, 0.76), y0 + H - 0.4, y0 + H - 0.16, 4, 4), ledMats[0], 0, 0, 0); addGeo(capGeo(P, y0 + H + 0.02), roofGravel, 0, 0, 0); parapet(P, y0 + H, 0.9, night);
+  colPoly(P, y0, y0 + H + 1);
+  // Hotelturm (Ellipse) mit Lichtringen
+  const TH = 46, ty = y0 + H, E = ellP(cx, cz + 1, 14, 8, 0, 36);
+  addGeo(wallsGeo(E, ty, ty + TH, FT.W, FT.H, ty), glassTowerMats[0], 0, 0, 0);
+  for (let k = 1; k <= 4; k++) { const yy = ty + k * TH / 4; slab(E, yy, 0.45, gold, 0.35); addGeo(wallsGeo(offsetP(E, 0.4), yy - 0.34, yy - 0.12, 4, 4), ledMats[k % 2 ? 0 : 2], 0, 0, 0); }
+  addGeo(capGeo(E, ty + TH + 0.02), roofGravel, 0, 0, 0); parapet(E, ty + TH, 1.1, gold); colPoly(E, ty, ty + TH + 1);
+  // Riesen-Diamant auf dem Dach (dreht sich, leuchtet nachts)
+  const dy = ty + TH + 7.4, dMat = new THREE.MeshStandardMaterial({ color: 0x9fe6ff, emissive: 0x2fa8ff, emissiveIntensity: 0.5, roughness: 0.05, metalness: 0.35, flatShading: true }); reflectMats.push(dMat);
+  const dia = new THREE.Group(); { const crown = new THREE.CylinderGeometry(2.5, 4.4, 1.9, 8), pav = new THREE.ConeGeometry(4.4, 5.2, 8); pav.rotateX(Math.PI); crown.translate(0, 0.95, 0); pav.translate(0, -2.6, 0); for (const g of [crown, pav]) { const m = new THREE.Mesh(g, dMat); m.castShadow = true; dia.add(m); } }
+  dia.position.set(cx, dy, cz + 1); scene.add(dia);
+  addGeo(new THREE.CylinderGeometry(0.35, 0.9, 2.4, 10), gold, cx, ty + TH + 1.2, cz + 1); for (let k = 0; k < 3; k++) { const a = k / 3 * 6.283; addGeo(new THREE.CylinderGeometry(0.1, 0.1, 5.2, 6), gold, cx + Math.cos(a) * 2.6, ty + TH + 2.6, cz + 1 + Math.sin(a) * 2.6); }
+  // Suchscheinwerfer (nachts)
+  const bMat = new THREE.MeshBasicMaterial({ color: 0x9fd8ff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }), beams = [];
+  for (const s of [-1, 1]) { const g = new THREE.CylinderGeometry(5.5, 0.45, 120, 18, 1, true); g.translate(0, 60, 0); const m = new THREE.Mesh(g, bMat), pv = new THREE.Group(); m.rotation.z = 0.34; pv.add(m); pv.position.set(cx + s * 16, y0 + H + 1, cz + 6); pv.visible = false; scene.add(pv); beams.push([pv, s]); addGeo(new THREE.CylinderGeometry(0.6, 0.8, 1.1, 12), night, cx + s * 16, y0 + H + 0.55, cz + 6); }
+  animated.push(dt => {
+    dia.rotation.y += dt * 0.45; dMat.emissiveIntensity = 0.18 + nightF * (1.0 + 0.25 * Math.sin(gameT * 2.1));
+    const on = nightF > 0.25; bMat.opacity = 0.085 * clamp((nightF - 0.25) / 0.5, 0, 1); for (const [pv, s] of beams) { pv.visible = on; pv.rotation.y = s * (gameT * 0.22 + 0.8); }
+  });
+  // Vorfahrt: goldenes Vordach auf vier Säulen, Lichterdecke, roter Teppich
+  const C = rrectP(cx, fz - 5, 19, 10, 3); slab(C, y0 + 5.6, 0.7, gold, 0.2); addGeo(wallsGeo(offsetP(C, 0.26), y0 + 5.05, y0 + 5.35, 4, 4), ledMats[2], 0, 0, 0);
+  for (let i = -3; i <= 3; i++) for (let k = 0; k < 3; k++) box3(1.5, 0.05, 0.4, ledMats[2], cx + i * 2.4, y0 + 4.86, fz - 2.2 - k * 2.7);
+  for (const sx of [-1, 1]) for (const oz of [-8.8, -1.6]) solid(new THREE.CylinderGeometry(0.42, 0.5, 4.9, 16), gold, cx + sx * 7.6, y0 + 2.45, fz + oz, 0, 0.45, 0.45, y0, y0 + 5);
+  box3(W + 12, 0.05, 9.4, parkingMat, cx, y0 + 0.025, fz - 5);
+  box3(3.4, 0.05, 20.6, red, cx, y0 + 0.05, fz - 10.2); for (const s of [-1, 1]) box3(0.12, 0.06, 20.6, gold, cx + s * 1.7, y0 + 0.055, fz - 10.2);
+  for (const s of [-1, 1]) for (let k = 0; k < 5; k++) { const z = fz - 2.2 - k * 2; solid(new THREE.CylinderGeometry(0.06, 0.09, 1, 8), gold, cx + s * 2.3, y0 + 0.5, z, 0, 0.12, 0.12, y0, y0 + 1); addGeo(new THREE.SphereGeometry(0.1, 8, 6), gold, cx + s * 2.3, y0 + 1.04, z); if (k < 4) { box3(0.06, 0.07, 1.0, red, cx + s * 2.3, y0 + 0.8, z - 1); for (const q of [-0.72, 0.72]) box3(0.06, 0.07, 0.5, red, cx + s * 2.3, y0 + 0.87, z - 1 + q); addCollider(cx + s * 2.3, z - 1, 0.08, 1, 0, y0, y0 + 0.95); } }
+  portal(cx, fz, y0, 0, -1, 5); for (const s of [-1, 1]) portal(cx + s * 13, fz, y0, 0, -1, 5);
+  // Schilder
+  addSign('BLUE DIAMOND', '#7fdcff', '#070b1e', cx, y0 + 7.1, fz - 9.85, Math.PI, 15, 2.5);
+  addSign('CASINO', '#ffd36b', '#120718', cx, y0 + H + 3.1, fz - 0.3, Math.PI, 15, 3.8); box3(15.6, 4.4, 0.35, night, cx, y0 + H + 3.1, fz - 0.05); for (const k of [-6, -2, 2, 6]) box3(0.22, 1.6, 0.22, gold, cx + k, y0 + H + 0.8, fz + 0.1); // steht auf der Dachkante, damit man es von der Straße aus sieht
+  for (const s of [-1, 1]) addSign(s < 0 ? 'ROULETTE' : 'BLACKJACK', '#ff5ab8', '#120718', cx + s * 13, y0 + 4.35, fz - 0.7, Math.PI, 5.2, 0.9);
+  addSign('CASINO', '#ffd36b', '#0a1030', cx, ty + TH * 0.78, cz + 1 - 8.6, Math.PI, 12, 3.2); addSign('CASINO', '#ffd36b', '#0a1030', cx, ty + TH * 0.78, cz + 1 + 8.6, 0, 12, 3.2);
+  // Leuchtstele an der Straße
+  for (const s of [-1, 1]) {
+    const x = cx + s * (b.w / 2 - 3.4), z = b.z0 + 2.6; solid(new THREE.BoxGeometry(3, 9.5, 0.7), night, x, y0 + 4.75, z, 0, 1.5, 0.4, y0, y0 + 9.5);
+    for (const q of [-1, 1]) box3(0.14, 9.5, 0.8, ledMats[2], x + q * 1.52, y0 + 4.75, z); box3(3.3, 0.3, 0.9, gold, x, y0 + 9.6, z);
+    ['CASINO', 'SLOTS', 'ROULETTE', 'BLACKJACK', 'JACKPOT'].forEach((t, i) => { for (const f of [-1, 1]) addSign(t, i ? (i === 4 ? '#7dffb0' : '#7fdcff') : '#ffd36b', '#0a1030', x, y0 + 8.4 - i * 1.55, z + f * 0.37, f < 0 ? Math.PI : 0, 2.8, i ? 0.95 : 1.3); });
+  }
+  // Brunnen, Palmen, Blumenkübel
+  for (const s of [-1, 1]) { fountain(cx + s * 13.5, b.z0 + 8, y0); for (const [ox, oz] of [[21.5, 5], [21.5, 13], [27.5, 13.5], [27.5, 24], [27.5, 35]]) palmAt(cx + s * ox, y0 + 0.1, b.z0 + oz, 1.05); }
+  // Parkplatz hinter dem Haus und Luxuswagen vor dem Eingang
+  box3(b.w - 4, 0.05, 9.4, parkingMat, cx, y0 + 0.025, b.z1 - 6);
+  for (let k = 0, x = b.x0 + 6; x < b.x1 - 5; x += 3.4, k++) { box3(0.12, 0.06, 5, whiteMat, x - 1.7, y0 + 0.04, b.z1 - 4.6); if ((k * 7) % 5 < 3) parkSpots.push({ x, z: b.z1 - 4.6, h: Math.PI, y: y0 }); }
+  CASINO.cars.push({ x: cx - 13.4, z: fz - 4.4, h: 2.2, k: 'fulmine' }, { x: cx + 13.4, z: fz - 4.4, h: -2.2, k: 'tempesta' }, { x: cx + 18.8, z: fz - 4.4, h: -2.2, k: 'regent' });
+  CASINO.drop = { x: cx - 18.8, z: fz - 4.4, h: 2.2 };
+  for (const s of [-1, 1]) { lampPts.push({ x: cx + s * 5, y: y0 + 4.5, z: fz - 5 }); CASINO.doormen.push({ x: cx + s * 1.5, z: fz - 1.1 }); }
+  footprints.push({ x: cx, z: cz, w: W, d: D, rot: 0, col: '#e0b04a' });
+  const door = addDoor(cx, fz, y0, 0, -1, 'casino', { mat: night, frame: gold }); addShop('casino', door, 'Casino Blue Diamond');
+  CASINO.b = b; CASINO.pos = { x: cx, z: cz }; CASINO.door = door;
+  _srA = srS; _arS = arS;
+}
 let arSave = null;
 for (const b of blocks) {
   const y0 = Y0, kind = special.get(b);
   if (b.bay && arSave === null) arSave = _arS;
   if (metroPlazas.has(b)) { sandboxBlock(b); buildMetroPlaza(b, metroPlazas.get(b)); continue; }
   box3(b.w, 0.25, b.d, sidewalkMat, b.cx, CITY_H + 0.125, b.cz);
+  if (b === casinoB) { sandboxBlock(b); buildCasino(b); continue; }
   if (kind === 'landmark') {
     // BLUE SPIRE: gedrehter Glasturm (230 m) auf leuchtendem Lobby-Sockel, Glaskrone mit LED-Ring, blaue Spitze
     const w = Math.min(26, b.w - 16), P0 = rrectP(b.cx, b.cz, w + 8, w + 8, 5);
@@ -5459,9 +5568,10 @@ const lampItems = [], poolItems = [];
       // Möbel am Bordstein
       for (let s = sA + 12; s < e.len - sB - 8; s += 4.5) {
         if (Math.abs(((s - sA - 8) % lampStep) - lampStep / 2) > lampStep / 2 - 2.2) continue;
-        const p = edgeSample(e, s), nx = -p.tz * side, nz = p.tx * side, y = CITY_H + 0.25, r = SR();
-        const x = p.x + nx * (e.hw + 1.0), z = p.z + nz * (e.hw + 1.0);
+        const p = edgeSample(e, s), nx = -p.tz * side, nz = p.tx * side, r = SR();
+        const x = p.x + nx * (e.hw + 1.0), z = p.z + nz * (e.hw + 1.0), gy = heightAt(x, z), y = gy < CITY_H - 0.6 ? gy : CITY_H + 0.25; // am Stadtrand fällt das Gelände ab: nichts schwebt mehr
         if (main && dist !== 'industrial' && Math.abs(((s - sA - 8) % 18) - 9) < 2.3 && SR() < 0.85) { if (dist === 'gang') treesD.push([p.x + nx * (e.hw + 1.4), y, p.z + nz * (e.hw + 1.4), srand(0.75, 1.0), 1]); else cityPalms.push([p.x + nx * (e.hw + 1.4), y, p.z + nz * (e.hw + 1.4), SR() * 6.28, srand(0.85, 1.15)]); addCollider(p.x + nx * (e.hw + 1.4), p.z + nz * (e.hw + 1.4), 0.35, 0.35, 0, y, y + 6); continue; }
+        if (CASINO.pos && Math.abs(x - CASINO.pos.x) < 4 && Math.abs(z - CASINO.b.z0) < 6) continue; // roter Teppich bleibt frei
         if (r < (dist === 'gang' ? 0.12 : 0.05)) { solid(new THREE.CylinderGeometry(0.3, 0.26, 0.95, 10), binMat, x, y + 0.47, z, 0, 0.3, 0.3, y, y + 1); box3(0.66, 0.08, 0.66, binMat, x, y + 0.98, z); }
         else if (r < 0.08) { solid(new THREE.CylinderGeometry(0.15, 0.17, 0.7, 8), hydMat, x, y + 0.35, z, 0, 0.2, 0.2, y, y + 0.8); addGeo(new THREE.SphereGeometry(0.17, 8, 5, 0, 6.3, 0, 1.6), hydMat, x, y + 0.7, z); }
         else if (r < 0.105 && dist !== 'gang' && dist !== 'industrial') bench(p.x + nx * (e.hw + 1.6), p.z + nz * (e.hw + 1.6), y, Math.atan2(-nx, -nz));
@@ -6345,7 +6455,7 @@ const villaCarSpots = [], villaClear = [];
     const pp = [[gx - 3.8, L.hd - 2], [gx + 3.8, L.hd - 2], [X(-L.hw + 3), -L.hd + 3.5], [X(L.hw - 3), -L.hd + 3.5], [X(-L.hw + 3), L.hd - 3]];
     for (const [lx, lz] of pp) if (VR() < 0.85) { const [x, z] = lotW(L, lx, lz); palms.push([x, Y - 0.1, z, VR() * 6.28, vrand(0.85, 1.2)]); addCollider(x, z, 0.3, 0.3, 0, Y - 1, Y + 9); }
     // Supersportwagen / Luxus-SUV in der Einfahrt
-    { const [x, z] = lotW(L, gx, gz + 4.2); villaCarSpots.push({ x, z, h: rot + (VR() < 0.5 ? Math.PI : 0), kind: bpick(['hyper', 'hyper', 'mid', 'mid', 'mid', 'suv']) }); }
+    { const [x, z] = lotW(L, gx, gz + 4.2); villaCarSpots.push({ x, z, y: Y, h: rot + (VR() < 0.5 ? Math.PI : 0), kind: bpick(['hyper', 'hyper', 'mid', 'mid', 'mid', 'suv']) }); }
     houses.push({ x: L.x, z: L.z, w: 20, d: 13, rot, col: '#f0ece4' });
   }
   vegPlace('palm', palms.map(t => [t[0], t[1], t[2], t[3], t[4], t[4], t[4], vegTint('palm', t[0], t[2])]));
@@ -6939,6 +7049,7 @@ function initAudio() {
     { const o = ctx.createOscillator(), o2 = ctx.createOscillator(), sh = ctx.createWaveShaper(), g = AU.gain(0), p = AU.pan(0), k = AU.gain(0.5); o.type = 'sawtooth'; o2.type = 'square'; sh.curve = AU.curve(3); o.connect(k); o2.connect(AU.gain(0.25)).connect(k); AU.chain(k, sh, AU.filt('bandpass', 1250, 0.8), AU.filt('peaking', 2100, 1.4, 6), g, p, audio.world); g.connect(AU.gain(0.25)).connect(audio.rev); o.start(); o2.start(); audio.sir = { o, o2, g, p, ph: 0 }; }
     // Club-Bass (Tiefpass für „durch die Wand“)
     audio.clubF = AU.filt('lowpass', 220); audio.clubGain = AU.gain(0); audio.clubF.connect(audio.clubGain).connect(audio.world);
+    audio.casF = AU.filt('lowpass', 9000); audio.casGain = AU.gain(0); audio.casF.connect(audio.casGain).connect(audio.world); audio.casF.connect(AU.gain(0.12)).connect(audio.casGain); audio.casT = 0; audio.casN = 0; audio.casJ = 3;
     audio.motor = AU.motor(); audio.traffic = [0, 1, 2].map(() => AU.voice()); audio.fly = AU.flyers();
   } catch (e) { console.warn('Audio', e); audio.ctx = null; }
 }
@@ -7186,7 +7297,7 @@ function cricket(o) { const f = rand(4100, 4900); for (let j = 0; j < 3; j++) fo
 function updateAudio(dt) {
   if (!audio.ctx) return;
   const c = audio.ctx, t = c.currentTime, L = audio.loops, px = player.pos.x, pz = player.pos.z, inn = !!player.inside, car = !!player.car;
-  updateMotorSound(dt); updateVehicleSounds(dt);
+  updateMotorSound(dt); updateVehicleSounds(dt); updateCasinoAudio(dt);
   AU.to(audio.muf.frequency, player.dive ? 420 : 20000, 0.12); AU.to(audio.world.gain, 1, 0.1);
   if (player.swim && !audio.wasSwim) splashSound(0.8); audio.wasSwim = player.swim;
   const E = cityE(px, pz), city = clamp(1.35 - E, 0, 1), alt = clamp((camera.position.y - 40) / 200, 0, 1), day = 1 - nightF;
@@ -7221,6 +7332,25 @@ function updateAudio(dt) {
       audio.nextKick += B;
     }
   }
+}
+// Casino: ruhiger Lounge-Jazz (Kontrabass, Becken, E-Piano, Vibraphon) und Automaten-Gebimmel aus dem Saal
+function updateCasinoAudio(dt) {
+  if (!audio.ctx || !audio.casGain) return; const c = audio.ctx, t = c.currentTime, on = !!(interior && interior.kind === 'casino'), D = CASINO.door, px = player.pos.x, pz = player.pos.z, near = D && !player.inside ? clamp(1 - Math.hypot(D.x - px, D.z - pz) / 26, 0, 1) : 0, v = on ? (interior.alarmed || robbery ? 0.12 : uiOpen === 'casino' ? 0.3 : 0.42) : near * near * 0.16;
+  AU.to(audio.casGain.gain, v, 0.4); AU.to(audio.casF.frequency, on ? 9000 : 500, 0.3); if (v < 0.005) { audio.casT = 0; return; }
+  if (audio.casT < t) audio.casT = t + 0.06; const B = 60 / 112, dst = audio.casF, hz = m => 440 * Math.pow(2, (m - 69) / 12);
+  const nt = (type, m, at, len, vol, cut, att = 0.008) => { const o = c.createOscillator(), g = AU.gain(0), f = AU.filt('lowpass', cut, 0.7); o.type = type; o.frequency.value = hz(m); g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(vol, at + att); g.gain.exponentialRampToValueAtTime(0.0008, at + len); o.connect(f).connect(g).connect(dst); o.start(at); o.stop(at + len + 0.02); };
+  const cy = (at, len, vol, f) => { const s = c.createBufferSource(), g = AU.gain(0); s.buffer = audio.noiseBuf; g.gain.setValueAtTime(vol, at); g.gain.exponentialRampToValueAtTime(0.0008, at + len); s.connect(AU.filt('highpass', f)).connect(g).connect(dst); s.start(at, R() * 2, len + 0.02); };
+  // Akkordfolge: Gm7 – C9 – Fmaj7 – Dm7 | Gm7 – C9 – Am7 – D7
+  const CH = [[43, [58, 62, 65, 69]], [36, [58, 62, 64, 69]], [41, [57, 60, 64, 67]], [38, [57, 60, 65, 64]], [43, [58, 62, 65, 69]], [36, [58, 62, 64, 69]], [45, [55, 60, 64, 67]], [38, [54, 60, 64, 69]]];
+  while (audio.casT < t + 0.25) {
+    const k = audio.casT, n = audio.casN++, bar = Math.floor(n / 4) % 8, bt = n % 4, [ro, ch] = CH[bar], nx = CH[(bar + 1) % 8][0], sw = k + B * 0.66, walk = [ro, ro + (ch[1] - ro) % 12, ro + 7, nx + (R() < 0.5 ? 1 : -1)][bt];
+    nt('triangle', walk, k, B * 0.95, 0.42, 620); nt('sine', walk, k, B * 0.8, 0.25, 900);
+    cy(k, bt % 2 ? 0.16 : 0.32, bt % 2 ? 0.05 : 0.035, 7200); if (bt % 2) { cy(sw, 0.13, 0.03, 7600); cy(k, 0.05, 0.05, 4800); }
+    if (bt === 0 || (bt === 2 && R() < 0.6)) { const at = R() < 0.35 ? sw : k; for (const m of ch) { nt('sine', m, at, B * 2.1, 0.07, 2400, 0.012); nt('triangle', m + 12, at, B * 0.6, 0.014, 2600); } }
+    if (Math.floor(n / 16) % 2 && R() < 0.62) { const m = pick(ch) + 12 + (R() < 0.3 ? 12 : 0), at = R() < 0.45 ? sw : k; nt('sine', m, at, 1.1, 0.085, 5000, 0.004); nt('sine', m + 24, at, 0.35, 0.018, 7000, 0.004); }
+    audio.casT += B;
+  }
+  if (on && !interior.alarmed) { audio.casJ -= dt; if (audio.casJ <= 0) { audio.casJ = rand(1.4, 4.5); const [x, z] = toWorld(-11, rand(4, 11)), o = spot(x, z, 34, 0.12); if (o) { const s = pick([[523, 659, 784, 1047], [784, 880, 988, 1175, 1319], [1047, 784, 1047, 1319], [659, 659, 988]]), w = pick(['triangle', 'sine', 'square']); s.forEach((f, i) => setTimeout(() => beep(f, 0.1, w, w === 'square' ? 0.018 : 0.04, undefined, o), i * 95)); if (R() < 0.3) for (let i = 0; i < 9; i++) setTimeout(() => pling(o, rand(3400, 5600), [[1, 1, 1], [1.41, 0.6, 0.8]], 0.12, 0.022), 420 + i * 62); } } }
 }
 // Pause und Karte: Welt wird leise, statt dass der Motor weiterdröhnt
 function audioIdle() { if (audio.ctx) AU.to(audio.world.gain, 0.0001, 0.12); }
@@ -8836,6 +8966,9 @@ const CHATS = [
   ['Hast du gehört? Im Südosten bauen sie neue Wolkenkratzer.', 'Sieht aus wie in Miami da drüben!', 'Da will ich irgendwann wohnen.'],
   ['Ich hab mir gestern eine Pizza mit Ananas bestellt.', 'Echt jetzt?!', 'Haha, Geschmackssache.'],
   ['Wer hat eigentlich das BLUE-CITY-Schild auf den Berg gestellt?', 'Keine Ahnung, aber nachts leuchtet es super.', 'Perfekt für Fotos.'],
+  ['Warst du schon im neuen Casino?', 'Ja! Der Diamant auf dem Dach ist der Hammer.', 'Nur mein Geldbeutel ist jetzt leer…'],
+  ['Mein Bruder hat am Glücksrad ein Auto gewonnen!', 'Quatsch, das glaub ich dir nicht.', 'Doch! Es steht vor der Tür.'],
+  ['Rot oder Schwarz?', 'Weder noch. Ich setz auf die 17.', 'So wirst du nie reich, haha.'],
   ['Der Verkehr auf der Hochstraße war heute wieder schlimm.', 'Nimm doch die U-Bahn!', 'Die ist mir zu voll.'],
 ];
 const LINES = {
@@ -9524,6 +9657,7 @@ class Ped {
     this.weapon = o.weapon !== undefined ? o.weapon : gang ? (R() < 0.5 ? 'pistol' : R() < 0.6 ? 'knife' : null) : this.personality === 'armed' ? (R() < 0.7 ? 'pistol' : 'knife') : null;
     this.gun = makeGun(null); this.h.hand.add(this.gun);
     this.phoneM = new THREE.Mesh(NPC_PHONE_GEO, humanMat); this.phoneM.position.set(0, -0.02, 0.03); this.phoneM.rotation.x = -0.3; this.phoneM.visible = false; this.h.hand.add(this.phoneM);
+    this.speed = rand(1.05, 1.55); // Lauftempo (fehlte bei Leuten, die aus dem Auto gezerrt wurden – sie verschwanden für immer)
     this.grudge = 0; this.greetT = 99; this.latOff = 0; this.dodge = 0; this.avT = R() * 0.3; this.chkT = R(); this.meetCD = rand(20, 60);
     if (!this.indoor) peds.push(this);
     this.reset('walk');
@@ -9624,7 +9758,7 @@ class Ped {
   push(r = 0.35) { const p = this.indoor ? iPush(this.pos.x, this.pos.z, r) : pushOut(this.pos.x, this.pos.z, r); if (p) { this.pos.x += p[0]; this.pos.z += p[1]; } }
   moveTo(gx, gz, spd, dt, face = true) {
     let vx = gx - this.pos.x, vz = gz - this.pos.z; const l = Math.hypot(vx, vz);
-    if (l < 0.15 || spd <= 0) return 0;
+    if (l < 0.15 || !(spd > 0)) return 0;
     vx /= l; vz /= l; const st = Math.min(spd * dt, l); this.pos.x += vx * st; this.pos.z += vz * st;
     if (face) this.yaw = lerpAngle(this.yaw, Math.atan2(vx, vz), dt * 9); this.phase += dt * spd * 3.0; return spd;
   }
@@ -9637,6 +9771,12 @@ class Ped {
     if (this.bench && this.bench.occ === this) this.bench.occ = null; this.sitT = undefined;
     this.state = 'flee'; this.flee = t; this.fromX = fx; this.fromZ = fz; this.bench = null; this.h.body.position.y = 0;
   }
+  // vom Stuhl/Sofa aufstehen: Person steht danach vor dem Sitzplatz und steckt nicht mehr im Möbel
+  leaveSeat() {
+    const s = this.seat; if (!s) return; this.seat = null; this.h.body.rotation.set(0, 0, 0); this.h.body.position.y = 0;
+    if (!this.indoor) return;
+    for (const [r, m] of [[0.95, 0.32], [0.75, 0.22], [1.3, 0.3], [1.8, 0.3], [2.4, 0.3]]) for (const a of [0, 0.5, -0.5, 0.9, -0.9, 1.3, -1.3, 1.57, -1.57, 2.3, -2.3, Math.PI]) { const x = s.x + Math.sin(s.rot + a) * r, z = s.z + Math.cos(s.rot + a) * r; if (!iPush(x, z, m)) { this.pos.x = x; this.pos.z = z; return; } }
+  }
   // Spieler hat den NPC provoziert/angegriffen
   provoke(byInsult) {
     if (!this.alive || this.state === 'down' || this.state === 'thrown') return;
@@ -9647,7 +9787,7 @@ class Ped {
     this.startFight();
   }
   startFight() {
-    if (this.state === 'fight') return;
+    if (this.state === 'fight') return; if (this.indoor) this.leaveSeat();
     this.state = 'fight'; this.hostT = this.kind === 'gang' ? 90 : 40; this.bench = null; this.h.body.position.y = 0;
     if (this.talkCD <= 0) npcShout(this, this.kind === 'gang' ? 'gangAttack' : 'retort');
   }
@@ -9656,7 +9796,7 @@ class Ped {
     this.hp -= dmg; this.hurtT = 0.25;
     if (this.hp <= 0) { this.die(attacker === 'player'); if (explosive) this.fallF = 1; return; }
     if (attacker === 'player') {
-      if (this.role === 'clerk' || this.role === 'resident' || this.role === 'guest' || this.role === 'dancer') onIndoorAssault(this);
+      if (this.role === 'clerk' || this.role === 'resident' || this.role === 'guest' || this.role === 'dancer' || this.role === 'staff') onIndoorAssault(this);
       if (R() < 0.4) say(this, say1('hurt'), 'angry', 1.2);
       this.grudge = Math.min(100, this.grudge + 65); this.hitByP = gameT; // merkt sich das!
       if (this.state === 'call' && R() < 0.5) { this.callInc = null; } // eingeschüchtert: legt auf
@@ -9665,7 +9805,7 @@ class Ped {
       if (!this.indoor) { rememberWitnesses(this.pos.x, this.pos.z, 30, this); reportCrime(this.pos.x, this.pos.z, 1, 'Körperverletzung', this, this.personality === 'coward' || this.personality === 'mouthy'); }
     }
   }
-  knockDown(t) { this.state = 'down'; this.timer = t; this.fallDir = R() < 0.5 ? 1 : -1; this.bench = null; this.h.body.position.y = 0; }
+  knockDown(t) { if (this.indoor) this.leaveSeat(); this.state = 'down'; this.timer = t; this.fallDir = R() < 0.5 ? 1 : -1; this.bench = null; this.h.body.position.y = 0; }
   die(byPlayer) {
     if (!this.alive) return;
     this.state = 'dead'; this.deadT = 0; this.fallDir = R() < 0.5 ? 1 : -1; if (this.bench && this.bench.occ === this) this.bench.occ = null; this.bench = null; setGun(this.gun, null); this.found = true; this.callInc = null;
@@ -9780,7 +9920,7 @@ class Ped {
       if (la) headLook(this.h, this.yaw, this.pos.x, this.pos.z, la.x, la.z, dt, true);
       else headLook(this.h, this.yaw, this.pos.x, this.pos.z, player.pos.x, player.pos.z, dt, near(dPl) || this.state === 'talk' || this.state === 'call' || this.state === 'hands');
     }
-    this.phoneM.visible = visible && (this.state === 'phone' || this.state === 'call' || (this.phoning && (this.state === 'wait' || this.state === 'social')));
+    this.phoneM.visible = !!(visible && (this.state === 'phone' || this.state === 'call' || (this.phoning && (this.state === 'wait' || this.state === 'social')))); // Update 27: ohne „!!“ hatten alle, die nie telefoniert haben, dauernd ein Handy in der Hand
     if (this.recoil > 0) this.recoil = Math.max(0, this.recoil - dt * 3);
     this.mesh.position.copy(this.pos); this.mesh.rotation.y = this.yaw;
   }
@@ -9788,7 +9928,7 @@ class Ped {
   startCall() {
     const inc = this.callInc; if (!inc || inc.reported) { this.callInc = null; return; }
     if (this.bench && this.bench.occ === this) this.bench.occ = null; this.bench = null; this.sitT = undefined;
-    leaveGroup(this); this.h.body.rotation.set(0, 0, 0); this.h.body.position.y = 0; this.seat = null; this.dance = 0;
+    leaveGroup(this); this.h.body.rotation.set(0, 0, 0); this.h.body.position.y = 0; this.leaveSeat(); this.dance = 0;
     this.state = 'call'; this.timer = rand(5.5, 8.5); this.talkCD = 0;
     say(this, pick(LINES.callStart), 'angry', 3.2); this.talkCD = 3;
     if (Math.hypot(this.pos.x - player.pos.x, this.pos.z - player.pos.z) < 70 && gameT > callMsgT) { callMsgT = gameT + 6; showMsg('Ein Zeuge ruft die Polizei – halte ihn auf oder hau ab!', 2.6); }
@@ -10579,16 +10719,17 @@ function respawn(at) {
   if (player.inside) leaveInteriorNow();
   if (player.car) { player.car.driver = 'none'; player.car.mode = 'parked'; player.car = null; }
   if (player.air) { player.air.mode = 'parked'; player.air = null; }
-  player.roof = null; player.action = null; player.ride = null;
+  player.roof = null; player.action = null; player.ride = null; player.crouch = false; player.swim = false;
+  if (player.seat) { player.seat.pOcc = false; player.seat = null; } // sonst springt man nach der Verhaftung zurück auf die Bank
   player.h.mesh.visible = true; player.h.body.rotation.set(0, 0, 0); player.h.body.position.y = 0;
   player.pos.set(at.x, groundAt(at.x, at.z), at.z); player.health = 100; player.armor = 0; player.state = 'alive'; wanted = 0; bustT = 0; player.vy = 0;
   for (const c of cars.filter(c => c.mode === 'police' || c.mode === 'policeStop')) c.remove();
-  removeAllCops(); gangCalm();
+  removeAllCops(); gangCalm(); saveGame(); // auch der Verlust der Weste wird gespeichert
   hideBig(); showMsg(at.name, 2);
 }
 function saveMoney() { try { localStorage.setItem('bluecity_money', String(player.money)); } catch (e) { } }
 function damagePlayer(d, inv = 0.6, ignoreArmor) {
-  if (player.seat) standUpSeat();
+  if (uiOpen === 'casino') casClose(); if (player.seat) standUpSeat();
   if (player.air && d < 500) { damageAir(player.air, d); return; }
   if (player.state !== 'alive' || (player.hurtT > 0 && d < 200)) return;
   if (player.armor > 0 && !ignoreArmor) { const a = Math.min(player.armor, d * (ARMOR_ABSORB[player.armorType] || 0.75)); player.armor -= a; d -= a; armorHit(player.armor <= 0.5); }
@@ -10697,7 +10838,7 @@ function updateArms(dt) {
     arms.reloadT -= dt;
     if (arms.reloadT <= 0) { const t = arms.cur, n = Math.min(WEAPONS[t].mag - arms.clip[t], arms.ammo[t]); arms.clip[t] += n; arms.ammo[t] -= n; arms.reloadT = 0; saveGame(); }
   }
-  if (mouseL && WEAPONS[arms.cur].auto && uiOpen !== 'shop') playerFire();
+  if (mouseL && WEAPONS[arms.cur].auto && uiOpen !== 'shop' && uiOpen !== 'casino') playerFire();
 }
 // --- Effekte ---
 const fxList = [];
@@ -11072,6 +11213,9 @@ function floorTex(kind, a, b) {
   if (kind === 'tile') { g.strokeStyle = b; g.lineWidth = 3; for (let i = 0; i <= 256; i += 64) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, 256); g.moveTo(0, i); g.lineTo(256, i); g.stroke(); } }
   else if (kind === 'wood') { for (let y = 0; y < 256; y += 32) { g.fillStyle = y % 64 ? a : b; g.fillRect(0, y, 256, 30); g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(0, y + 30, 256, 2); g.fillRect((y * 37) % 256, y, 2, 30); } }
   else if (kind === 'checker') { g.fillStyle = b; for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) if ((x + y) % 2) g.fillRect(x * 64, y * 64, 64, 64); }
+  else if (kind === 'casino') { // Teppich: Rauten mit Goldrand auf Weinrot
+    for (let y = -1; y < 5; y++) for (let x = -1; x < 5; x++) { const cx = x * 64 + (y & 1 ? 32 : 0), cy = y * 64; g.beginPath(); g.moveTo(cx, cy - 58); g.lineTo(cx + 30, cy); g.lineTo(cx, cy + 58); g.lineTo(cx - 30, cy); g.closePath(); g.fillStyle = y & 1 ? '#1d2a66' : '#74153a'; g.fill(); g.strokeStyle = 'rgba(217,169,63,.75)'; g.lineWidth = 2.5; g.stroke(); g.fillStyle = b; g.beginPath(); g.arc(cx, cy, 6, 0, 7); g.fill(); g.fillStyle = '#2f9fd0'; g.beginPath(); g.arc(cx, cy, 2.6, 0, 7); g.fill(); }
+    g.fillStyle = 'rgba(0,0,0,.12)'; for (let i = 0; i < 2600; i++) g.fillRect(R() * 256, R() * 256, 1.5, 1.5); }
   else if (kind === 'carpet') { g.fillStyle = b; for (let i = 0; i < 900; i++) g.fillRect(R() * 256, R() * 256, 2, 2); }
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
 }
@@ -11099,10 +11243,139 @@ function iBlocked(x, y, z) {
   for (const b of I.boxes) if (ly < b.y1 && u > b.x0 && u < b.x1 && w > b.z0 && w < b.z1) return true;
   return false;
 }
+// =====================================================================
+// UPDATE 27: CASINO-SAAL „BLUE DIAMOND“ – Automaten, Roulette, Blackjack, Glücksrad, Pferderennen, Bar und Kasse
+// I.games = Spielplätze: { t: Spiel, u, w: Standort (Raumkoordinaten), r: Reichweite, seat: Hocker, ped: Croupier }
+// =====================================================================
+const CAS_TALK = ['Noch eine Runde, dann hör ich auf. Wirklich!', 'Rot! Ich hab’s doch gewusst!', 'Schon wieder die Null …', 'Einmal noch, der Automat ist gleich so weit.', 'Hast du das Auto da vorne gesehen?', 'Die Bank gewinnt immer, sag ich dir.', 'Ich setz auf Zuckerschock, die läuft heute gut.', 'Siebzehn. Immer die Siebzehn.', 'Karte! … Oh. Zu viel.', 'Der Teppich hier ist teurer als meine Wohnung.', 'Wo ist denn der Ausgang?', 'Drei Diamanten! Fast!', 'Meine Glückssocken wirken heute nicht.', 'Ich geh mit fünfzig Dollar rein und mit fünfzig wieder raus. Das ist der Plan.', 'Psst, ich muss mich konzentrieren.'];
+const CAS_DEAL = { roul: ['Machen Sie Ihr Spiel!', 'Bitte das Spiel zu machen.', 'Wer setzt, der hofft.'], bj: ['Setzen Sie sich, die Karten sind gemischt.', 'Willkommen am Tisch.', 'Ein Platz ist noch frei.'], wheel: ['Drehen Sie am Glücksrad!', 'Heute schon Glück gehabt?', 'Einmal am Tag dreht das Haus für Sie!'] };
+// Bilder für den Saal (einmal gemalt, dann behalten)
+const casTex = {};
+function casCanvas(key, w, h, f) { if (casTex[key]) return casTex[key]; const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.anisotropy = 4; t.keep = true; return casTex[key] = t; }
+function buildCasinoRoom(K) {
+  const { I, grp, S, G, E, GL, B, W, D, H, mkPed, register, addLight, ir, irand, ipick, d } = K;
+  const GOLD = 0xd9a93f, NAVY = 0x18224a, WOOD = 0x3a1c14, RED = 0x8a1430, games = I.games = [];
+  const box = (w, h, dd, x, z, y1) => I.boxes.push({ x0: x - w / 2, x1: x + w / 2, z0: z - dd / 2, z1: z + dd / 2, y1 });
+  const cyl = (L, r0, r1, h, col, x, y, z, n = 18) => { const g = new THREE.CylinderGeometry(r0, r1, h, n); g.translate(x, y + h / 2, z); paint(g, col); L.push(g); };
+  const pic = (w, h, tex, x, y, z, ry, basic = true, rx = 0) => { const g = new THREE.PlaneGeometry(w, h), m = new THREE.Mesh(g, basic ? new THREE.MeshBasicMaterial({ map: tex }) : new THREE.MeshStandardMaterial({ map: tex, roughness: 0.85 })); m.position.set(x, y, z); m.rotation.order = 'YXZ'; m.rotation.set(rx, ry, 0); grp.add(m); return m; };
+  const sign = (txt, fg, bg, w, h, x, y, z, ry) => pic(w, h, casCanvas('s' + txt + fg, 512, Math.round(512 * h / w), (g, cw, ch) => { g.drawImage(signTex(txt, fg, bg, cw, ch).image, 0, 0); g.strokeStyle = fg; g.lineWidth = 5; g.strokeRect(5, 5, cw - 10, ch - 10); }), x, y, z, ry);
+  // Hocker mit Goldfuß; rot = Blickrichtung (0 = in den Saal hinein)
+  const stool = (u, w, rot, seat = true) => { cyl(G, 0.05, 0.05, 0.46, GOLD, u, 0, w, 8); cyl(G, 0.2, 0.24, 0.03, GOLD, u, 0, w, 14); cyl(S, 0.22, 0.2, 0.09, RED, u, 0.4, w, 16); box(0.36, 0.36, 0, u, w, 0.5); const s = [u, w, rot]; if (seat) I.seats.push(s); return s; };
+  // --- Raum: Goldleisten, leuchtende Wandfelder, Säulen, Kassettendecke, Kronleuchter ---
+  for (const s of [-1, 1]) {
+    B(S, 0.06, 1.0, D, WOOD, s * (W / 2 - 0.03), 0, D / 2, false); B(G, 0.08, 0.07, D, GOLD, s * (W / 2 - 0.04), 1.0, D / 2, false); B(G, 0.12, 0.16, D, GOLD, s * (W / 2 - 0.06), H - 0.9, D / 2, false);
+    for (let k = 0; k < 6; k++) { const w = 2.6 + k * 4.2; if (s > 0 && (k === 3 || k === 4)) continue; /* hier hängt die Leinwand */ B(G, 0.1, 3.5, 0.12, GOLD, s * (W / 2 - 0.05), 1.4, w - 1.3, false); B(G, 0.1, 3.5, 0.12, GOLD, s * (W / 2 - 0.05), 1.4, w + 1.3, false); B(E, 0.04, 0.05, 2.4, 0xffd88a, s * (W / 2 - 0.05), 4.75, w, false); }
+  }
+  for (const w of [0.03, D - 0.03]) { if (w > 1) { B(S, W, 1, 0.06, WOOD, 0, 0, w, false); B(G, W, 0.07, 0.08, GOLD, 0, 1, w, false); } else for (const s of [-1, 1]) { B(S, W / 2 - 1, 1, 0.06, WOOD, s * (W / 4 + 0.5), 0, w, false); B(G, W / 2 - 1, 0.07, 0.08, GOLD, s * (W / 4 + 0.5), 1, w, false); } B(G, W, 0.16, 0.12, GOLD, 0, H - 0.9, w, false); }
+  for (const s of [-1, 1]) { B(G, 0.16, 2.6, 0.12, GOLD, s * 0.88, 0, 0.04, false); } B(G, 1.92, 0.16, 0.12, GOLD, 0, 2.6, 0.04, false);
+  for (const u of [-5.9, 5.9]) for (const w of [12.6, 19.6]) { cyl(S, 0.32, 0.32, H, 0xe9e2d2, u, 0, w, 16); cyl(G, 0.46, 0.5, 0.35, GOLD, u, 0, w, 16); cyl(G, 0.52, 0.36, 0.4, GOLD, u, H - 0.5, w, 16); box(0.8, 0.8, 0, u, w, H); }
+  for (let u = -12; u <= 12; u += 6) B(G, 0.14, 0.14, D, GOLD, u, H - 0.14, D / 2, false); for (let w = 3; w < D; w += 5) B(G, W, 0.14, 0.14, GOLD, 0, H - 0.14, w, false);
+  const chand = (u, w, r) => {
+    const y = H - 1.5; B(G, 0.05, 1.4, 0.05, GOLD, u, y + 0.1, w, false);
+    for (const [q, rr, n] of [[0, r, 18], [-0.35, r * 0.66, 12], [-0.65, r * 0.32, 7]]) { const t = new THREE.TorusGeometry(rr, 0.03, 6, 28); t.rotateX(Math.PI / 2); t.translate(u, y + q, w); paint(t, GOLD); G.push(t);
+      for (let k = 0; k < n; k++) { const a = k / n * 6.283, x = u + Math.cos(a) * rr, z = w + Math.sin(a) * rr, c = new THREE.OctahedronGeometry(0.075, 0); c.scale(1, 1.7, 1); c.translate(x, y + q - 0.17, z); paint(c, k % 3 ? 0xfff1cf : 0xbfeaff); E.push(c); cyl(E, 0.018, 0.018, 0.12, 0xffe2a0, x, y + q + 0.02, z, 5); } }
+  };
+  chand(0, 8, 1.7); chand(0, 16, 1.3); chand(-10, 17, 1.0); chand(10, 8, 1.0);
+  // Tapete in den Wandfeldern
+  { const wp = casCanvas('wall', 256, 352, (g, w, h) => { const q = g.createLinearGradient(0, 0, 0, h); q.addColorStop(0, '#5a72d8'); q.addColorStop(0.35, '#33479c'); q.addColorStop(1, '#22306e'); g.fillStyle = q; g.fillRect(0, 0, w, h); for (let y = 0; y < 12; y++) for (let x = 0; x < 9; x++) { const cx = x * 32 + (y & 1 ? 16 : 0), cy = y * 32; g.strokeStyle = 'rgba(217,169,63,.5)'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(cx, cy - 26); g.quadraticCurveTo(cx + 4, cy - 4, cx + 13, cy); g.quadraticCurveTo(cx + 4, cy + 4, cx, cy + 26); g.quadraticCurveTo(cx - 4, cy + 4, cx - 13, cy); g.quadraticCurveTo(cx - 4, cy - 4, cx, cy - 26); g.stroke(); g.fillStyle = 'rgba(150,200,255,.4)'; g.beginPath(); g.arc(cx, cy, 2.2, 0, 7); g.fill(); } }), P = [];
+    const pan = (x, z, ry, w = 2.48) => { const g = new THREE.PlaneGeometry(w, 3.4); g.rotateY(ry); g.translate(x, 3.1, z); P.push(g); };
+    for (const s of [-1, 1]) for (let k = 0; k < 6; k++) if (!(s > 0 && (k === 3 || k === 4))) pan(s * (W / 2 - 0.03), 2.6 + k * 4.2, -s * Math.PI / 2);
+    for (const u of [-5.4, 5.4]) { pan(u, D - 0.03, Math.PI); for (const q of [-1.3, 1.3]) B(G, 0.12, 3.5, 0.1, GOLD, u + q, 1.4, D - 0.05, false); B(E, 2.4, 0.05, 0.04, 0xffd88a, u, 4.75, D - 0.05, false); }
+    for (const s of [-1, 1]) for (const u of [3.4, 7.6, 11.8]) { pan(s * u, 0.03, 0); for (const q of [-1.3, 1.3]) B(G, 0.12, 3.5, 0.1, GOLD, s * u + q, 1.4, 0.05, false); B(E, 2.4, 0.05, 0.04, 0xffd88a, s * u, 4.75, 0.05, false); }
+    grp.add(new THREE.Mesh(mergeGeometries(P), new THREE.MeshStandardMaterial({ map: wp, roughness: 0.7 }))); }
+  // roter Läufer vom Eingang zum Auto
+  B(S, 2.6, 0.015, 4.6, 0x9c1430, 0, 0, 2.6, false); for (const s of [-1, 1]) B(G, 0.07, 0.02, 4.6, GOLD, s * 1.3, 0, 2.6, false);
+  // --- Hauptgewinn: Auto auf dem Drehteller ---
+  const car = casPrizeCar(), disc = new THREE.Group(); { const L = [], c = new THREE.CylinderGeometry(2.9, 3.0, 0.28, 48); c.translate(0, 0.14, 0); paint(c, 0x10131f); L.push(c); disc.add(new THREE.Mesh(mergeColored(L), iMatGloss)); }
+  disc.position.set(0, 0, 8); car.group.position.set(0, 0.29, 0); car.group.visible = true; disc.add(car.group); grp.add(disc); I.keep = [car.group];
+  { const t = new THREE.TorusGeometry(2.96, 0.045, 8, 64); t.rotateX(Math.PI / 2); t.translate(0, 0.24, 8); paint(t, 0x4fd2ff); E.push(t); }
+  box(6, 2.5, 0, 0, 8, 1.4); box(2.5, 6, 0, 0, 8, 1.4); box(4.7, 4.7, 0, 0, 8, 1.4);
+  sign('GEWINNE DIESES AUTO', '#ffd36b', '#160a22', 2.7, 0.46, 0, 0.86, 4.72, Math.PI); B(G, 0.06, 0.66, 0.06, GOLD, -1.2, 0, 4.76, false); B(G, 0.06, 0.66, 0.06, GOLD, 1.2, 0, 4.76, false); box(2.7, 0.1, 0, 0, 4.76, 1.1);
+  // --- Spielautomaten ---
+  const scr = [0, 1, 2].map(k => { const c = document.createElement('canvas'); c.width = 192; c.height = 128; const t = new THREE.CanvasTexture(c); return { c, t, g: c.getContext('2d'), geo: [], k, r: [randi(0, 6), randi(0, 6), randi(0, 6)], stop: 0, next: 0 }; }), topCol = [0xff3f9a, 0x36c8ff, 0xffc23f, 0x9a6bff, 0x3fff9a, 0xff6a3f];
+  const slot = (u, w, dir, n) => { // dir = +1/-1: Vorderseite zeigt nach +u/-u
+    const X = q => u + dir * q; B(S, 0.62, 0.72, 0.78, 0x161a2c, u, 0, w, false); B(G, 0.4, 1.12, 0.78, 0x20264a, X(-0.1), 0.72, w, false); B(G, 0.44, 0.05, 0.82, GOLD, X(-0.1), 1.84, w, false); B(E, 0.3, 0.3, 0.74, topCol[n % 6], X(-0.1), 1.9, w, false);
+    B(G, 0.2, 0.06, 0.74, GOLD, X(0.2), 0.72, w, false); for (let k = -1; k <= 1; k++) B(E, 0.07, 0.03, 0.12, k ? 0xffe08a : 0xff3f5a, X(0.22), 0.78, w + k * 0.2, false);
+    B(E, 0.02, 0.05, 0.7, topCol[(n + 2) % 6], X(0.11), 1.72, w, false); B(E, 0.02, 0.05, 0.7, topCol[(n + 2) % 6], X(0.11), 0.92, w, false);
+    cyl(G, 0.022, 0.022, 0.42, GOLD, X(-0.02), 1.0, w + 0.45, 6); const kn = new THREE.SphereGeometry(0.06, 10, 8); kn.translate(X(-0.02), 1.45, w + 0.45); paint(kn, 0xd01c3a); G.push(kn);
+    const g = new THREE.PlaneGeometry(0.68, 0.6); g.rotateY(dir * Math.PI / 2); g.translate(X(0.112), 1.34, w); scr[n % 3].geo.push(g); box(0.7, 0.84, 0, u, w, 2.2);
+    const st = stool(X(0.95), w, -dir * Math.PI / 2); games.push({ t: 'slot', u: X(0.95), w, r: 1.0, seat: st });
+  };
+  let n = 0; for (let k = 0; k < 7; k++) slot(-W / 2 + 0.45, 3.4 + k * 1.45, 1, n++); for (let k = 0; k < 5; k++) { slot(-9.6, 4.2 + k * 1.45, -1, n++); slot(-8.86, 4.2 + k * 1.45, 1, n++); }
+  B(G, 1.9, 0.16, 7.6, GOLD, -9.23, 2.28, 7.1, false); B(E, 1.7, 0.08, 7.4, 0x4fd2ff, -9.23, 2.24, 7.1, false);
+  for (const s of scr) { grp.add(new THREE.Mesh(mergeGeometries(s.geo), new THREE.MeshBasicMaterial({ map: s.t }))); casSlotScreen(s, 0); }
+  sign('SLOTS', '#ff5ab8', '#160a22', 3.4, 0.95, -W / 2 + 0.14, 4.0, 7.8, Math.PI / 2);
+  I.anim.push(t => { for (const s of scr) if (t > s.next) casSlotScreen(s, t); });
+  // --- Roulette (zwei Tische) ---
+  const feltR = casCanvas('feltR', 512, 256, casFeltRoulette), wheelT = casCanvas('wheelR', 512, 512, (g, w) => casDrawWheel(g, w / 2, w / 2, w / 2 - 2)), rot = [];
+  for (const [tu, tw, s] of [[-3.3, 15.2, 1], [3.3, 15.2, -1]]) {
+    B(S, 4.2, 0.78, 1.5, WOOD, tu, 0, tw); B(G, 4.5, 0.1, 1.86, 0x5a2a1a, tu, 0.78, tw, false); B(G, 4.56, 0.05, 1.92, GOLD, tu, 0.8, tw, false);
+    pic(2.6, 1.6, feltR, tu + s * 0.75, 0.892, tw, Math.PI, false, -Math.PI / 2);
+    const wu = tu - s * 1.35; cyl(G, 0.78, 0.7, 0.14, 0x4a2010, wu, 0.86, tw, 32); const m = pic(1.36, 1.36, wheelT, wu, 1.004, tw, 0, true, -Math.PI / 2); m.geometry.dispose(); m.geometry = new THREE.CircleGeometry(0.68, 40); m.rotation.order = 'XYZ'; rot.push(m); cyl(G, 0.05, 0.12, 0.2, GOLD, wu, 1.0, tw, 12);
+    for (let k = 0; k < 9; k++) cyl(G, 0.045, 0.045, irand(0.02, 0.09), ipick([0xd01c3a, 0x2a6bff, 0x1a1a1a, 0x1fa05a, GOLD]), tu + s * 0.75 + irand(-1.1, 1.1), 0.895, tw + irand(-0.6, 0.6), 12);
+    const cr = mkPed('staff', tu + s * 0.3, tw + 1.45, { r: 0.12, face: [tu + s * 0.3, tw - 2], personality: 'coward', weapon: null, look: { outfit: 'suit', shirt: 0xf4f4f4, jacket: 0x14203f, style: s > 0 ? 'bun' : 'short' } }); cr.title = 'Croupier'; cr.deal = 'roul';
+    games.push({ t: 'roul', u: tu, w: tw - 1.25, r: 1.7, hx: 2.1, ped: cr }); for (const q of s > 0 ? [-1.7, 1.55] : [-1.6]) if (ir() < 0.8) mkPed('guest', tu + q, tw - 1.35, { r: 0.12, face: [tu, tw] });
+  }
+  I.anim.push(t => { rot.forEach((m, k) => { m.rotation.z = t * (0.5 + k * 0.17); }); disc.rotation.y = t * 0.22; });
+  sign('ROULETTE', '#7dffb0', '#08201a', 3.2, 0.62, -3.3, 3.5, 17.6, Math.PI); sign('ROULETTE', '#7dffb0', '#08201a', 3.2, 0.62, 3.3, 3.5, 17.6, Math.PI); for (const u of [-3.3, 3.3]) for (const s of [-1, 1]) B(G, 0.03, H - 3.8, 0.03, GOLD, u + s * 1.4, 3.8, 17.6, false);
+  // --- Blackjack (drei Tische an der Wand, Geber steht hinten) ---
+  const feltB = casCanvas('feltB', 512, 256, casFeltBlackjack);
+  for (let k = 0; k < 3; k++) {
+    const tu = 10.6, tw = 4.3 + k * 4.1, half = (r, h, col, y, L) => { const g = new THREE.CylinderGeometry(r, r, h, 28, 1, false, Math.PI, Math.PI); g.translate(tu, y + h / 2, tw); paint(g, col); L.push(g); };
+    half(1.62, 0.1, 0x5a2a1a, 0.8, G); half(1.66, 0.05, GOLD, 0.82, G); half(0.9, 0.8, WOOD, 0, S);
+    { const g = new THREE.CircleGeometry(1.5, 28, Math.PI / 2, Math.PI), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) { const x = (uv.getX(i) - 0.5) * 2, y = (uv.getY(i) - 0.5) * 2; uv.setXY(i, 0.5 - y * 0.5, 1 + x); } g.rotateX(-Math.PI / 2); const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: feltB, roughness: 0.9 })); m.position.set(tu, 0.906, tw); grp.add(m); }
+    I.boxes.push({ x0: tu - 1.05, x1: tu + 0.1, z0: tw - 1.5, z1: tw + 1.5, y1: 0.95 }, { x0: tu - 1.5, x1: tu, z0: tw - 0.75, z1: tw + 0.75, y1: 0.95 });
+    for (const [a, b] of [[-0.35, -0.12], [-0.35, 0.02], [-0.95, 0.5], [-0.95, 0.62], [-0.9, -0.62], [-0.88, -0.5]]) B(S, 0.13, 0.008, 0.09, a > -0.4 && b < 0 ? 0x2a4fc0 : 0xffffff, tu + a, 0.906, tw + b, false); B(G, 0.2, 0.14, 0.3, 0x15151a, tu - 0.18, 0.9, tw - 0.75, false);
+    const dl = mkPed('staff', tu + 0.75, tw, { r: 0.08, face: [tu - 3, tw], personality: 'coward', weapon: null, look: { outfit: 'suit', shirt: 0xf4f4f4, jacket: k === 1 ? 0x5a1030 : 0x14203f, style: ['short', 'long', 'bald'][k] } }); dl.title = 'Croupier'; dl.deal = 'bj';
+    for (const a of [-1.05, -0.35, 0.35, 1.05]) { const u = tu - Math.cos(a) * 2.0, w = tw + Math.sin(a) * 2.0, st = stool(u, w, Math.atan2(tu - u, tw - w)); games.push({ t: 'bj', u, w, r: 0.95, seat: st, ped: dl }); if (ir() < 0.33) mkPed('guest', u, w, { seat: st }); }
+  }
+  sign('BLACKJACK', '#7fdcff', '#0a1030', 4.2, 0.95, W / 2 - 0.14, 3.9, 8.4, -Math.PI / 2);
+  // --- Pferderennen: große Leinwand und Wettschalter ---
+  const hs = casHorseScreen(), hw = 18.6; pic(4.9, 2.45, hs.t, W / 2 - 0.08, 3.1, hw, -Math.PI / 2); B(G, 0.1, 0.12, 5.2, GOLD, W / 2 - 0.05, 4.36, hw, false); B(G, 0.1, 0.12, 5.2, GOLD, W / 2 - 0.05, 1.76, hw, false);
+  I.anim.push(t => hs.draw(t));
+  for (let k = 0; k < 3; k++) { const w = hw - 1.7 + k * 1.7, u = W / 2 - 1.5; B(S, 0.5, 1.05, 0.7, 0x161a2c, u, 0, w); B(G, 0.56, 0.05, 0.76, GOLD, u, 1.05, w, false); { const g = new THREE.BoxGeometry(0.05, 0.36, 0.56); g.rotateZ(0.5); g.translate(u, 1.28, w); paint(g, 0x2f9dff); E.push(g); } games.push({ t: 'horse', u: u - 0.9, w, r: 1.0 }); }
+  if (ir() < 0.8) mkPed('guest', W / 2 - 2.9, hw + 0.9, { r: 0.4, face: [W / 2, hw] }); mkPed('guest', W / 2 - 3.6, hw - 0.5, { r: 0.3, face: [W / 2, hw] });
+  sign('BLUE DERBY', '#ffd36b', '#160a22', 3.4, 0.62, W / 2 - 0.06, 4.9, hw, -Math.PI / 2);
+  // --- Glücksrad auf der Bühne ---
+  B(S, 7.4, 0.3, 3.1, 0x1a1230, 0, 0, D - 1.6); B(E, 7.4, 0.06, 0.05, 0x4fd2ff, 0, 0.24, D - 3.17, false); B(G, 7.5, 0.05, 0.12, GOLD, 0, 0.3, D - 3.12, false);
+  const luck = pic(3.7, 3.7, casCanvas('luck', 768, 768, (g, w) => casDrawLucky(g, w / 2, w / 2, w / 2 - 4)), 0, 2.75, D - 0.5, Math.PI); luck.geometry.dispose(); luck.geometry = new THREE.CircleGeometry(1.85, 48);
+  { const t = new THREE.TorusGeometry(1.92, 0.11, 10, 60); t.translate(0, 2.75, D - 0.46); paint(t, GOLD); G.push(t); for (let k = 0; k < 24; k++) { const a = k / 24 * 6.283, b = new THREE.SphereGeometry(0.06, 8, 6); b.translate(Math.cos(a) * 1.92, 2.75 + Math.sin(a) * 1.92, D - 0.58); paint(b, 0xfff2c0); E.push(b); } const p = new THREE.ConeGeometry(0.16, 0.5, 4); p.rotateX(Math.PI); p.translate(0, 4.78, D - 0.62); paint(p, 0xff3f5a); G.push(p); B(G, 0.3, 1.1, 0.3, GOLD, 0, 0.3, D - 0.4, false); }
+  I.luck = luck; I.anim.push(t => { luck.rotation.z = casWheelAng(t); });
+  sign('GLÜCKSRAD', '#ff5ab8', '#160a22', 5, 0.8, 0, 5.52, D - 0.16, Math.PI);
+  const ho = mkPed('staff', 2.8, D - 2.1, { r: 0.05, face: [0, D - 7], personality: 'coward', weapon: null, look: { female: true, outfit: 'dress', dress: 0x2a5fd0, style: 'long' } }); ho.title = 'Glücksfee'; ho.deal = 'wheel'; ho.pos.y = d.y + 0.3; ho.standY = 0.3; ho.still = true;
+  games.push({ t: 'wheel', u: 0, w: D - 4.1, r: 2.2, ped: ho });
+  // --- Bar (rechts hinten) ---
+  B(S, 6.6, 1.05, 0.7, WOOD, 11.2, 0, D - 3.3); B(G, 6.8, 0.07, 0.86, GOLD, 11.2, 1.05, D - 3.3, false); B(E, 6.5, 0.05, 0.03, 0x4fd2ff, 11.2, 0.9, D - 3.67, false); B(S, 0.7, 1.05, 2.0, WOOD, 7.95, 0, D - 2.2);
+  B(S, 6, 2.6, 0.4, 0x24140f, 11.4, 0.6, D - 0.25, false); for (let lv = 0; lv < 3; lv++) { B(G, 5.8, 0.04, 0.6, GOLD, 11.4, 1.1 + lv * 0.7, D - 0.36, false); for (let k = -2.7; k <= 2.7; k += 0.3) B(E, 0.11, irand(0.24, 0.36), 0.11, ipick([0x3fff9a, 0xffd25c, 0xff9a3c, 0xbfe4ff, 0xff3fa4, 0x9a6a2a]), 11.4 + k, 1.14 + lv * 0.7, D - 0.54, false); }
+  sign('BAR', '#7fdcff', '#0a1030', 2, 0.7, 11.4, 3.75, D - 0.06, Math.PI);
+  for (const u of [9.2, 10.6, 12.0, 13.4]) { const s = stool(u, D - 4.25, 0); if (ir() < 0.4) mkPed('guest', u, D - 4.25, { seat: s }); }
+  const bt = mkPed('staff', 11, D - 1.7, { r: 0.8, personality: 'coward', weapon: null, look: { shirt: 0x111111, jacket: null, style: 'bald' }, face: [11, D - 6] }); bt.title = 'Barkeeper'; games.push({ t: 'bar', u: 11.2, w: D - 4.1, r: 1.3, hx: 3.2, ped: bt });
+  // --- Kasse (links hinten) mit Goldbarren hinter Gittern ---
+  B(S, 7, 1.05, 0.8, WOOD, -11.2, 0, D - 3.4); B(G, 7.1, 0.07, 0.9, GOLD, -11.2, 1.05, D - 3.4, false); B(S, 0.8, 1.05, 3, WOOD, -7.6, 0, D - 1.7); register(-10.2, D - 3.4);
+  for (let k = 0; k <= 26; k++) { const u = -14.6 + k * 0.27; if (u > -11.9 && u < -10.5) continue; B(G, 0.03, 1.5, 0.03, GOLD, u, 1.12, D - 3.4, false); } B(G, 7.1, 0.1, 0.12, GOLD, -11.2, 2.6, D - 3.4, false);
+  B(S, 3.4, 2.2, 0.5, 0x3a4048, -12.6, 0, D - 0.3); cyl(G, 0.5, 0.5, 0.12, 0xb9c0c8, -12.6, 1.2, D - 0.62, 24); for (let k = 0; k < 9; k++) B(G, 0.42, 0.12, 0.2, 0xffc83f, -9.4 + (k % 3) * 0.46, 0.12 * Math.floor(k / 3) + 0.4, D - 0.8, false); B(S, 1.6, 0.4, 0.6, 0x24140f, -8.95, 0, D - 0.8, false);
+  sign('KASSE', '#ffd36b', '#160a22', 3, 0.8, -11.2, 3.2, D - 3.35, Math.PI); for (const s of [-1, 1]) B(G, 0.04, H - 3.6, 0.04, GOLD, -11.2 + s * 1.3, 3.6, D - 3.35, false);
+  I.clerk = mkPed('clerk', -11.2, D - 2.2, { personality: 'coward', weapon: null, r: 0.15, face: [-11.2, D - 6], look: { outfit: 'suit', shirt: 0xf4f4f4, jacket: 0x14203f, female: true, style: 'bun' } }); I.clerk.title = 'Kasse'; games.push({ t: 'cash', u: -11.2, w: D - 4.4, r: 1.5, hx: 2.4, ped: I.clerk });
+  // --- Sitzecke, Pflanzen, Security, Gäste ---
+  for (const w of [15.4, 18.6]) { B(S, 1.0, 0.45, 2.4, 0x4a1238, -W / 2 + 0.7, 0, w); B(S, 0.3, 1.0, 2.4, 0x4a1238, -W / 2 + 0.3, 0, w, false); I.seats.push([-W / 2 + 0.72, w - 0.6, Math.PI / 2], [-W / 2 + 0.72, w + 0.6, Math.PI / 2]); cyl(G, 0.5, 0.4, 0.42, GOLD, -W / 2 + 2.3, 0, w, 20); box(0.8, 0.8, 0, -W / 2 + 2.3, w, 0.45); if (ir() < 0.7) { const s = I.seats[I.seats.length - 2]; mkPed('guest', s[0], s[1], { seat: s }); } }
+  for (const [u, w] of [[-14.2, 1], [14.2, 1], [-3.2, 0.9], [3.2, 0.9], [-14.2, 21], [5.2, D - 0.9], [-5.2, D - 0.9]]) { cyl(G, 0.34, 0.26, 0.6, GOLD, u, 0, w, 16); box(0.6, 0.6, 0, u, w, 1.2); for (let k = 0; k < 9; k++) { const g = new THREE.BoxGeometry(0.1, 0.02, 0.95); g.translate(0, 0, 0.45); g.rotateX(-0.75 - (k % 3) * 0.22); g.rotateY(k * 0.7); g.translate(u, 0.62, w); paint(g, k % 2 ? 0x2f7a3e : 0x3f9450); S.push(g); } }
+  for (const s of [-1, 1]) { const g = mkPed('bouncer', s * 2.2, 1.5, { personality: 'armed', weapon: 'pistol', look: { outfit: 'suit', shirt: 0xf4f4f4, jacket: 0x111111, style: s > 0 ? 'bald' : 'buzz', scale: 1.07 }, r: 0.08, face: [0, 6] }); g.title = 'Security'; }
+  for (const g of games.filter(g => g.t === 'slot')) if (ir() < 0.34) mkPed('guest', g.u, g.w, { seat: g.seat });
+  for (let k = 0; k < 4; k++) mkPed('guest', ipick([-6.6, 6.4, 0]), ipick([12.4, 18.8, 20.4]) + irand(-0.4, 0.4), { r: 1.6 });
+  // Licht: warm unter den Kronleuchtern, farbig bei den Automaten und am Rad
+  addLight(0xffd9a0, 0, H - 1.9, 8, 1.15, 17); addLight(0xffd9a0, 0, H - 1.7, 16.5, 1.0, 16); addLight(0xff6ac0, -11.5, 3.3, 8, 0.75, 12); addLight(0xffd9a0, 10.5, H - 1.9, 9, 0.95, 15); addLight(0x7fc8ff, 9.5, 3.4, D - 4, 0.75, 13); addLight(0xffcf8a, -10.5, 3.6, D - 5, 0.8, 13);
+  // Gemurmel
+  let nx = gameT + 3; I.anim.push(t => { if (t < nx) return; nx = t + rand(5, 10); if (I.alarmed || robbery) return; const q = pick(I.peds.filter(p => p.alive && p.state === 'idle' && (p.role === 'guest' || p.deal) && Math.hypot(p.pos.x - player.pos.x, p.pos.z - player.pos.z) < 9)); if (q && q.talkCD <= 0) { q.talkCD = 5; say(q, pick(q.deal ? CAS_DEAL[q.deal] : CAS_TALK), '', 3); } });
+}
+// Hauptgewinn: jeden Tag ein anderes Auto (das Modell wird behalten und nicht jedes Mal neu gebaut)
+function casPrizeCar() {
+  if (casPrizeCar.c) return casPrizeCar.c; const day = Math.floor(Date.now() / 864e5), kind = ['fulmine', 'tempesta', 'vento', 'strada'][day % 4], paint = [{ c: 0x0f5fd8, f: 'metal', name: 'Diamantblau' }, { c: 0xd01c2a, f: 'metal', name: 'Rubinrot' }, { c: 0xe8b52a, f: 'metal', name: 'Jackpot-Gold' }][day % 3];
+  const P = Object.assign({ rim: RIM.silver, cal: 0xffc23f }, paint), m = makeCarMesh(P, kind); m.kind = kind; m.P = P; m.beam.visible = false; m.driver.visible = false; return casPrizeCar.c = m;
+}
 function buildInterior(d) {
   const ir = mulberry32(d.seed), irand = (a, b) => a + ir() * (b - a), ipick = a => a[Math.floor(ir() * a.length)];
   const kind = d.kind === 'house' ? 'apartment' : d.kind;
-  const dims = { gunshop: [12, 10, 3.6], shop: [18, 14, 4], kiosk: [9, 7, 3.2], gas: [9, 7, 3.2], bar: [15, 12, 3.6], club: [24, 22, 6.5], apartment: [irand(10, 14), irand(9, 13), 2.9] }[kind];
+  const dims = { gunshop: [12, 10, 3.6], shop: [18, 14, 4], kiosk: [9, 7, 3.2], gas: [9, 7, 3.2], bar: [15, 12, 3.6], club: [24, 22, 6.5], casino: [30, 27, 6.6], apartment: [irand(10, 14), irand(9, 13), 2.9] }[kind];
   const [W, D, H] = dims, ix = -d.ox, iz = -d.oz;
   const I = interior = { door: d, kind, W, D, H, F: { x: d.fx, z: d.fz }, ix, iz, rx: iz, rz: -ix, floorY: d.y, boxes: [], peds: [], anim: [], group: new THREE.Group(), lights: [], clerk: null, seats: [] };
   const grp = I.group; grp.position.set(d.fx, d.y, d.fz); grp.rotation.y = Math.atan2(ix, iz); iScene.add(grp);
@@ -11115,11 +11388,12 @@ function buildInterior(d) {
     gas: { wall: 0xdfe8ef, floor: ['tile', '#cfd6dc', '#aab4bd'], ceil: 0xf4f6f8, light: 0xf2f8ff },
     bar: { wall: 0x3a2a24, floor: ['wood', '#4a3426', '#3e2b1f'], ceil: 0x1e1612, light: 0xffb060 },
     club: { wall: 0x0d0a18, floor: ['checker', '#14121c', '#0c0a12'], ceil: 0x060508, light: 0xb44dff },
+    casino: { wall: 0x20306e, floor: ['casino', '#5a1030', '#d9a93f'], ceil: 0x1a1430, light: 0xffd9a0 },
     apartment: { wall: ipick([0xe9e4da, 0xdfe8ef, 0xe8dccf, 0xd6e4dc, 0xf0e6d2, 0xc9d6e3]), floor: ipick([['wood', '#8a6446', '#7a573c'], ['wood', '#b08a62', '#a07a54'], ['carpet', '#6a6f80', '#5a5f70'], ['tile', '#cfd2d6', '#b0b4ba']]), ceil: 0xf2f2f2, light: 0xffe2b8 },
   }[kind];
   // Boden, Decke, Wände
   const fl = new THREE.Mesh(new THREE.PlaneGeometry(W, D), new THREE.MeshStandardMaterial({ map: floorTex(pal.floor[0], pal.floor[1], pal.floor[2]), roughness: kind === 'club' ? 0.3 : 0.8 }));
-  fl.material.map.repeat.set(W / 4, D / 4); fl.rotation.x = -Math.PI / 2; fl.position.set(0, 0, D / 2); grp.add(fl);
+  fl.material.map.repeat.set(W / 4, D / 4); if (kind === 'casino') fl.material.map.anisotropy = 8; fl.rotation.x = -Math.PI / 2; fl.position.set(0, 0, D / 2); grp.add(fl);
   B(S, W, 0.1, D, pal.ceil, 0, H, D / 2, false);
   B(S, 0.2, H, D, pal.wall, -W / 2 - 0.1, 0, D / 2, false); B(S, 0.2, H, D, pal.wall, W / 2 + 0.1, 0, D / 2, false); B(S, W + 0.4, H, 0.2, pal.wall, 0, 0, D + 0.1, false);
   B(S, W / 2 - 0.8, H, 0.2, pal.wall, -W / 4 - 0.4, 0, -0.1, false); B(S, W / 2 - 0.8, H, 0.2, pal.wall, W / 4 + 0.4, 0, -0.1, false); B(S, 1.6, H - 2.4, 0.2, pal.wall, 0, 2.4, -0.1, false);
@@ -11212,11 +11486,13 @@ function buildInterior(d) {
     });
     I.clerk = mkPed('clerk', -W / 2 + 0.9, 8, { personality: 'brawler', look: { shirt: 0x111111, style: 'mohawk', hair: 0xff3fa4 }, yaw: yawLocal(Math.PI / 2) });
     mkPed('bouncer', 2, 1.6, { personality: 'brawler', look: { shirt: 0x111111, jacket: 0x111111, style: 'bald', scale: 1.08 }, face: [0, 6] });
-    mkPed('dj', 0, D - 4.6, { look: { shirt: 0x22e6ff, style: 'cap', hatCol: 0x111111 }, face: [0, 0] }).dance = 0.5;
+    { const p = mkPed('dj', 0, D - 4.5, { look: { shirt: 0x22e6ff, style: 'cap', hatCol: 0x111111 }, face: [0, 0] }); p.dance = 0.5; p.pos.y = d.y + 1.0; p.standY = 1.0; const [fx, fz] = toWorld(0, 0); p.danceFace = { x: fx, z: fz }; } // steht jetzt oben hinter dem Pult (steckte vorher in der Bühne)
     for (let k = 0; k < 2; k++) { const p = mkPed('dancer', k ? 3.5 : -3.5, D - 3.5, { look: { shirt: 0xff3fa4, jacket: 0x22e6ff, pants: 0x111111, style: k ? 'long' : 'bun', hair: k ? 0x22e6ff : 0xff3fa4 } }); p.dance = 1.25; p.pos.y = d.y + 1.0; p.standY = 1.0; const [fx, fz] = toWorld(k ? 3.5 : -3.5, 0); p.danceFace = { x: fx, z: fz }; }
     for (let k = 0; k < 11; k++) { const u = irand(-4.3, 4.3), w = D - 11.5 + irand(-3.3, 3.3), p = mkPed('guest', u, w, { r: 0.2 }); p.dance = irand(0.8, 1.1); const [fx, fz] = toWorld(0, D); p.danceFace = { x: fx, z: fz }; }
     for (const s of I.seats.slice(0, 4)) if (ir() < 0.8) mkPed('guest', s[0], s[1], { seat: s });
     for (let k = 0; k < 3; k++) mkPed('guest', -W / 2 + 3.2, 5 + k * 2.4, { face: [-W / 2, 5 + k * 2.4], r: 0.1 });
+  } else if (kind === 'casino') {
+    buildCasinoRoom({ I, grp, S, G, E, GL, B, W, D, H, mkPed, register, addLight, ir, irand, ipick, d });
   } else {
     // Wohnung / Haus: zufälliger Grundriss
     const split = D * irand(0.5, 0.62), gap = irand(-W / 2 + 1.5, W / 2 - 2.5);
@@ -11255,7 +11531,7 @@ function buildInterior(d) {
     for (let k = 0; k < nRes; k++) {
       const pers = ir() < 0.5 ? 'coward' : ir() < 0.6 ? 'brawler' : 'armed';
       if (k === 0 && ir() < 0.6) { const s = I.seats[0]; mkPed('resident', s[0], s[1], { seat: s, personality: pers, weapon: pers === 'armed' ? 'pistol' : null }); }
-      else mkPed('resident', irand(-W / 2 + 1.5, W / 2 - 1.5), irand(1.8, split - 1.8), { r: 1.2, personality: pers, weapon: pers === 'armed' ? 'pistol' : null });
+      else { let ru = 0, rw = 0; for (let t = 0; t < 14; t++) { ru = irand(-W / 2 + 1.5, W / 2 - 1.5); rw = irand(1.8, split - 1.8); if (!I.boxes.some(b => ru > b.x0 - 0.35 && ru < b.x1 + 0.35 && rw > b.z0 - 0.35 && rw < b.z1 + 0.35)) break; } mkPed('resident', ru, rw, { r: 1.2, personality: pers, weapon: pers === 'armed' ? 'pistol' : null }); }
     }
   }
   const add = (list, mat) => { if (!list.length) return; const m = new THREE.Mesh(mergeColored(list), mat); m.receiveShadow = true; grp.add(m); };
@@ -11265,6 +11541,7 @@ function buildInterior(d) {
 function disposeInterior() {
   if (!interior) return;
   for (const p of interior.peds) { iScene.remove(p.mesh); if (p.h.dispose) p.h.dispose(); }
+  for (const o of interior.keep || []) if (o.parent) o.parent.remove(o); // Hauptgewinn-Auto teilt seine Netze mit den Autos draußen
   iScene.remove(interior.group); if (interior.amb) iScene.remove(interior.amb);
   interior.group.traverse(o => { if (o.geometry && !o.isSprite) o.geometry.dispose(); if (o.material && o.material.map && o.material !== iMatStd) o.material.map.dispose(); });
   for (let i = pickups.length - 1; i >= 0; i--) if (pickups[i].indoor) { iScene.remove(pickups[i].m); pickups.splice(i, 1); }
@@ -11278,6 +11555,8 @@ function enterBuilding(d) {
   if (fading || player.car || player.air) return;
   if (d.kind === 'metro') { enterMetro(d); return; }
   if (d.locked) { showMsg('Abgeschlossen', 1.4); noise(0.08, 0.1, 'lowpass', 400); beep(180, 0.08, 'square', 0.03); return; }
+  if (d.kind === 'casino' && wanted >= 3) { showMsg('Security: „Mit Fahndung kommst du hier nicht rein!“', 2); return; }
+  if (d.kind === 'casino' && d.shop && gameT < d.shop.robbedUntil) { showMsg('Security: „Du hast hier Hausverbot! Komm später wieder.“', 2.2); return; }
   if (d.kind === 'club' && wanted >= 3) { showMsg('Der Türsteher lässt dich mit Fahndung nicht rein!', 2); return; }
   doorSound(true);
   fadeTo(() => {
@@ -11294,25 +11573,27 @@ function enterBuilding(d) {
 }
 function leaveInteriorNow() {
   if (!interior) return; const d = interior.door;
-  disposeInterior(); robbery = null; $('rob').style.display = 'none'; closeShop();
+  if (player.seat) { player.seat.pOcc = false; player.seat = null; }
+  disposeInterior(); robbery = null; $('rob').style.display = 'none'; closeShop(); casClose();
   player.inside = false; iScene.remove(player.h.mesh); scene.add(player.h.mesh);
   player.pos.set(d.x, groundAt(d.x, d.z), d.z); player.yaw = Math.atan2(d.ox, d.oz); camYaw = player.yaw; player.vy = 0;
   updateCamera(0.016, true);
 }
 function leaveBuilding() { doorSound(true); fadeTo(leaveInteriorNow); }
 function residentReact(p) {
-  if (p.personality === 'coward') { p.seat = null; p.state = 'cower'; p.callT = 5; }
-  else { p.seat = null; p.startFight(); p.hostT = 30; }
+  p.leaveSeat();
+  if (p.personality === 'coward') { p.state = 'cower'; p.callT = 5; }
+  else { p.startFight(); p.hostT = 30; }
 }
 function onIndoorAssault(p) {
   if (!interior) return;
   if (p === interior.clerk && robbery) finishRobbery(false);
-  for (const q of interior.peds) if (q !== p && q.alive && q.state !== 'fight') { if (q.role === 'bouncer' || (q.personality === 'brawler' && q.role !== 'guest') || q.personality === 'armed') q.startFight(); else if (q.role !== 'clerk') { q.seat = null; q.dance = 0; q.scare(player.pos.x, player.pos.z, 8); } }
+  for (const q of interior.peds) if (q !== p && q.alive && q.state !== 'fight') { if (q.role === 'bouncer' || (q.personality === 'brawler' && q.role !== 'guest') || q.personality === 'armed') q.startFight(); else if (q.role !== 'clerk') { q.leaveSeat(); q.dance = 0; q.scare(player.pos.x, player.pos.z, 8); } }
   if (p.role === 'clerk' && p.personality === 'armed') p.startFight();
   if (!interior.alarmed) { interior.alarmed = true; setTimeout(() => { if (player.state === 'alive') addWanted(1, 'Notruf'); }, 4000); }
 }
 // --- Überfall auf Läden ---
-const SHOP_LOOT = { kiosk: 450, gas: 800, shop: 1400, bar: 1000, club: 2200, gunshop: 1800 };
+const SHOP_LOOT = { kiosk: 450, gas: 800, shop: 1400, bar: 1000, club: 2200, gunshop: 1800, casino: 6000 };
 let robbery = null;
 function aimingAt(ent, maxD = 12, tol = 0.14) {
   if (!player.aiming) return false;
@@ -11358,8 +11639,9 @@ function updateRobbery(dt) {
     if (melee && c.personality === 'armed' && R() < 0.5) { say(c, 'Mit einem Messer? Falscher Laden, Freundchen!', 'angry'); c.startFight(); onIndoorAssault(c); return; }
     if (melee && c.personality === 'brawler' && R() < 0.35) { say(c, 'Damit willst du mir drohen? Lachhaft!', 'angry'); c.startFight(); return; }
     robbery = { shop, prog: 0, amt: 0, max: SHOP_LOOT[shop.kind] * rand(0.75, 1.15), lost: 0 };
-    c.state = 'cower'; c.seat = null; say(player, say1('plRob'), 'me', 2); setTimeout(() => c.alive && say(c, say1('clerkRob'), 'angry'), 700);
-    for (const q of interior.peds) if (q !== c && q.alive && q.role !== 'bouncer') { q.seat = null; q.dance = 0; if (q.personality === 'brawler' && R() < 0.3) q.startFight(); else { q.state = 'cower'; } }
+    c.state = 'cower'; c.leaveSeat(); say(player, say1('plRob'), 'me', 2); setTimeout(() => c.alive && say(c, say1('clerkRob'), 'angry'), 700);
+    for (const q of interior.peds) if (q !== c && q.alive && q.role !== 'bouncer') { q.leaveSeat(); q.dance = 0; if (q.personality === 'brawler' && R() < 0.3) q.startFight(); else { q.state = 'cower'; } }
+    if (interior.kind === 'casino') for (const q of interior.peds) if (q.role === 'bouncer' && q.alive) { say(q, pick(['Waffe weg! Sofort!', 'Überfall! Alarm!', 'Falsches Casino, Freundchen!']), 'angry', 2); q.startFight(); } // Security schaut nicht zu
     if (R() < 0.35) setTimeout(() => { if (robbery) { showMsg('Stiller Alarm ausgelöst!', 1.6); addWanted(1, 'Stiller Alarm'); } }, 2500);
   }
   if (robbery) {
@@ -11373,7 +11655,7 @@ function finishRobbery(full) {
   if (!robbery) return; const r = robbery; robbery = null; $('rob').style.display = 'none';
   if (r.amt > 0) { changeMoney(r.amt); cashSound(); showMsg('Beute: $' + r.amt, 2); }
   r.shop.robbedUntil = gameT + 300;
-  addWanted(full ? 2 : 1, 'Ladenüberfall');
+  if (r.shop.kind === 'casino') addWanted(full ? 3 : 2, 'Casino-Überfall'); else addWanted(full ? 2 : 1, 'Ladenüberfall');
   if (interior && interior.clerk && interior.clerk.alive) { const c = interior.clerk; setTimeout(() => { if (c.alive && c.state === 'cower') say(c, full ? 'Das ist alles! Bitte geh einfach…' : 'Bitte… geh jetzt!', 'angry'); }, 900); }
 }
 function updateInterior(dt) {
@@ -11445,7 +11727,7 @@ function updateHUD(dt) {
   }
   if (hud.weapon.innerHTML !== ws) hud.weapon.innerHTML = ws;
   hud.weapon.style.display = onFoot ? 'block' : 'none';
-  hud.cross.style.display = onFoot && !w.melee && !player.swim && uiOpen !== 'shop' && !phone.open ? 'block' : 'none';
+  hud.cross.style.display = onFoot && !w.melee && !player.swim && uiOpen !== 'shop' && uiOpen !== 'casino' && !phone.open ? 'block' : 'none';
   hud.cross.classList.toggle('aim', aimF > 0.5); hud.cross.classList.toggle('hit', hitMarkT > 0);
   if (dmgFlash > 0) dmgFlash = Math.max(0, dmgFlash - dt * 2.5);
   const dv = Math.max(dmgFlash, player.health < 30 ? 0.5 : 0);
@@ -11472,8 +11754,8 @@ function updateHUD(dt) {
 // =====================================================================
 // KARTEN-SYMBOLE (selbst gezeichnet)
 // =====================================================================
-const ICON_COL = { airport: '#9fd0ff', heli: '#ff3f5a', gun: '#ff9a3c', club: '#ff3fa4', shop: '#2ee07a', gas: '#ffd25c', kiosk: '#22c7b8', bar: '#ffb347', hospital: '#ff3f5a', police: '#3f7fff', dealer: '#ff5ab8', train: '#ff3fa4', ubahn: '#3f7fff' };
-const ICON_NAME = { airport: 'Flughafen', heli: 'Hubschrauber', gun: 'Waffenladen', club: 'Stripclub', shop: 'Supermarkt', gas: 'Tankstelle', kiosk: 'Kiosk', bar: 'Bar', hospital: 'Krankenhaus', police: 'Polizei', dealer: 'Autohaus', train: 'Bahnhof (Ringlinie)', ubahn: 'U-Bahn' };
+const ICON_COL = { airport: '#9fd0ff', heli: '#ff3f5a', gun: '#ff9a3c', club: '#ff3fa4', shop: '#2ee07a', gas: '#ffd25c', kiosk: '#22c7b8', bar: '#ffb347', hospital: '#ff3f5a', police: '#3f7fff', dealer: '#ff5ab8', train: '#ff3fa4', ubahn: '#3f7fff', casino: '#c08bff' };
+const ICON_NAME = { airport: 'Flughafen', heli: 'Hubschrauber', gun: 'Waffenladen', club: 'Stripclub', shop: 'Supermarkt', gas: 'Tankstelle', kiosk: 'Kiosk', bar: 'Bar', hospital: 'Krankenhaus', police: 'Polizei', dealer: 'Autohaus', train: 'Bahnhof (Ringlinie)', ubahn: 'U-Bahn', casino: 'Casino' };
 function drawIcon(g, type, x, y, r) {
   g.save(); g.translate(x, y);
   g.fillStyle = 'rgba(6,12,26,.92)'; g.beginPath(); g.arc(0, 0, r, 0, Math.PI * 2); g.fill();
@@ -11501,6 +11783,9 @@ function drawIcon(g, type, x, y, r) {
     g.beginPath(); g.moveTo(-5.5, -5); g.lineTo(5.5, -5); g.lineTo(0, 1); g.closePath(); g.fill(); g.lineWidth = 1.4;
     g.beginPath(); g.moveTo(0, 1); g.lineTo(0, 5); g.moveTo(-3, 5.3); g.lineTo(3, 5.3); g.stroke();
     g.fillStyle = ICON_COL.bar; g.beginPath(); g.arc(3.2, -5.5, 1.4, 0, 7); g.fill();
+  } else if (type === 'casino') { // Spielchip mit Diamant
+    g.lineWidth = 2.6; g.strokeStyle = ICON_COL.casino; g.setLineDash([2.7, 2.2]); g.beginPath(); g.arc(0, 0, 6.1, 0, 7); g.stroke(); g.setLineDash([]);
+    g.beginPath(); g.moveTo(-3.6, -1.2); g.lineTo(-2, -3.2); g.lineTo(2, -3.2); g.lineTo(3.6, -1.2); g.lineTo(0, 3.7); g.closePath(); g.fill();
   } else if (type === 'dealer') { // Sportwagen
     g.beginPath(); g.moveTo(-6.5, 2.2); g.lineTo(-6.2, 0); g.lineTo(-3.5, -0.8); g.lineTo(-1.2, -3.2); g.lineTo(2.6, -3.2); g.lineTo(5, -0.6); g.lineTo(6.5, 0); g.lineTo(6.5, 2.2); g.closePath(); g.fill();
     g.fillStyle = ICON_COL.dealer; g.beginPath(); g.arc(-3.6, 2.6, 1.6, 0, Math.PI * 2); g.arc(3.6, 2.6, 1.6, 0, Math.PI * 2); g.fill();
@@ -11583,7 +11868,7 @@ const distLabels = (() => {
 function sizeMap() { mapCv.width = innerWidth; mapCv.height = innerHeight; }
 function buildLegend() {
   const el = $('mapLegend'); el.innerHTML = '';
-  for (const k of ['gun', 'club', 'shop', 'gas', 'kiosk', 'bar', 'hospital', 'police', 'airport', 'heli', 'dealer', 'train', 'ubahn']) {
+  for (const k of ['gun', 'casino', 'club', 'shop', 'gas', 'kiosk', 'bar', 'hospital', 'police', 'airport', 'heli', 'dealer', 'train', 'ubahn']) {
     const row = document.createElement('div'), c = document.createElement('canvas'); c.width = c.height = 22; drawIcon(c.getContext('2d'), k, 11, 11, 10);
     row.appendChild(c); row.appendChild(document.createTextNode(ICON_NAME[k])); el.appendChild(row);
   }
@@ -11741,6 +12026,354 @@ function openShop() {
 function closeShop() { if (uiOpen !== 'shop') return; uiOpen = null; shopEl.style.display = 'none'; if (running && !paused && !noLock) lockPointer(); }
 
 // =====================================================================
+// UPDATE 27: CASINO-SPIELE (nur Spielgeld) – Automat, Roulette, Blackjack, Glücksrad, Pferderennen, Kasse
+// Der Einsatz wird sofort abgebucht, das Ergebnis steht beim Start fest. Wer mitten im Spiel aufsteht, bekommt seinen Gewinn trotzdem.
+// =====================================================================
+const casEl = $('casino'), casFmt = n => '$' + Math.round(n).toLocaleString('de-DE');
+const CAS_STAKES = [10, 20, 50, 100, 200, 500, 1000, 2500, 5000, 10000];
+const CAS_VIP = [{ n: 'Gast', at: 0, max: 500, c: '#9fb8d8' }, { n: 'Silber', at: 5000, max: 1000, c: '#dfe8f2' }, { n: 'Gold', at: 25000, max: 2500, c: '#ffd36b' }, { n: 'Diamant', at: 100000, max: 10000, c: '#7fdcff' }];
+const CAS_FREE_MS = 1200 * 1000; // eine Gratis-Drehung am Glücksrad je Spieltag (20 Minuten)
+const CAS_NAMES = { slot: 'Automaten', roul: 'Roulette', bj: 'Blackjack', horse: 'Pferderennen', wheel: 'Glücksrad' };
+const CAS = { game: null, stake: 50, busy: false, anim: null, q: [], t: 0, resT: 0, wheelA: 0, S: { wager: 0, won: 0, best: 0, bestG: '', wheelT: 0, again: false, cars: [], n: {} } };
+try { const s = JSON.parse(localStorage.getItem('bluecity_casino') || 'null'); if (s && typeof s === 'object') { Object.assign(CAS.S, s); if (!CAS.S.n || typeof CAS.S.n !== 'object') CAS.S.n = {}; if (!Array.isArray(CAS.S.cars)) CAS.S.cars = []; for (const k of ['wager', 'won', 'best', 'wheelT']) if (!(CAS.S[k] >= 0)) CAS.S[k] = 0; } } catch (e) { }
+function casSave() { try { localStorage.setItem('bluecity_casino', JSON.stringify(CAS.S)); } catch (e) { } }
+function casVip() { let v = CAS_VIP[0]; for (const q of CAS_VIP) if (CAS.S.wager >= q.at) v = q; return v; }
+// Einsatz abbuchen (false = nicht genug Geld)
+function casBet(n) {
+  if (!(n > 0)) return false;
+  if (player.money < n) { casSay('Nicht genug Geld!', 'bad'); beep(160, 0.12, 'square', 0.04); return false; }
+  const v0 = casVip(); changeMoney(-n); CAS.S.wager += n; casSave(); casChip(); const v = casVip();
+  if (v !== v0) { showMsg('Neuer VIP-Status: ' + v.n + '! Höchsteinsatz jetzt ' + casFmt(v.max), 3.5); [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => beep(f, 0.2, 'triangle', 0.05), i * 110)); }
+  return true;
+}
+// Auszahlen: win = kompletter Betrag samt Einsatz, bet = Einsatz dieser Runde
+function casPay(win, bet, game) {
+  win = Math.round(win); const S = CAS.S; S.n[game] = (S.n[game] || 0) + 1; if (win > 0) changeMoney(win); S.won += win; if (win - bet > S.best) { S.best = win - bet; S.bestG = game; } casSave();
+  if (CAS.closing && win > 0) showMsg('Casino: ' + casFmt(win) + ' ausgezahlt', 2.4);
+  const ref = bet || 100; if (win > bet && !CAS.closing) { casWinSound(win / ref); if (win >= ref * 15 && interior) { const g = interior.peds.filter(p => p.alive && p.role === 'guest' && p.state === 'idle' && Math.hypot(p.pos.x - player.pos.x, p.pos.z - player.pos.z) < 12).slice(0, 3); for (const p of g) say(p, pick(['Wahnsinn!', 'Das gibt’s doch nicht!', 'Glückspilz!', 'Schau dir das an!', 'Gib einen aus!']), '', 2.6); } }
+}
+function casSay(t, cls = '') { const e = $('cvRes'); if (!e) return; e.className = 'cres ' + cls; e.innerHTML = t; void e.offsetWidth; e.classList.add('go'); }
+function casLater(sec, fn) { CAS.q.push({ t: CAS.t + sec, fn }); CAS.q.sort((a, b) => a.t - b.t); }
+// --- Geräusche ---
+function casChip() { if (CAS.closing) return; noise(0.018, 0.14, 'bandpass', 3400, 3); beep(2350, 0.035, 'sine', 0.03); setTimeout(() => { noise(0.014, 0.09, 'bandpass', 2900, 3); beep(2050, 0.03, 'sine', 0.02); }, 45); }
+function casCardSnd() { if (CAS.closing) return; noise(0.07, 0.12, 'bandpass', 2600, 0.8, undefined, 1200); setTimeout(() => noise(0.02, 0.1, 'lowpass', 900), 55); }
+function casTick(f = 1800, v = 0.03) { if (CAS.closing) return; noise(0.012, v * 2, 'bandpass', f, 2); beep(f * 0.5, 0.012, 'square', v * 0.4); }
+function casWinSound(m) {
+  const n = m >= 40 ? 26 : m >= 8 ? 14 : m >= 3 ? 8 : 4, sc = [523, 659, 784, 1047, 1319, 1568, 2093]; cashSound();
+  for (let i = 0; i < n; i++) setTimeout(() => { beep(sc[i % 7] * (i % 14 > 6 ? 1.5 : 1), 0.13, 'triangle', 0.045); if (m >= 8) pling(audio.world, rand(3600, 6200), [[1, 1, 1], [1.41, 0.6, 0.8]], 0.12, 0.022); }, i * (m >= 8 ? 75 : 85));
+}
+// --- Symbole der Automaten (100er-Kästchen um die Mitte) ---
+function casSym(g, k, x, y, s) {
+  g.save(); g.translate(x, y); g.scale(s / 100, s / 100); g.lineJoin = g.lineCap = 'round';
+  const gr = (a, b, y0 = -40, y1 = 40) => { const q = g.createLinearGradient(0, y0, 0, y1); q.addColorStop(0, a); q.addColorStop(1, b); return q; };
+  if (k === 0) { // Kirsche
+    g.strokeStyle = '#3f8f3a'; g.lineWidth = 5; g.beginPath(); g.moveTo(-17, 14); g.quadraticCurveTo(-8, -22, 14, -36); g.quadraticCurveTo(14, -10, 20, 10); g.stroke(); g.fillStyle = '#57b84a'; g.beginPath(); g.moveTo(14, -36); g.quadraticCurveTo(-6, -46, -22, -34); g.quadraticCurveTo(-4, -24, 14, -36); g.fill();
+    for (const [cx, cy] of [[-19, 22], [20, 19]]) { g.fillStyle = gr('#ff5a6a', '#a80a24', cy - 18, cy + 18); g.beginPath(); g.arc(cx, cy, 18, 0, 7); g.fill(); g.fillStyle = 'rgba(255,255,255,.75)'; g.beginPath(); g.ellipse(cx - 6, cy - 7, 5, 3.4, -0.7, 0, 7); g.fill(); }
+  } else if (k === 1) { // Zitrone
+    g.rotate(-0.5); g.fillStyle = gr('#fff27a', '#f0b400'); g.beginPath(); g.moveTo(-43, 0); g.quadraticCurveTo(-34, -8, -28, -16); g.quadraticCurveTo(0, -40, 28, -16); g.quadraticCurveTo(34, -8, 43, 0); g.quadraticCurveTo(34, 8, 28, 16); g.quadraticCurveTo(0, 40, -28, 16); g.quadraticCurveTo(-34, 8, -43, 0); g.fill(); g.fillStyle = 'rgba(255,255,255,.65)'; g.beginPath(); g.ellipse(-10, -13, 13, 4.5, -0.25, 0, 7); g.fill();
+  } else if (k === 2) { // Palme
+    g.strokeStyle = '#9a6a3a'; g.lineWidth = 9; g.beginPath(); g.moveTo(-6, 42); g.quadraticCurveTo(-8, 8, 6, -14); g.stroke(); g.fillStyle = '#e8c878'; g.beginPath(); g.ellipse(-4, 42, 30, 6, 0, 0, 7); g.fill(); g.strokeStyle = '#2fae5a'; g.lineWidth = 8; for (const [a, b, c, e] of [[-34, -26, -42, 2], [-22, -42, -36, -24], [34, -32, 44, -4], [26, -46, 40, -28], [4, -44, 12, -46]]) { g.beginPath(); g.moveTo(6, -14); g.quadraticCurveTo(a * 0.6, b, c, e); g.stroke(); } g.fillStyle = '#7a4a22'; for (const q of [[2, -10], [11, -9]]) { g.beginPath(); g.arc(q[0], q[1], 5, 0, 7); g.fill(); }
+  } else if (k === 3) { // Glocke
+    g.fillStyle = gr('#ffe88a', '#d88a10'); g.beginPath(); g.moveTo(-34, 24); g.quadraticCurveTo(-24, 14, -23, -6); g.quadraticCurveTo(-20, -36, 0, -36); g.quadraticCurveTo(20, -36, 23, -6); g.quadraticCurveTo(24, 14, 34, 24); g.closePath(); g.fill(); g.beginPath(); g.arc(0, -38, 6, 0, 7); g.fill(); g.fillStyle = '#a85e08'; g.beginPath(); g.arc(0, 30, 9, 0, 7); g.fill(); g.fillStyle = '#ffd050'; g.fillRect(-37, 20, 74, 7); g.fillStyle = 'rgba(255,255,255,.6)'; g.beginPath(); g.ellipse(-11, -10, 4, 14, 0.15, 0, 7); g.fill();
+  } else if (k === 4) { // BAR
+    g.fillStyle = gr('#3a4a8a', '#141c44', -20, 20); g.strokeStyle = '#ffd36b'; g.lineWidth = 5; g.beginPath(); g.rect(-43, -20, 86, 40); g.fill(); g.stroke(); g.fillStyle = '#fff'; g.font = "900 32px 'Arial Black', Impact, sans-serif"; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('BAR', 0, 2);
+  } else if (k === 5) { // Sieben
+    g.fillStyle = gr('#ff6a5a', '#c4001e'); g.strokeStyle = '#ffd36b'; g.lineWidth = 5; g.beginPath(); g.moveTo(-28, -36); g.lineTo(30, -36); g.lineTo(30, -20); g.quadraticCurveTo(4, 6, 2, 38); g.lineTo(-18, 38); g.quadraticCurveTo(-15, 4, 8, -18); g.lineTo(-28, -18); g.closePath(); g.fill(); g.stroke();
+  } else { // Diamant
+    g.fillStyle = gr('#dffaff', '#2f8fff'); g.beginPath(); g.moveTo(-24, -28); g.lineTo(24, -28); g.lineTo(42, -8); g.lineTo(0, 38); g.lineTo(-42, -8); g.closePath(); g.fill(); g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 2.6; g.beginPath(); g.moveTo(-42, -8); g.lineTo(42, -8); g.moveTo(-24, -28); g.lineTo(-14, -8); g.lineTo(0, 38); g.lineTo(14, -8); g.lineTo(24, -28); g.moveTo(-14, -8); g.lineTo(0, -28); g.lineTo(14, -8); g.stroke(); g.fillStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.moveTo(-24, -28); g.lineTo(0, -28); g.lineTo(-14, -8); g.closePath(); g.fill();
+  }
+  g.restore();
+}
+// kleine Bildschirme der Automaten im Saal
+function casSlotScreen(s, t) {
+  const g = s.g; if (t > s.stop + 2.2) { s.stop = t + rand(0.9, 1.6); } const run = t < s.stop; s.next = t + (run ? 0.09 : rand(0.5, 2.4));
+  g.fillStyle = ['#2a0a4a', '#06264a', '#3a0a1e'][s.k]; g.fillRect(0, 0, 192, 128); if (run) s.r = s.r.map(() => randi(0, 6));
+  s.r.forEach((k, i) => { g.fillStyle = '#fbfaf2'; g.fillRect(8 + i * 60, 26, 56, 72); casSym(g, k, 36 + i * 60, 62, 50); if (run) { g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(8 + i * 60, 30, 56, 14); g.fillRect(8 + i * 60, 80, 56, 12); } });
+  g.fillStyle = '#ffd36b'; g.font = "900 17px 'Arial Black', Arial"; g.textAlign = 'center'; g.fillText(['DIAMOND RUSH', 'NEON 7', 'PALM BEACH'][s.k], 96, 19); g.fillStyle = run ? '#7dffb0' : '#ff8ac0'; g.font = '700 15px Arial'; g.fillText(run ? 'VIEL GLÜCK!' : 'JACKPOT', 96, 118); s.t.needsUpdate = true;
+}
+// --- Roulette-Kessel und Tischbild ---
+const ROU_ORDER = [0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10, 5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26], ROU_RED = new Set([1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36]);
+const rouCol = n => n === 0 ? '#0f9a4a' : ROU_RED.has(n) ? '#d0142c' : '#14151c';
+function casDrawWheel(g, cx, cy, r) {
+  g.save(); g.translate(cx, cy); const d = Math.PI * 2 / 37; g.fillStyle = '#5a2812'; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill(); g.strokeStyle = '#e0b04a'; g.lineWidth = r * 0.02; g.beginPath(); g.arc(0, 0, r * 0.99, 0, 7); g.stroke();
+  ROU_ORDER.forEach((n, i) => { const a = i * d - Math.PI / 2; g.fillStyle = rouCol(n); g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, r * 0.86, a - d / 2, a + d / 2); g.closePath(); g.fill(); g.strokeStyle = '#e8c878'; g.lineWidth = r * 0.006; g.stroke(); g.save(); g.rotate(a + Math.PI / 2); g.fillStyle = '#fff'; g.font = '700 ' + r * 0.085 + 'px Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(n, 0, -r * 0.785); g.restore(); });
+  g.strokeStyle = '#e0b04a'; g.lineWidth = r * 0.016; g.beginPath(); g.arc(0, 0, r * 0.7, 0, 7); g.stroke(); g.beginPath(); g.arc(0, 0, r * 0.86, 0, 7); g.stroke();
+  const q = g.createRadialGradient(0, 0, 0, 0, 0, r * 0.54); q.addColorStop(0, '#a85a28'); q.addColorStop(1, '#4a200e'); g.fillStyle = q; g.beginPath(); g.arc(0, 0, r * 0.54, 0, 7); g.fill(); g.strokeStyle = '#f0c860'; g.lineWidth = r * 0.035; for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2 + 0.4; g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(a) * r * 0.32, Math.sin(a) * r * 0.32); g.stroke(); g.fillStyle = '#ffe08a'; g.beginPath(); g.arc(Math.cos(a) * r * 0.32, Math.sin(a) * r * 0.32, r * 0.04, 0, 7); g.fill(); } g.fillStyle = '#ffd36b'; g.beginPath(); g.arc(0, 0, r * 0.1, 0, 7); g.fill(); g.restore();
+}
+function casFeltRoulette(g, w, h) {
+  g.fillStyle = '#0b5a3a'; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 2; const x0 = 50, y0 = 34, cw = 34, ch = 46;
+  const cell = (x, y, ww, hh, t, c) => { if (c) { g.fillStyle = c; g.fillRect(x, y, ww, hh); } g.strokeRect(x, y, ww, hh); g.fillStyle = '#fff'; g.font = '700 ' + (t.length > 2 ? 15 : 19) + 'px Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, x + ww / 2, y + hh / 2 + 1); };
+  cell(x0 - 34, y0, 34, ch * 3, '0', '#0f9a4a'); for (let c = 0; c < 12; c++) for (let r = 0; r < 3; r++) { const n = c * 3 + 3 - r; cell(x0 + c * cw, y0 + r * ch, cw, ch, '' + n, rouCol(n)); } for (let r = 0; r < 3; r++) cell(x0 + 12 * cw, y0 + r * ch, 38, ch, '2:1');
+  ['1. 12', '2. 12', '3. 12'].forEach((t, k) => cell(x0 + k * cw * 4, y0 + 3 * ch, cw * 4, 28, t)); ['1–18', 'GERADE', 'ROT', 'SCHW.', 'UNGER.', '19–36'].forEach((t, k) => cell(x0 + k * cw * 2, y0 + 3 * ch + 28, cw * 2, 28, t, k === 2 ? '#d0142c' : k === 3 ? '#14151c' : null));
+}
+function casFeltBlackjack(g, w, h) {
+  g.fillStyle = '#123f6e'; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(255,255,255,.05)'; for (let i = 0; i < 1500; i++) g.fillRect(R() * w, R() * h, 2, 1); g.fillStyle = '#ffd36b'; g.textAlign = 'center'; g.font = "900 25px 'Arial Black', Arial"; g.fillText('BLACKJACK ZAHLT 3 ZU 2', w / 2, 112); g.fillStyle = 'rgba(255,255,255,.8)'; g.font = '700 15px Arial'; g.fillText('DIE BANK ZIEHT BIS 16 UND STEHT BEI 17', w / 2, 136);
+  g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 3; for (const [x, y] of [[92, 116], [196, 190], [316, 190], [420, 116]]) { g.beginPath(); g.arc(x, y, 24, 0, 7); g.stroke(); }
+}
+// --- Glücksrad: 24 gleich große Felder ---
+const LUCKY = ['50', '200', '100', '500', 'ammo', '50', '300', '100', 'none', '1000', '50', '200', '100', 'car', '50', 'armor', '300', '100', 'again', '2500', 'ammo', '200', 'none', '500'], LUCKY_COL = ['#2457d6', '#d42a6a', '#0f9a8a', '#e08a1a', '#7a3ad0', '#1a7ad8'];
+const luckyTxt = k => ({ none: 'NIETE', car: 'AUTO', armor: 'WESTE', ammo: 'MUNITION', again: 'NOCHMAL' })[k] || '$' + (+k).toLocaleString('de-DE');
+function casDrawLucky(g, cx, cy, r) {
+  g.save(); g.translate(cx, cy); const d = Math.PI * 2 / 24;
+  LUCKY.forEach((k, i) => { const a = i * d - Math.PI / 2; g.fillStyle = k === 'car' ? '#ffd23f' : k === 'none' ? '#20242e' : LUCKY_COL[i % 6]; g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, r, a - d / 2, a + d / 2); g.closePath(); g.fill(); g.strokeStyle = 'rgba(255,236,190,.9)'; g.lineWidth = r * 0.008; g.stroke(); g.save(); g.rotate(a); g.fillStyle = k === 'car' ? '#1a1030' : '#fff'; g.font = '800 ' + r * (k.length > 4 && isNaN(+k) ? 0.075 : 0.095) + 'px Arial'; g.textAlign = 'right'; g.textBaseline = 'middle'; g.fillText(luckyTxt(k), r * 0.89, 0); g.restore(); });
+  const q = g.createRadialGradient(0, 0, 0, 0, 0, r * 0.3); q.addColorStop(0, '#5ad2ff'); q.addColorStop(1, '#10275e'); g.fillStyle = q; g.beginPath(); g.arc(0, 0, r * 0.26, 0, 7); g.fill(); g.strokeStyle = '#ffd36b'; g.lineWidth = r * 0.025; g.stroke(); casSym(g, 6, 0, 0, r * 0.36); g.restore();
+}
+const casWheelAng = () => -CAS.wheelA;
+// --- Pferd von der Seite (läuft nach rechts) ---
+function casHorse(g, x, y, s, ph, col, coat, num) {
+  g.save(); g.translate(x, y + Math.sin(ph * 2) * s * 0.03); g.scale(s, s); g.lineCap = 'round'; g.strokeStyle = coat; g.lineWidth = 0.075;
+  const leg = (lx, p, k) => { const a = Math.sin(p) * 0.75, b = Math.max(0, Math.cos(p)) * 0.9 * k; const x1 = lx + Math.sin(a) * 0.24, y1 = 0.12 + Math.cos(a) * 0.24; g.beginPath(); g.moveTo(lx, 0.08); g.lineTo(x1, y1); g.lineTo(x1 + Math.sin(a - b) * 0.22, y1 + Math.cos(a - b) * 0.22); g.stroke(); };
+  leg(-0.33, ph, 1); leg(-0.26, ph + 0.7, 1); leg(0.28, ph + 2.6, 1); leg(0.35, ph + 3.3, 1);
+  g.fillStyle = coat; g.beginPath(); g.ellipse(0, 0, 0.46, 0.17, -0.04, 0, 7); g.fill(); g.beginPath(); g.moveTo(0.26, -0.1); g.quadraticCurveTo(0.42, -0.3, 0.56, -0.42); g.lineTo(0.68, -0.33); g.quadraticCurveTo(0.54, -0.08, 0.4, 0.1); g.closePath(); g.fill(); g.beginPath(); g.ellipse(0.68, -0.33, 0.15, 0.065, 0.55, 0, 7); g.fill(); g.beginPath(); g.moveTo(0.55, -0.4); g.lineTo(0.57, -0.52); g.lineTo(0.62, -0.41); g.fill();
+  g.strokeStyle = '#1c120c'; g.lineWidth = 0.06; g.beginPath(); g.moveTo(-0.44, -0.05); g.quadraticCurveTo(-0.62, -0.1 + Math.sin(ph) * 0.05, -0.74, 0.08 + Math.sin(ph + 1) * 0.06); g.stroke(); g.beginPath(); g.moveTo(0.32, -0.2); g.lineTo(0.54, -0.43); g.stroke();
+  g.fillStyle = '#f4f4f4'; g.fillRect(-0.12, -0.18, 0.26, 0.2); g.fillStyle = col; g.beginPath(); g.moveTo(-0.08, -0.16); g.lineTo(0.02, -0.48); g.lineTo(0.2, -0.42); g.lineTo(0.16, -0.16); g.closePath(); g.fill(); g.beginPath(); g.arc(0.2, -0.53, 0.09, 0, 7); g.fill(); g.strokeStyle = col; g.lineWidth = 0.06; g.beginPath(); g.moveTo(0.12, -0.38); g.lineTo(0.36, -0.26); g.stroke();
+  g.fillStyle = '#111'; g.font = '800 0.17px Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(num, 0.01, -0.07); g.restore();
+}
+const HORSE_COL = ['#e2243c', '#2f7bff', '#ffc52e', '#1fae5a', '#c050ff', '#ff7a1e'], HORSE_COAT = ['#6a3a1e', '#2a1c16', '#a8662e', '#d8d2c8', '#4a2a1a', '#8a5030'];
+const HORSE_NAMES = ['Blauer Blitz', 'Neon Nelly', 'Zuckerschock', 'Sturmfuchs', 'Rosa Flamingo', 'Donnerdieter', 'Käpt’n Bayside', 'Mondkeks', 'Turbo Trude', 'Pommes Rot-Weiß', 'Lila Krähe', 'Samtpfote', 'Rostlaube', 'Lady Limette', 'Achterbahn', 'Gustav Gas'];
+// Leinwand im Saal
+function casHorseScreen() {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 256; const g = c.getContext('2d'), t = new THREE.CanvasTexture(c); let nx = 0; const v = HORSE_COL.map(() => rand(0.9, 1.1));
+  return { t, draw: T => { if (T < nx) return; nx = T + 0.07; g.fillStyle = '#7ac4f0'; g.fillRect(0, 0, 512, 60); g.fillStyle = '#2f7a3a'; g.fillRect(0, 52, 512, 18); g.fillStyle = '#b98a5a'; g.fillRect(0, 70, 512, 150); g.fillStyle = '#fff'; g.fillRect(0, 68, 512, 3); g.fillRect(0, 218, 512, 3); for (let k = 0; k < 9; k++) g.fillRect(((k * 64 - T * 190) % 576 + 576) % 576 - 32, 56, 4, 14); for (let k = 0; k < 6; k++) casHorse(g, 256 + Math.sin(T * 0.23 * v[k] + k * 1.9) * 170, 92 + k * 22, 62, T * 11 * v[k] + k, HORSE_COL[k], HORSE_COAT[k], k + 1); g.fillStyle = 'rgba(8,12,32,.92)'; g.fillRect(0, 222, 512, 34); g.fillStyle = '#ffd36b'; g.font = '800 21px Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('BLUE DERBY · JETZT AM SCHALTER WETTEN', 256, 240); t.needsUpdate = true; } };
+}
+// ---------------- Fenster, Einsatz, Tasten ----------------
+function casSpot(I) { // nächster Spielplatz vor der Figur
+  if (!I || !I.games) return null; const [u, w] = toLocal(player.pos.x, player.pos.z); let best = null, bd = 9;
+  for (const g of I.games) { const dx = Math.max(0, Math.abs(u - g.u) - (g.hx || 0)), dw = w - g.w, dd = Math.hypot(dx, dw) / g.r; if (dd > 1 || dd >= bd) continue; if (g.seat) { const [x, z] = toWorld(g.u, g.w); if (seatTaken(x, z, I.floorY, I.peds)) continue; } bd = dd; best = g; }
+  return best;
+}
+const CAS_HINT = { slot: 'Am Automaten spielen', roul: 'Roulette spielen', bj: 'Blackjack spielen', horse: 'Auf Pferde wetten', wheel: 'Glücksrad drehen', cash: 'Kasse: VIP-Status und Statistik', bar: 'Cocktail bestellen' };
+// Aktion am Spielplatz für [E] (null = gerade nichts möglich)
+function casAction(I) {
+  const g = casSpot(I); if (!g) return null; const p = g.ped, off = p && (!p.alive || p.state === 'cower' || p.state === 'fight' || p.state === 'flee' || p.state === 'down' || p.state === 'getup' || p.state === 'hands' || p.state === 'dead');
+  if (robbery || I.alarmed || off || (I.door.shop && gameT < I.door.shop.robbedUntil)) return g.t === 'cash' ? null : { hint: 'Die Spiele sind geschlossen', act: () => showMsg('Nach dem Ärger spielt hier keiner mehr mit dir.', 2) };
+  if (g.t === 'bar') return { hint: '<b>[E]</b> ' + CAS_HINT.bar + (casVip().at ? ' (für VIPs gratis)' : ' ($20)'), act: () => casDrink(p) };
+  const rob = g.t === 'cash' && arms.cur !== 'fist' ? ' · <b>Zielen</b> zum Ausrauben' : '';
+  return { hint: '<b>[E]</b> ' + CAS_HINT[g.t] + rob, act: () => { if (g.seat && !player.seat) { const [x, z] = toWorld(g.seat[0], g.seat[1]); sitDown({ x, z, y: I.floorY, rot: I.group.rotation.y + g.seat[2], kind: 'chair', game: g }); showMsg('', 0.01); } casOpen(g); } };
+}
+function casDrink(p) {
+  const pr = casVip().at ? 0 : 20; if (player.money < pr) { showMsg('Nicht genug Geld!', 1.2); return; } if (player.health >= 100) { showMsg('Du bist schon fit.', 1.2); return; }
+  if (pr) { changeMoney(-pr); cashSound(); } player.health = Math.min(100, player.health + 30); pling(audio.world, 1900, [[1, 1, 1], [2.7, 0.4, 0.6]], 0.4, 0.05); showMsg('Cocktail +30 Leben', 1.4); if (p) { p.talkCD = 0; say(p, pick(['Geschüttelt, nicht gerührt.', 'Ein „Blue Diamond“, bitte sehr.', 'Auf Ihr Glück!', 'Der geht runter wie Gold.']), '', 2.2); }
+}
+function casOpen(g) {
+  if (uiOpen) return; uiOpen = 'casino'; CAS.game = g.t; CAS.busy = false; CAS.anim = null; CAS.q.length = 0; CAS.closing = false; mouseL = mouseR = false; for (const k in keys) keys[k] = false;
+  const G = CAS_G[g.t]; casClampStake();
+  casEl.innerHTML = '<div class="ch"><div><h2>' + G.title + '</h2><div class="sub">' + G.sub + '</div></div><div class="cr"><div class="cv" id="cvVip"></div><div class="cm" id="cvMoney"></div></div><div class="cx" data-a="close" title="Schließen">✕</div></div><div class="cb ' + g.t + '">' + G.body() + '</div><div id="cvRes" class="cres"></div><div class="cf" id="cvFoot"></div><div class="ct">' + G.help + ' · <b>[E]</b> / <b>[ESC]</b> aufstehen</div>';
+  casEl.style.display = 'block'; if (G.start) G.start(); casSync(); if (g.ped && g.ped.alive && g.ped.talkCD <= 0 && g.ped.deal) { g.ped.talkCD = 6; say(g.ped, pick(CAS_DEAL[g.ped.deal]), '', 2.4); }
+  if (document.pointerLockElement) document.exitPointerLock();
+}
+// Schließen: ein laufendes Spiel wird sofort fertig gerechnet, Gewinne werden ausgezahlt
+function casClose() {
+  if (uiOpen !== 'casino') return; CAS.closing = true; const G = CAS_G[CAS.game];
+  for (let i = 0; i < 200 && (CAS.anim || CAS.q.length || (G.pending && G.pending())); i++) { if (CAS.anim) { const a = CAS.anim; CAS.anim = null; a.done(); } else if (CAS.q.length) CAS.q.shift().fn(); else G.force(); }
+  CAS.busy = false; CAS.closing = false; uiOpen = null; casEl.style.display = 'none'; casEl.innerHTML = ''; if (running && !paused && !noLock && player.state === 'alive') lockPointer();
+}
+function casClampStake() { const mx = casVip().max; if (!CAS_STAKES.includes(CAS.stake)) CAS.stake = 50; while (CAS.stake > 10 && (CAS.stake > mx || CAS.stake > player.money)) CAS.stake = CAS_STAKES[CAS_STAKES.indexOf(CAS.stake) - 1]; }
+function casStake(d) {
+  if (CAS.busy) return; const i = CAS_STAKES.indexOf(CAS.stake) + d, mx = casVip().max; if (i < 0 || i >= CAS_STAKES.length) return;
+  if (CAS_STAKES[i] > mx) { casSay('Mehr als ' + casFmt(mx) + ' sind erst mit höherem VIP-Status erlaubt.', 'bad'); beep(160, 0.1, 'square', 0.03); return; }
+  if (CAS_STAKES[i] > player.money && d > 0) { casSay('So viel Geld hast du gerade nicht.', 'bad'); beep(160, 0.1, 'square', 0.03); return; } CAS.stake = CAS_STAKES[i]; casChip(); casSync();
+}
+const casBtn = (a, txt, key, off, big) => '<div class="btn' + (big ? ' big' : '') + (off ? ' off' : '') + '" data-a="' + a + '">' + txt + (key ? '<small>' + key + '</small>' : '') + '</div>';
+const casStakeHtml = () => '<div class="stk"><span>Einsatz</span><div class="btn sq' + (CAS.busy ? ' off' : '') + '" data-a="less">−</div><b>' + casFmt(CAS.stake) + '</b><div class="btn sq' + (CAS.busy ? ' off' : '') + '" data-a="more">+</div></div>';
+function casSync() {
+  if (uiOpen !== 'casino') return; const v = casVip(), i = CAS_VIP.indexOf(v), nx = CAS_VIP[i + 1]; $('cvMoney').textContent = casFmt(player.money);
+  $('cvVip').innerHTML = '<b style="color:' + v.c + '">VIP ' + v.n + '</b>' + (nx ? '<i><u style="width:' + clamp((CAS.S.wager - v.at) / (nx.at - v.at) * 100, 2, 100) + '%"></u></i>' : ''); $('cvFoot').innerHTML = CAS_G[CAS.game].foot(); if (CAS_G[CAS.game].sync) CAS_G[CAS.game].sync();
+}
+function casKey(e) {
+  const c = e.code; if (c === 'Escape' || (c === 'KeyE' && !e.repeat)) { casClose(); return; } const G = CAS_G[CAS.game]; if (G.key && !e.repeat && G.key(c)) return;
+  if (c === 'ArrowLeft' || c === 'KeyA' || c === 'Minus' || c === 'NumpadSubtract') casStake(-1); else if (c === 'ArrowRight' || c === 'KeyD' || c === 'NumpadAdd') casStake(1); else if ((c === 'Space' || c === 'Enter' || c === 'NumpadEnter') && !e.repeat) G.go();
+}
+casEl.addEventListener('mousedown', e => e.preventDefault()); casEl.addEventListener('contextmenu', e => { e.preventDefault(); const t = e.target.closest('[data-c]'); if (t && CAS.game === 'roul') rouPlace(t.dataset.c, -1); });
+casEl.addEventListener('click', e => { const t = e.target.closest('[data-a]'); if (!t || t.classList.contains('off')) return; const a = t.dataset.a; if (a === 'close') casClose(); else if (a === 'less') casStake(-1); else if (a === 'more') casStake(1); else if (a === 'go') CAS_G[CAS.game].go(); else if (CAS_G[CAS.game].act) CAS_G[CAS.game].act(a, t); });
+// läuft jedes Bild, solange das Fenster offen ist
+function casUpdate(dt) {
+  if (uiOpen !== 'casino') return; if (player.state !== 'alive' || !player.inside || !interior || interior.kind !== 'casino') { casClose(); return; }
+  CAS.t += dt; while (CAS.q.length && CAS.q[0].t <= CAS.t) { const q = CAS.q.shift(); q.fn(); if (uiOpen !== 'casino') return; }
+  const a = CAS.anim; if (a) { a.t += dt; if (a.step) a.step(a.t); if (a.t >= a.T) { CAS.anim = null; a.done(); } } if (uiOpen === 'casino' && CAS_G[CAS.game].draw) CAS_G[CAS.game].draw(dt);
+}
+const CAS_G = {};
+// ---------------- AUTOMAT „DIAMOND RUSH“: 3 Walzen, 5 Linien, Auszahlungsquote rund 94 % ----------------
+const SLOT_REEL = [[0, 1, 2, 0, 3, 1, 4, 2, 0, 1, 5, 2, 0, 3, 1, 2, 6, 0, 4, 1, 2, 3], [1, 0, 2, 3, 0, 1, 2, 4, 0, 1, 3, 2, 5, 1, 0, 2, 4, 1, 6, 0, 2, 3], [2, 1, 0, 3, 1, 2, 0, 4, 1, 2, 5, 0, 1, 3, 2, 0, 1, 4, 2, 6, 0, 3]];
+const SLOT_PAY = [10, 14, 15, 40, 100, 500, 1500], SLOT_TWO = 3, SLOT_LINES = [[1, 1, 1], [0, 0, 0], [2, 2, 2], [0, 1, 2], [2, 1, 0]], SLOT_LC = ['#ffd23f', '#ff5a8a', '#4fd2ff', '#7dffb0', '#c08bff'];
+// Gewinn je Linie in Fünfteln des Einsatzes
+function slotEval(st) {
+  const wins = []; let sum = 0; SLOT_LINES.forEach((l, i) => { const s = l.map((r, k) => SLOT_REEL[k][(st[k] + r) % 22]); let p = 0, n = 3; if (s[0] === s[1] && s[1] === s[2]) p = SLOT_PAY[s[0]]; else if (s[0] === 0 && s[1] === 0) { p = SLOT_TWO; n = 2; } if (p) { wins.push({ i, p, n, s: s[0] }); sum += p; } }); return { sum, wins };
+}
+const slotS = { pos: [3, 8, 14], wins: [], blink: 0, last: [0, 0, 0] };
+const slotTile = []; function slotTiles() { if (slotTile.length) return; for (let k = 0; k < 7; k++) { const c = document.createElement('canvas'); c.width = 150; c.height = 110; casSym(c.getContext('2d'), k, 75, 55, 98); slotTile.push(c); } }
+CAS_G.slot = {
+  title: 'DIAMOND RUSH', sub: '3 WALZEN · 5 LINIEN', help: '<b>Leertaste</b> drehen · <b>← →</b> Einsatz',
+  body: () => '<div class="mach"><canvas id="cvSlot" width="516" height="342"></canvas></div><div class="pay" id="cvPay"></div>',
+  start() { slotTiles(); slotS.wins = []; },
+  foot: () => casStakeHtml() + casBtn('go', CAS.busy ? 'STOPP' : 'DREHEN', 'Leertaste', false, true),
+  sync() { const f = CAS.stake / 5; let h = '<table>'; for (let k = 6; k >= 0; k--) h += '<tr class="' + (slotS.wins.some(w => w.s === k && w.n === 3) ? 'hit' : '') + '"><td><canvas width="50" height="38" data-s="' + k + '"></canvas>×3</td><td>' + casFmt(SLOT_PAY[k] * f) + '</td></tr>'; h += '<tr class="' + (slotS.wins.some(w => w.n === 2) ? 'hit' : '') + '"><td><canvas width="50" height="38" data-s="0"></canvas>×2</td><td>' + casFmt(SLOT_TWO * f) + '</td></tr></table>'; const e = $('cvPay'); e.innerHTML = h + '<small>Gewinn je Linie, von links gelesen</small>'; e.querySelectorAll('canvas').forEach(c => casSym(c.getContext('2d'), +c.dataset.s, 25, 19, 36)); },
+  go() {
+    if (CAS.busy) { const a = CAS.anim; if (a && a.t > 0.25) for (const r of a.r) if (!r.stop) r.T = Math.min(r.T, a.t + 0.12 + r.i * 0.1), a.T = Math.min(a.T, a.t + 0.4); return; } // Schnellstopp
+    casClampStake(); const bet = CAS.stake; if (!casBet(bet)) return; CAS.busy = true; slotS.wins = []; casSay('');
+    const st = [randi(0, 21), randi(0, 21), randi(0, 21)], ev = slotEval(st), top = SLOT_LINES.some(l => { const a = SLOT_REEL[0][(st[0] + l[0]) % 22], b = SLOT_REEL[1][(st[1] + l[1]) % 22]; return a === b && a >= 4; });
+    noise(0.12, 0.12, 'bandpass', 900, 2); beep(220, 0.14, 'triangle', 0.05, 440);
+    const r = [0, 1, 2].map(i => { const p0 = slotS.pos[i], d = ((p0 - st[i]) % 22 + 22) % 22 + 22 * (2 + i); return { i, p0, d, T: 0.85 + i * 0.42 + (i === 2 && top ? 1.5 : 0), stop: false }; });
+    CAS.anim = { t: 0, T: r[2].T + 0.12, r, step: t => { for (const q of r) { const f = Math.min(1, t / q.T), e = 1 - Math.pow(1 - f, 2.6); slotS.pos[q.i] = q.p0 - q.d * e; const n = Math.floor(slotS.pos[q.i]); if (n !== slotS.last[q.i]) { slotS.last[q.i] = n; if (R() < 0.5) casTick(1500 + q.i * 220, 0.012); } if (f >= 1 && !q.stop) { q.stop = true; slotS.pos[q.i] = st[q.i]; noise(0.05, 0.2, 'lowpass', 700); beep(150 + q.i * 30, 0.06, 'sine', 0.12, 80); if (q.i === 1 && top) casSay('Das könnte was werden …', 'info'); } } },
+      done: () => { slotS.pos = st.slice(); slotS.wins = ev.wins; const win = ev.sum * bet / 5; CAS.busy = false; casPay(win, bet, 'slot'); if (!CAS.closing) { if (win > 0) casSay((ev.sum >= 500 ? 'JACKPOT! ' : win >= bet * 5 ? 'Großer Gewinn! ' : 'Gewonnen: ') + '<b>+' + casFmt(win) + '</b>', win > bet ? 'win' : 'info'); else casSay(pick(['Leider nichts.', 'Knapp daneben.', 'Diesmal nicht.', 'Die Walzen waren nicht gnädig.'])); } casSync(); } };
+    casSync();
+  },
+  draw(dt) {
+    const c = $('cvSlot'); if (!c) return; const g = c.getContext('2d'), W = 172, H = 114; slotS.blink += dt; g.fillStyle = '#0a0f28'; g.fillRect(0, 0, 516, 342);
+    for (let i = 0; i < 3; i++) { const p = slotS.pos[i], b = Math.floor(p), f = p - b; g.fillStyle = '#fdfbf3'; g.fillRect(i * W + 5, 0, W - 10, 342); for (let j = -1; j <= 3; j++) g.drawImage(slotTile[SLOT_REEL[i][((b + j) % 22 + 22) % 22]], i * W + 11, (j - f) * H + 2); const q = g.createLinearGradient(0, 0, 0, 342); q.addColorStop(0, 'rgba(10,14,40,.75)'); q.addColorStop(0.2, 'rgba(10,14,40,0)'); q.addColorStop(0.8, 'rgba(10,14,40,0)'); q.addColorStop(1, 'rgba(10,14,40,.75)'); g.fillStyle = q; g.fillRect(i * W + 5, 0, W - 10, 342); }
+    slotS.wins.forEach((w, k) => { if (slotS.wins.length > 1 && Math.floor(slotS.blink * 1.6) % (slotS.wins.length + 1) !== k && Math.floor(slotS.blink * 1.6) % (slotS.wins.length + 1) !== slotS.wins.length) return; const l = SLOT_LINES[w.i]; g.strokeStyle = SLOT_LC[w.i]; g.lineWidth = 6; g.lineJoin = 'round'; g.shadowColor = SLOT_LC[w.i]; g.shadowBlur = 16; g.beginPath(); for (let i = 0; i < w.n; i++) { const x = i * W + W / 2, y = l[i] * H + H / 2; i ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); for (let i = 0; i < w.n; i++) g.strokeRect(i * W + 9, l[i] * H + 5, W - 18, H - 10); g.shadowBlur = 0; });
+  },
+};
+// ---------------- ROULETTE (europäisch, eine Null) ----------------
+const ROU_OUT = { d1: ['1. Dutzend', 3], d2: ['2. Dutzend', 3], d3: ['3. Dutzend', 3], c1: ['Reihe 1', 3], c2: ['Reihe 2', 3], c3: ['Reihe 3', 3], low: ['1–18', 2], even: ['Gerade', 2], red: ['Rot', 2], black: ['Schwarz', 2], odd: ['Ungerade', 2], high: ['19–36', 2] };
+function rouHit(k, n) { if (/^\d+$/.test(k)) return +k === n ? 36 : 0; if (n === 0) return 0; const ok = k === 'red' ? ROU_RED.has(n) : k === 'black' ? !ROU_RED.has(n) : k === 'even' ? n % 2 === 0 : k === 'odd' ? n % 2 === 1 : k === 'low' ? n < 19 : k === 'high' ? n > 18 : k[0] === 'd' ? Math.ceil(n / 12) === +k[1] : k[0] === 'c' ? (n - 1) % 3 === +k[1] - 1 : false; return ok ? ROU_OUT[k][1] : 0; }
+const rouS = { bets: {}, last: null, hist: [], wa: 0, ba: 0, br: 0.6, n: null, img: null }, rouSum = () => Object.values(rouS.bets).reduce((a, b) => a + b, 0);
+function rouPlace(k, d) {
+  if (CAS.busy) return; const b = rouS.bets; if (rouS.n !== null) { rouS.n = null; casSay(''); }
+  if (d < 0) { if (b[k]) { delete b[k]; casChip(); casSync(); } return; } const mx = casVip().max; if (rouSum() + CAS.stake > player.money) { casSay('So viel Geld hast du nicht.', 'bad'); beep(160, 0.1, 'square', 0.03); return; } if ((b[k] || 0) + CAS.stake > mx) { casSay('Höchstens ' + casFmt(mx) + ' je Feld.', 'bad'); beep(160, 0.1, 'square', 0.03); return; } b[k] = (b[k] || 0) + CAS.stake; casChip(); casSync();
+}
+CAS_G.roul = {
+  title: 'ROULETTE', sub: 'EUROPÄISCH · EINE NULL', help: '<b>Klick</b> setzen · <b>Rechtsklick</b> wegnehmen · <b>1</b> Rot · <b>2</b> Schwarz · <b>3</b> Gerade · <b>4</b> Ungerade · <b>← →</b> Chip',
+  body: () => { const cell = (k, t, st, cls = '') => '<div class="rc ' + cls + '" data-a="put" data-c="' + k + '" style="' + st + '">' + t + '</div>'; let h = cell('0', '0', 'grid-area:1/1/4/2', 'z'); for (let c = 0; c < 12; c++) for (let r = 0; r < 3; r++) { const n = c * 3 + 3 - r; h += cell(n, n, 'grid-area:' + (r + 1) + '/' + (c + 2), ROU_RED.has(n) ? 'r' : 'b'); } for (let r = 0; r < 3; r++) h += cell('c' + (3 - r), '2:1', 'grid-area:' + (r + 1) + '/14'); for (let k = 0; k < 3; k++) h += cell('d' + (k + 1), (k + 1) + '. Dutzend', 'grid-area:4/' + (2 + k * 4) + '/5/' + (6 + k * 4)); ['low', 'even', 'red', 'black', 'odd', 'high'].forEach((k, i) => h += cell(k, ROU_OUT[k][0], 'grid-area:5/' + (2 + i * 2) + '/6/' + (4 + i * 2), k === 'red' ? 'r' : k === 'black' ? 'b' : '')); return '<div class="rl"><canvas id="cvRou" width="600" height="600"></canvas><div class="rh" id="cvHist"></div></div><div class="rg" id="cvGrid">' + h + '</div>'; },
+  start() { if (!rouS.img) { const c = document.createElement('canvas'); c.width = c.height = 600; casDrawWheel(c.getContext('2d'), 300, 300, 268); rouS.img = c; } rouS.n = null; rouS.bets = {}; },
+  foot: () => casStakeHtml() + casBtn('clr', 'Löschen', '⌫', CAS.busy || !rouSum()) + casBtn('rep', 'Wiederholen', 'W', CAS.busy || !rouS.last || !!rouSum()) + casBtn('go', 'DREHEN · ' + casFmt(rouSum()), 'Leertaste', CAS.busy || !rouSum(), true),
+  sync() { const n = rouS.n; $('cvGrid').querySelectorAll('.rc').forEach(e => { const k = e.dataset.c, v = rouS.bets[k]; let c = e.querySelector('.chip'); if (v && !c) { c = document.createElement('span'); c.className = 'chip'; e.appendChild(c); } if (c) { if (v) c.textContent = v >= 1000 ? (v / 1000).toLocaleString('de-DE') + 'k' : v; else c.remove(); } e.classList.toggle('won', n !== null && !CAS.busy && rouHit(k, n) > 0 && (!!(rouS.last && rouS.last[k]) || k === '' + n)); }); $('cvHist').innerHTML = rouS.hist.slice(0, 12).map((n, i) => '<span class="' + (n === 0 ? 'z' : ROU_RED.has(n) ? 'r' : 'b') + (i ? '' : ' f') + '">' + n + '</span>').join(''); },
+  act(a, t) { if (a === 'put') rouPlace(t.dataset.c, 1); else if (a === 'clr' && !CAS.busy) { rouS.bets = {}; casChip(); casSync(); } else if (a === 'rep' && !CAS.busy && rouS.last) { const s = Object.values(rouS.last).reduce((x, y) => x + y, 0); if (s > player.money) { casSay('Dafür reicht dein Geld nicht.', 'bad'); return; } rouS.n = null; rouS.bets = Object.assign({}, rouS.last); casChip(); casSync(); } },
+  key(c) { const m = { Digit1: 'red', Digit2: 'black', Digit3: 'even', Digit4: 'odd', Digit5: 'low', Digit6: 'high' }[c]; if (m) { rouPlace(m, 1); return true; } if (c === 'Backspace') { this.act('clr'); return true; } if (c === 'KeyW') { if (!rouSum()) this.act('rep'); return true; } },
+  go() {
+    if (CAS.busy) return; const bet = rouSum(); if (!bet) { casSay('Setz zuerst einen Chip auf das Feld.', 'info'); return; } if (!casBet(bet)) return; CAS.busy = true; rouS.n = null; rouS.last = Object.assign({}, rouS.bets); casSay('Nichts geht mehr!', 'info');
+    const n = randi(0, 36), T = 6.2, w0 = rouS.wa, wT = w0 + 5.2, pk = ROU_ORDER.indexOf(n) * Math.PI * 2 / 37 - Math.PI / 2; let end = wT + pk; const b0 = end + Math.PI * 2 * 9 + rand(0, 6.28); let lt = 0;
+    CAS.anim = { t: 0, T, step: t => { const f = Math.min(1, t / T), e = 1 - Math.pow(1 - f, 2.4); rouS.wa = w0 + 5.2 * (1 - Math.pow(1 - f, 1.5)); const lock = clamp((f - 0.82) / 0.12, 0, 1); rouS.ba = lerp(lerp(b0, end, e), rouS.wa + pk, lock); const drop = clamp((f - 0.55) / 0.3, 0, 1); rouS.br = lerp(0.93, 0.63, drop * drop) + (f > 0.68 && f < 0.96 ? Math.abs(Math.sin(f * 74)) * 0.05 * (0.96 - f) * 4 : 0); lt -= 0.016; if (lt <= 0 && f < 0.95) { lt = 0.045 + f * 0.09; if (f < 0.6) noise(0.05, 0.035 * (1 - f * 0.5), 'bandpass', 2100, 1.4); else casTick(2600, 0.05 * (1 - f) * 2.2 + 0.01); } },
+      done: () => { rouS.wa = wT % (Math.PI * 2); rouS.ba = rouS.wa + pk; rouS.br = 0.63; rouS.n = n; rouS.hist.unshift(n); rouS.hist.length = Math.min(rouS.hist.length, 14); let win = 0; for (const k in rouS.bets) win += rouS.bets[k] * rouHit(k, n); CAS.busy = false; casPay(win, bet, 'roul'); const nm = n + (n === 0 ? '' : ROU_RED.has(n) ? ' Rot' : ' Schwarz'); if (!CAS.closing) { beep(880, 0.2, 'sine', 0.05); casSay('<b>' + nm + '</b> · ' + (win > bet ? 'Gewonnen: <b>+' + casFmt(win) + '</b>' : win > 0 ? casFmt(win) + ' zurück' : 'Leider verloren'), win > bet ? 'win' : ''); } rouS.bets = {}; casSync(); } };
+    casSync();
+  },
+  draw(dt) {
+    const c = $('cvRou'); if (!c) return; if (!CAS.busy) { rouS.wa += dt * 0.12; rouS.ba += dt * 0.12; } const g = c.getContext('2d'); g.clearRect(0, 0, 600, 600); const q = g.createRadialGradient(300, 300, 240, 300, 300, 300); q.addColorStop(0, '#7a3a18'); q.addColorStop(0.7, '#5a2610'); q.addColorStop(1, '#2a1008'); g.fillStyle = q; g.beginPath(); g.arc(300, 300, 298, 0, 7); g.fill(); g.strokeStyle = '#e0b04a'; g.lineWidth = 4; g.stroke(); g.save(); g.translate(300, 300); g.rotate(rouS.wa); g.drawImage(rouS.img, -300, -300); g.restore();
+    if (CAS.busy || rouS.n !== null) { const r = 268 * rouS.br, x = 300 + Math.cos(rouS.ba) * r, y = 300 + Math.sin(rouS.ba) * r; g.fillStyle = 'rgba(0,0,0,.4)'; g.beginPath(); g.arc(x + 4, y + 5, 11, 0, 7); g.fill(); const b = g.createRadialGradient(x - 4, y - 4, 1, x, y, 12); b.addColorStop(0, '#fff'); b.addColorStop(1, '#b8bcc6'); g.fillStyle = b; g.beginPath(); g.arc(x, y, 11, 0, 7); g.fill(); }
+    if (rouS.n !== null && !CAS.busy) { g.fillStyle = rouCol(rouS.n); g.beginPath(); g.arc(300, 300, 66, 0, 7); g.fill(); g.strokeStyle = '#ffd36b'; g.lineWidth = 6; g.stroke(); g.fillStyle = '#fff'; g.font = "800 72px 'Rajdhani', Arial"; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(rouS.n, 300, 306); }
+  },
+};
+// ---------------- BLACKJACK (6 Decks, Bank steht bei 17, Blackjack zahlt 3 zu 2) ----------------
+const BJ_R = ['', 'A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'B', 'D', 'K'], BJ_S = ['♠', '♥', '♣', '♦'];
+function bjVal(h) { let s = 0, a = 0; for (const c of h) { s += c.r === 1 ? 11 : Math.min(10, c.r); if (c.r === 1) a++; } while (s > 21 && a) { s -= 10; a--; } return { s, soft: a > 0 }; }
+const bjS = { ph: 'bet', H: [], cur: 0, D: [], hide: true, shoe: [] };
+function bjShuffle() { const d = []; for (let k = 0; k < 6; k++) for (let s = 0; s < 4; s++) for (let r = 1; r <= 13; r++) d.push({ r, s }); for (let i = d.length - 1; i > 0; i--) { const j = randi(0, i), t = d[i]; d[i] = d[j]; d[j] = t; } bjS.shoe = d; }
+function bjDraw(h) { const c = Object.assign({ f: true }, bjS.shoe.pop()); h.push(c); casCardSnd(); return c; }
+const bjBJ = h => h.length === 2 && bjVal(h).s === 21;
+CAS_G.bj = {
+  title: 'BLACKJACK', sub: 'BLACKJACK ZAHLT 3 ZU 2 · DIE BANK STEHT BEI 17', help: '<b>Leertaste</b> geben · <b>1</b> Karte · <b>2</b> Halten · <b>3</b> Verdoppeln · <b>4</b> Teilen · <b>← →</b> Einsatz',
+  body: () => '<div class="bt"><div class="bl">BANK <b id="cvDS"></b></div><div class="hand" id="cvD"></div><div class="arc">Näher an 21 als die Bank – aber nicht darüber</div><div class="hands" id="cvP"></div></div>',
+  start() { bjS.ph = 'bet'; bjS.H = []; bjS.D = []; bjS.hide = true; casSay('Wähle deinen Einsatz und lass dir Karten geben.', 'info'); },
+  can(k) { if (bjS.ph !== 'play') return false; const h = bjS.H[bjS.cur]; if (!h) return false; if (k === 'dbl') return h.c.length === 2 && player.money >= h.bet; if (k === 'split') return bjS.H.length === 1 && h.c.length === 2 && Math.min(10, h.c[0].r) === Math.min(10, h.c[1].r) && player.money >= h.bet; return true; },
+  foot() { return bjS.ph === 'bet' || bjS.ph === 'end' ? casStakeHtml() + casBtn('go', bjS.ph === 'end' ? 'NEUE RUNDE' : 'KARTEN GEBEN', 'Leertaste', CAS.busy, true) : casBtn('hit', 'KARTE', '1', !this.can('hit'), true) + casBtn('stand', 'HALTEN', '2', !this.can('hit'), true) + casBtn('dbl', 'VERDOPPELN', '3', !this.can('dbl')) + casBtn('split', 'TEILEN', '4', !this.can('split')); },
+  sync() {
+    const card = (c, i, hid) => '<div class="card ' + (hid ? 'bk' : c.s % 2 ? 'rd' : '') + (c.f ? ' nw' : '') + '" style="z-index:' + i + '">' + (hid ? '' : '<b>' + BJ_R[c.r] + '<br>' + BJ_S[c.s] + '\uFE0E</b><i>' + BJ_S[c.s] + '\uFE0E</i>') + '</div>', vt = h => { const v = bjVal(h); return v.soft && v.s < 21 ? (v.s - 10) + ' / ' + v.s : v.s; };
+    $('cvD').innerHTML = bjS.D.map((c, i) => card(c, i, i === 1 && bjS.hide)).join('') || '<div class="card sl"></div><div class="card sl"></div>'; $('cvDS').textContent = bjS.D.length ? (bjS.hide ? bjVal(bjS.D.slice(0, 1)).s : bjVal(bjS.D).s) : '';
+    $('cvP').innerHTML = bjS.H.length ? bjS.H.map((h, k) => '<div class="ph' + (bjS.ph === 'play' && k === bjS.cur ? ' on' : '') + (h.res ? ' ' + h.rc : '') + '"><div class="hand">' + h.c.map((c, i) => card(c, i)).join('') + '</div><div class="pv"><b>' + (h.c.length ? vt(h.c) : '') + '</b><span>' + casFmt(h.bet) + '</span>' + (h.res ? '<em>' + h.res + '</em>' : '') + '</div></div>').join('') : '<div class="ph"><div class="hand"><div class="card sl"></div><div class="card sl"></div></div><div class="pv"><span>DU</span></div></div>';
+    for (const h of [bjS.D, ...bjS.H.map(h => h.c)]) for (const c of h) c.f = false;
+  },
+  act(a) { if (a === 'hit') this.hit(); else if (a === 'stand') this.stand(); else if (a === 'dbl') this.dbl(); else if (a === 'split') this.split(); },
+  key(c) { const m = { Digit1: 'hit', Digit2: 'stand', Digit3: 'dbl', Digit4: 'split', Numpad1: 'hit', Numpad2: 'stand', Numpad3: 'dbl', Numpad4: 'split' }[c]; if (m) { if (this.can(m === 'stand' ? 'hit' : m)) this.act(m); return true; } if (bjS.ph === 'play' && /Arrow|Key[AD]/.test(c)) return true; },
+  pending: () => bjS.ph === 'play', force() { this.stand(); },
+  go() {
+    if (CAS.busy) return; if (bjS.ph !== 'bet' && bjS.ph !== 'end') return; casClampStake(); const bet = CAS.stake; if (!casBet(bet)) return;
+    CAS.busy = true; bjS.ph = 'deal'; bjS.H = [{ c: [], bet }]; bjS.cur = 0; bjS.D = []; bjS.hide = true; bjS.split = false; bjShuffle(); casSay(''); casSync(); const h = bjS.H[0].c;
+    [h, bjS.D, h, bjS.D].forEach((q, i) => casLater(0.2 + i * 0.32, () => { bjDraw(q); casSync(); }));
+    casLater(1.65, () => { const pb = bjBJ(h), db = bjBJ(bjS.D); if (pb || db) { bjS.ph = 'dealer'; casSay(pb ? 'BLACKJACK!' : 'Die Bank schaut nach …', pb ? 'win' : 'info'); casLater(0.7, () => { bjS.hide = false; casCardSnd(); casSync(); casLater(0.6, () => this.end()); }); } else { bjS.ph = 'play'; CAS.busy = true; casSay('Deine Entscheidung', 'info'); } casSync(); });
+  },
+  hit() { const h = bjS.H[bjS.cur]; if (!this.can('hit')) return; bjDraw(h.c); const v = bjVal(h.c).s; if (v > 21) { h.bust = true; casSay('Überkauft!', 'bad'); this.next(); } else if (v === 21) this.next(); else casSync(); },
+  stand() { if (bjS.ph !== 'play') return; casTick(900, 0.05); this.next(); },
+  dbl() { const h = bjS.H[bjS.cur]; if (!this.can('dbl') || !casBet(h.bet)) return; h.bet *= 2; bjDraw(h.c); if (bjVal(h.c).s > 21) { h.bust = true; casSay('Überkauft!', 'bad'); } this.next(); },
+  split() { const h = bjS.H[0]; if (!this.can('split') || !casBet(h.bet)) return; const ace = h.c[0].r === 1, n = { c: [h.c.pop()], bet: h.bet }; bjS.H.push(n); bjS.split = true; bjDraw(h.c); bjDraw(n.c); if (ace) { bjS.cur = 1; this.next(); } else { if (bjVal(h.c).s === 21) this.next(); else casSync(); } },
+  next() { if (bjS.cur < bjS.H.length - 1) { bjS.cur++; if (bjVal(bjS.H[bjS.cur].c).s === 21) { this.next(); return; } casSync(); return; } bjS.ph = 'dealer'; casSync(); casLater(0.45, () => { bjS.hide = false; casCardSnd(); casSync(); this.dealer(); }); },
+  dealer() { const alive = bjS.H.some(h => !h.bust); casLater(0.6, () => { if (alive && bjVal(bjS.D).s < 17) { bjDraw(bjS.D); casSync(); this.dealer(); } else this.end(); }); },
+  end() {
+    const d = bjVal(bjS.D).s, db = bjBJ(bjS.D); let win = 0, bet = 0; for (const h of bjS.H) { const v = bjVal(h.c).s, bj = !bjS.split && bjBJ(h.c); bet += h.bet; let w = 0; if (h.bust || v > 21) h.res = 'Überkauft'; else if (bj && !db) { w = h.bet * 2.5; h.res = 'Blackjack!'; } else if (db && !bj) h.res = 'Verloren'; else if (d > 21 || v > d) { w = h.bet * 2; h.res = 'Gewonnen'; } else if (v === d) { w = h.bet; h.res = 'Unentschieden'; } else h.res = 'Verloren'; h.rc = w > h.bet ? 'w' : w ? 'p' : 'l'; win += w; }
+    bjS.ph = 'end'; CAS.busy = false; casPay(win, bet, 'bj'); if (!CAS.closing) casSay(win > bet ? (d > 21 ? 'Die Bank hat sich überkauft! ' : '') + 'Gewonnen: <b>+' + casFmt(win) + '</b>' : win === bet ? 'Unentschieden – Einsatz zurück' : win > 0 ? casFmt(win) + ' zurück' : 'Die Bank gewinnt', win > bet ? 'win' : win ? 'info' : ''); casSync();
+  },
+};
+// ---------------- GLÜCKSRAD: einmal je Spieltag gratis, sonst 400 $ ----------------
+const luckWait = () => Math.max(0, CAS_FREE_MS - Math.max(0, Date.now() - CAS.S.wheelT));
+const luckS = { free: false, res: null, img: null, tk: 0 };
+CAS_G.wheel = {
+  title: 'GLÜCKSRAD', sub: '24 FELDER · EINE DREHUNG AM TAG GRATIS', help: '<b>Leertaste</b> drehen',
+  body: () => '<div class="lw"><canvas id="cvLuck" width="640" height="660"></canvas></div><div class="li"><h3>Zu gewinnen</h3><p><b style="color:#ffd36b">Das Auto auf dem Drehteller</b> – es steht danach vor dem Casino und parkt später immer neben dem Startpunkt.</p><p>Geld von <b>$50</b> bis <b>$2.500</b></p><p>Schwere Schutzweste, Munition, Freidrehung</p><p id="cvFree"></p></div>',
+  start() { if (!luckS.img) { const c = document.createElement('canvas'); c.width = c.height = 620; casDrawLucky(c.getContext('2d'), 310, 310, 300); luckS.img = c; } luckS.tm = 0; },
+  foot() { const f = CAS.S.again || !luckWait(); return casBtn('go', f ? 'GRATIS DREHEN' : 'DREHEN · $400', 'Leertaste', CAS.busy, true); },
+  sync() { const w = luckWait(); $('cvFree').innerHTML = CAS.S.again ? '<b style="color:#7dffb0">Du hast eine Freidrehung!</b>' : w ? 'Nächste Gratis-Drehung in <b>' + Math.ceil(w / 6e4) + ' Min.</b> Bis dahin kostet eine Drehung <b>$400</b>.' : '<b style="color:#7dffb0">Deine Gratis-Drehung wartet!</b>'; },
+  go() {
+    if (CAS.busy) return; const free = CAS.S.again || !luckWait(); let bet = 0; if (CAS.S.again) { CAS.S.again = false; casSave(); } else if (free) { CAS.S.wheelT = Date.now(); casSave(); } else { bet = 400; if (!casBet(bet)) return; } CAS.busy = true; casSay('');
+    const i = randi(0, 23), d = Math.PI * 2 / 24, a0 = CAS.wheelA % (Math.PI * 2), a1 = -i * d + rand(-0.4, 0.4) * d + Math.PI * 2 * 7; let lk = Math.floor(a0 / d); beep(300, 0.2, 'triangle', 0.05, 600);
+    CAS.anim = { t: 0, T: 6.5, step: t => { const f = Math.min(1, t / 6.5); CAS.wheelA = lerp(a0, a1, 1 - Math.pow(1 - f, 3)); const k = Math.floor(CAS.wheelA / d + 0.5); if (k !== lk) { lk = k; luckS.tk = 1; casTick(1500 + 500 * (1 - f), 0.05); } }, done: () => { CAS.wheelA = a1; CAS.busy = false; this.prize(LUCKY[i], bet); casSync(); } }; casSync();
+  },
+  prize(k, bet) {
+    const m = +k; if (m > 0) { casPay(m, bet, 'wheel'); if (!CAS.closing) casSay('Gewonnen: <b>+' + casFmt(m) + '</b>', 'win'); if (m > 0 && bet >= m && !CAS.closing) cashSound(); return; } casPay(0, bet, 'wheel'); if (k !== 'none' && !CAS.closing) casWinSound(k === 'car' ? 50 : 9);
+    if (k === 'none') casSay('Niete – das Rad hat heute keine Lust.'); else if (k === 'again') { CAS.S.again = true; casSave(); casSay('Nochmal! Die nächste Drehung geht aufs Haus.', 'win'); }
+    else if (k === 'armor') { player.armor = 100; player.armorType = 'heavy'; saveGame(); casSay('Du gewinnst eine <b>schwere Schutzweste</b>!', 'win'); if (CAS.closing) showMsg('Glücksrad: schwere Schutzweste!', 2.4); }
+    else if (k === 'ammo') { const t = WEAPON_ORDER.filter(t => arms.owned[t] && WEAPONS[t].mag); for (const q of t) arms.ammo[q] = (arms.ammo[q] || 0) + WEAPONS[q].ammoPack; saveGame(); casSay('Du gewinnst <b>Munition</b> für alle deine Waffen!', 'win'); if (CAS.closing) showMsg('Glücksrad: Munition für alle Waffen!', 2.4); }
+    else if (k === 'car') { const m = casPrizeCar(), s = { k: m.kind, P: m.P }; CAS.S.cars.push(s); CAS.S.cars = CAS.S.cars.slice(-3); casSave(); casGiveCar(s, CASINO.drop && [CASINO.drop.x, CASINO.drop.z, CASINO.drop.h]); casSay('HAUPTGEWINN! Das Auto gehört <b>dir</b> – es steht vor dem Casino.', 'win'); showMsg('Hauptgewinn: ' + VTYPES[m.kind].name + '! Er steht vor dem Casino.', 4); }
+  },
+  draw(dt) { const c = $('cvLuck'); if (!c) return; const g = c.getContext('2d'); luckS.tm += dt; if (luckS.tm > 5 && !CAS.busy) { luckS.tm = 0; this.sync(); } luckS.tk = Math.max(0, luckS.tk - dt * 9); g.clearRect(0, 0, 640, 660); g.save(); g.translate(320, 345); g.rotate(CAS.wheelA); g.drawImage(luckS.img, -310, -310); g.restore(); g.strokeStyle = '#d9a93f'; g.lineWidth = 16; g.beginPath(); g.arc(320, 345, 304, 0, 7); g.stroke(); for (let k = 0; k < 24; k++) { const a = k / 24 * 6.2832; g.fillStyle = (Math.floor(CAS.t * (CAS.busy ? 9 : 2)) + k) % 2 ? '#fff6cf' : '#ff9a3c'; g.beginPath(); g.arc(320 + Math.cos(a) * 304, 345 + Math.sin(a) * 304, 6, 0, 7); g.fill(); } g.save(); g.translate(320, 14); g.rotate(-luckS.tk * 0.35); g.fillStyle = '#ff3f5a'; g.strokeStyle = '#fff'; g.lineWidth = 4; g.beginPath(); g.moveTo(-22, 0); g.lineTo(22, 0); g.lineTo(0, 62); g.closePath(); g.fill(); g.stroke(); g.restore(); },
+};
+// Gewonnenes Auto hinstellen: am Wunschplatz oder am nächsten freien Platz daneben
+function casGiveCar(s, at) {
+  if (!s || !CAR_MODELS[s.k] || !s.P || s.P.c === undefined) return null; const [x0, z0, h] = at || [START.x + 11.2, START.z - 4.5, Math.PI / 2]; let x = x0, z = z0;
+  for (let k = 0; k < 8; k++) { x = x0 + k * (at ? 5.4 : 6.2); if (!cars.some(c => Math.hypot(c.pos.x - x, c.pos.z - z) < 4.6) && !pushOut(x, z, 1.2, groundAt(x, z) + 0.3, 1.4)) break; }
+  const c = new Car(s.P, s.k); c.place(x, z, h); c.owned = true; c.locked = false; c.won = true; return c;
+}
+// ---------------- PFERDERENNEN „BLUE DERBY“: sechs Pferde, Quote = 0,92 durch Gewinnchance ----------------
+const horS = { ph: 'bet', H: [], pick: -1, t: 0, L: 3400, order: [], g: 0 };
+// neues Feld: Chancen auswürfeln, Quoten daraus berechnen
+function horField() {
+  const nm = HORSE_NAMES.slice(); for (let i = nm.length - 1; i > 0; i--) { const j = randi(0, i), t = nm[i]; nm[i] = nm[j]; nm[j] = t; }
+  const w = HORSE_COL.map(() => Math.exp(rand(-1.1, 1.1))), s = w.reduce((a, b) => a + b, 0);
+  horS.H = w.map((v, k) => { const p = v / s, q = Math.max(1.2, Math.floor(0.92 / p * 10) / 10); return { k, p, q, n: nm[k], f: p > 0.26 ? 'Favorit' : p > 0.16 ? 'gut in Form' : p > 0.09 ? 'Außenseiter' : 'große Überraschung' }; }); horS.ph = 'bet'; horS.pick = -1; horS.order = []; horS.t = 0;
+}
+// Platz eines Pferdes auf der Strecke (0 = Start, 1 = Ziel) zur Zeit t; die Reihenfolge im Ziel steht über T fest
+const horPos = (h, t) => { const f = clamp(t / h.T, 0, 1), e = f * f * (1.6 - 0.6 * f) * 0.35 + f * 0.65; return e + (f < 1 ? (Math.sin(f * h.a + h.b) - Math.sin(h.b)) * 0.035 * f * (1 - f) * 4 : 0) + (t > h.T ? (t - h.T) * 0.07 : 0); };
+CAS_G.horse = {
+  title: 'BLUE DERBY', sub: 'PFERDERENNEN · SIEGWETTE', help: '<b>1–6</b> oder Klick: Pferd wählen · <b>Leertaste</b> Start · <b>← →</b> Einsatz',
+  body: () => '<div class="hr"><canvas id="cvHor" width="940" height="330"></canvas><div class="hl" id="cvHL"></div></div>',
+  start() { horField(); casSay('Auf welches Pferd setzt du?', 'info'); },
+  foot: () => casStakeHtml() + (horS.ph === 'end' ? casBtn('go', 'NÄCHSTES RENNEN', 'Leertaste', false, true) : casBtn('go', horS.ph === 'run' ? 'RENNEN LÄUFT …' : horS.pick < 0 ? 'PFERD WÄHLEN' : 'START · Gewinn ' + casFmt(CAS.stake * horS.H[horS.pick].q), 'Leertaste', CAS.busy || horS.pick < 0, true)),
+  sync() { $('cvHL').innerHTML = horS.H.map(h => { const r = horS.ph === 'end' ? horS.order.indexOf(h.k) + 1 : 0; return '<div class="hh' + (horS.pick === h.k ? ' on' : '') + (r === 1 ? ' w' : '') + (horS.ph === 'bet' ? '' : ' off') + '" data-a="pick" data-k="' + h.k + '"><s style="background:' + HORSE_COL[h.k] + '">' + (h.k + 1) + '</s><div>' + h.n + '<small>' + (r ? r + '. Platz' : h.f) + '</small></div><b>' + h.q.toLocaleString('de-DE', { minimumFractionDigits: 1 }) + '×</b></div>'; }).join(''); },
+  act(a, t) { if (a === 'pick') this.pick(+t.dataset.k); },
+  pick(k) { if (CAS.busy) return; if (horS.ph === 'end') horField(); if (!horS.H[k]) return; horS.pick = k; casChip(); casSay('Du setzt auf <b>' + horS.H[k].n + '</b>', 'info'); casSync(); },
+  key(c) { const m = /^(?:Digit|Numpad)([1-6])$/.exec(c); if (m) { this.pick(+m[1] - 1); return true; } },
+  go() {
+    if (CAS.busy) return; if (horS.ph === 'end') { horField(); casSay('Auf welches Pferd setzt du?', 'info'); casSync(); return; } if (horS.pick < 0) { casSay('Wähle zuerst ein Pferd.', 'info'); return; }
+    casClampStake(); const bet = CAS.stake, me = horS.H[horS.pick]; if (!casBet(bet)) return; CAS.busy = true; horS.ph = 'run'; horS.t = 0; casSay('Und los!', 'info');
+    // Reihenfolge nach den Gewinnchancen ziehen, daraus die Zielzeiten
+    const left = horS.H.slice(); horS.order = []; let T = 11.5; while (left.length) { let r = R() * left.reduce((a, h) => a + h.p, 0), i = 0; while (i < left.length - 1 && (r -= left[i].p) > 0) i++; const h = left.splice(i, 1)[0]; h.T = T; h.a = rand(5, 9); h.b = rand(0, 6.28); T += rand(0.12, 0.5); horS.order.push(h.k); }
+    const win = horS.order[0] === me.k ? Math.round(bet * me.q) : 0, W = horS.H[horS.order[0]]; let gt = 0, last = -1; beep(660, 0.12, 'square', 0.05); setTimeout(() => { if (!CAS.closing && CAS.busy) beep(990, 0.35, 'square', 0.05); }, 160);
+    CAS.anim = { t: 0, T: W.T + 1.5, step: t => { horS.t = t; if (t > gt) { gt = t + 0.082; noise(0.03, 0.09 + 0.05 * R(), 'lowpass', rand(260, 420)); if (t < W.T && R() < 0.3) noise(0.4, 0.02 + 0.05 * (t / W.T), 'bandpass', 900, 0.6); } if (t < W.T) { let b = 0, bp = -1; for (const h of horS.H) { const p = horPos(h, t); if (p > bp) { bp = p; b = h.k; } } if (b !== last && t > 1.2 && t < W.T - 0.4) { last = b; casSay('<b>' + horS.H[b].n + '</b> ' + pick(['geht in Führung!', 'zieht vorbei!', 'liegt jetzt vorn!']), b === me.k ? 'win' : 'info'); } } else if (last !== -2) { last = -2; casSay('<b>' + W.n + '</b> gewinnt!', win ? 'win' : 'info'); noise(1.2, 0.12, 'bandpass', 1100, 0.5); } },
+      done: () => { horS.t = W.T + 1.5; horS.ph = 'end'; CAS.busy = false; casPay(win, bet, 'horse'); if (!CAS.closing) casSay('<b>' + W.n + '</b> gewinnt · ' + (win ? 'Gewonnen: <b>+' + casFmt(win) + '</b>' : 'deins wurde ' + (horS.order.indexOf(me.k) + 1) + '.'), win ? 'win' : ''); casSync(); } }; casSync();
+  },
+  draw() {
+    const c = $('cvHor'); if (!c || !horS.H.length) return; const g = c.getContext('2d'), W = 940, run = horS.ph !== 'bet', L = horS.L, X = horS.H.map(h => run ? horPos(h, horS.t) * L : 0), lead = Math.max(...X), cam = clamp(lead - 620, -150, L - 560);
+    const sk = g.createLinearGradient(0, 0, 0, 90); sk.addColorStop(0, '#4aa8ea'); sk.addColorStop(1, '#c4e8fb'); g.fillStyle = sk; g.fillRect(0, 0, W, 90);
+    g.fillStyle = '#7fa8c8'; for (let k = 0; k < 26; k++) { const x = ((k * 71 - cam * 0.12) % 1846 + 1846) % 1846 - 100; g.fillRect(x, 58 - (k * 37 % 34), 44, 60); } // Skyline
+    g.fillStyle = '#23384f'; g.fillRect(0, 62, W, 26); for (let k = 0; k < 130; k++) { const x = ((k * 23 - cam * 0.55) % 2990 + 2990) % 2990 - 30; g.fillStyle = HORSE_COL[(k * 7) % 6]; g.beginPath(); g.arc(x, 72 + (k % 3) * 5 + (run && horS.ph === 'run' ? Math.sin(horS.t * 9 + k) * 1.6 : 0), 4.4, 0, 7); g.fill(); } // Zuschauer
+    g.fillStyle = '#2f8a3e'; g.fillRect(0, 88, W, 16); g.fillStyle = '#b88a5a'; g.fillRect(0, 104, W, 206); g.fillStyle = 'rgba(255,240,210,.16)'; for (let k = 0; k < 60; k++) g.fillRect(((k * 97 - cam) % 1100 + 1100) % 1100 - 60, 108 + (k * 53 % 198), 34, 3); g.fillStyle = '#2f8a3e'; g.fillRect(0, 310, W, 20);
+    g.strokeStyle = '#fff'; g.lineWidth = 4; for (const y of [96, 316]) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); for (let k = 0; k < 16; k++) { const x = ((k * 70 - cam) % 1120 + 1120) % 1120 - 60; g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + 13); g.stroke(); } }
+    const fx = L - cam + 48; if (fx < W + 40) for (let k = 0; k < 26; k++) for (let q = 0; q < 2; q++) { g.fillStyle = (k + q) % 2 ? '#111' : '#fff'; g.fillRect(fx + q * 8, 104 + k * 8, 8, 8); } const sx = 48 - cam; if (sx > -20) { g.fillStyle = '#fff'; g.fillRect(sx, 104, 4, 206); }
+    for (let k = 0; k < 6; k++) { const x = X[k] - cam, y = 128 + k * 33, ph = run && horS.ph === 'run' ? horS.t * 13 + k * 1.7 : k * 0.4 + 0.3; if (x < -90 || x > W + 90) continue; g.fillStyle = 'rgba(60,30,10,.35)'; g.beginPath(); g.ellipse(x, y + 33, 36, 5, 0, 0, 7); g.fill(); casHorse(g, x, y, 70, ph, HORSE_COL[k], HORSE_COAT[k], k + 1); if (horS.pick === k) { g.fillStyle = '#ffd36b'; g.beginPath(); g.moveTo(x + 6, y - 45); g.lineTo(x + 22, y - 45); g.lineTo(x + 14, y - 34); g.fill(); } }
+    g.fillStyle = 'rgba(8,14,36,.75)'; g.fillRect(270, 8, 400, 14); g.fillStyle = '#ffd36b'; g.fillRect(666, 5, 4, 20); for (let k = 5; k >= 0; k--) { g.fillStyle = HORSE_COL[k]; g.beginPath(); g.arc(272 + clamp(X[k] / L, 0, 1) * 394, 15, horS.pick === k ? 7.5 : 5, 0, 7); g.fill(); if (horS.pick === k) { g.strokeStyle = '#fff'; g.lineWidth = 2; g.stroke(); } }
+  },
+};
+// ---------------- KASSE: VIP-Status und Statistik ----------------
+CAS_G.cash = {
+  title: 'KASSE', sub: 'VIP-CLUB UND STATISTIK', help: 'Gespielt wird nur mit Spielgeld aus Blue City',
+  body: () => '<div id="cvCash" class="ca"></div>', foot: () => casBtn('go', 'WEITERSPIELEN', 'Leertaste', false, true), go() { casClose(); },
+  sync() {
+    const S = CAS.S, v = casVip(), diff = S.won - S.wager; let h = '<div class="vt">';
+    for (const q of CAS_VIP) h += '<div class="vb' + (q === v ? ' on' : S.wager >= q.at ? ' ok' : '') + '" style="--c:' + q.c + '"><b>' + q.n + '</b><span>' + (q.at ? 'ab ' + casFmt(q.at) + ' Einsatz' : 'von Anfang an') + '</span><span>Höchsteinsatz ' + casFmt(q.max) + '</span><span>' + (q.at ? 'Cocktails gratis' : 'Cocktails $20') + '</span></div>';
+    h += '</div><table><tr><td>Insgesamt gesetzt</td><td>' + casFmt(S.wager) + '</td></tr><tr><td>Insgesamt gewonnen</td><td>' + casFmt(S.won) + '</td></tr><tr><td>Bilanz</td><td style="color:' + (diff >= 0 ? '#7dffb0' : '#ff8a9a') + '">' + (diff >= 0 ? '+' : '−') + casFmt(Math.abs(diff)) + '</td></tr><tr><td>Größter Gewinn</td><td>' + (S.best > 0 ? casFmt(S.best) + ' · ' + (CAS_NAMES[S.bestG] || '') : '–') + '</td></tr>'; for (const k in CAS_NAMES) h += '<tr><td>Runden ' + CAS_NAMES[k] + '</td><td>' + (S.n[k] || 0).toLocaleString('de-DE') + '</td></tr>';
+    $('cvCash').innerHTML = h + '</table><p>Merke: Auf Dauer gewinnt immer die Bank. Spiel zum Spaß – im echten Leben lässt du es am besten ganz.</p>';
+  },
+};
+
+// =====================================================================
 // KONTEXT-AKTIONEN [E] + NPC-MENÜ [1][2][3]
 // =====================================================================
 let ctxAct = null, talkTarget = null, playerTalkCD = 0;
@@ -11791,6 +12424,7 @@ function updateContext() {
   if (player.ride) { hud.interact.style.display = 'none'; setHint(rideHint()); return; }
   if (player.air) { hud.interact.style.display = 'none'; setHint(airHint()); return; }
   if (player.car) { hud.interact.style.display = 'none'; setHint(''); return; }
+  if (player.seat && player.seat.game && interior && interior.kind === 'casino') { hud.interact.style.display = 'none'; const g = player.seat.game, a = casAction(interior); if (a) { ctxAct = a.act; setHint(a.hint + ' · <b>[W A S D]</b> aufstehen'); return; } }
   if (player.seat) { hud.interact.style.display = 'none'; ctxAct = standUpSeat; setHint('<b>[E]</b> Aufstehen'); return; }
   if (player.inside && interior && interior.metro) {
     const st = metroStationAt(player.pos.x, player.pos.z), [a, u] = mL(st, player.pos.x, player.pos.z), tb = trainBoardTarget();
@@ -11804,6 +12438,7 @@ function updateContext() {
     const tp = canLootTill(I) ? tillPos(I) : null;
     if (w < 1.9 && Math.abs(u) < 1.4) { ctxAct = leaveBuilding; hint = '<b>[E]</b> Verlassen'; }
     else if (tp && tp.d < 2.0) { ctxAct = startTill; hint = '<b>[E]</b> Kasse leeren'; }
+    else if (I.kind === 'casino') { const a = casAction(I); if (a) { ctxAct = a.act; hint = a.hint; } }
     else if (I.clerk && I.clerk.alive && I.clerk.state !== 'cower' && I.clerk.state !== 'fight' && Math.hypot(I.clerk.pos.x - player.pos.x, I.clerk.pos.z - player.pos.z) < 3.4 && !robbery) {
       if (I.kind === 'gunshop') { ctxAct = openShop; hint = '<b>[E]</b> Einkaufen'; }
       else if (I.kind === 'bar' || I.kind === 'club') { ctxAct = () => buyHeal(I.kind === 'club' ? 25 : 15, 25, I.kind === 'club' ? 'Cocktail' : 'Drink'); hint = '<b>[E]</b> ' + (I.kind === 'club' ? 'Cocktail' : 'Drink') + ' kaufen ($' + (I.kind === 'club' ? 25 : 15) + ')'; }
@@ -11831,7 +12466,7 @@ function updateContext() {
   }
   if (best && !(player.inside && best === interior.clerk && robbery)) {
     talkTarget = best; const armed = arms.cur !== 'fist';
-    const html = '<div class="h">' + (best.kind === 'gang' ? 'Lila Krähe' : best.role === 'clerk' ? 'Verkäufer' : best.role === 'resident' ? 'Bewohner' : best.hippie ? 'Hippie' : 'Passant') + '</div><div><b>1</b>Grüßen</div><div><b>2</b>Beleidigen</div><div class="' + (armed ? '' : 'dis') + '"><b>3</b>Ausrauben' + (armed ? '' : ' <small>(Waffe ziehen)</small>') + '</div>';
+    const html = '<div class="h">' + (best.kind === 'gang' ? 'Lila Krähe' : best.title ? best.title : best.role === 'clerk' ? 'Verkäufer' : best.role === 'resident' ? 'Bewohner' : best.hippie ? 'Hippie' : 'Passant') + '</div><div><b>1</b>Grüßen</div><div><b>2</b>Beleidigen</div><div class="' + (armed ? '' : 'dis') + '"><b>3</b>Ausrauben' + (armed ? '' : ' <small>(Waffe ziehen)</small>') + '</div>';
     if (hud.interact.innerHTML !== html) hud.interact.innerHTML = html;
     hud.interact.style.display = 'block';
   } else hud.interact.style.display = 'none';
@@ -11869,7 +12504,7 @@ function npcOption(k) {
     setTimeout(() => {
       if (!p.alive) return; p.talkCD = 0;
       if (p.kind === 'gang') { say(p, say1('gangAttack'), 'gang'); gangHostile(p.pos.x, p.pos.z); return; }
-      p.seat = null; p.dance = 0;
+      p.leaveSeat(); p.dance = 0;
       const pers = p.personality, gr0 = p.grudge || 0;
       p.grudge = Math.min(100, gr0 + 40); p.greetT = 0; // vergisst das nicht so schnell
       if (!p.indoor) rememberWitnesses(p.pos.x, p.pos.z, 12, p);
@@ -11884,12 +12519,12 @@ function npcOption(k) {
     if (p.kind === 'gang') { setTimeout(() => { say(p, 'Du willst UNS ausrauben?!', 'gang'); gangHostile(p.pos.x, p.pos.z); }, 500); return; }
     if (p.role === 'clerk' && interior && interior.door.shop) { showMsg('Ziel mit [Rechte Maustaste] auf die Kasse… äh, den Verkäufer', 2); return; }
     const melee = WEAPONS[arms.cur].melee;
-    if ((p.personality === 'armed' && R() < 0.5) || (p.personality === 'brawler' && melee && R() < 0.5)) { setTimeout(() => { p.talkCD = 0; say(p, pick(['Falscher Kunde, Freundchen!', 'Nicht mit mir!', 'Versuch’s doch!']), 'angry'); p.seat = null; p.startFight(); }, 500); return; }
+    if ((p.personality === 'armed' && R() < 0.5) || (p.personality === 'brawler' && melee && R() < 0.5)) { setTimeout(() => { p.talkCD = 0; say(p, pick(['Falscher Kunde, Freundchen!', 'Nicht mit mir!', 'Versuch’s doch!']), 'angry'); p.leaveSeat(); p.startFight(); }, 500); return; }
     if (p.robbed) { setTimeout(() => { say(p, 'Ich hab doch nichts mehr! Bitte!', 'angry'); p.scare(player.pos.x, player.pos.z, 6, false); }, 500); return; }
-    p.seat = null; p.dance = 0; p.bench = null; p.h.body.position.y = 0;
+    p.leaveSeat(); p.dance = 0; p.bench = null; p.h.body.position.y = 0;
     p.state = 'hands'; p.timer = 3.2; p.robStep = 0; p.robbed = true; p.talkCD = 0;
     setTimeout(() => p.alive && say(p, say1('robbed'), 'angry'), 450);
-    if (p.indoor) { if (p.role === 'resident' || p.role === 'guest') onIndoorAssault(p); }
+    if (p.indoor) { if (p.role === 'resident' || p.role === 'guest' || p.role === 'staff') onIndoorAssault(p); }
     else { p.grudge = 100; rememberWitnesses(p.pos.x, p.pos.z, 35, p); reportCrime(p.pos.x, p.pos.z, 1, 'Raubüberfall', p, true); }
   }
 }
@@ -12198,6 +12833,7 @@ const PHONE_APPS = [
 ];
 const PHONE_CHATS = [
   { name: 'B Phone', av: 'B', msgs: [['Willkommen bei deinem neuen B Phone! 📱'], ['Mit der Kamera machst du Fotos (E oder Linksklick). Mit ↑ / ↓ wechselst du zur Selfie-Kamera.'], ['Alle Fotos findest du in der Galerie.'], ['Telefon und Nachrichten brauchst du bald für Aufträge – bleib erreichbar!']] },
+  { name: 'Casino Blue Diamond', av: '♦', msgs: [['Willkommen im Blue Diamond – dem ersten Casino von Blue City! 💎'], ['Du findest uns in der Neonmeile. Achte auf den Diamanten auf dem Dach oder das Chip-Symbol auf der Karte.'], ['Jeden Tag wartet eine Gratis-Drehung am Glücksrad auf dich. Hauptgewinn: das Auto auf dem Drehteller! 🏎️'], ['Und denk dran: Waffen bleiben im Holster. Unsere Security versteht keinen Spaß.']] },
   { name: 'BLUE MUSIC', av: '♪', msgs: [['Neu in Blue City: dein Sender BLUE MUSIC 🎵'], ['Im Auto mit F an- und ausschalten.']] },
 ];
 const PHONE_DAYS = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
@@ -12429,6 +13065,7 @@ addEventListener('keydown', e => {
   if (e.code === 'Space' || e.code.startsWith('Arrow') || e.code === 'Tab' || (running && e.ctrlKey && /^Key[ADSFEQRHMNC]$/.test(e.code))) e.preventDefault();
   if (!running) return;
   if (uiOpen === 'phone') { if (e.code === 'Backspace' || e.code === 'Tab') e.preventDefault(); if (phoneKey(e) !== 'pass') { keys[e.code] = false; return; } if (e.code !== 'KeyW' && e.code !== 'KeyA' && e.code !== 'KeyS' && e.code !== 'KeyD' && !e.code.startsWith('Shift')) { keys[e.code] = false; return; } return; }
+  if (uiOpen === 'casino' && e.code !== 'KeyN') { if (e.code === 'Backspace' || e.code === 'Tab') e.preventDefault(); casKey(e); keys[e.code] = false; return; }
   if (e.code === 'KeyP' && !e.repeat && !mapOpen && !paused) { openPhone(); keys[e.code] = false; return; }
   if (uiOpen === 'shop') {
     if (e.code === 'Escape' || (e.code === 'KeyE' && !e.repeat)) closeShop();
@@ -12459,7 +13096,7 @@ addEventListener('blur', () => { for (const k in keys) keys[k] = false; mouseL =
 addEventListener('mouseup', e => { if (e.button === 0) mouseL = false; if (e.button === 2) mouseR = false; });
 canvas.addEventListener('wheel', e => { if (running && !paused && !mapOpen && !uiOpen && !player.car && !player.air) cycleWeapon(e.deltaY > 0 ? 1 : -1); }, { passive: true });
 addEventListener('mousemove', e => {
-  if (!running || paused || mapOpen || uiOpen === 'shop') return;
+  if (!running || paused || mapOpen || uiOpen === 'shop' || uiOpen === 'casino') return;
   if (uiOpen === 'wheel') {
     if (document.pointerLockElement === canvas) wheelPoint(e.movementX, e.movementY);
     else { wheel.x = wheel.y = 0; wheelPoint(e.clientX - innerWidth / 2, e.clientY - innerHeight / 2); }
@@ -13067,12 +13704,12 @@ spawnPoliceHeli(0); spawnPoliceHeli(1);
 // =====================================================================
 for (let i = 0, n = 0; i < 400 && n < 38; i++) if (spawnTrafficCar(null, 10, 340)) n++;
 for (let i = 0; i < 34; i++) spawnParked(i < 26);
-for (const s of parkSpots) { const c = new Car(null, randomKind(s.x, s.z, false)); c.place(s.x, s.z, s.h); c.locked = R() < 0.35; }
+for (const s of parkSpots) { const q = pushOut(s.x, s.z, 1.0, s.y + 0.3, 1.4); if (q && Math.hypot(q[0], q[1]) > 0.2) continue; /* Stellplatz liegt in einem Haus */ const c = new Car(null, randomKind(s.x, s.z, false)); c.place(s.x, s.z, s.h); c.locked = R() < 0.35; }
 // Autohaus: Highlights drehen sich auf den Tellern, alle Autos sind offen – Diebstahl löst Alarm aus
 for (const s of dealerCarSpots) { if (s.paint && typeof s.paint.rim === 'string') s.paint.rim = RIM[s.paint.rim]; const c = new Car(s.paint, s.kind); c.place(s.x, s.z, s.h); c.locked = false; c.dealer = true; if (s.show) dealerShow.push(c); }
 animated.push(dt => { for (const c of dealerShow) if (!c.dealerHit && player.car !== c && Math.abs(c.speed) < 0.01) { c.heading += dt * 0.22; c.syncMesh(); } });
 // Westbucht: Hypercars, Sportwagen und Luxus-SUVs in den Villen-Einfahrten
-for (const s of villaCarSpots) { const k = s.kind === 'hyper' ? pick(CAR_CLASS.hyper) : s.kind === 'mid' ? pick(CAR_CLASS.mid) : s.kind === 'normal' ? pick(CAR_CLASS.normal) : pick(['bastion', 'terra', 'regent']); const c = new Car(null, k); c.place(s.x, s.z, s.h); c.locked = R() < 0.5; }
+for (const s of villaCarSpots) { const k = s.kind === 'hyper' ? pick(CAR_CLASS.hyper) : s.kind === 'mid' ? pick(CAR_CLASS.mid) : s.kind === 'normal' ? pick(CAR_CLASS.normal) : pick(['bastion', 'terra', 'regent']); const c = new Car(null, k); c.place(s.x, s.z, s.h, s.y === undefined ? undefined : s.y + 0.5); c.locked = R() < 0.5; } // Höhe der Einfahrt: am Hang lagen die Autos sonst unter dem Grundstück
 for (let i = 0; i < 2; i++) { const c = new Car(0, 'police'); c.place(policeB.x0 + 8 + i * 4, policeB.z1 - 6, Math.PI); }
 { const c = new Car({ c: 0x0c2656, f: 'metal', name: 'Royalblau', rim: RIM.silver, cal: 0xc8101a }, 'strada'); c.place(START.x + 5, START.z - 4.5, Math.PI / 2); c.owned = true; }
 // Traktoren an den Bauernhöfen (grün und rot): fahrbar, langsam, aber geländegängig
@@ -13141,6 +13778,10 @@ benchSpots.slice().sort((a, b) => Math.hypot(a.x - START.x, a.z - START.z) - Mat
 // Schlange vor dem Club
 for (const q of clubQueue) { const p = new Ped({ look: { jacket: pick([0x111111, 0x2a1040, null]), shirt: pick([0xff3fa4, 0x22e6ff, 0xffffff, 0x111111]) } }); p.reset('idle'); p.pos.set(q.x, groundAt(q.x, q.z), q.z); p.queue = true; p.anchor = { x: q.x, z: q.z, r: 0.12, face: clubPos ? { x: clubPos.door.fx, z: clubPos.door.fz } : null }; }
 if (clubPos) { const d = clubPos.door, p = new Ped({ personality: 'brawler', look: { shirt: 0x111111, jacket: 0x111111, style: 'bald', scale: 1.1 } }); p.reset('idle'); const bx = d.x + d.oz * 1.6, bz = d.z - d.ox * 1.6; p.pos.set(bx, groundAt(bx, bz), bz); p.queue = true; p.anchor = { x: bx, z: bz, r: 0.1, face: { x: d.x + d.ox * 4, z: d.z + d.oz * 4 } }; }
+// Casino: zwei Türsteher am Teppich und drei Luxuswagen vor dem Eingang
+for (const [i, q] of CASINO.doormen.entries()) { const p = new Ped({ personality: 'armed', weapon: 'pistol', look: { outfit: 'suit', shirt: 0xf4f4f4, jacket: 0x111318, style: i ? 'buzz' : 'bald', scale: 1.08 } }), d = CASINO.door; p.reset('idle'); p.pos.set(q.x, groundAt(q.x, q.z), q.z); p.yaw = Math.atan2(d.ox, d.oz); p.queue = true; p.title = 'Türsteher'; p.anchor = { x: q.x, z: q.z, r: 0.1, face: { x: q.x + d.ox * 6, z: q.z + d.oz * 6 } }; }
+for (const s of CASINO.cars) { const c = new Car(null, s.k); c.place(s.x, s.z, s.h); c.locked = R() < 0.5; }
+for (const s of CAS.S.cars) casGiveCar(s); // gewonnene Autos parken neben dem Startpunkt
 // Reisende im Flughafen-Terminal (mit Koffer-Wanderradius)
 for (const sp of AIRPORT_SPOTS) for (let k = 0; k < sp.n; k++) {
   const p = new Ped({ personality: pick(['coward', 'coward', 'mouthy']), look: { jacket: pick([null, null, 0x2a3a4a, 0x6a4a3a]) } }); p.reset('idle');
@@ -13858,7 +14499,7 @@ function loop(now) {
   timeScale = lerp(timeScale, uiOpen === 'wheel' ? 0.2 : 1, Math.min(1, realDt * 12));
   const dt = realDt * timeScale;
   const live = running && !paused && !mapOpen;
-  if (live) { update(dt); updateHUD(realDt); updateBubbles(realDt); } else if (running) audioIdle();
+  if (live) { update(dt); updateHUD(realDt); updateBubbles(realDt); casUpdate(realDt); } else if (running) audioIdle();
   updateRadio(realDt);
   if (mapOpen) { drawFullMap(); return; }
   if (running) updateCamera(live ? dt : realDt * 0.2); else { menuCamera(realDt); for (const c of cars) setCarLod(c, Math.hypot(c.pos.x - camera.position.x, c.pos.z - camera.position.z) * 0.6); }
@@ -13880,7 +14521,8 @@ const MENU_SHOTS = (() => {
   add('Downtown am Morgen', 15, 0.36, 0.05, 'klar', k => { const t = k * 15, a = t * 0.03 + 2.2, r = 310 - t * 3; return [CX + Math.cos(a) * r, CITY_H + 88 - t * 1.4, CZ + Math.sin(a) * r, CX + Math.sin(t * 0.02) * 40, CITY_H + 20, CZ, 52]; });
   { const cx = START.x + 3, cz = START.z - 3, y = groundAt(START.x, START.z); add('Dein Wagen wartet', 14, 0.655, 0.02, 'klar', k => { const a = Math.PI + 0.95 - k * 0.85, r = 8.6 - k * 1.6; return [cx + Math.sin(a) * r, y + 1.5 + k * 0.35, cz + Math.cos(a) * r, cx, y - 0.35, cz, 54]; }); }
   add('Hochstraße A1 im Abendlicht', 13, 0.728, 0.02, 'klar', k => { const z = zCityS - 20 - k * 240; return [X_S + 9, DECK_Y + 12 - k * 4, z + 50, X_S - 2, DECK_Y + 2, z - 70, 60]; });
-  { const L = blocks.filter(b => b.dist === 'nightlife' && !special.has(b) && !b.park && !b.parking).sort((a, b) => cityE(a.cx, a.cz) - cityE(b.cx, b.cz))[0]; if (L) add('Nacht in der Neonmeile', 14, 0.872, 0.012, 'klar', k => mix([L.x0 - 10, Y0 + 1.7, L.z0 - 13, L.x0 + L.w * 0.6, Y0 + 11, L.z0 + 6, 60], [L.x0 + 12, Y0 + 3.2, L.z0 - 14, L.x0 + L.w * 0.9, Y0 + 9, L.z0 + 4, 56], k)); }
+  { const L = blocks.filter(b => b.dist === 'nightlife' && !special.has(b) && b !== casinoB && !b.park && !b.parking).sort((a, b) => cityE(a.cx, a.cz) - cityE(b.cx, b.cz))[0]; if (L) add('Nacht in der Neonmeile', 14, 0.872, 0.012, 'klar', k => mix([L.x0 - 10, Y0 + 1.7, L.z0 - 13, L.x0 + L.w * 0.6, Y0 + 11, L.z0 + 6, 60], [L.x0 + 12, Y0 + 3.2, L.z0 - 14, L.x0 + L.w * 0.9, Y0 + 9, L.z0 + 4, 56], k)); }
+  if (casinoB) { const b = casinoB; add('Casino Blue Diamond', 14, 0.9, 0.01, 'klar', k => mix([b.cx + 16, Y0 + 2.2, b.z0 - 12, b.cx - 1, Y0 + 11, b.z0 + 21, 66], [b.cx - 3, Y0 + 3.4, b.z0 - 8, b.cx, Y0 + 9.5, b.z0 + 21, 62], k)); }
   add('Unwetter vor der Küste', 15, 0.6, 0.01, 'sturm', k => mix([540, 6.5, 1012, 1000, 78, 690, 54], [600, 7.5, 1016, 1010, 72, 690, 50], k));
   { const sy = heightAt(SIGN.x, SIGN.z); add('Das Schild am Hügel', 13, 0.42, 0.03, 'wolkig', k => { const u = (k - 0.5) * 24, d = 200 - k * 17; return [SIGN.x + SIGN.nx * d + SIGN.rx * u, sy + 5, SIGN.z + SIGN.nz * d + SIGN.rz * u, SIGN.x - SIGN.rx * 30, sy - 3, SIGN.z - SIGN.rz * 30, 30]; }); }
   if (DEALER) add('Sunset Motors in Westbucht', 13, 0.5, 0.03, 'klar', k => { const a = lotW(DEALER, 42 - k * 8, 26 + k * 8), b = lotW(DEALER, -16 + k * 4, -3); return [a[0], DEALER.y + 6 - k * 1.5, a[1], b[0], DEALER.y + 3.5, b[1], 55]; });
