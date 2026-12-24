@@ -668,6 +668,8 @@ let _srA = 90210;
 const SR = () => { _srA = _srA + 0x6D2B79F5 | 0; let t = Math.imul(_srA ^ _srA >>> 15, 1 | _srA); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const srSync = n => { _srA = 90210 + Math.imul(n, 0x6D2B79F5) | 0; };
 const srand = (a, b) => a + SR() * (b - a), spick = arr => arr[Math.floor(SR() * arr.length)];
+// Update 26: eigener fester Zufall für Stockwerke und Hausformen – die Gebäude sehen jetzt bei jedem Start gleich aus
+const _bR = mulberry32(260726), brandi = (a, b) => Math.floor(a + _bR() * (b + 1 - a)), bpick = arr => arr[Math.floor(_bR() * arr.length)];
 function hash2(i, j, s) { let h = (Math.imul(i, 374761393) + Math.imul(j, 668265263) + Math.imul(s, 1442695041)) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); h ^= h >>> 16; return (h >>> 0) / 4294967296; }
 function vnoise(x, z, s = 0) {
   const i = Math.floor(x), j = Math.floor(z); let fx = x - i, fz = z - j; fx = fx * fx * (3 - 2 * fx); fz = fz * fz * (3 - 2 * fz);
@@ -1959,22 +1961,88 @@ function addGeo(geo, mat, x, y, z, rot = 0) {
   const m = new THREE.Matrix4().makeRotationY(rot); m.setPosition(x, y, z); geo.applyMatrix4(m);
   if (!batches.has(mat)) batches.set(mat, []); batches.get(mat).push(geo);
 }
-function flushBatches() {
-  for (const [mat, list] of batches) {
-    let nv = 0, ni = 0; for (const g of list) { nv += g.attributes.position.count; ni += g.index ? g.index.count : g.attributes.position.count; }
-    const pos = new Float32Array(nv * 3), nor = new Float32Array(nv * 3), uv = new Float32Array(nv * 2), idx = new Uint32Array(ni); let vo = 0, io = 0;
-    for (const g of list) {
-      const p = g.attributes.position, n = g.attributes.normal, u = g.attributes.uv;
-      pos.set(p.array, vo * 3); nor.set(n.array, vo * 3); if (u) uv.set(u.array, vo * 2);
-      if (g.index) { const a = g.index.array; for (let k = 0; k < a.length; k++) idx[io + k] = a[k] + vo; io += a.length; }
-      else { for (let k = 0; k < p.count; k++) idx[io + k] = vo + k; io += p.count; }
-      vo += p.count; g.dispose();
-    }
-    const bg = new THREE.BufferGeometry();
-    bg.setAttribute('position', new THREE.BufferAttribute(pos, 3)); bg.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); bg.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
-    bg.setIndex(new THREE.BufferAttribute(idx, 1)); bg.computeBoundingSphere();
-    const mesh = new THREE.Mesh(bg, mat); mesh.castShadow = mesh.receiveShadow = true; scene.add(mesh);
+// Update 26: Früher entstand pro Material EIN Netz für die ganze Insel (über 500 Stück) – nichts davon konnte ausgeblendet werden,
+// und jedes wurde für die Schatten noch einmal gezeichnet. Jetzt:
+//  1. einfarbige Materialien werden zusammengefasst (die Farbe wandert in die Eckpunkte),
+//  2. alles wird in Kacheln von 280 m aufgeteilt (was nicht im Bild ist, wird nicht gezeichnet),
+//  3. für den Schattenwurf gibt es pro 140-m-Kachel EIN gemeinsames, unsichtbares Netz (shadowOnly).
+const BATCH_CELL = 280, SHADOW_CELL = 140, plainMats = new Map();
+// Sichtweite nach Größe: kleine Dinge (Schilder, Bänke, Geländer) werden nur in der Nähe gezeichnet, große Gebäude bis zum Horizont.
+// sizeLod: { m: Mesh, x, z, r: Radius des Netzes, far: Sichtweite }
+const sizeLod = [];
+function sizeLodAdd(m, x, z, r, fs) { const far = Math.max(280, fs * 150); if (far < 2600) sizeLod.push({ m, x, z, r, far }); }
+function updateSizeLod() {
+  const cp = camera.position, k = BC_SET.view * (cp.y > 120 ? 1.6 : 1);
+  for (const c of sizeLod) c.m.visible = Math.hypot(c.x - cp.x, c.z - cp.z) - c.r < c.far * k;
+}
+// Kinder von shadowOnly sind nur im Schattendurchlauf sichtbar: three.js baut erst die Zeichenliste, dann die Schatten –
+// genau dazwischen (shadow.updateMatrices) wird die Gruppe eingeschaltet, nach dem Bild wieder aus
+const shadowOnly = new THREE.Group(); shadowOnly.visible = false; scene.add(shadowOnly);
+{ const um = sun.shadow.updateMatrices.bind(sun.shadow); sun.shadow.updateMatrices = function (l) { um(l); shadowOnly.visible = true; }; scene.onBeforeRender = scene.onAfterRender = () => { shadowOnly.visible = false; }; }
+const shadowProxyF = new THREE.MeshBasicMaterial({ colorWrite: false }), shadowProxyD = new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide });
+// Gleiche Materialien zusammenfassen: Unterscheiden sie sich nur in der Farbe, wandert die Farbe in die Eckpunkte.
+// Nicht angefasst werden: durchsichtige, flackernde Neon-Materialien, Materialien mit eigenem Shader oder eigenen Eckpunktfarben.
+const _ti = t => t ? t.id : 0;
+function batchSig(m) {
+  if (!m.isMeshStandardMaterial || m.isMeshPhysicalMaterial || m.transparent || m.alphaTest || m.vertexColors || m.opacity < 1 || m.wireframe || !m.depthWrite || !m.depthTest || m.polygonOffset
+    || m.onBeforeCompile !== THREE.Material.prototype.onBeforeCompile || m.userData.keep || neonMats.includes(m)) return null;
+  // Leuchtende Materialien, die das Spiel einzeln schaltet (Ampeln, Lampen, Antennen), und das spiegelnde Villen-/Autohaus-Glas bleiben für sich
+  if (m.emissive.getHex() && !nightMats.includes(m)) return null;
+  if (m === window.villaGlass || m === window.villaGlass2 || m === window.dealerFloor || m === window.dealerGlass) return null;
+  return [_ti(m.map), _ti(m.emissiveMap), _ti(m.normalMap), _ti(m.roughnessMap), _ti(m.metalnessMap), _ti(m.aoMap), _ti(m.bumpMap), _ti(m.envMap), m.emissive.getHex(), m.emissiveIntensity.toFixed(3), m.roughness.toFixed(2), m.metalness.toFixed(2), m.side, m.flatShading ? 1 : 0, nightMats.includes(m) ? 1 : 0, reflectMats.includes(m) ? 1 : 0].join('|');
+}
+function mergeBatch(list, withColor, posOnly) {
+  let nv = 0, ni = 0; for (const [g] of list) { nv += g.attributes.position.count; ni += g.index ? g.index.count : g.attributes.position.count; }
+  const pos = new Float32Array(nv * 3), nor = posOnly ? null : new Float32Array(nv * 3), uv = posOnly ? null : new Float32Array(nv * 2), col = withColor ? new Float32Array(nv * 3) : null, idx = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni); let vo = 0, io = 0;
+  for (const [g, c] of list) {
+    const p = g.attributes.position, n = g.attributes.normal, u = g.attributes.uv;
+    pos.set(p.array, vo * 3); if (nor) nor.set(n.array, vo * 3); if (uv && u) uv.set(u.array, vo * 2);
+    if (col) for (let k = 0; k < p.count; k++) { col[(vo + k) * 3] = c.r; col[(vo + k) * 3 + 1] = c.g; col[(vo + k) * 3 + 2] = c.b; }
+    if (g.index) { const a = g.index.array; for (let k = 0; k < a.length; k++) idx[io + k] = a[k] + vo; io += a.length; }
+    else { for (let k = 0; k < p.count; k++) idx[io + k] = vo + k; io += p.count; }
+    vo += p.count;
   }
+  const bg = new THREE.BufferGeometry();
+  bg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  if (nor) { bg.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); bg.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); }
+  if (col) bg.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  bg.setIndex(new THREE.BufferAttribute(idx, 1)); bg.computeBoundingSphere(); return bg;
+}
+function flushBatches() {
+  // 1. Materialien gruppieren
+  const groups = new Map();
+  for (const [mat, list] of batches) {
+    const sig = batchSig(mat), k = sig || mat.uuid; let G = groups.get(k);
+    if (!G) groups.set(k, G = { first: mat, mats: [], mixed: false, tris: 0, sig });
+    G.mats.push([mat, list]); if (mat.color.getHex() !== G.first.color.getHex()) G.mixed = true;
+    for (const g of list) G.tris += (g.index ? g.index.count : g.attributes.position.count) / 3;
+  }
+  const shad = new Map(), all = [];
+  for (const G of groups.values()) {
+    let tm = G.first;
+    if (G.mixed) { // verschiedene Farben → gemeinsames Material mit Eckpunktfarben (gleiche Listen wie das Original: Nachtlicht, Spiegelung)
+      tm = plainMats.get(G.sig);
+      if (!tm) { tm = G.first.clone(); tm.color.setHex(0xffffff); tm.vertexColors = true; plainMats.set(G.sig, tm); if (nightMats.includes(G.first)) nightMats.push(tm); if (reflectMats.includes(G.first)) reflectMats.push(tm); }
+    }
+    // 2. große Gruppen in Kacheln teilen; kleine (Ampeln, Schilder …) bleiben ein Netz – sonst entstünden viele winzige Zeichenaufrufe
+    const cells = new Map(), split = G.tris > 14000;
+    for (const [mat, list] of G.mats) {
+      const casts = !mat.transparent && mat.opacity >= 1 && !mat.userData.noShadow;
+      for (const g of list) {
+        g.computeBoundingBox(); const bb = g.boundingBox, cx = (bb.min.x + bb.max.x) / 2, cz = (bb.min.z + bb.max.z) / 2; all.push(g);
+        const k = split ? Math.floor(cx / BATCH_CELL) * 4096 + Math.floor(cz / BATCH_CELL) : 0;
+        let e = cells.get(k); if (!e) { cells.set(k, e = []); e.fs = 0; } e.push([g, mat.color]); e.fs = Math.max(e.fs, 0.5 * Math.hypot(bb.max.x - bb.min.x, bb.max.y - bb.min.y, bb.max.z - bb.min.z));
+        // 3. Schatten-Netz der Kachel
+        if (casts) { const ks = (mat.side === THREE.FrontSide ? 'F' : 'D') + Math.floor(cx / SHADOW_CELL) + '|' + Math.floor(cz / SHADOW_CELL); let q = shad.get(ks); if (!q) shad.set(ks, q = { d: mat.side !== THREE.FrontSide, list: [] }); q.list.push([g]); }
+      }
+    }
+    for (const list of cells.values()) {
+      const mesh = new THREE.Mesh(mergeBatch(list, G.mixed), tm); mesh.receiveShadow = true; mesh.matrixAutoUpdate = false; scene.add(mesh);
+      const bs = mesh.geometry.boundingSphere; sizeLodAdd(mesh, bs.center.x, bs.center.z, bs.radius, list.fs);
+    }
+  }
+  for (const q of shad.values()) { const mesh = new THREE.Mesh(mergeBatch(q.list, false, true), q.d ? shadowProxyD : shadowProxyF); mesh.castShadow = true; mesh.matrixAutoUpdate = false; shadowOnly.add(mesh); }
+  for (const g of all) g.dispose();
   batches.clear();
 }
 // --- Kollision (gedrehte Boxen in einem Raster) ---
@@ -2252,6 +2320,7 @@ terrainMat.onBeforeCompile = sh => {
     reflectedLight.directDiffuse *= ab; reflectedLight.indirectDiffuse *= ab;
   }`);
 };
+const terrChunks = [];
 {
   const c = new THREE.Color();
   for (let j = 0; j < GN; j++) for (let i = 0; i < GN; i++) {
@@ -2290,11 +2359,65 @@ terrainMat.onBeforeCompile = sh => {
     }
     tcol[k * 3] = c.r; tcol[k * 3 + 1] = c.g; tcol[k * 3 + 2] = c.b;
   }
-  const g = new THREE.PlaneGeometry(SIZE, SIZE, GN - 1, GN - 1); g.rotateX(-Math.PI / 2);
-  const pos = g.attributes.position; for (let k = 0; k < pos.count; k++) pos.setY(k, H[k]);
-  g.setAttribute('color', new THREE.BufferAttribute(tcol, 3)); g.setAttribute('aGr', new THREE.BufferAttribute(tgr, 3)); g.setAttribute('aSp', new THREE.BufferAttribute(tsp, 1)); g.computeVertexNormals();
-  const terrain = new THREE.Mesh(g, terrainMat);
-  terrain.receiveShadow = true; scene.add(terrain);
+  // Update 26: Das Gelände war EIN Netz mit 1,15 Mio. Dreiecken, das jedes Bild komplett gezeichnet wurde.
+  // Jetzt: Kacheln (80 × 80 Felder = 400 m) mit drei Detailstufen (5 m / 10 m / 20 m Raster). Was hinter der Kamera liegt,
+  // wird gar nicht gezeichnet, ferne Kacheln nur grob. Schürzen an den Kachelrändern verdecken die Fugen zwischen den Stufen.
+  const nrm = new Float32Array(GN * GN * 3);
+  for (let j = 0; j < GN; j++) for (let i = 0; i < GN; i++) {
+    const k = i + j * GN, i0 = Math.max(0, i - 1), i1 = Math.min(GN - 1, i + 1), j0 = Math.max(0, j - 1), j1 = Math.min(GN - 1, j + 1);
+    const nx = -(H[i1 + j * GN] - H[i0 + j * GN]) / ((i1 - i0) * RES), nz = -(H[i + j1 * GN] - H[i + j0 * GN]) / ((j1 - j0) * RES), l = 1 / Math.hypot(nx, 1, nz);
+    nrm[k * 3] = nx * l; nrm[k * 3 + 1] = l; nrm[k * 3 + 2] = nz * l;
+  }
+  const TC = 80, NCH = Math.ceil((GN - 1) / TC);
+  const buildChunk = (ci, cj, step) => {
+    const i0 = ci * TC, j0 = cj * TC, i1 = Math.min(GN - 1, i0 + TC), j1 = Math.min(GN - 1, j0 + TC), nx = (i1 - i0) / step + 1, nz = (j1 - j0) / step + 1;
+    const nv = nx * nz, ns = 2 * (nx + nz), P = new Float32Array((nv + ns) * 3), N = new Float32Array((nv + ns) * 3), Cc = new Float32Array((nv + ns) * 3), G = new Float32Array((nv + ns) * 3), S = new Float32Array(nv + ns), idx = [];
+    let o = 0, ymin = 1e9, ymax = -1e9;
+    const put = (i, j, dy) => {
+      const k = i + j * GN; let h = H[k];
+      // grobe Stufen: an Land etwas absenken (Minimum der Umgebung), damit das grobe Gelände nie durch Straßen sticht
+      if (step > 1 && h > 0.6) { const r = step >> 1; let m = h; for (let b = -r; b <= r; b++) for (let a = -r; a <= r; a++) { const q = H[clamp(i + a, 0, GN - 1) + clamp(j + b, 0, GN - 1) * GN]; if (q < m) m = q; } h = Math.max(0.6, m - 0.12 * step); }
+      P[o * 3] = -HW + i * RES; P[o * 3 + 1] = h - dy; P[o * 3 + 2] = -HW + j * RES;
+      N[o * 3] = nrm[k * 3]; N[o * 3 + 1] = nrm[k * 3 + 1]; N[o * 3 + 2] = nrm[k * 3 + 2];
+      Cc[o * 3] = tcol[k * 3]; Cc[o * 3 + 1] = tcol[k * 3 + 1]; Cc[o * 3 + 2] = tcol[k * 3 + 2];
+      G[o * 3] = tgr[k * 3]; G[o * 3 + 1] = tgr[k * 3 + 1]; G[o * 3 + 2] = tgr[k * 3 + 2]; S[o] = tsp[k];
+      if (!dy) { if (h < ymin) ymin = h; if (h > ymax) ymax = h; }
+      return o++;
+    };
+    for (let b = 0; b < nz; b++) for (let a = 0; a < nx; a++) put(i0 + a * step, j0 + b * step, 0);
+    for (let b = 0; b < nz - 1; b++) for (let a = 0; a < nx - 1; a++) { const p = a + b * nx; idx.push(p, p + nx, p + 1, p + 1, p + nx, p + nx + 1); }
+    // Schürzen: Randpunkte noch einmal, ein Stück tiefer
+    const sk = 2.5 + step * 2.5, edge = (list, flip) => { for (let q = 0; q < list.length; q++) { const [a, b] = list[q], v = put(i0 + a * step, j0 + b * step, sk); list[q] = [a + b * nx, v]; } for (let q = 0; q < list.length - 1; q++) { const [t0, s0] = list[q], [t1, s1] = list[q + 1]; if (flip) idx.push(t0, t1, s0, t1, s1, s0); else idx.push(t0, s0, t1, t1, s0, s1); } };
+    const eN = [], eS = [], eW = [], eE = [];
+    for (let a = 0; a < nx; a++) { eN.push([a, 0]); eS.push([a, nz - 1]); } for (let b = 0; b < nz; b++) { eW.push([0, b]); eE.push([nx - 1, b]); }
+    edge(eN, true); edge(eS, false); edge(eW, false); edge(eE, true);
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); g.setAttribute('color', new THREE.BufferAttribute(Cc, 3));
+    g.setAttribute('aGr', new THREE.BufferAttribute(G, 3)); g.setAttribute('aSp', new THREE.BufferAttribute(S, 1)); g.setIndex(idx);
+    const cx = -HW + (i0 + i1) / 2 * RES, cz = -HW + (j0 + j1) / 2 * RES, hx = (i1 - i0) / 2 * RES, hz = (j1 - j0) / 2 * RES;
+    g.boundingSphere = new THREE.Sphere(new THREE.Vector3(cx, (ymin + ymax) / 2, cz), Math.hypot(hx, hz, (ymax - ymin) / 2) + 1);
+    return { g, cx, cz, ymax };
+  };
+  for (let cj = 0; cj < NCH; cj++) for (let ci = 0; ci < NCH; ci++) {
+    const L0 = buildChunk(ci, cj, 1), m = new THREE.Mesh(L0.g, terrainMat);
+    m.receiveShadow = true; m.matrixAutoUpdate = false; scene.add(m);
+    terrChunks.push({ m, x: L0.cx, z: L0.cz, lod: 0, geo: [L0.g, null, null], ci, cj, deep: L0.ymax < -14, mk: s => buildChunk(ci, cj, s).g });
+  }
+}
+// Detailstufe je Kachel nach Entfernung zur Kamera (mit etwas Spielraum, damit nichts hin- und herspringt);
+// tiefer Meeresgrund weit draußen wird gar nicht gezeichnet (das Wasser ist dort undurchsichtig)
+function updateTerrainLOD() {
+  const cp = camera.position, hi = cp.y > 120 ? 1.6 : 1;
+  for (const c of terrChunks) {
+    const d = Math.hypot(c.x - cp.x, c.z - cp.z) - 283;
+    if (c.deep && d > 260 && cp.y > -1) { c.m.visible = false; continue; }
+    c.m.visible = true;
+    const want = d < 420 * hi ? 0 : d < 1000 * hi ? 1 : 2;
+    if (want === c.lod) continue;
+    if (want < c.lod ? d > (want === 0 ? 400 : 960) * hi : d < (c.lod === 0 ? 440 : 1040) * hi) continue; // Hysterese
+    if (!c.geo[want]) c.geo[want] = c.mk(want === 1 ? 2 : 4);
+    c.m.geometry = c.geo[want]; c.lod = want;
+  }
 }
 
 // =====================================================================
@@ -2882,6 +3005,7 @@ function addSign(text, fg, bg, x, y, z, rot, w, h, neon = true) {
   const tex = signTex(text, fg, bg, 512, Math.round(512 * h / w) || 128);
   const mat = new THREE.MeshStandardMaterial({ map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.5, roughness: 0.5 });
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); m.position.set(x, y, z); m.rotation.y = rot; scene.add(m);
+  m.updateMatrix(); m.matrixAutoUpdate = false; sizeLodAdd(m, x, z, 0, Math.max(w, h));
   (neon ? neonMats : nightMats).push(mat); return m;
 }
 const graffitiMats = [];
@@ -3199,7 +3323,7 @@ const colOf = (P, y0, y1) => { const b = polyBox(P); addCollider(b.cx, b.cz, b.w
 const cityPalms = []; // [x, y, z, rot, scale] – Palmen in Stadt und Vorstadt
 function palmAt(x, y, z, s = 1) { cityPalms.push([x, y, z, AR() * 6.28, s * arand(0.85, 1.15)]); addCollider(x, z, 0.3, 0.3, 0, y - 1, y + 9); }
 function lowRise(cx, cz, w, d, y0, mats = resiMats, flat) {
-  const fl = randi(1, 3), h = fl * 3.4 + 0.6, P = AR() < 0.35 ? rrectP(cx, cz, w, d, Math.min(w, d) * 0.22) : rectP(cx, cz, w, d), mat = spick(mats);
+  const fl = brandi(1, 3), h = fl * 3.4 + 0.6, P = AR() < 0.35 ? rrectP(cx, cz, w, d, Math.min(w, d) * 0.22) : rectP(cx, cz, w, d), mat = spick(mats);
   prism(P, y0, y0 + h, mat, roofGravel, FT.W, FT.H, y0 - 0.6);
   addGeo(wallsGeo(offsetP(P, 0.12), y0 + h, y0 + h + 0.7, 4, 4), trimWhite, 0, 0, 0); // Attika
   if (AR() < 0.6) slab(P, y0 + 3.4, 0.22, trimWhite, 0.8);                       // Vordach/Gesims
@@ -3233,7 +3357,7 @@ function towerShaft(kind, cx, cz, w, d, y0, H, mat, rot) {
     return { top: P, H, base: ellP(cx, cz, s0 * 0.7, s0 * 0.7, 0, 16), base0: base };
   }
   // gestaffelte Abschnitte (Rücksprünge) mit leichter Verjüngung
-  const secs = kind === 'stepped' ? 4 : AR() < 0.55 ? 1 : randi(2, 3);
+  const secs = kind === 'stepped' ? 4 : AR() < 0.55 ? 1 : brandi(2, 3);
   let y = y0, sc = 1, P = P0(1); const base = P;
   for (let k = 0; k < secs; k++) {
     const hh = k === secs - 1 ? y0 + H - y : H * (kind === 'stepped' ? [0.42, 0.26, 0.18][k] : arand(0.45, 0.62) / secs * 1.6);
@@ -3271,7 +3395,7 @@ function makeBuilding(l, dn, y0) {
   const k = 1 - smooth(0, 0.42, dn), big = w * d > 380;
   // Randbereich der Innenstadt: moderne Büroriegel mit Bandfenstern
   if (dn > 0.32 && SR() < 0.45) {
-    const fl = randi(5, 11), h = fl * 3.6, P = AR() < 0.4 ? rrectP(cx, cz, w, d, Math.min(w, d) * 0.25) : rectP(cx, cz, w, d);
+    const fl = brandi(5, 11), h = fl * 3.6, P = AR() < 0.4 ? rrectP(cx, cz, w, d, Math.min(w, d) * 0.25) : rectP(cx, cz, w, d);
     addGeo(wallsGeo(offsetP(P, -0.5), y0, y0 + 4.8, FT.W, FT.H, y0), lobbyMat, 0, 0, 0);
     addGeo(wallsGeo(P, y0 + 4.8, y0 + h, FT.W, FT.H, y0), spick(ribbonMats), 0, 0, 0);
     slab(P, y0 + 4.8, 0.4, trimWhite, 0.6); addGeo(capGeo(P, y0 + h), roofGravel, 0, 0, 0);
@@ -3286,7 +3410,7 @@ function makeBuilding(l, dn, y0) {
   // Sockel (Podium) mit Lobby, Läden und Dachgarten bei großen Grundstücken
   let by = y0, tw = w, td = d;
   if (big && SR() < 0.7) {
-    const ph = randi(2, 3) * 4.6, P = rectP(cx, cz, w, d);
+    const ph = brandi(2, 3) * 4.6, P = rectP(cx, cz, w, d);
     addGeo(wallsGeo(offsetP(P, -0.6), y0, y0 + 5, FT.W, FT.H, y0), lobbyMat, 0, 0, 0);
     addGeo(wallsGeo(P, y0 + 5, y0 + ph, FT.W, FT.H, y0), spick(ribbonMats), 0, 0, 0);
     slab(P, y0 + 5, 0.4, trimWhite, 0.9);
@@ -3327,7 +3451,7 @@ function nightBuilding(l, b, y0) {
   const cx = (l.x0 + l.x1) / 2, cz = (l.z0 + l.z1) / 2, dn = cityE(cx, cz), sides = sidesOf(l, b);
   footprints.push({ x: cx, z: cz, w, d, rot: 0, col: '#4a3a5c' });
   if (dn < 0.62 && w * d > 260 && SR() < 0.55) { // Glas-Condo mit umlaufenden Balkonen
-    const fl = randi(10, 22), fh = 3.3, P = rrectP(cx, cz, w - 2, d - 2, Math.min(w, d) * 0.3), h = fl * fh;
+    const fl = brandi(10, 22), fh = 3.3, P = rrectP(cx, cz, w - 2, d - 2, Math.min(w, d) * 0.3), h = fl * fh;
     addGeo(wallsGeo(P, y0, y0 + h, FT.W, FT.H, y0), spick(glassTowerMats), 0, 0, 0);
     balconies(P, y0, fl, fh, 1.3, trimWhite);
     slab(P, y0 + h, 0.5, trimWhite, 1.3); addGeo(capGeo(P, y0 + h), roofGravel, 0, 0, 0);
@@ -3337,7 +3461,7 @@ function nightBuilding(l, b, y0) {
     for (const s of sides) storefront(facade(cx, cz, w - 2, d - 2, s), y0);
     return;
   }
-  const fl = randi(3, dn < 0.75 ? 7 : 5), fh = 3.4, h = fl * fh + 0.8, P = rrectP(cx, cz, w, d, Math.min(w, d) * arand(0.08, 0.3), 0, 4);
+  const fl = brandi(3, dn < 0.75 ? 7 : 5), fh = 3.4, h = fl * fh + 0.8, P = rrectP(cx, cz, w, d, Math.min(w, d) * arand(0.08, 0.3), 0, 4);
   const mat = spick(decoMats);
   prism(P, y0, y0 + h, mat, roofGravel, FT.W, FT.H, y0 - 0.4);
   // Augenbrauen-Gesimse über jedem Geschoss
@@ -3363,7 +3487,7 @@ function nightBuilding(l, b, y0) {
 // --- Kanalviertel: alte Backsteinhäuser mit Feuertreppen, Wassertanks, Graffiti ---
 function gangBuilding(l, b, y0) {
   const W = l.x1 - l.x0, D = l.z1 - l.z0, mg = srand(1, 2), w = W - 2 * mg, d = D - 2 * mg; if (w < 5 || d < 5) return;
-  const cx = (l.x0 + l.x1) / 2, cz = (l.z0 + l.z1) / 2, fl = randi(2, 5), fh = 3.5, h = fl * fh, P = rectP(cx, cz, w, d);
+  const cx = (l.x0 + l.x1) / 2, cz = (l.z0 + l.z1) / 2, fl = brandi(2, 5), fh = 3.5, h = fl * fh, P = rectP(cx, cz, w, d);
   prism(P, y0, y0 + h, spick(brickMats), roofGravel, FT.W, FT.H, y0);
   addGeo(wallsGeo(offsetP(P, 0.25), y0 + h, y0 + h + 0.8, 4, 4), stoneMat, 0, 0, 0); slab(P, y0 + h + 0.8, 0.2, stoneMat, 0.35);
   addCollider(cx, cz, w / 2, d / 2, 0, y0, y0 + h + 1);
@@ -3372,7 +3496,7 @@ function gangBuilding(l, b, y0) {
   for (const s of sides) {
     const f = facade(cx, cz, w, d, s);
     if (SR() < 0.75) graffiti(f.fx, f.fz, f.ox, f.oz, y0, f.len);
-    if (SR() < 0.5) for (let k = 0; k < randi(2, 5); k++) { const al = srand(-f.len / 2 + 1, f.len / 2 - 1); addGeo(new THREE.DodecahedronGeometry(srand(0.35, 0.55), 0), trashMat, f.fx + f.ox * srand(0.6, 1.4) + f.oz * al, y0 + 0.3, f.fz + f.oz * srand(0.6, 1.4) - f.ox * al); }
+    if (SR() < 0.5) for (let k = 0; k < brandi(2, 5); k++) { const al = srand(-f.len / 2 + 1, f.len / 2 - 1); addGeo(new THREE.DodecahedronGeometry(srand(0.35, 0.55), 0), trashMat, f.fx + f.ox * srand(0.6, 1.4) + f.oz * al, y0 + 0.3, f.fz + f.oz * srand(0.6, 1.4) - f.ox * al); }
   }
   if (sides.length && fl >= 3) { // Feuertreppe an der ersten Straßenseite
     const f = facade(cx, cz, w, d, sides[0]), rot = Math.atan2(f.ox, f.oz), L = Math.min(7, f.len - 2);
@@ -3393,7 +3517,7 @@ function industrialLot(l, b, y0) {
   box3(W - 1, 0.06, D - 1, parkingMat, cx, y0 + 0.03, cz);
   const sides = sidesOf(l, b);
   if (dn < 0.62 && W * D > 380 && SR() < 0.45) { // Tech-Campus: Bandfenster, gerundete Ecken, Dachgarten
-    const w = W - 5, d = D - 5, fl = randi(3, 6), h = fl * 3.8, P = rrectP(cx, cz, w, d, Math.min(w, d) * 0.3);
+    const w = W - 5, d = D - 5, fl = brandi(3, 6), h = fl * 3.8, P = rrectP(cx, cz, w, d, Math.min(w, d) * 0.3);
     addGeo(wallsGeo(offsetP(P, -0.5), y0, y0 + 4.4, FT.W, FT.H, y0), lobbyMat, 0, 0, 0);
     addGeo(wallsGeo(P, y0 + 4.4, y0 + h, FT.W, FT.H, y0), spick(ribbonMats), 0, 0, 0);
     slab(P, y0 + 4.4, 0.4, trimWhite, 0.8); addGeo(capGeo(P, y0 + h), grassMat, 0, 0, 0); addGeo(wallsGeo(P, y0 + h, y0 + h + 1, 4, 4), trimWhite, 0, 0, 0);
@@ -3422,11 +3546,11 @@ function industrialLot(l, b, y0) {
     }
     if (SR() < 0.5) addSign(spick(['LOGISTIK NORD', 'BLAUWERK', 'STAHL & SÖHNE', 'HAFENKONTOR', 'KÄLTETECHNIK']), '#ffd25c', '#1a1f26', cx, y0 + h - 1.2, cz - d / 2 - 0.12, Math.PI, Math.min(w - 2, 9), 1.6, false);
   } else {
-    const n = randi(2, 6);
+    const n = brandi(2, 6);
     for (let k = 0; k < n; k++) {
       const rot = SR() < 0.5 ? 0 : Math.PI / 2, x = srand(l.x0 + 4, l.x1 - 4), z = srand(l.z0 + 4, l.z1 - 4);
       if (pushOut(x, z, 3)) continue;
-      const stack = randi(1, 3), col = spick([0xb03a2e, 0x2e6eb0, 0x2f8a5a, 0xc98a2a, 0x6a6f78, 0x8a2e6e]), m = M(col);
+      const stack = brandi(1, 3), col = spick([0xb03a2e, 0x2e6eb0, 0x2f8a5a, 0xc98a2a, 0x6a6f78, 0x8a2e6e]), m = M(col);
       for (let s = 0; s < stack; s++) addGeo(buildingGeo(2.4, 2.6, 6, 1.2, 1.2), m, x, y0 + 1.3 + s * 2.6, z, rot);
       addCollider(x, z, 1.25, 3.05, rot, y0, y0 + stack * 2.6 + 0.4);
     }
@@ -3487,7 +3611,7 @@ function residentialBlock(b, r) {
     for (let k = 0; k < n; k++) {
       const tw = Math.min(24, (W - 10) / n - 6), td = Math.min(22, D - 16), x = r.x0 + 5 + (tw + 6) * (k + 0.5) + 3 * k, z = r.z0 + 4 + td / 2 + 2;
       if (tw < 12 || td < 12) continue;
-      const fl = randi(12, 26), fh = 3.2, h = fl * fh, P = AR() < 0.5 ? rrectP(x, z, tw, td, Math.min(tw, td) * 0.35) : ellP(x, z, tw / 2, td / 2, 0, 28);
+      const fl = brandi(12, 26), fh = 3.2, h = fl * fh, P = AR() < 0.5 ? rrectP(x, z, tw, td, Math.min(tw, td) * 0.35) : ellP(x, z, tw / 2, td / 2, 0, 28);
       const mat = AR() < 0.3 ? spick(glassTowerMats) : spick(resiMats);
       addGeo(wallsGeo(offsetP(P, -0.8), y0, y0 + 4.5, FT.W, FT.H, y0), lobbyMat, 0, 0, 0);
       addGeo(wallsGeo(P, y0 + 4.5, y0 + h, FT.W, FT.H, y0), mat, 0, 0, 0);
@@ -3505,7 +3629,7 @@ function residentialBlock(b, r) {
   if (dn < 0.84 && W > 26 && D > 24) { // Mittelhohe Wohnhäuser (4–7 Geschosse), Balkone zur Straße, Dachterrasse
     const n = W > 54 ? 2 : 1;
     for (let k = 0; k < n; k++) {
-      const w = (W - 10 - (n - 1) * 6) / n, d = Math.min(15, D - 12), fl = randi(4, 7), fh = 3.2, h = fl * fh, x = r.x0 + 5 + w / 2 + k * (w + 6), z = r.z0 + 4 + d / 2;
+      const w = (W - 10 - (n - 1) * 6) / n, d = Math.min(15, D - 12), fl = brandi(4, 7), fh = 3.2, h = fl * fh, x = r.x0 + 5 + w / 2 + k * (w + 6), z = r.z0 + 4 + d / 2;
       if (d < 8) continue;
       const P = rectP(x, z, w, d), mat = spick(resiMats);
       prism(P, y0, y0 + h, mat, roofGravel, FT.W, FT.H, y0);
@@ -3825,7 +3949,7 @@ function regularBlock(b) {
   if (b.dist !== 'gang' && dn > 0.6 && SR() < 0.1) { makeParking(b); return; }
   if (b.dist === 'gang' && SR() < 0.6) {
     const corners = [[b.x0 + 2.5, b.z0 + 2.5], [b.x1 - 2.5, b.z0 + 2.5], [b.x0 + 2.5, b.z1 - 2.5], [b.x1 - 2.5, b.z1 - 2.5]];
-    const c = spick(corners); gangSpots.push({ x: c[0], z: c[1], n: randi(2, 4) });
+    const c = spick(corners); gangSpots.push({ x: c[0], z: c[1], n: brandi(2, 4) });
   }
   fillLots({ x0: b.x0 + 1, z0: b.z0 + 1, x1: b.x1 - 1, z1: b.z1 - 1 }, b);
 }
@@ -3846,7 +3970,7 @@ function baysideBlock(b) {
 }
 function baysideCondo(l, y0) {
   const W = l.x1 - l.x0, D = l.z1 - l.z0, w = W - 4, d = D - 4; if (w < 10 || d < 10) return;
-  const cx = (l.x0 + l.x1) / 2, cz = (l.z0 + l.z1) / 2, fl = randi(14, 30), fh = 3.2, h = fl * fh;
+  const cx = (l.x0 + l.x1) / 2, cz = (l.z0 + l.z1) / 2, fl = brandi(14, 30), fh = 3.2, h = fl * fh;
   const P = AR() < 0.5 ? rrectP(cx, cz, w, d, Math.min(w, d) * 0.38) : ellP(cx, cz, w / 2, d / 2, 0, 28), mat = AR() < 0.4 ? spick(glassTowerMats) : spick(resiMats);
   addGeo(wallsGeo(offsetP(P, -0.8), y0, y0 + 4.5, FT.W, FT.H, y0), lobbyMat, 0, 0, 0);
   addGeo(wallsGeo(P, y0 + 4.5, y0 + h, FT.W, FT.H, y0), mat, 0, 0, 0);
@@ -4048,7 +4172,7 @@ srSync(7571); // Zufall wie vor Update 22
     addGeo(new THREE.BoxGeometry(2.2, 2.2, 5), bladeMat, x, h + 46.5, z, face);
     const rotor = new THREE.Group(); rotor.position.set(x + Math.sin(face) * 2.8, h + 46.5, z + Math.cos(face) * 2.8); rotor.rotation.y = face;
     const spin = new THREE.Group(); rotor.add(spin);
-    for (let b = 0; b < 3; b++) { const bl = new THREE.Mesh(new THREE.BoxGeometry(1.1, 20, 0.3), bladeMat); bl.geometry.translate(0, 10, 0); bl.rotation.z = b * Math.PI * 2 / 3; bl.castShadow = true; spin.add(bl); }
+    { const bg = []; for (let b = 0; b < 3; b++) { const g = new THREE.BoxGeometry(1.1, 20, 0.3); g.translate(0, 10, 0); g.rotateZ(b * Math.PI * 2 / 3); bg.push(g); } const bl = new THREE.Mesh(mergeGeometries(bg), bladeMat); bl.castShadow = true; spin.add(bl); } // Update 26: drei Flügel = ein Netz
     scene.add(rotor); animated.push(dt => spin.rotation.z += dt * 0.9);
     n++;
   }
@@ -4689,12 +4813,47 @@ function instChunks(geo, mat, items, mk, opts = {}) {
     list.forEach((it, i) => { mk(it, m4, col); im.setMatrixAt(i, m4); if (opts.color) im.setColorAt(i, col); });
     if (opts.color) im.instanceColor.needsUpdate = true;
     im.castShadow = !!opts.shadow; im.receiveShadow = !!opts.recv; if (opts.depth) im.customDepthMaterial = opts.depth; scene.add(im);
-    lodChunks.push({ m: im, x: cx, z: cz, r, far: opts.far || 700, near: !!opts.near });
+    im.matrixAutoUpdate = false;
+    const ch = { m: im, x: cx, z: cz, r, far: opts.far || 700, near: !!opts.near, sh: !!opts.shadow }; lodChunks.push(ch);
+    // Update 26: Detail-Pflanzen einzeln nach Entfernung sortieren (nah = volles Modell, mittel = leichtes Modell, weit = nur das Bild)
+    if (opts.near) {
+      ch.mat = im.instanceMatrix.array.slice(); ch.col = opts.color ? im.instanceColor.array.slice() : null; ch.n = list.length; ch.ux = 1e9; ch.uz = 1e9;
+      im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); if (ch.col) im.instanceColor.setUsage(THREE.DynamicDrawUsage);
+      if (opts.lite) {
+        const g2 = new THREE.BufferGeometry(); for (const n in opts.lite.attributes) g2.setAttribute(n, opts.lite.attributes[n]); g2.setIndex(opts.lite.index); g2.boundingSphere = g.boundingSphere;
+        const lo = new THREE.InstancedMesh(g2, mat, list.length); if (ch.col) lo.instanceColor = new THREE.InstancedBufferAttribute(ch.col.slice(), 3).setUsage(THREE.DynamicDrawUsage);
+        lo.instanceMatrix.setUsage(THREE.DynamicDrawUsage); lo.count = 0; lo.visible = false; lo.castShadow = im.castShadow; lo.receiveShadow = im.receiveShadow; if (opts.depth) lo.customDepthMaterial = opts.depth;
+        lo.matrixAutoUpdate = false; scene.add(lo); ch.lo = lo;
+      }
+    }
   }
+}
+// Welche Pflanzen einer Kachel sind nah genug? (nur wenn sich die Kamera merklich bewegt hat)
+const LITE_D = 50;
+function splitChunk(c, cx, cz, lim) {
+  c.ux = cx; c.uz = cz; const M = c.mat, C = c.col, hm = c.m.instanceMatrix.array, hc = C && c.m.instanceColor.array, lm = c.lo && c.lo.instanceMatrix.array, lc = c.lo && C && c.lo.instanceColor.array;
+  const l2 = lim * lim, n2 = c.lo ? LITE_D * LITE_D : l2; let a = 0, b = 0;
+  for (let i = 0; i < c.n; i++) {
+    const o = i * 16, dx = M[o + 12] - cx, dz = M[o + 14] - cz, d = dx * dx + dz * dz; if (d > l2) continue;
+    const near = d < n2, T = near ? hm : lm, K = near ? hc : lc, j = near ? a++ : b++;
+    for (let k = 0; k < 16; k++) T[j * 16 + k] = M[o + k];
+    if (K) { K[j * 3] = C[i * 3]; K[j * 3 + 1] = C[i * 3 + 1]; K[j * 3 + 2] = C[i * 3 + 2]; }
+  }
+  c.m.count = a; if (a) { c.m.instanceMatrix.needsUpdate = true; if (C) c.m.instanceColor.needsUpdate = true; }
+  if (c.lo) { c.lo.count = b; if (b) { c.lo.instanceMatrix.needsUpdate = true; if (C) c.lo.instanceColor.needsUpdate = true; } }
 }
 function updateLOD() {
   const cp = camera.position, lm = BC_SET.view * (running && player.air && !player.air.ground ? 1.8 : 1); vegCamU.value.copy(cp);
-  for (const c of lodChunks) c.m.visible = Math.hypot(c.x - cp.x, c.z - cp.z) - c.r < (c.near ? vegLodU.value + 4 : c.far * lm); // near: Detailmodelle nur bis zur LOD-Grenze
+  for (const c of lodChunks) {
+    const d = Math.hypot(c.x - cp.x, c.z - cp.z) - c.r;
+    c.m.visible = d < (c.near ? vegLodU.value + 4 : c.far * lm); // near: Detailmodelle nur bis zur LOD-Grenze
+    if (c.sh) c.m.castShadow = d < 60;                            // Update 26: Schatten nur von Kacheln in der Nähe
+    if (c.mat) {
+      if (c.m.visible) { if (Math.abs(cp.x - c.ux) + Math.abs(cp.z - c.uz) > 5) splitChunk(c, cp.x, cp.z, vegLodU.value + 6); }
+      if (c.lo) { c.lo.visible = c.m.visible && c.lo.count > 0; c.lo.castShadow = d < 40; }
+      if (!c.m.count) c.m.visible = false;
+    }
+  }
 }
 function mergeGeometries(list) {
   let nv = 0, ni = 0; for (const g of list) { nv += g.attributes.position.count; ni += g.index ? g.index.count : g.attributes.position.count; }
@@ -5393,7 +5552,7 @@ function buildPalm(seed) {
 }
 // --- Update 25: Bambus-Horst: 12–18 Halme aus einem Wurzelstock, nach außen geneigt und oben überhängend, Knoten als hellere Ringe,
 // Seitenzweige mit hängenden Blattbüscheln ab etwa einem Drittel der Höhe; schwankt stark im Wind ---
-function buildBamboo(seed) {
+function buildBamboo(seed, lite) {
   const RN = mulberry32(seed), rr = (a, b) => a + RN() * (b - a), G = new VegGeo(), H = 9.5, sw = y => 0.95 * Math.pow(Math.max(0, y) / H, 1.8);
   const [u0, v0] = TUV(1, 3, 0.5, 0.5), C = [0, 6.2, 0], R = [2.6, 3.4, 2.6];
   const n = 15;
@@ -5403,8 +5562,10 @@ function buildBamboo(seed) {
     const P = []; const nodes = Math.round(Hc / rr(0.32, 0.42));
     for (let i = 0; i <= nodes; i++) { const t = i / nodes, o = lean * t * Hc * 0.5 + arch * Math.pow(t, 3) * Hc * 0.35; P.push([bx + Math.cos(a) * o, Hc * t * (1 - 0.12 * Math.pow(t, 3) * arch * 2), bz + Math.sin(a) * o, r0 * (1 - 0.75 * t) + 0.006, t]); }
     // Röhre mit Knotenringen: je Knoten ein heller, leicht verdickter Ring und 5 cm darüber wieder die normale Halmfarbe
-    const base = G.p.length / 3, sides = 5, R2 = [];
-    for (let i = 0; i < P.length; i++) { R2.push([P[i], i > 0 && i < P.length - 1 ? 1.2 : 1, 1.12]); if (i < P.length - 1) { const q = P[i + 1], f = 0.05 / Math.max(0.1, Math.hypot(q[0] - P[i][0], q[1] - P[i][1], q[2] - P[i][2])); R2.push([P[i].map((v, j) => j < 4 ? lerp(v, q[j], f) : v), 1, 1]); } }
+    // Update 26: Knotenringe nur unten (auf Augenhöhe), darüber jeder zweite Knoten – halb so viele Dreiecke, sieht gleich aus
+    const base = G.p.length / 3, sides = lite ? 3 : 4, R2 = [];
+    if (lite) { for (let i = 0; i < P.length; i++) if (i % 5 === 0 || i === P.length - 1) R2.push([P[i], 1, 1.1]); }
+    else for (let i = 0; i < P.length; i++) { if (i > 10 && i < P.length - 1 && i % 2) continue; R2.push([P[i], i > 0 && i < P.length - 1 ? 1.2 : 1, 1.12]); if (i < 9) { const q = P[i + 1], f = 0.05 / Math.max(0.1, Math.hypot(q[0] - P[i][0], q[1] - P[i][1], q[2] - P[i][2])); R2.push([P[i].map((v, j) => j < 4 ? lerp(v, q[j], f) : v), 1, 1]); } }
     for (let i = 0; i < R2.length; i++) {
       const [p, cm, rm] = R2[i], q = R2[Math.min(R2.length - 1, i + 1)][0], pr = R2[Math.max(0, i - 1)][0];
       let tx = q[0] - pr[0], ty = q[1] - pr[1], tz = q[2] - pr[2]; const tl = Math.hypot(tx, ty, tz) || 1; tx /= tl; ty /= tl; tz /= tl;
@@ -5524,6 +5685,22 @@ const vegDepthMat = windify(new THREE.MeshDepthMaterial({ depthPacking: THREE.RG
 const SHADOW_MATS = [vegDepthMat]; // für das Vorkompilieren im Ladebildschirm
 // --- Modelle (fest per Seed) ---
 const VEG_MODELS = { oak: buildDeciduous('oak', 11), birch: buildDeciduous('birch', 12), bush: buildDeciduous('bush', 13), spruce: buildConifer(14, 10, 2.2, 15, 7), fir: buildConifer(15, 8.2, 3.0, 12, 8), palm: buildPalm(16), bamboo: buildBamboo(18) };
+// Update 26: leichte Modelle für mittlere Entfernung (ab 50 m): jede zweite Blattkarte weg, der Rest etwas größer – gleiche Silhouette, halb so viele Dreiecke
+function liteVeg(geo, keep = 2, grow = 1.36) {
+  const g = geo.clone(), I = geo.index.array, P = g.attributes.position.array, W = g.attributes.aW.array, out = []; let q = 0;
+  for (let i = 0; i < I.length;) {
+    const b = I[i];
+    if (I[i + 5] === b + 3 && I[i + 1] === b + 1 && I[i + 2] === b + 2 && I[i + 3] === b && I[i + 4] === b + 2 && W[b * 3 + 2] === 1) {
+      if (q++ % keep === 0) {
+        for (let k = 0; k < 6; k++) out.push(I[i + k]);
+        for (let a = 0; a < 3; a++) { const c = (P[b * 3 + a] + P[b * 3 + 3 + a] + P[b * 3 + 6 + a] + P[b * 3 + 9 + a]) / 4; for (let k = 0; k < 4; k++) { const o = (b + k) * 3 + a; P[o] = c + (P[o] - c) * grow; } }
+      }
+      i += 6;
+    } else { out.push(I[i], I[i + 1], I[i + 2]); i += 3; }
+  }
+  g.setIndex(out); return g;
+}
+const VEG_LITE = {}; for (const k in VEG_MODELS) VEG_LITE[k] = liteVeg(k === 'bamboo' ? buildBamboo(18, true) : VEG_MODELS[k], k === 'bamboo' ? 3 : 2, k === 'bamboo' ? 1.6 : 1.36);
 const VEG_KINDS = Object.keys(VEG_MODELS);
 // --- Billboards: jedes Modell einmal von der Seite in eine Textur rendern ---
 const vegImp = (() => {
@@ -5596,7 +5773,7 @@ function fitPalms(items) {
 function vegPlace(kind, items) {
   if (kind === 'palm') items = fitPalms(items);
   const fr = vegImp.frames[kind];
-  instChunks(VEG_MODELS[kind], vegMat, items, (it, m4, c) => { placeM(m4, it[0], it[1], it[2], it[3], it[4], it[5], it[6]); c.copy(it[7]); }, { cell: 200, near: true, shadow: true, color: true, h: 7, pad: 16, depth: vegDepthMat });
+  instChunks(VEG_MODELS[kind], vegMat, items, (it, m4, c) => { placeM(m4, it[0], it[1], it[2], it[3], it[4], it[5], it[6]); c.copy(it[7]); }, { cell: 90, near: true, shadow: true, color: true, h: 7, pad: 16, depth: vegDepthMat, lite: VEG_LITE[kind] });
   for (const it of items) vegBBItems.push([it[0], it[1] + fr.y0 * it[5], it[2], it[3], fr.size * (it[4] + it[6]) / 2, fr.size * it[5], fr.tile, it[7]]);
 }
 function vegBillboards() {
@@ -5794,7 +5971,7 @@ const villaCarSpots = [], villaClear = [];
     const P = (geo, mat, lx, ly, lz, r = 0) => { const [x, z] = lotW(L, lx, lz); addGeo(geo, mat, x, Y + ly, z, rot + r); };
     const box = (w, h, d, mat, lx, ly, lz, r = 0) => P(new THREE.BoxGeometry(w, h, d), mat, lx, ly + h / 2, lz, r);
     const col = (lx, lz, hx, hz, y1) => { const [x, z] = lotW(L, lx, lz); addCollider(x, z, hx, hz, rot, Y - 2, Y + y1); };
-    const led = pick([ledPink, ledCyan]), wood = VR() < 0.7, style = pick(['cant', 'cant', 'pav', 'tower']), mir = VR() < 0.5 ? 1 : -1, X = v => v * mir;
+    const led = bpick([ledPink, ledCyan]), wood = VR() < 0.7, style = bpick(['cant', 'cant', 'pav', 'tower']), mir = VR() < 0.5 ? 1 : -1, X = v => v * mir;
     const clr = (lx, lz, hx, hz) => { const [x, z] = lotW(L, lx, lz); villaClear.push([x, z, hx, hz, L.c, L.s]); };
     clr(0, -11.2, L.hw - 1, 4.2); // Pooldeck
     if (L.area === 'hill') { // Hanglage: weißer Sockel mit Rasen oben und Glasgeländer zum Tal
@@ -5884,7 +6061,7 @@ const villaCarSpots = [], villaClear = [];
     const pp = [[gx - 3.8, L.hd - 2], [gx + 3.8, L.hd - 2], [X(-L.hw + 3), -L.hd + 3.5], [X(L.hw - 3), -L.hd + 3.5], [X(-L.hw + 3), L.hd - 3]];
     for (const [lx, lz] of pp) if (VR() < 0.85) { const [x, z] = lotW(L, lx, lz); palms.push([x, Y - 0.1, z, VR() * 6.28, vrand(0.85, 1.2)]); addCollider(x, z, 0.3, 0.3, 0, Y - 1, Y + 9); }
     // Supersportwagen / Luxus-SUV in der Einfahrt
-    { const [x, z] = lotW(L, gx, gz + 4.2); villaCarSpots.push({ x, z, h: rot + (VR() < 0.5 ? Math.PI : 0), kind: pick(['hyper', 'hyper', 'mid', 'mid', 'mid', 'suv']) }); }
+    { const [x, z] = lotW(L, gx, gz + 4.2); villaCarSpots.push({ x, z, h: rot + (VR() < 0.5 ? Math.PI : 0), kind: bpick(['hyper', 'hyper', 'mid', 'mid', 'mid', 'suv']) }); }
     houses.push({ x: L.x, z: L.z, w: 20, d: 13, rot, col: '#f0ece4' });
   }
   vegPlace('palm', palms.map(t => [t[0], t[1], t[2], t[3], t[4], t[4], t[4], vegTint('palm', t[0], t[2])]));
@@ -6310,7 +6487,7 @@ function updateWheat() {
     if (pushOut(x, z, 1.4)) continue;
     items.push([x, h - 0.1, z, rot, sc, sc * (0.8 + BR() * 0.4), sc, vegTint('bush', x, z)]);
   }
-  instChunks(shrubG, vegMat, items, (it, m4, c) => { placeM(m4, it[0], it[1], it[2], it[3], it[4], it[5], it[6]); c.copy(it[7]); }, { cell: 200, near: true, shadow: true, color: true, h: 1, pad: 4, depth: vegDepthMat });
+  instChunks(shrubG, vegMat, items, (it, m4, c) => { placeM(m4, it[0], it[1], it[2], it[3], it[4], it[5], it[6]); c.copy(it[7]); }, { cell: 90, near: true, shadow: true, color: true, h: 1, pad: 4, depth: vegDepthMat });
 }
 // --- Felsbrocken (mit Kollision) und Geröll an den Berghängen ---
 {
@@ -7483,7 +7660,7 @@ class Car {
     kind = CAR_ALIAS[kind] || kind; if (!CAR_MODELS[kind]) kind = 'aurora';
     this.kind = kind; this.T = VTYPES[kind]; this.police = kind === 'police'; this.sporty = this.T.cls === 'mid' || this.T.cls === 'hyper';
     const m = makeCarMesh(paint, kind); this.paint = m.paint; this.beam = m.beam; this.seatX = m.seatX; this.mesh = m.group; this.wheels = m.wheels; this.front = m.front; this.doorPiv = m.door; this.driverMesh = m.driver; this.bodyMesh = m.body; this.lightMesh = m.lights; this.shadowMesh = m.shadow; this.ex = m.ex; this.seatY = m.seatY; this.seatZ = m.seatZ; this.roofY = m.roofY;
-    scene.add(this.mesh);
+    this.lodFull = false; this.lodD = 1e9; // Update 26: das volle Modell kommt erst in die Szene, wenn das Auto nah ist (setCarLod)
     this.pos = new THREE.Vector3(); this.heading = 0; this.speed = 0; this.lat = 0; this.steer = 0; this.pitch = 0; this.roll = 0;
     this.yawRate = 0; this.vy = 0; this.air = false; this.airT = 0; this.bodyP = 0; this.bodyR = 0; this.susp = 0; this.suspV = 0; this.acc = 0;
     this.driver = 'none'; this.mode = 'parked'; this.ai = null; this.health = 100; this.crewIn = 0; this.crewOut = 0;
@@ -7496,7 +7673,109 @@ class Car {
   syncMesh() { this.mesh.position.set(this.pos.x, this.pos.y + this.susp, this.pos.z); this.mesh.rotation.set(-this.pitch - this.bodyP, this.heading, this.roll + this.bodyR, 'YXZ'); }
   doorPoint(off = 1.35) { const c = Math.cos(this.heading), s = Math.sin(this.heading), lx = this.T.w / 2 + off, lz = this.doorPiv.position.z - 0.55; return { x: this.pos.x + lx * c + lz * s, z: this.pos.z - lx * s + lz * c }; }
   seatWorld() { const c = Math.cos(this.heading), s = Math.sin(this.heading), lx = this.seatX, lz = this.seatZ; return { x: this.pos.x + lx * c + lz * s, z: this.pos.z - lx * s + lz * c }; }
-  remove() { if (this.ai) releaseRes(this); scene.remove(this.mesh); const i = cars.indexOf(this); if (i >= 0) cars.splice(i, 1); if (this === player.car) player.car = null; }
+  remove() { if (this.ai) releaseRes(this); scene.remove(this.mesh); this.lodFull = false; const i = cars.indexOf(this); if (i >= 0) cars.splice(i, 1); if (this === player.car) player.car = null; }
+}
+// --- Update 26: Fern-Darstellung der Autos -------------------------------------------------------------------------
+// Jedes Auto besteht aus ~14 Einzelteilen mit zusammen 5.000–8.000 Dreiecken. Bei über 200 sichtbaren Autos war das (mit Schatten)
+// mehr als die Hälfte der gesamten Rechenlast. Ab ca. 45 m wird jetzt ein vereinfachtes Netz gezeichnet – alle Autos eines Modells
+// in EINEM Zeichenaufruf (Instancing), ohne Schattenwurf. Das volle Modell hängt nur noch in der Szene, solange das Auto nah ist.
+const CAR_LOD_D = [46, 125, 330];
+// Netz vereinfachen: Punkte in einem Raster zusammenfassen (getrennt nach Teil, Farbe und Blickrichtung der Fläche)
+function clusterGeo(parts, cell) {
+  const map = new Map(), acc = [], I = [], inv = 1 / cell, v = new THREE.Vector3(), nv = new THREE.Vector3(), tris = new Set();
+  for (const pt of parts) {
+    const g = pt.geo; if (!g) continue;
+    const pos = g.attributes.position, nor = g.attributes.normal, col = g.attributes.color, ix = g.index, n = ix ? ix.count : pos.count, vid = new Int32Array(pos.count).fill(-1);
+    const nm = pt.m ? new THREE.Matrix3().getNormalMatrix(pt.m) : null, oc = pt.col !== undefined ? new THREE.Color(pt.col) : null;
+    const vtx = k => {
+      if (vid[k] >= 0) return vid[k];
+      v.fromBufferAttribute(pos, k); nv.fromBufferAttribute(nor, k); if (pt.m) { v.applyMatrix4(pt.m); nv.applyMatrix3(nm); }
+      const r = oc ? oc.r : col.getX(k), gg = oc ? oc.g : col.getY(k), b = oc ? oc.b : col.getZ(k);
+      const cq = (Math.min(3, r * 4 | 0) * 4 + Math.min(3, gg * 4 | 0)) * 4 + Math.min(3, b * 4 | 0), oq = (nv.x > 0 ? 1 : 0) + (nv.y > 0 ? 2 : 0) + (nv.z > 0 ? 4 : 0);
+      const key = pt.raw ? -1 - acc.length : (((((Math.round(v.x * inv) + 512) * 1024 + Math.round(v.y * inv) + 512) * 1024 + Math.round(v.z * inv) + 512) * 4 + pt.cls) * 64 + cq) * 8 + oq;
+      let id = map.get(key); if (id === undefined) { id = acc.length; map.set(key, id); acc.push([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, pt.cls]); }
+      const a = acc[id]; a[0] += v.x; a[1] += v.y; a[2] += v.z; a[3] += nv.x; a[4] += nv.y; a[5] += nv.z; a[6] += r; a[7] += gg; a[8] += b; a[9]++;
+      return vid[k] = id;
+    };
+    for (let k = 0; k < n; k += 3) {
+      const a = vtx(ix ? ix.getX(k) : k), b = vtx(ix ? ix.getX(k + 1) : k + 1), c = vtx(ix ? ix.getX(k + 2) : k + 2);
+      if (a === b || b === c || a === c) continue;
+      const m = Math.min(a, b, c), tk = m === a ? (a * 65536 + b) * 65536 + c : m === b ? (b * 65536 + c) * 65536 + a : (c * 65536 + a) * 65536 + b;
+      if (tris.has(tk)) continue; tris.add(tk); I.push(a, b, c);
+    }
+  }
+  const N = acc.length, P = new Float32Array(N * 3), Nn = new Float32Array(N * 3), Cc = new Float32Array(N * 3), A = new Float32Array(N);
+  acc.forEach((a, i) => { const k = 1 / a[9], l = 1 / (Math.hypot(a[3], a[4], a[5]) || 1); P[i * 3] = a[0] * k; P[i * 3 + 1] = a[1] * k; P[i * 3 + 2] = a[2] * k; Nn[i * 3] = a[3] * l; Nn[i * 3 + 1] = a[4] * l; Nn[i * 3 + 2] = a[5] * l; Cc[i * 3] = a[6] * k; Cc[i * 3 + 1] = a[7] * k; Cc[i * 3 + 2] = a[8] * k; A[i] = a[10]; });
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(Nn, 3)); g.setAttribute('color', new THREE.BufferAttribute(Cc, 3)); g.setAttribute('aPaint', new THREE.BufferAttribute(A, 1));
+  g.setIndex(I); return g;
+}
+const carLodLamp = { value: 1 };
+const carLodMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.4, metalness: 0.3, envMap: carEnv.tex, envMapIntensity: 0.9 });
+carLodMat.onBeforeCompile = sh => {
+  sh.uniforms.uLamp = carLodLamp;
+  // aPaint: 0 = Anbauteil (eigene Farbe), 1 = Lack (Farbe des Autos), 2 = Leuchte (leuchtet selbst)
+  sh.vertexShader = 'attribute float aPaint; varying float vLampK;\n' + sh.vertexShader.replace('vColor.xyz *= instanceColor.xyz;', 'vColor.xyz *= mix(vec3(1.0), instanceColor.xyz, step(0.5, aPaint) * step(aPaint, 1.5)); vLampK = step(1.5, aPaint);');
+  sh.fragmentShader = 'varying float vLampK; uniform float uLamp;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  totalEmissiveRadiance += vColor.rgb * vLampK * uLamp;');
+};
+carEnv.mats.push(carLodMat);
+const carLod = { kinds: {}, shadow: null, beam: null, n: 0 };
+function carLodSet(kind) {
+  let L = carLod.kinds[kind]; if (L) return L;
+  const M = CAR_MODELS[kind], G = buildCarGeo(kind), parts = [], T = new THREE.Matrix4().makeTranslation(...G.hinge);
+  parts.push({ geo: G.paint, cls: 1 }, { geo: G.det, cls: 0 }, { geo: G.glass, cls: 0, col: 0x0b1016 }, { geo: G.lamp, cls: 2 }, { geo: G.dPaint, cls: 1, m: T }, { geo: G.dGlass, cls: 0, col: 0x0b1016, m: T });
+  const tx = M.trackX || (M.W / 2 - M.tw / 2 - 0.035);
+  L = carLod.kinds[kind] = { lv: [], W: M.W, L: M.L };
+  for (const [cell, seg] of [[0.2, 12], [0.48, 7]]) {
+    // Räder: einfache Zylinder (schwarzer Reifen, helle Felgenscheibe außen) – bleiben rund, kosten fast nichts
+    const wp = [];
+    for (const [x, z, r] of [[tx, M.axF, M.wrF || M.wr], [-tx, M.axF, M.wrF || M.wr], [tx, M.axR, M.wr], [-tx, M.axR, M.wr]]) {
+      const b = new CGB(), sx = Math.sign(x); gCylX(b, r, r, M.tw, x, r, z, 0x121213, 'rubber', seg); gCylX(b, M.rr * 0.96, M.rr * 0.96, 0.02, x + sx * (M.tw / 2 + 0.004), r, z, M.rims[0][0], 'alu', seg);
+      wp.push({ geo: b.build(), cls: 0, raw: true });
+    }
+    const g = clusterGeo(parts.concat(wp), cell); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e5);
+    const im = new THREE.InstancedMesh(g, carLodMat, 64); im.count = 0; im.frustumCulled = false; im.receiveShadow = true; im.matrixAutoUpdate = false;
+    im.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(64 * 3), 3); im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); im.instanceColor.setUsage(THREE.DynamicDrawUsage);
+    scene.add(im); L.lv.push(im);
+  }
+  return L;
+}
+function carLodGrow(im) { // mehr Platz, wenn sehr viele Autos eines Modells zu sehen sind
+  const cap = im.instanceMatrix.count * 2, m = new THREE.InstancedBufferAttribute(new Float32Array(cap * 16), 16), c = new THREE.InstancedBufferAttribute(new Float32Array(cap * 3), 3);
+  m.array.set(im.instanceMatrix.array); c.array.set(im.instanceColor.array); m.setUsage(THREE.DynamicDrawUsage); c.setUsage(THREE.DynamicDrawUsage);
+  im.instanceMatrix = m; im.instanceColor = c; im.geometry = im.geometry.clone(); // neue Puffer → neues VAO
+  im.geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e5);
+}
+{
+  const mk = (geo, mat, order) => { const im = new THREE.InstancedMesh(geo, mat, 256); im.count = 0; im.frustumCulled = false; im.matrixAutoUpdate = false; im.renderOrder = order; im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(im); return im; };
+  carLod.shadow = mk(carShadowGeo, carShadowMat, 1); carLod.beam = mk(carBeamGeo, carBeamMat, 1);
+}
+const _lodF = new THREE.Frustum(), _lodPM = new THREE.Matrix4(), _lodS = new THREE.Sphere(new THREE.Vector3(), 4.5), _lodM = new THREE.Matrix4(), _lodM2 = new THREE.Matrix4(), _lodQ = new THREE.Quaternion(), _lodE = new THREE.Euler(0, 0, 0, 'YXZ'), _lodV = new THREE.Vector3(), _lodOne = new THREE.Vector3(1, 1, 1), _lodC = new THREE.Color(), _burnt = new THREE.Color(0x1a1918);
+// Wechsel zwischen vollem Modell (in der Szene) und Fern-Darstellung
+function setCarLod(c, d) {
+  const full = c.noLod ? d < CAR_LOD_D[2] : d < CAR_LOD_D[0] + (c.lodFull ? 5 : 0) || c === player.car || (c.police && c.mode !== 'parked' && d < 140) || c.doorA > 0.03 || (player.action && player.action.car === c);
+  if (full !== c.lodFull) { c.lodFull = full; if (full) { scene.add(c.mesh); c.syncMesh(); } else scene.remove(c.mesh); }
+  c.lodD = d;
+}
+function updateCarLod() {
+  camera.updateMatrixWorld(); _lodF.setFromProjectionMatrix(_lodPM.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+  for (const k in carLod.kinds) for (const im of carLod.kinds[k].lv) im.count = 0;
+  let ns = 0, nb = 0; const SH = carLod.shadow, BM = carLod.beam, inside = !!player.inside;
+  if (!inside) for (const c of cars) {
+    if (c.lodFull || c.noLod || c.lodD > CAR_LOD_D[2]) continue;
+    _lodS.center.set(c.pos.x, c.pos.y + 0.8, c.pos.z); if (!_lodF.intersectsSphere(_lodS)) continue;
+    const L = carLodSet(c.kind); let im = L.lv[c.lodD < CAR_LOD_D[1] ? 0 : 1];
+    if (im.count >= im.instanceMatrix.count) carLodGrow(im);
+    _lodE.set(-c.pitch - c.bodyP, c.heading, c.roll + c.bodyR); _lodM.compose(_lodV.set(c.pos.x, c.pos.y + c.susp, c.pos.z), _lodQ.setFromEuler(_lodE), _lodOne);
+    const i = im.count++; _lodM.toArray(im.instanceMatrix.array, i * 16);
+    (c.darkened ? _burnt : _lodC.setHex(c.paint.c)).toArray(im.instanceColor.array, i * 3);
+    if (ns < 256) { _lodM2.makeScale(L.W * 1.25, 1, L.L * 1.12).setPosition(0, 0.03, 0).premultiply(_lodM); _lodM2.toArray(SH.instanceMatrix.array, ns++ * 16); }
+    if (nb < 256 && nightF > 0.08 && c.driver !== 'none' && !c.darkened && c.lodD < 170) { _lodM2.makeScale(5, 1, 13).setPosition(0, 0.05, L.L / 2 + 6.2).premultiply(_lodM); _lodM2.toArray(BM.instanceMatrix.array, nb++ * 16); }
+  }
+  for (const k in carLod.kinds) for (const im of carLod.kinds[k].lv) { im.visible = im.count > 0; if (im.count) { im.instanceMatrix.updateRange.count = im.count * 16; im.instanceMatrix.needsUpdate = true; im.instanceColor.updateRange.count = im.count * 3; im.instanceColor.needsUpdate = true; } }
+  SH.count = ns; SH.visible = ns > 0; if (ns) { SH.instanceMatrix.updateRange.count = ns * 16; SH.instanceMatrix.needsUpdate = true; }
+  BM.count = nb; BM.visible = nb > 0; if (nb) { BM.instanceMatrix.updateRange.count = nb * 16; BM.instanceMatrix.needsUpdate = true; }
+  carLod.n = ns; carLodLamp.value = 0.55 + nightF * 0.9;
 }
 // --- Welche Autos wo? Reiche Gegenden (Westbucht, Innenstadt) bekommen Sport- und Hypercars, das Land Pick-ups ---
 function wealthAt(x, z) {
@@ -8400,7 +8679,8 @@ function makeHuman(o = {}) {
   }
   if (o.extraBody) o.extraBody(B, { T, f, bump });
   const body = new THREE.Mesh(mergeColored(B), humanMat); body.castShadow = true; g.add(body);
-  const limb = (parent, x, y, build2, shadow) => { const piv = new THREE.Group(); piv.position.set(x, y, 0); const L = []; build2(L); const m = new THREE.Mesh(mergeColored(L), humanMat); m.castShadow = !!shadow; piv.add(m); parent.add(piv); return piv; };
+  const shM = [body]; // Update 26: Teile, die Schatten werfen (nur in der Nähe eingeschaltet, siehe humanLod)
+  const limb = (parent, x, y, build2, shadow) => { const piv = new THREE.Group(); piv.position.set(x, y, 0); const L = []; build2(L); const m = new THREE.Mesh(mergeColored(L), humanMat); m.castShadow = !!shadow; if (shadow) shM.push(m); piv.add(m); parent.add(piv); return piv; };
   // Beine: Oberschenkel (Hüftgelenk), Unterschenkel mit Wade, Knie und Schuh (Kniegelenk)
   const thighK = (f ? 1.04 : 1) * (build === 'heavy' ? 1.1 : build === 'slim' ? 0.93 : 1);
   const shortCut = bottoms === 'swim' ? -0.1 : -0.25;
@@ -8457,9 +8737,16 @@ function makeHuman(o = {}) {
   // Kopf (drehbar)
   const head = new THREE.Group(); head.position.set(0, f ? 1.5 : 1.515, 0.02); g.add(head);
   const H = []; buildHead(H, { female: f, skin, hair, style, hatCol, iris: o.iris ?? (skinTones.indexOf(skin) >= 5 ? pick([0x2d1c12, 0x3b2416, 0x24160e]) : pick(IRIS)), bandana: o.bandana, beard: o.beard !== undefined ? o.beard : !f && R() < 0.22 ? (R() < 0.5 ? 'short' : 'full') : null, stubble: o.stubble ?? (!f && R() < 0.35), glasses: o.glasses !== undefined ? o.glasses : R() < 0.1 ? (R() < 0.5 ? 'sun' : 'reg') : null, chain: o.chain });
-  const headMesh = new THREE.Mesh(mergeColored(H), humanMat); headMesh.castShadow = true; head.add(headMesh);
+  const headMesh = new THREE.Mesh(mergeColored(H), humanMat); headMesh.castShadow = true; head.add(headMesh); shM.push(headMesh);
   outer.scale.setScalar((o.scale ?? 1) * (f ? 0.94 : 1));
-  return { mesh: outer, body: g, bodyMesh: body, legL, legR, kneeL, kneeR, armL, armR, elbowL, elbowR, hand, head, female: f, torso: T, bump, top, outfit };
+  return { mesh: outer, body: g, bodyMesh: body, legL, legR, kneeL, kneeR, armL, armR, elbowL, elbowR, hand, head, female: f, torso: T, bump, top, outfit, shM, lodSh: true };
+}
+// Update 26: Menschen werfen nur in der Nähe Schatten (jeder Mensch = 10 Teile → sonst hunderte Zeichenaufrufe nur für Schatten);
+// sehr weit entfernte Menschen werden nicht gezeichnet
+function humanLod(h, d) {
+  const sh = d < 34, far = d > 170 * BC_SET.view;
+  if (h.lodSh !== sh) { h.lodSh = sh; for (const m of h.shM) m.castShadow = sh; }
+  if (h.body.visible === far) h.body.visible = !far;
 }
 function animHuman(h, phase, amp) {
   const s = Math.sin(phase) * amp;
@@ -12061,7 +12348,7 @@ function makeTractor(body, rim, name, roofCol) {
   const rearG = tractorWheelGeo(0.86, 0.5, rim), frontG = tractorWheelGeo(0.52, 0.32, rim);
   c.wheels.forEach((w, i) => { const front = i < 2, piv = w.parent; w.geometry = front ? frontG : rearG; w.material = tractorMat; piv.position.set((i % 2 ? -1 : 1) * (front ? 0.84 : 1.0), front ? 0.52 : 0.86, front ? 1.75 : -0.75); for (const ch of piv.children) if (ch !== w) ch.visible = false; });
   c.driverMesh.position.set(0, 1.5, -0.75);
-  c.T = Object.assign({}, c.T, { name, max: 11.5, acc: c.T.acc * 0.75, wr: 0.86, len: 4.6, w: 2.4 }); c.maxSpeed = 11.5; c.tractor = true; c.locked = false;
+  c.T = Object.assign({}, c.T, { name, max: 11.5, acc: c.T.acc * 0.75, wr: 0.86, len: 4.6, w: 2.4 }); c.maxSpeed = 11.5; c.tractor = true; c.noLod = true; c.locked = false;
   return c;
 }
 {
@@ -12417,7 +12704,10 @@ class Train {
     }
     this.place();
     // Türen gleiten auseinander (nur auf der Bahnsteigseite = rechts in Fahrtrichtung, lokal -x des vorderen Wagens; hinterer Wagen ist gedreht)
-    for (const c of this.cars) for (const m of c.doors) { const side = m.userData.sx; m.position.z = m.userData.z0 + (side < 0 ? m.userData.lr * 0.72 * this.doorA : 0); }
+    for (const c of this.cars) {
+      const near = this.L.metro || c.pos.distanceToSquared(camera.position) < 48400; // Update 26: Türen (8 Einzelteile je Wagen) nur bis 220 m zeichnen
+      for (const m of c.doors) { m.visible = near; if (!near) continue; const side = m.userData.sx; m.position.z = m.userData.z0 + (side < 0 ? m.userData.lr * 0.72 * this.doorA : 0); }
+    }
   }
 }
 // Türpunkte rechts in Fahrtrichtung (Bahnsteigseite)
@@ -12677,7 +12967,7 @@ function update(dt) {
   const tgt = player.pos;
   for (const c of cars.slice()) {
     const d = Math.hypot(c.pos.x - tgt.x, c.pos.z - tgt.z);
-    c.mesh.visible = d < 330;
+    setCarLod(c, d);
     if (c.mode === 'traffic') { updateTraffic(c, dt); if (d > 340) spawnTrafficCar(c); }
     else if (c.mode === 'police') updatePolice(c, dt);
     else if (c.mode === 'policeStop') updatePoliceStop(c, dt);
@@ -12691,16 +12981,17 @@ function update(dt) {
   for (const p of peds) {
     if (p.beach) {
       if (p.bm === 'parked') continue;
-      if (Math.hypot(p.pos.x - tgt.x, p.pos.z - tgt.z) > 260 && p.state !== 'fight') { p.parkBeach(); continue; }
+      const db = Math.hypot(p.pos.x - tgt.x, p.pos.z - tgt.z); humanLod(p.h, db);
+      if (db > 260 && p.state !== 'fight') { p.parkBeach(); continue; }
       if (nightF > 0.55 && p.state === 'beach' && p.bm !== 'leave') p.leaveBeach();
       p.update(dt); continue;
     }
-    const d = Math.hypot(p.pos.x - tgt.x, p.pos.z - tgt.z);
+    const d = Math.hypot(p.pos.x - tgt.x, p.pos.z - tgt.z); humanLod(p.h, d);
     if (p.kind === 'gang' || p.queue) { if (d < 200 || p.state === 'fight') p.update(dt); else p.mesh.visible = false; continue; }
     p.update(dt);
     if (p.state !== 'thrown' && p.state !== 'dead' && p.state !== 'sit' && p.state !== 'away' && !p.leader && d > 230) p.respawnNear(60, 180);
   }
-  for (const c of cops) c.update(dt);
+  for (const c of cops) { humanLod(c.h, Math.hypot(c.pos.x - tgt.x, c.pos.z - tgt.z)); c.update(dt); }
   if (player.inside) updateInterior(dt);
   if (player.state === 'alive') updateArms(dt);
   updateFX(dt);
@@ -12782,9 +13073,10 @@ function loop(now) {
   if (live) { update(dt); updateHUD(realDt); updateBubbles(realDt); }
   updateRadio(realDt);
   if (mapOpen) { drawFullMap(); return; }
-  if (running) updateCamera(live ? dt : realDt * 0.2); else menuCamera(realDt);
+  if (running) updateCamera(live ? dt : realDt * 0.2); else { menuCamera(realDt); for (const c of cars) setCarLod(c, Math.hypot(c.pos.x - camera.position.x, c.pos.z - camera.position.z) * 0.6); }
   updateGrass(); updateWheat();
-  if (!player.inside) { updateLOD(); updateWater(realDt); }
+  if (!player.inside) { updateLOD(); updateTerrainLOD(); updateSizeLod(); updateWater(realDt); }
+  updateCarLod();
   renderer.render(player.inside ? iScene : scene, camera);
   if (phone.snap) phoneCapture();
 }
