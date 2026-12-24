@@ -1180,6 +1180,9 @@ function golfAt(x, z) { // 0 nichts, 1 Bahn, 2 Grün, 3 Bunker
   const sub = { hw: 5, sub: true }, road = { hw: 5 };
   // --- Osten: Küstenstraße an drei Stellen anbinden ---
   const jN = at(1205, -545), jE = at(1612, 40), jE2 = at(1596, 250), jS = at(1500, 500), jP = at(1080, -583);
+  { // Die alte Küstenstraße lief quer durch das Gelände von Fort Azur: neue Trasse außen herum, am Strand entlang
+    const e = edges.find(e => (e.a === jN && e.b === jE) || (e.a === jE && e.b === jN)); if (e) { const c = P(1300, -562, 1400, -552, 1482, -515, 1524, -440, 1532, -330, 1566, -200, 1598, -70); removeEdge(e); const o = {}; for (const k of EDGE_PROPS) o[k] = e[k]; if (e.a === jN) ruralRoad(jN, jE, c, o); else ruralRoad(jE, jN, c.reverse(), o); }
+  }
   // Sonnental: 3 × 3 Kreuzungen, gerade Dorfstraßen
   const T = N.town = [1190, 1300, 1410].map(x => [-140, -45, 50].map(z => { const n = nd(x, z); n.y = SITE.town.y; n.town = true; return n; }));
   for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) { if (i < 2) ruralRoad(T[i][j], T[i + 1][j], [], sub).town = true; if (j < 2) ruralRoad(T[i][j], T[i][j + 1], [], sub).town = true; }
@@ -1590,6 +1593,11 @@ function roadProfile(e) {
   }
   P.forEach((p, i) => p.y = Math.max(1.8, ys[i]));
 }
+for (const e of edges) if (e.ramp) { // scharfe Knicke in Rampen ausrunden
+  const P = e.pts, n = P.length, turn = i => { const a = P[i - 1], b = P[i], c = P[i + 1]; return Math.abs(wrapAngle(Math.atan2(c.x - b.x, c.z - b.z) - Math.atan2(b.x - a.x, b.z - a.z))); }, w = new Float32Array(n); let any = false;
+  for (let i = 2; i < n - 2; i++) if (turn(i) > 0.45) { any = true; for (let k = -7; k <= 7; k++) if (i + k > 1 && i + k < n - 2) w[i + k] = Math.max(w[i + k], 1 - Math.abs(k) / 8); }
+  if (any) { for (let pass = 0; pass < 40; pass++) for (let i = 2; i < n - 2; i++) if (w[i]) { P[i].x += ((P[i - 1].x + P[i + 1].x) / 2 - P[i].x) * 0.5 * w[i]; P[i].z += ((P[i - 1].z + P[i + 1].z) / 2 - P[i].z) * 0.5 * w[i]; } finishEdge(e); }
+}
 for (const e of edges) if (!e.city && !e.hwy && !e.fixY) roadProfile(e);
 // Rampen: Enden an die endgültige Knotenhöhe anschließen, Steigung höchstens ca. 7 % (kein Knick an der Einmündung)
 for (const e of edges) if (e.ramp) {
@@ -1598,6 +1606,11 @@ for (const e of edges) if (e.ramp) {
     for (let i = 1; i < n - 1; i++) { const m = 0.07 * (e.cum[i] - e.cum[i - 1]); P[i].y = clamp(P[i].y, P[i - 1].y - m, P[i - 1].y + m); }
     for (let i = n - 2; i > 0; i--) { const m = 0.07 * (e.cum[i + 1] - e.cum[i]); P[i].y = clamp(P[i].y, P[i + 1].y - m, P[i + 1].y + m); }
   }
+}
+for (const e of edges) if (e.ramp) {
+  const P = e.pts, n = P.length, lb = P.map(p => { let bd = 1e9, by = 0, hw = 0; for (const h of edges) if (h.hwy && p.x > h.minX - 40 && p.x < h.maxX + 40 && p.z > h.minZ - 40 && p.z < h.maxZ + 40) for (const q of h.pts) { const d = Math.hypot(q.x - p.x, q.z - p.z); if (d < bd) { bd = d; by = q.y; hw = h.hw; } } const sep = bd - hw - e.hw; return sep < 7 && Math.abs(by - p.y) < 3.2 ? by - Math.max(0, sep) * 0.22 : -1e9; });
+  let ch = false; for (let i = 1; i < n - 1; i++) if (P[i].y < lb[i] - 0.05) { P[i].y = lb[i]; ch = true; }
+  if (ch) for (let pass = 0; pass < 6; pass++) { for (let i = 1; i < n - 1; i++) P[i].y = Math.max(P[i].y, P[i - 1].y - 0.085 * (e.cum[i] - e.cum[i - 1])); for (let i = n - 2; i > 0; i--) P[i].y = Math.max(P[i].y, P[i + 1].y - 0.085 * (e.cum[i + 1] - e.cum[i])); }
 }
 for (const n of nodes) n.r = Math.max(6, ...n.edges.map(e => e.city ? boxExt(n, e) : e.hw)) + (n.city ? 0 : 1);
 // Kreisverkehr statt Sternkreuzung: Knoten mit 5 und mehr Straßen
