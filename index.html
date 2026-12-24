@@ -185,8 +185,8 @@
   #mapView{position:fixed;inset:0;display:none;z-index:6;background:#0a2a55;cursor:crosshair}
   #mapTitle{position:absolute;top:14px;left:24px;font-family:'Bebas Neue';font-size:46px;letter-spacing:4px;color:#bfe4ff;pointer-events:none}
   #mapHelp{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);font-size:16px;padding:8px 16px;pointer-events:none;white-space:nowrap}
-  #mapLegend{position:absolute;top:16px;right:20px;padding:10px 14px;font-size:15px;font-weight:600;line-height:1.55;pointer-events:none}
-  #mapLegend canvas{vertical-align:-5px;margin-right:8px}
+  #mapLegend{position:absolute;top:16px;right:20px;padding:10px 14px;font-size:14px;font-weight:600;line-height:1.5;pointer-events:none;display:grid;grid-template-columns:auto auto;column-gap:18px;max-width:430px}
+  #mapLegend canvas{display:inline-block;width:20px;height:20px;vertical-align:-5px;margin-right:7px}
   #mapLegend i{display:inline-block;width:18px;height:12px;margin-right:8px;vertical-align:-1px;border-radius:3px}
   /* ================= MIAMI-STIL: gemeinsame Bausteine ================= */
   :root{--mPink:#ff3f9e;--mViolet:#8b5cff;--mCyan:#3ff0ff;--mPeach:#ffb26b;--mInk:#140728}
@@ -11792,7 +11792,7 @@ function buildLegend() {
     const row = document.createElement('div'), c = document.createElement('canvas'); c.width = c.height = 22; drawIcon(c.getContext('2d'), k, 11, 11, 10);
     row.appendChild(c); row.appendChild(document.createTextNode(ICON_NAME[k])); el.appendChild(row);
   }
-  const sep = document.createElement('div'); sep.style.cssText = 'margin-top:6px;border-top:1px solid rgba(130,200,255,.25);padding-top:6px'; el.appendChild(sep);
+  const sep = document.createElement('div'); sep.style.cssText = 'grid-column:1/-1;margin-top:6px;border-top:1px solid rgba(130,200,255,.25);padding-top:6px'; el.appendChild(sep);
   for (const k of Object.keys(DISTRICTS)) { const row = document.createElement('div'); row.innerHTML = '<i style="background:' + DISTRICTS[k].col + (k === 'gang' ? ';background-image:repeating-linear-gradient(45deg,rgba(255,40,60,.8) 0 2px,transparent 2px 5px)' : '') + '"></i>' + DISTRICTS[k].name; el.appendChild(row); }
   for (const [c, t] of [['#ffc83d', 'Mission (gelbes Licht)'], ['#e53935', 'Nebenjob [J]'], ['#fff', 'Du']]) { const pr = document.createElement('div'); pr.innerHTML = '<i style="background:' + c + ';border-radius:50%;width:12px"></i>' + t; el.appendChild(pr); }
 }
@@ -13620,7 +13620,7 @@ ST.tail = (kind, from, to, text, o = {}) => ({ text, calm: true, start(m) { cons
 // AUFTRAGGEBER
 // ---------------------------------------------------------------------
 const CONTACT = {
-  milo: { name: 'Milo', x: 200, z: 108, look: { female: false, outfit: 'jacket', jacket: 0xff9a1f, shirt: 0xf2f2f2, pants: 0x26324a, style: 'fade', glasses: null, bottoms: 'trousers' } },
+  milo: { name: 'Milo', x: 217, z: 105, face: [209, 103], look: { female: false, outfit: 'jacket', jacket: 0xff9a1f, shirt: 0xf2f2f2, pants: 0x26324a, style: 'fade', glasses: null, bottoms: 'trousers' } },
   vera: { name: 'Vera Neon', x: 463, z: 109, look: { female: true, outfit: 'dress', dress: 0xff3fa4, style: 'long', hair: 0x1a1218, shoes: 0x111111 } },
   kalle: { name: 'Kalle Vollgas', x: 1322, z: 180, look: { female: false, outfit: 'jacket', jacket: 0xe53935, shirt: 0xffffff, pants: 0x1a1a1a, style: 'cap', hatCol: 0xe53935, beard: 'full', bottoms: 'trousers' } },
   adler: { name: 'Bürgermeisterin Adler', x: 1245, z: -15, look: { female: true, outfit: 'suit', jacket: 0x24406a, shirt: 0xffffff, pants: 0x24406a, style: 'bun', hair: 0x9a9a9a, bottoms: 'trousers' } },
@@ -13674,7 +13674,7 @@ const STORY = [
     steps: () => [ST.call(() => { const a = ARMY.a; if (!a || a.dead || Math.hypot(a.pos.x - HR.helipad.x, a.pos.z - HR.helipad.z) > 30) { if (a && a !== player.air) { a.mesh.visible = false; } spawnArmyHeli(); } }), ST.fly('Hol dir den Kampfhubschrauber aus Fort Azur', true), ST.rings([[1300, 70, -430], [1220, 85, -500], [1120, 90, -560], [1100, 80, -680], [1180, 70, -780], [1290, 60, -760]], 'Flieg durch die Ringe'), ST.destroy([[1288, -706, 'terra', 0], [1240, -704, 'terra', 0], [1188, -704, 'prarie', 0], [1262, -676, 'terra', 1.57]], 'Zerstöre die Ziele am Hafen (Linke Maustaste = Raketen)', { paint: 0xb01c2c }), ST.until(() => !player.air, 'Lande irgendwo und steig aus'), ST.lose(0, 'Häng die Polizei ab'), ST.say([['Major Falk', '(Telefon) Volltreffer! Krall hat jetzt richtig Angst. Er lässt Milos Bruder Nino im Gefängnis festhalten. Dr. Kreuz wartet dort.']])] },
   { id: 'm12', giver: 'kreuz', req: ['m11'], title: 'Ausbruch', sub: 'JVA Nordost', money: 5500, gift: [['autoshot', 40], ['armor', 0]],
     intro: [['Dr. Kreuz', 'Nino hat nichts getan. Aber Krall hat den Richter gekauft. Mit dem Gesetz komme ich nicht weiter.'], ['Du', 'Aber ich.'], ['Dr. Kreuz', 'Das habe ich nicht gehört. Er steht im Hof. Bring ihn zu Milo.']],
-    steps: () => [ST.call(m => { const p = m.vip = actor(724, -466, { look: LOC_LOOK.prisoner(), y: SITE.prison.y, r: 0.5 }); p.hp = 100000; m.vipName = 'Nino'; m.actors.push(p); }), ST.go(724, -466, 4.5, 'Komm in den Gefängnishof zu Nino', { foot: true, y: SITE.prison.y }), ST.say([['Nino', 'Du bist wegen mir hier? Milo schickt dich? Dann nichts wie weg!']]), ST.call(m => { vipFollow(m.vip); if (wanted < 3) addWanted(3 - wanted, 'Gefängnisausbruch'); }), ST.anycar('Schnapp dir ein Auto – Nino folgt dir'), ST.lose(0, 'Häng die Polizei ab'), ST.go(...roadSpot(200, 100).slice(0, 2), 12, 'Bring Nino zu Milo', { stop: true }), ST.say([['Milo', 'NINO! Bruder! … Danke. Das vergesse ich dir nie.'], ['Nino', 'Krall hat einen Spitzel. Dr. Goldmann vom Golfclub weiß mehr.']])] },
+    steps: () => [ST.call(m => { const p = m.vip = actor(724, -466, { look: LOC_LOOK.prisoner(), y: SITE.prison.y, r: 0.5 }); p.hp = 100000; m.vipName = 'Nino'; m.actors.push(p); }), ST.go(724, -466, 4.5, 'Komm in den Gefängnishof zu Nino', { foot: true, y: SITE.prison.y }), ST.say([['Nino', 'Du bist wegen mir hier? Milo schickt dich? Dann nichts wie weg!']]), ST.call(m => { vipFollow(m.vip); if (wanted < 3) addWanted(3 - wanted, 'Gefängnisausbruch'); }), ST.anycar('Schnapp dir ein Auto – Nino folgt dir'), ST.lose(0, 'Häng die Polizei ab'), ST.go(...roadSpot(217, 95).slice(0, 2), 12, 'Bring Nino zu Milo', { stop: true }), ST.say([['Milo', 'NINO! Bruder! … Danke. Das vergesse ich dir nie.'], ['Nino', 'Krall hat einen Spitzel. Dr. Goldmann vom Golfclub weiß mehr.']])] },
   { id: 'm13', giver: 'gold', req: ['m12'], title: 'Der Spitzel', sub: 'Golfclub Südkap', money: 5000, gift: [['revolver', 48]],
     intro: [['Dr. Goldmann', 'Leise, bitte. Kralls Buchhalter fährt gleich los. Er bringt das schwarze Buch zu einem Treffpunkt.'], ['Dr. Goldmann', 'Folge ihm, aber nicht zu dicht. Sonst merkt er etwas.']],
     steps: () => [ST.anycar('Nimm ein Auto'), ST.tail('regent', [1300, 640], [1180, 40], 'Folge dem Buchhalter unauffällig', { paint: 0x101418, v: 15 }), ST.until((m, dt) => { const c = m.tailCar; if (!m.bk) { const [x, z] = freeAt(c.pos.x + 4, c.pos.z + 4, 1); m.bk = [x, z]; } return true; }, 'Er hält an!'), { text: 'Schalte den Buchhalter und seine Leibwächter aus', calm: true, start(m) { const [x, z] = m.bk; this.k = ST.kill([[x, z, 'pistol', 80], [x + 3, z + 2, 'smg', 110], [x - 3, z + 3, 'smg', 110], [x + 1, z - 4, 'shotgun', 120]], '', { look: krall, hot: true, dmgK: 0.45 }); this.k.start(m); }, tick(m, dt) { return this.k.tick(m, dt); }, end(m) { this.k.end(m); } }, { text: 'Nimm das schwarze Buch', start(m) { this.k = ST.get([[m.bk[0] + 1, m.bk[1] + 1]], '', { kind: 'case', name: 'Buch' }); this.k.start(m); }, tick(m, dt) { return this.k.tick(m, dt); }, end(m) { this.k.end(m); } }, ST.say([['Dr. Goldmann', '(Telefon) Unglaublich! Hier steht alles drin: Krall flieht mit dem Schiff „Azur Star“. Aber erst will er den Pier sprengen!']])] },
@@ -13744,17 +13744,17 @@ function phoneJobs() { // Liste: offene Missionen, dann Nebenjobs, dann erledigt
   for (const j of SIDE) o.push({ t: 'J', c: hex(j.color), a: j.name, b: j.need && j.need() ? j.need() : j.info ? j.info() : '', x: j.x, z: j.z }); return o;
 }
 function renderJobs() {
-  const L = phoneJobs(), n = STORY.filter(q => SM.done[q.id]).length, s = clamp(phone.sel - 3, 0, Math.max(0, L.length - 7));
+  const L = phoneJobs(), n = STORY.filter(q => SM.done[q.id]).length, s = clamp(phone.sel - 3, 0, Math.max(0, L.length - 6));
   const d = q => Math.round(Math.hypot(q.x - player.pos.x, q.z - player.pos.z) / 10) * 10;
   phoneHelp('Auswählen <b>↑↓</b><br>Navi starten <b>E</b><br>Zurück <b>⌫</b>');
-  return '<div class="wall pg"></div><div class="hdr">Aufträge<small>Geschichte ' + n + '/' + STORY.length + ' · Flamingos ' + SM.flam.length + '/' + FLAM.length + '</small></div><div class="body">' + L.slice(s, s + 7).map((q, k) => '<div class="row' + (s + k === phone.sel ? ' sel' : '') + '" data-i="' + (s + k) + '"><div class="av" style="background:' + q.c + '">' + q.t + '</div><div><b>' + q.a + '</b><span>' + q.b + ' · ' + d(q) + ' m</span></div></div>').join('') + '</div>';
+  return '<div class="wall pg"></div><div class="hdr">Aufträge<small>Story ' + n + '/' + STORY.length + ' · 🦩 ' + SM.flam.length + '/' + FLAM.length + '</small></div><div class="body">' + L.slice(s, s + 6).map((q, k) => '<div class="row' + (s + k === phone.sel ? ' sel' : '') + '" data-i="' + (s + k) + '"><div class="av" style="background:' + q.c + '">' + q.t + '</div><div><b>' + q.a + '</b><span>' + q.b + ' · ' + d(q) + ' m</span></div></div>').join('') + '</div>';
 }
 function jobNavi() { const q = phoneJobs()[phone.sel]; if (!q) return; closePhone(); if (mission) { showMsg('Erst die laufende Mission beenden ([J] [J] = abbrechen)', 2.5); return; } setWaypoint(q.x, q.z); showMsg('Navi: ' + q.a, 2); }
 // Hinweis-Text (Update 26): normaler Hinweis + Aufträge in der Nähe
 let ctxHint = '';
 function hintTo(t) { ctxHint = t; }
 function updateContext() {
-  ctxHint = ''; updateContext0(); const c = storyContext();
+  ctxHint = ''; updateContext0(); if (SM.talk) { hud.interact.style.display = 'none'; setHint(''); return; } const c = storyContext();
   if (c) { if (c.act && !SM.talk) { ctxAct = c.act; ctxHint = c.hint; } else if (c.hint) ctxHint = ctxHint ? ctxHint + ' &nbsp;·&nbsp; ' + c.hint : c.hint; }
   else if (SM.retry && !mission && player.state === 'alive' && !uiOpen) ctxHint = (ctxHint ? ctxHint + ' &nbsp;·&nbsp; ' : '') + '<b>[J]</b> Nochmal versuchen: ' + SM.retry.title; setHint(ctxHint);
 }
