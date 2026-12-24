@@ -38,7 +38,7 @@
   #mmWrap{position:absolute;left:18px;bottom:18px;width:226px;height:226px;border-radius:50%;padding:4px;background:conic-gradient(from 0deg,#3fa9ff,#22c7b8,#ff3fa4,#ff9a3c,#3fa9ff);box-shadow:0 8px 26px rgba(0,0,0,.6)}
   #minimap{width:226px;height:226px;border-radius:50%;background:#0b1a33}
   #area{position:absolute;left:22px;bottom:256px;font-size:20px;font-weight:700;color:#bfe4ff;letter-spacing:2px;text-transform:uppercase}
-  #banner{position:absolute;left:6vw;top:34%;opacity:0;transform:translateX(-30px);transition:opacity .6s,transform .6s}
+  #banner{position:absolute;left:6vw;top:min(34%,calc(100% - 400px));opacity:0;transform:translateX(-30px);transition:opacity .6s,transform .6s}
   #banner.show{opacity:1;transform:none}
   #banner .n{font-family:'Bebas Neue';font-size:64px;letter-spacing:4px;line-height:1;background:linear-gradient(90deg,#fff,#9fd0ff);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 6px rgba(0,0,0,.8))}
   #banner .s{font-size:20px;font-weight:600;color:var(--petrol);letter-spacing:6px;text-transform:uppercase}
@@ -4025,8 +4025,10 @@ function buildCourt(b) {
 // --- Hauptbahnhof: Glashalle mit weißem Wellendach, Aufzugsturm zum Bahnsteig der Hochbahn, U-Bahn-Eingang ---
 function buildHbf(b) {
   const st = RAIL.st[1], y0 = Y0, yP = st.yP, hz0 = b.z0 + 7, hz1 = b.z1 - 2, hx0 = b.x0 + 2, hx1 = b.x1 - 2, H = 13;
-  const glass = new THREE.MeshStandardMaterial({ color: 0x2b4f73, roughness: 0.08, metalness: 0.7, emissive: 0xffd9a0, emissiveIntensity: 0 }); nm(glass);
-  addGeo(new THREE.BoxGeometry(hx1 - hx0, H, hz1 - hz0), glass, (hx0 + hx1) / 2, y0 + H / 2, (hz0 + hz1) / 2);
+  // Update 26: helle Glashalle – unten die beleuchtete Halle zum Hineinschauen, oben blaues Glas, das den Himmel spiegelt (vorher ein schwarzer Kasten)
+  const hP = rectP((hx0 + hx1) / 2, (hz0 + hz1) / 2, hx1 - hx0, hz1 - hz0), upG = glassTowerMats[0];
+  addGeo(wallsGeo(hP, y0, y0 + 5.2, 6, 5.2, y0), lobbyMat, 0, 0, 0); addGeo(wallsGeo(hP, y0 + 5.2, y0 + H, FT.W, 14, y0 + 5.2), upG, 0, 0, 0); addGeo(capGeo(hP, y0 + H), roofGravel, 0, 0, 0);
+  { const Q = offsetP(hP, 0.3); addGeo(wallsGeo(Q, y0 + 5.0, y0 + 5.45, 4, 4), trimWhite, 0, 0, 0); addGeo(capGeo(Q, y0 + 5.45), trimWhite, 0, 0, 0); addGeo(capGeo(Q, y0 + 5.0, true), trimWhite, 0, 0, 0); }
   for (let x = hx0; x <= hx1 + 0.01; x += (hx1 - hx0) / 8) for (const z of [hz0 - 0.05, hz1 + 0.05]) addGeo(new THREE.BoxGeometry(0.35, H, 0.35), whiteMat, x, y0 + H / 2, z);
   // Wellendach mit Überstand
   for (let k = 0; k < 6; k++) { const z = hz0 - 3 + k * (hz1 - hz0 + 6) / 6 + (hz1 - hz0 + 6) / 12; addGeo(new THREE.BoxGeometry(hx1 - hx0 + 8, 0.5, (hz1 - hz0 + 6) / 6 + 0.1), whiteMat, (hx0 + hx1) / 2, y0 + H + 0.6 + Math.sin(k / 5 * Math.PI) * 1.6, z); }
@@ -4036,7 +4038,8 @@ function buildHbf(b) {
   const sg = new THREE.PlaneGeometry(24, 3.75); sg.rotateY(Math.PI); addGeo(sg, new THREE.MeshBasicMaterial({ map: tex }), (hx0 + hx1) / 2, y0 + H - 2.6, hz0 - 0.25);
   // Aufzugsturm (Glas) zwischen Halle und Bahnsteig, Steg auf Bahnsteighöhe
   const cx = clamp(st.x, hx0 + 6, hx1 - 6), cz0 = b.z0 + 0.6, cz1 = hz0;
-  addGeo(new THREE.BoxGeometry(9, yP + 4 - y0, cz1 - cz0), glass, cx, (y0 + yP + 4) / 2, (cz0 + cz1) / 2);
+  addGeo(wallsGeo(rectP(cx, (cz0 + cz1) / 2, 9, cz1 - cz0), y0, yP + 4, FT.W, 14, y0), upG, 0, 0, 0);
+  for (const x of [hx0 + 7, hx1 - 7]) if (Math.abs(x - cx) > 8) portal(x, hz0, y0, 0, -1, 5); portal((hx0 + hx1) / 2, hz1, y0, 0, 1, 5);
   addGeo(new THREE.BoxGeometry(9.6, 0.5, cz1 - cz0 + 0.6), whiteMat, cx, yP + 4.25, (cz0 + cz1) / 2);
   addCollider(cx, (cz0 + cz1) / 2, 4.5, (cz1 - cz0) / 2, 0, y0 - 1, yP + 4.5);
   const doorM = new THREE.MeshStandardMaterial({ color: 0xc9d1d9, roughness: 0.25, metalness: 0.8 });
@@ -4044,7 +4047,7 @@ function buildHbf(b) {
   // Gleis 1 (Nordseite): Richtung Westbucht; Gleis 2 (Südseite, direkt am Turm): Richtung Flughafen
   lift(-2.2, 'Gleis 2 · Richtung Flughafen', { x: cx - 2.2, z: ZR + 6 }); lift(2.2, 'Gleis 1 · Richtung Westbucht', { x: cx + 2.2, z: ZR - 6 });
   // Aufzugskabine auf dem Nordbahnsteig
-  addGeo(new THREE.BoxGeometry(3, 3, 2.2), glass, cx + 2.2, yP + 1.5, ZR - 7.0); addCollider(cx + 2.2, ZR - 7.0, 1.5, 1.1, 0, yP - 0.5, yP + 3);
+  addGeo(new THREE.BoxGeometry(3, 3, 2.2), skyGlassMat, cx + 2.2, yP + 1.5, ZR - 7.0); addCollider(cx + 2.2, ZR - 7.0, 1.5, 1.1, 0, yP - 0.5, yP + 3);
   for (const L2 of RAIL_LIFTS.slice(-2)) pois.push({ x: L2.x, z: L2.z, icon: 'train', name: 'Hauptbahnhof' });
   footprints.push({ x: (hx0 + hx1) / 2, z: (hz0 + hz1) / 2, w: hx1 - hx0, d: hz1 - hz0, rot: 0, col: '#cfe6ff' });
   RAIL.hbfB = { b, hx0, hx1, hz0, hz1, y0 };
@@ -11124,7 +11127,7 @@ function buildInterior(d) {
   B(E, 0.6, 0.18, 0.04, 0x2eff8a, 0, 2.55, 0.02, false); // Notausgang-Schild
   B(S, W, 0.12, 0.04, 0x222222, 0, 0, D - 0.01, false);
   const addLight = (col, x, y, z, int = 1, dist = 14) => { const l = new THREE.PointLight(col, int, dist, 2); l.position.set(x, y, z); grp.add(l); I.lights.push(l); return l; };
-  iScene.add(I.amb = new THREE.HemisphereLight(0xffffff, 0x404050, kind === 'club' ? 0.12 : kind === 'bar' ? 0.25 : 0.45));
+  iScene.add(I.amb = new THREE.HemisphereLight(0xffffff, 0x74747e, kind === 'club' ? 0.18 : kind === 'bar' ? 0.32 : 0.55));
   const lamp = (x, z, col = 0xfff6e0) => { B(E, 0.9, 0.06, 0.9, col, x, H - 0.08, z, false); };
   const mkPed = (role, u, w, o = {}) => {
     const [x, z] = toWorld(u, w), p = new Ped(Object.assign({ indoor: true, scene: iScene, role }, o));

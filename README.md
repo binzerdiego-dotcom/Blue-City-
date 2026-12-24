@@ -186,3 +186,16 @@ Hier stehen alle Updates untereinander. **Das neueste Update steht immer ganz un
 - **Hippies:** in Bambule leben nur Hippies – lange Haare, Bärte, Stirnbänder, Sonnenbrillen, barfuß in bunten Badesachen. Sie liegen unter den Strohschirmen, sitzen am Feuer und an der Bar, tanzen, quatschen, bummeln am Strand und stehen im Wasser („Peace, Bruder!“)
 - **Hinsetzen überall:** auf jede Bank, jeden Stuhl, jeden Barhocker und jede Liege auf der ganzen Karte mit **E** – in der Stadt, an Bahnhöfen, in der U-Bahn, im Flughafen, an der Beach Bar, an den Villen-Pools, in Bars und Läden und in Bambule. Auf Liegen legt man sich hin. **E** oder Loslaufen = aufstehen. Ausruhen bringt langsam Leben zurück
 - Neue Karten „Neu in Blue City“ im Menü und neue Ladebildschirm-Tipps
+
+### Update 26 – 24.12.2026 – Neuer Start, Wetter, echte Wellen, bessere Häuser und viel weniger Ruckeln
+- **Viel weniger Ruckeln:** Boden, Straßen, Häuser und Autos werden in Kacheln und mit Fern-Modellen gezeichnet (nur noch etwa ein Drittel der Arbeit für die Grafikkarte in der Innenstadt), Schatten nur dort, wo man sie sieht; alles wird schon beim Laden auf die Grafikkarte gelegt – kein Haken mehr nach „Spielen“ oder in einem neuen Viertel; großer Hänger beim Fahren auf dem Land ist weg
+- **Kamera komplett neu:** kein Springen und Abhacken mehr beim Umschauen (falsche Maus-Sprünge vom Browser werden erkannt und weggelassen), und man kann **bis ganz nach oben in den Himmel** schauen
+- **Sonne und Mond** laufen auf derselben Bahn: Aufgang im Osten, höchster Punkt im Süden, Untergang im Westen
+- **Wetter:** klar, wolkig, **Regen** mit nassen Straßen und Pfützen, **Sturm** mit starkem Wind, Blitz und Donner – wechselt von selbst oder fest einstellbar unter Einstellungen
+- **Meer:** richtiger Seegang mit vielen Wellen in verschiedenen Größen, bei Sturm hohe See; man schwimmt auf den Wellen mit
+- **Alle Sounds neu:** Motoren aus einzelnen Zündungen berechnet (jede Autoklasse klingt anders), Reifen, Fahrtwind, Regen, Donner, Brandung, Schritte, Waffen und Raumklang
+- **Neue Figuren:** Körper aus einem Stück mit Gelenken (keine Spalten mehr an Schultern und Knien), Finger, Haarsträhnen, Stofffalten und echte Kragen
+- **Alle Häuser verbessert:** Räume hinter den Fenstern, helle Eingangshallen, Schaufenster mit Schildern und Markisen, Fensterrahmen mit Tiefe, Dachtechnik, Klimageräte, Dachrinnen; Schattenseiten sind nicht mehr so dunkel; der **Hauptbahnhof** ist jetzt eine helle Glashalle
+- **Neuer Ladebildschirm** mit vier Bildern aus dem Spiel und einer Sonne, die mit dem Laden aufgeht
+- **Neues Startmenü** mit neuem Logo und neun Kamerafahrten über die lebendige Insel – vom Sonnenaufgang bis zum Unwetter; eigenes Pausenmenü
+- **Fehler behoben:** Flugzeuge können am Boden mit **S** rückwärts rollen (vorher kam man mit einem Jet nie vom Terminal weg); Handy-Selfie mit ausgestrecktem Arm; Kartenlegende ordentlich in einer Zeile; keine halben Fenster mehr an Hausecken
