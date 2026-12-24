@@ -11021,7 +11021,7 @@ function flameTick(w) {
 // Zielfernrohr: Egoperspektive mit Zoom
 let scoped = false;
 function updateScope() {
-  const w = WEAPONS[arms.cur], on = !!w.zoom && aimF > 0.55 && player.aiming && player.state === 'alive' && !player.car && !player.air && !player.seat;
+  const w = WEAPONS[arms.cur], on = !!w.zoom && aimF > 0.55 && player.aiming && !uiOpen && player.state === 'alive' && !player.car && !player.air && !player.seat;
   if (on !== scoped) { scoped = on; $('scope').style.display = on ? 'block' : 'none'; if (!player.car && !player.air) player.h.mesh.visible = !on; }
   return on;
 }
