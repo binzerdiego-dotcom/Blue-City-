@@ -178,7 +178,8 @@
   #mapTitle{position:absolute;top:14px;left:24px;font-family:'Bebas Neue';font-size:46px;letter-spacing:4px;color:#bfe4ff;pointer-events:none}
   #mapHelp{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);font-size:16px;padding:8px 16px;pointer-events:none;white-space:nowrap}
   #mapLegend{position:absolute;top:16px;right:20px;padding:10px 14px;font-size:15px;font-weight:600;line-height:1.55;pointer-events:none}
-  #mapLegend canvas{vertical-align:-5px;margin-right:8px}
+  #mapLegend canvas{display:inline-block;vertical-align:-5px;margin-right:8px}
+  @media (max-height:680px){#mapLegend{columns:2;column-gap:18px;font-size:13px;line-height:1.5}#mapLegend>div{break-inside:avoid}}
   #mapLegend i{display:inline-block;width:18px;height:12px;margin-right:8px;vertical-align:-1px;border-radius:3px}
   /* ================= UPDATE 26: LOGO, LADEBILDSCHIRM, STARTMENÜ (Sonne über blauer Stadt) ================= */
   :root{--mPink:#ff7a45;--mViolet:#ffb547;--mCyan:#35b4ff;--mPeach:#ffd08a;--mInk:#07142a;--glass:rgba(9,24,48,.58);--edge:rgba(170,215,255,.18)}
@@ -1918,22 +1919,25 @@ function batchSig(m) {
   if (m === window.villaGlass || m === window.villaGlass2 || m === window.dealerFloor || m === window.dealerGlass) return null;
   return [_ti(m.map), _ti(m.emissiveMap), _ti(m.normalMap), _ti(m.roughnessMap), _ti(m.metalnessMap), _ti(m.aoMap), _ti(m.bumpMap), _ti(m.envMap), m.emissive.getHex(), m.emissiveIntensity.toFixed(3), m.roughness.toFixed(2), m.metalness.toFixed(2), m.side, m.flatShading ? 1 : 0, nightMats.includes(m) ? 1 : 0, reflectMats.includes(m) ? 1 : 0, m.userData.fine ? 1 : 0, m.userData.fac ? m.userData.fac.join(',') : ''].join('|');
 }
+// Update 26: Normalen und Farben mit 1 Byte je Wert (36 % weniger Speicher auf der Grafikkarte); nach dem Hochladen wird die Kopie im Arbeitsspeicher freigegeben
+const NO_ARR = new Float32Array(0); function freeArr() { this.array = NO_ARR; }
 function mergeBatch(list, withColor, posOnly) {
   let nv = 0, ni = 0; for (const [g] of list) { nv += g.attributes.position.count; ni += g.index ? g.index.count : g.attributes.position.count; }
-  const pos = new Float32Array(nv * 3), nor = posOnly ? null : new Float32Array(nv * 3), uv = posOnly ? null : new Float32Array(nv * 2), col = withColor ? new Float32Array(nv * 3) : null, idx = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni); let vo = 0, io = 0;
+  const pos = new Float32Array(nv * 3), nor = posOnly ? null : new Int8Array(nv * 4), uv = posOnly ? null : new Float32Array(nv * 2), col = withColor ? new Uint8Array(nv * 4) : null, idx = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni); let vo = 0, io = 0;
   for (const [g, c] of list) {
     const p = g.attributes.position, n = g.attributes.normal, u = g.attributes.uv;
-    pos.set(p.array, vo * 3); if (nor) nor.set(n.array, vo * 3); if (uv && u) uv.set(u.array, vo * 2);
-    if (col) for (let k = 0; k < p.count; k++) { col[(vo + k) * 3] = c.r; col[(vo + k) * 3 + 1] = c.g; col[(vo + k) * 3 + 2] = c.b; }
+    pos.set(p.array, vo * 3); if (uv && u) uv.set(u.array, vo * 2);
+    if (nor) for (let k = 0, a = n.array, q = vo * 4; k < p.count; k++, q += 4) { nor[q] = Math.round(a[k * 3] * 127); nor[q + 1] = Math.round(a[k * 3 + 1] * 127); nor[q + 2] = Math.round(a[k * 3 + 2] * 127); }
+    if (col) { const r = Math.round(c.r * 255), g2 = Math.round(c.g * 255), b = Math.round(c.b * 255); for (let q = vo * 4, e = (vo + p.count) * 4; q < e; q += 4) { col[q] = r; col[q + 1] = g2; col[q + 2] = b; col[q + 3] = 255; } }
     if (g.index) { const a = g.index.array; for (let k = 0; k < a.length; k++) idx[io + k] = a[k] + vo; io += a.length; }
     else { for (let k = 0; k < p.count; k++) idx[io + k] = vo + k; io += p.count; }
     vo += p.count;
   }
   const bg = new THREE.BufferGeometry();
   bg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  if (nor) { bg.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); bg.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); }
-  if (col) bg.setAttribute('color', new THREE.BufferAttribute(col, 3));
-  bg.setIndex(new THREE.BufferAttribute(idx, 1)); bg.computeBoundingSphere(); return bg;
+  if (nor) { bg.setAttribute('normal', new THREE.BufferAttribute(nor, 4, true)); bg.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); }
+  if (col) bg.setAttribute('color', new THREE.BufferAttribute(col, 4, true));
+  bg.setIndex(new THREE.BufferAttribute(idx, 1)); bg.computeBoundingSphere(); for (const k in bg.attributes) bg.attributes[k].onUpload(freeArr); bg.index.onUpload(freeArr); return bg;
 }
 function flushBatches() {
   // 1. Materialien gruppieren
@@ -12361,7 +12365,7 @@ function updatePhone(dt) {
 }
 // Handy-Haltung des Spielers (nach der Lauf-Animation)
 function posePhoneHold(h, selfie) {
-  if (selfie) { h.armR.rotation.x = -1.55; h.armR.rotation.z = 0.25; h.elbowR.rotation.x = -0.1; return; }
+  if (selfie) { h.armR.rotation.x = -1.62; h.armR.rotation.z = -0.1; h.elbowR.rotation.x = -0.1; return; }
   h.armR.rotation.x = -0.95; h.armR.rotation.z = 0.12; h.elbowR.rotation.x = -1.25; h.armL.rotation.x = -0.8; h.armL.rotation.z = -0.2; h.elbowL.rotation.x = -1.2;
 }
 // Kamera-App: Ich-Perspektive aus Kopfhöhe bzw. Selfie (Handy auf Armlänge vor dem Gesicht)
@@ -12476,7 +12480,7 @@ document.addEventListener('pointerlockchange', () => {
 $('play').addEventListener('click', () => {
   initAudio(); if (audio.ctx && audio.ctx.state === 'suspended') audio.ctx.resume();
   $('overlay').style.display = 'none'; $('hud').style.display = 'block';
-  if (!running) { dayTime = DAY_START; WX.menu = null; setWeather(BC_SET.weather && BC_SET.weather !== 'auto' ? BC_SET.weather : 'klar', true); WX.t = 150; carEnv.update(true); $('fade').style.opacity = 0; $('fade').style.transition = ''; running = true; showMsg('Willkommen in Blue City', 3); updateCamera(0, true); }
+  if (!running) { humanLod(player.h, 0); /* die Menükamera blendet die eigene Figur in der Ferne aus */ for (const j of jobs) j.beam.visible = true; dayTime = DAY_START; WX.menu = null; setWeather(BC_SET.weather && BC_SET.weather !== 'auto' ? BC_SET.weather : 'klar', true); WX.t = 150; carEnv.update(true); $('fade').style.opacity = 0; $('fade').style.transition = ''; running = true; showMsg('Willkommen in Blue City', 3); updateCamera(0, true); }
   paused = false; lockPointer();
 });
 
@@ -12805,6 +12809,12 @@ function updatePlayerJet(a, dt) {
     a.speed += (thrust - 0.02 * a.speed - 0.00025 * a.speed * a.speed) * dt;
     a.speed = Math.max(0, a.speed - (brake + (a.thr < 0.05 ? 0.6 : 0)) * dt);
     a.heading += turn * dt * clamp(a.speed / 6, 0, 1) * (a.speed > VR * 0.7 ? 0.12 : small ? 0.9 : 0.5);
+    // Update 26: S im Stand = langsam rückwärts rollen (vorher kam man mit einem Jet nie vom Terminal weg)
+    a.rev = lerp(a.rev || 0, brake && a.speed < 0.3 ? 5 : 0, Math.min(1, dt * 1.5));
+    if (a.rev > 0.05) {
+      a.speed = Math.min(a.speed, 0.2); a.heading += turn * dt * 0.3 * Math.min(1, a.rev / 3); const bx = a.fx * a.rev * dt, bz = a.fz * a.rev * dt; a.pos.x -= bx; a.pos.z -= bz;
+      for (const [lx, ly, lz] of a.T.hit) { const p = a.local(lx, ly, lz); if (insideBuilding(p.x, p.y, p.z) && !insideBuilding(p.x + bx * 8, p.y, p.z + bz * 8)) { a.pos.x += bx * 2; a.pos.z += bz * 2; a.rev = 0; break; } }
+    }
     a.roll = lerp(a.roll, 0, dt * 4); a.gearDown = true;
     if (a.speed > VR && up) a.pitch = Math.min(0.25, a.pitch + dt * 0.35); else a.pitch = Math.max(0, a.pitch - dt * 0.5);
     a.pos.x += a.fx * a.speed * dt; a.pos.z += a.fz * a.speed * dt;
@@ -12878,7 +12888,7 @@ function updatePlayerAir(dt) {
 function airHint() {
   const a = player.air; if (!a || a.hintT <= 0) return '';
   return a.heli ? '<b>Leertaste</b> Steigen · <b>Shift</b> Sinken · <b>W/S</b> Vor/Zurück · <b>A/D</b> Drehen · <b>E</b> Aussteigen (gelandet)'
-    : '<b>W/S</b> Schub · <b>Leertaste</b> Nase hoch (ab ' + Math.round((a.T.vr || 58) * 3.6) + ' km/h abheben) · <b>Shift</b> Nase runter · <b>A/D</b> Kurve · <b>E</b> Aussteigen';
+    : '<b>W/S</b> Schub · <b>S</b> im Stand: rückwärts · <b>Leertaste</b> Nase hoch (ab ' + Math.round((a.T.vr || 58) * 3.6) + ' km/h abheben) · <b>Shift</b> Nase runter · <b>A/D</b> Kurve · <b>E</b> Aussteigen';
 }
 // Krankenhaus-Aufzug + Laufen auf dem Dach
 function roofPush(x, z, r) {
@@ -13715,6 +13725,7 @@ function update(dt) {
     if (player.ride) updateRide(dt); else if (player.air) updatePlayerAir(dt); else if (player.car) updatePlayerCar(dt); else updatePlayerFoot(dt);
     // Sicherheitsnetz: zu Fuß ist die Spielfigur immer sichtbar (außer in der ersten Aussteige-Phase, solange sie noch im Auto sitzt)
     if (!player.car && !player.air && !player.ride && !player.h.mesh.visible && !(player.action && player.action.type === 'exit' && player.action.phase === 'open')) player.h.mesh.visible = true;
+    if (!player.h.body.visible) humanLod(player.h, 0);
     if (player.hurtT > 0) player.hurtT -= dt;
     if (player.health < 60) player.health = Math.min(60, player.health + dt * 1.2);
   } else {
@@ -13890,7 +13901,7 @@ function menuCamera(dt) {
   let t = menuT % MENU_TOT, i = 0; while (i < MENU_SHOTS.length - 1 && t > MENU_SHOTS[i].d) { t -= MENU_SHOTS[i].d; i++; }
   const s = MENU_SHOTS[i], K = Math.min(1, t / s.d), v = s.f(K);
   if (i !== menuIdx) { menuIdx = i; $('mnLocN').textContent = s.n; WX.menu = s.w; setWeather(s.w, true); $('mnWx').textContent = WX_T[s.w].n; carEnv.update(true); }
-  dayTime = s.T + s.k * K;
+  dayTime = s.T + s.k * K; for (const j of jobs) j.beam.visible = false; // Auftrags-Lichtsäulen erst im Spiel zeigen
   const fd = $('fade'), edge = Math.min(t, s.d - t);
   fd.style.transition = 'none'; fd.style.opacity = edge < 0.6 ? (1 - edge / 0.6).toFixed(3) : 0;
   const mins = Math.floor(dayTime * 288) * 5, clk = String(Math.floor(mins / 60)).padStart(2, '0') + ':' + String(mins % 60).padStart(2, '0');
@@ -13923,6 +13934,8 @@ window.bcApplySettings = function () {
   $('fpsBox').style.display = BC_SET.fps ? 'block' : 'none';
 };
 bcApplySettings();
+// Verliert der Browser die Grafikkarte (z. B. nach dem Standby), lädt das Spiel neu statt schwarz zu bleiben
+canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); const t = +(sessionStorage.getItem('bc_gl') || 0); if (Date.now() - t > 60000) { sessionStorage.setItem('bc_gl', Date.now()); setTimeout(() => location.reload(), 600); } });
 setInterval(() => { if (BC_SET.fps) $('fpsBox').textContent = window.bcFPS + ' FPS'; }, 500);
 requestAnimationFrame(loop);
 // Ladebildschirm: Shader vorkompilieren, dann fertig
@@ -13930,11 +13943,22 @@ bcLoader.set(80, 'Schalte das Licht ein');
 setTimeout(() => {
   try {
     updateSky(0, menuTgt); menuCamera(0);
-    // Schatten-Materialien (customDepthMaterial) kurz an Platzhalter hängen, damit sie mitkompiliert werden
-    const tmp = SHADOW_MATS.map(m => { const o = new THREE.InstancedMesh(VEG_MODELS.oak, m, 1); o.frustumCulled = false; scene.add(o); return o; });
     renderer.compile(scene, camera); renderer.compile(iScene, camera);
-    tmp.forEach(o => scene.remove(o));
   } catch (e) { }
+  try { // Update 26: alle Bilder schon jetzt auf die Grafikkarte (kein Haken beim ersten Hinsehen) und die Kopie im Arbeitsspeicher freigeben
+    const I = new Map(); for (const S of [scene, iScene]) S.traverse(o => { for (const m of [].concat(o.material || [])) for (const k in m) { const t = m[k]; if (t && t.isTexture && t.image && t.image.getContext) { if (!I.has(t.image)) I.set(t.image, new Set()); I.get(t.image).add(t); } } });
+    for (const [c, L] of I) { for (const t of L) renderer.initTexture(t); c.width = c.height = 1; }
+  } catch (e) { }
+  { // Update 26: die ganze Insel einmal winzig klein zeichnen – alle Modelle und Shader liegen dann schon auf der Grafikkarte (kein Haken, wenn man in ein neues Viertel kommt)
+    const KC = new Map(); for (const c of cars) if (!c.mesh.parent && !KC.has(c.kind)) { KC.set(c.kind, c.mesh); scene.add(c.mesh); } // von jeder Autosorte ein volles Modell
+    const K = [], L = new Set([scene]); scene.traverse(o => { if (o.isLight) for (let q = o; q; q = q.parent) L.add(q); });
+    scene.traverse(o => { if (L.has(o) || o === shadowOnly) return; K.push([o, o.visible, o.frustumCulled, o.castShadow]); o.visible = true; o.frustumCulled = false; if (o.customDepthMaterial) o.castShadow = true; });
+    for (const m of SHADOW_MATS) m.needsUpdate = true;
+    try { renderer.setViewport(0, 0, 8, 8); renderer.render(scene, camera); renderer.render(scene, camera); } catch (e) { console.warn('Vorzeichnen', e); }
+    for (const [o, v, f, c] of K) { o.visible = v; o.frustumCulled = f; o.castShadow = c; }
+    for (const m of KC.values()) scene.remove(m);
+    renderer.setViewport(0, 0, innerWidth, innerHeight);
+  }
   try { AU.prep(); for (const k in ENG_T) AU.engine(k); } catch (e) { }
   bcLoader.set(92, 'Gleich geht es los');
   setTimeout(() => bcLoader.done(), 450);
