@@ -716,6 +716,18 @@ Object.assign(THREE.ShaderChunk, {
   fog_pars_fragment: '#ifdef USE_FOG\n uniform vec3 fogColor; uniform vec4 fogX; uniform vec3 fogB; varying float fogDepth; varying vec3 vFogWP;\n#ifdef FOG_EXP2\n uniform float fogDensity;\n#else\n uniform float fogNear; uniform float fogFar;\n#endif\n' + FOG_GLSL + '\n#endif',
   fog_fragment: '#ifdef USE_FOG\n gl_FragColor.rgb = bcFog(gl_FragColor.rgb, vFogWP, 1.0);\n#endif',
 });
+// --- Update 26: Leistung. PERF.lod = Faktor für alle Entfernungen (Detailstufen), wird von der automatischen Anpassung gesteuert ---
+const PERF = { lvl: 0, res: 1, view: 1, lod: 1, grass: 1, shadowEvery: 1, frame: 0 };
+// Unsichtbare Objekte (ferne Autos, Menschen, Innenräume …) nicht mehr in jedem Bild durchrechnen
+THREE.Object3D.prototype.updateMatrixWorld = function (force) {
+  if (!this.visible) return;
+  if (this.matrixAutoUpdate) this.updateMatrix();
+  if (this.matrixWorldNeedsUpdate || force) {
+    if (this.parent === null) this.matrixWorld.copy(this.matrix); else this.matrixWorld.multiplyMatrices(this.parent.matrixWorld, this.matrix);
+    this.matrixWorldNeedsUpdate = false; force = true;
+  }
+  const ch = this.children; for (let i = 0, l = ch.length; i < l; i++) ch[i].updateMatrixWorld(force);
+};
 const hemi = new THREE.HemisphereLight(0xcfe4ff, 0x30402a, 0.6); scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xffffff, 1);
 sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
@@ -2252,6 +2264,59 @@ terrainMat.onBeforeCompile = sh => {
     reflectedLight.directDiffuse *= ab; reflectedLight.indirectDiffuse *= ab;
   }`);
 };
+// --- Update 26: Gelände in 361 Kacheln (je 200 m) statt einem Riesen-Netz mit 1,15 Mio. Dreiecken, das immer komplett gezeichnet wurde.
+// Alle Kacheln teilen sich dieselben Eckpunkte. Nah: volles 5-m-Raster (exakt wie heightAt). Ferner: vereinfachtes Netz (RTIN) –
+// flache Stellen bekommen wenige große, Berge/Straßenränder viele kleine Dreiecke; an den Rändern passen alle Kacheln zusammen (keine Risse).
+const terrTiles = [];
+function buildTerrainTiles(g) {
+  const err = new Float32Array(GN * GN), S0 = 8, N = GN - 1;
+  const dev = (m, a, b) => { // Abweichung, wenn Punkt m zwischen a und b wegfällt (Höhe, an Straßen strenger; Farben von Feldern/Wegen)
+    const w = H[m] < -2.5 ? 0.35 : roadMask[m] || roadMask[a] || roadMask[b] ? 5 : 1;
+    return Math.max(Math.abs(H[m] - (H[a] + H[b]) / 2) * w, Math.abs(tsp[m] - (tsp[a] + tsp[b]) / 2) * 0.8,
+      tsp[m] > 0 ? (Math.abs(tcol[m * 3] - (tcol[a * 3] + tcol[b * 3]) / 2) + Math.abs(tcol[m * 3 + 1] - (tcol[a * 3 + 1] + tcol[b * 3 + 1]) / 2)) * 1.2 : 0,
+      (Math.abs(tgr[m * 3] - (tgr[a * 3] + tgr[b * 3]) / 2) + Math.abs(tgr[m * 3 + 1] - (tgr[a * 3 + 1] + tgr[b * 3 + 1]) / 2)) * (H[m] > 2 ? 0.9 : 0));
+  };
+  for (let s = 2; s <= S0; s *= 2) {
+    const h = s / 2, q = s / 4;
+    // Kantenmitten
+    for (let j = 0; j <= N; j += h) for (let i = (j / h) % 2 ? 0 : h; i <= N; i += s) {
+      const m = i + j * GN, hor = (j / h) % 2 === 0; let e = hor ? dev(m, m - h, m + h) : dev(m, m - h * GN, m + h * GN);
+      if (s > 2) for (const [di, dj] of [[-q, -q], [q, -q], [-q, q], [q, q]]) { const a = i + di, b = j + dj; if (a >= 0 && b >= 0 && a <= N && b <= N) e = Math.max(e, err[a + b * GN]); }
+      err[m] = e;
+    }
+    // Quadratmitten (Diagonale wechselt je nach Lage in der übergeordneten Kachel)
+    for (let j = h; j < N; j += s) for (let i = h; i < N; i += s) {
+      const m = i + j * GN; let same = true; if (s < S0) { const a = Math.floor(i / s) % 2, b = Math.floor(j / s) % 2; same = a === b; }
+      let e = same ? dev(m, m - h - h * GN, m + h + h * GN) : dev(m, m - h + h * GN, m + h - h * GN);
+      e = Math.max(e, err[m - h], err[m + h], err[m - h * GN], err[m + h * GN]); err[m] = e;
+    }
+  }
+  const T = 40, attr = g.attributes, out = [];
+  const rec = (ax, az, bx, bz, cx, cz, mx) => {
+    const x = (ax + bx) >> 1, z = (az + bz) >> 1;
+    if (Math.abs(ax - cx) + Math.abs(az - cz) > 1 && err[x + z * GN] > mx) { rec(cx, cz, ax, az, x, z, mx); rec(bx, bz, cx, cz, x, z, mx); return; }
+    const up = (bz - az) * (cx - ax) - (bx - ax) * (cz - az) > 0, A = ax + az * GN, B = bx + bz * GN, Cc = cx + cz * GN;
+    if (up) out.push(A, B, Cc); else out.push(A, Cc, B);
+  };
+  const mkGeo = (idx, sp) => { const q = new THREE.BufferGeometry(); for (const n of ['position', 'normal', 'color', 'aGr', 'aSp']) q.setAttribute(n, attr[n]); q.setIndex(new THREE.BufferAttribute(new Uint32Array(idx), 1)); q.boundingSphere = sp; return q; };
+  for (let tj = 0; tj < N; tj += T) for (let ti = 0; ti < N; ti += T) {
+    let mn = 1e9, mx = -1e9; for (let j = tj; j <= tj + T; j++) for (let i = ti; i <= ti + T; i++) { const h = H[i + j * GN]; if (h < mn) mn = h; if (h > mx) mx = h; }
+    const cx = -HW + (ti + T / 2) * RES, cz = -HW + (tj + T / 2) * RES, half = T * RES / 2, sp = new THREE.Sphere(new THREE.Vector3(cx, (mn + mx) / 2, cz), Math.hypot(half, half, (mx - mn) / 2));
+    const lod = [0.12, 0.7].map(t => { out.length = 0; for (let j = tj; j < tj + T; j += S0) for (let i = ti; i < ti + T; i += S0) { rec(i, j, i + S0, j + S0, i + S0, j, t); rec(i + S0, j + S0, i, j, i, j + S0, t); } return mkGeo(out, sp); });
+    const m = new THREE.Mesh(lod[1], terrainMat); m.receiveShadow = true; m.matrixAutoUpdate = false; scene.add(m);
+    const full = () => { const a = []; for (let j = tj; j < tj + T; j++) for (let i = ti; i < ti + T; i++) { const k = i + j * GN; a.push(k, k + GN, k + 1, k + GN, k + GN + 1, k + 1); } return mkGeo(a, sp); };
+    terrTiles.push({ m, x: cx, z: cz, half, lod, full, g0: null, cur: 2 });
+  }
+}
+// Kachel-Detailstufe nach Abstand zur Kamera
+function updateTerrainLOD(cp) {
+  const k = PERF.lod;
+  for (const t of terrTiles) {
+    const d = Math.hypot(Math.max(0, Math.abs(cp.x - t.x) - t.half), Math.max(0, Math.abs(cp.z - t.z) - t.half), Math.max(0, cp.y - 60) * 0.5);
+    const l = d < 70 ? 0 : d < 420 * k ? 1 : 2; if (l === t.cur) continue;
+    t.cur = l; t.m.geometry = l === 0 ? (t.g0 || (t.g0 = t.full())) : t.lod[l - 1];
+  }
+}
 {
   const c = new THREE.Color();
   for (let j = 0; j < GN; j++) for (let i = 0; i < GN; i++) {
@@ -2293,8 +2358,7 @@ terrainMat.onBeforeCompile = sh => {
   const g = new THREE.PlaneGeometry(SIZE, SIZE, GN - 1, GN - 1); g.rotateX(-Math.PI / 2);
   const pos = g.attributes.position; for (let k = 0; k < pos.count; k++) pos.setY(k, H[k]);
   g.setAttribute('color', new THREE.BufferAttribute(tcol, 3)); g.setAttribute('aGr', new THREE.BufferAttribute(tgr, 3)); g.setAttribute('aSp', new THREE.BufferAttribute(tsp, 1)); g.computeVertexNormals();
-  const terrain = new THREE.Mesh(g, terrainMat);
-  terrain.receiveShadow = true; scene.add(terrain);
+  buildTerrainTiles(g);
 }
 
 // =====================================================================
@@ -4695,6 +4759,7 @@ function instChunks(geo, mat, items, mk, opts = {}) {
 function updateLOD() {
   const cp = camera.position, lm = BC_SET.view * (running && player.air && !player.air.ground ? 1.8 : 1); vegCamU.value.copy(cp);
   for (const c of lodChunks) c.m.visible = Math.hypot(c.x - cp.x, c.z - cp.z) - c.r < (c.near ? vegLodU.value + 4 : c.far * lm); // near: Detailmodelle nur bis zur LOD-Grenze
+  updateTerrainLOD(cp);
 }
 function mergeGeometries(list) {
   let nv = 0, ni = 0; for (const g of list) { nv += g.attributes.position.count; ni += g.index ? g.index.count : g.attributes.position.count; }
