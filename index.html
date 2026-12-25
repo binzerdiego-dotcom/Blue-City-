@@ -440,7 +440,7 @@ var bcLoader = (function () {
     <button class="mbtn" data-panel="about"><svg viewBox="0 0 24 24"><path d="M4 20.5V9.5h5v11M9 20.5v-17h6v17M15 20.5v-8h5v8M2.5 20.5h19M11.5 7h1M11.5 11h1M11.5 15h1"/></svg>Über das Spiel</button>
     <div id="mnCash"><small>Dein Geld</small><span id="mnCashV">$400</span></div>
   </div>
-  <div id="mnFoot">Version 2.8 · ESC im Spiel öffnet die Pause</div>
+  <div id="mnFoot">Version 2.9 · ESC im Spiel öffnet die Pause</div>
   <div id="mnPanel" class="panel">
     <div data-view="settings">
       <h2>EINSTELLUNGEN</h2><div class="hint">Werden automatisch gespeichert</div>
@@ -497,8 +497,11 @@ var bcLoader = (function () {
       </div>
     </div>
     <div data-view="news">
-      <h2>NEUIGKEITEN</h2><div class="hint">Update 28</div>
+      <h2>NEUIGKEITEN</h2><div class="hint">Update 29</div>
       <ul>
+        <li><b>Repariert:</b> Aus den Läden auf dem Blue Pier fällt man nicht mehr ins Wasser, und auf dem Vorplatz der Azur Arena versinkt man nicht mehr im Boden.</li>
+        <li><b>Panzer:</b> Er walzt Autos jetzt richtig platt, statt an einem Kleinwagen hängen zu bleiben.</li>
+        <li class="old" style="color:#8fb3d6">Davor in Update 28:</li>
         <li><b>17 Missionen:</b> eine ganze Geschichte rund um Milo und Viktor Krall – geh ins gelbe Licht und drück E.</li>
         <li><b>12 Nebenjobs:</b> Rennen, Pizza, Flugschule, Arena, Panzer-Randale, Bootsrennen und mehr. Start mit J, Rekorde werden gespeichert.</li>
         <li><b>14 neue Waffen:</b> vom Katana bis zur Minigun, dazu Haftbomben, Flammenwerfer und Scharfschützengewehr.</li>
@@ -2002,6 +2005,11 @@ function edgeSample0(e, s) {
     const r = n.r + 1, i0 = Math.max(0, Math.floor((n.x - r - RES + HW) / RES)), i1 = Math.min(GN - 1, Math.ceil((n.x + r + RES + HW) / RES)), j0 = Math.max(0, Math.floor((n.z - r - RES + HW) / RES)), j1 = Math.min(GN - 1, Math.ceil((n.z + r + RES + HW) / RES));
     for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const d = Math.hypot(-HW + i * RES - n.x, -HW + j * RES - n.z) - r, k = i + j * GN; if (d < RES * 0.95 && d < best[k]) { best[k] = d; tgt[k] = n.y - 0.04; } }
   }
+  // Update 29: Vorplatz der Arena (neben dem Flughafen) und Parkstreifen am Azur-Ring wirklich eben – sonst versinkt man im Asphalt
+  for (const [x0, x1, z0, z1, y, f] of [[634, 736, 296, 434, SITE.arena.y, 9], [1328, 1422, 169, 190, SITE.speed.y, 7]])
+    for (let j = Math.ceil((z0 - f + HW) / RES); j <= (z1 + f + HW) / RES; j++) for (let i = Math.ceil((x0 - f + HW) / RES); i <= (x1 + f + HW) / RES; i++) {
+      const x = -HW + i * RES, z = -HW + j * RES, d = Math.hypot(Math.max(0, x0 - x, x - x1), Math.max(0, z0 - z, z - z1)), k = i + j * GN; H[k] = lerp(H[k], y, 1 - smooth(0, f, d));
+    }
   for (let k = 0; k < H.length; k++) if (best[k] < 1e9) H[k] = tgt[k];
 }
 
@@ -8061,7 +8069,7 @@ function shotSound(type, x, z, vol = 0.3) {
   const S = SHOT_SND[type] || SHOT_SND.pistol, own = Math.hypot(x - player.pos.x, z - player.pos.z) < 2, o = own ? spot(undefined, 0, 0, S.rev * vol * 1.6) : spot(x, z, 320, S.rev * vol * 2.2); if (!o) return;
   const v = vol * 1.5; noise(0.012, v * 1.5, 'highpass', S.cl, 0.7, o); noise(S.d, v * 1.25, 'bandpass', S.f, 0.45, o, S.f * 0.3); noise(S.d * 1.8, v * 0.8, 'lowpass', 420, 0.6, o, 120); beep(S.th * rand(0.94, 1.06), S.d * 0.9, 'sine', v * S.tv, 38, o);
   if (type === 'shotgun' && own) setTimeout(() => { noise(0.05, 0.1, 'bandpass', 1700, 2); setTimeout(() => noise(0.06, 0.12, 'bandpass', 1100, 2), 130); }, 330);
-  if (own && !player.inside) setTimeout(() => pling(audio.world, rand(3600, 4600), [[1, 1, 1], [1.62, 0.5, 0.6]], 0.09, 0.012), rand(320, 480)); // Hülse fällt
+  if (own && !player.inside && !(player.car && player.car.tank) && !['revolver', 'gl', 'rpg', 'tank', 'taser', 'laser'].includes(type) && (type !== 'minigun' || R() < 0.15)) setTimeout(() => pling(audio.world, rand(3600, 4600), [[1, 1, 1], [1.62, 0.5, 0.6]], 0.09, 0.012), rand(320, 480)); // Hülse fällt
 }
 function swingSound() { noise(0.2, 0.09, 'bandpass', 420, 1.6, undefined, 1500); }
 function hitSound() { noise(0.05, 0.3, 'bandpass', 1300, 0.7); noise(0.14, 0.34, 'lowpass', 340); beep(105, 0.12, 'sine', 0.3, 48); }
@@ -12625,7 +12633,7 @@ function leaveInteriorNow() {
   if (player.seat) { player.seat.pOcc = false; player.seat = null; }
   disposeInterior(); robbery = null; $('rob').style.display = 'none'; closeShop(); casClose();
   player.inside = false; iScene.remove(player.h.mesh); scene.add(player.h.mesh);
-  player.pos.set(d.x, groundAt(d.x, d.z), d.z); player.yaw = Math.atan2(d.ox, d.oz); camYaw = player.yaw; player.vy = 0;
+  player.pos.set(d.x, groundAt(d.x, d.z, d.y === undefined ? undefined : d.y + 0.5), d.z); player.yaw = Math.atan2(d.ox, d.oz); camYaw = player.yaw; player.vy = 0;
   updateCamera(0.016, true);
 }
 function leaveBuilding() { doorSound(true); fadeTo(leaveInteriorNow); }
@@ -12726,7 +12734,7 @@ let uiOpen = null, timeScale = 1;
 function showMsg(t, dur) { hud.msg.textContent = t; hud.msg.style.opacity = 1; msgT = dur; }
 function setHint(t) { if (t === lastHint) return; lastHint = t; hud.hint.innerHTML = t || ''; hud.hint.style.display = t ? 'block' : 'none'; }
 function bigMsg(t, fill, sub) {
-  hud.big.innerHTML = '<div style="text-align:center"><div class="bt" style="background:' + fill + ';-webkit-background-clip:text;background-clip:text;color:transparent">' + t + '</div><div class="bs">' + (sub || '') + '</div></div>';
+  hud.big.innerHTML = '<div style="text-align:center"><div class="bt" style="' + (t.length > 14 ? 'font-size:clamp(52px,9vw,120px);' : '') + 'background:' + fill + ';-webkit-background-clip:text;background-clip:text;color:transparent">' + t + '</div><div class="bs">' + (sub || '') + '</div></div>';
   hud.big.style.display = 'flex';
 }
 function hideBig() { hud.big.style.display = 'none'; }
@@ -15134,7 +15142,7 @@ function updateVehGuns(dt) {
   if (c && c.tank && player.state === 'alive') {
     const want = wrapAngle(camYaw - c.heading); c.turA = lerpAngle(c.turA || 0, want, Math.min(1, dt * 3.2)); c.turret.rotation.y = c.turA; c.gunM.rotation.x = clamp(camPitch - 0.16, -0.32, 0.14);
     if (Math.abs(c.speed) > 1.5) { c.dustT = (c.dustT || 0) - dt; if (c.dustT <= 0) { c.dustT = 0.12; for (const s of [-1, 1]) fxParticle(new THREE.Vector3(c.pos.x - c.fx * 3.3 + c.fz * s * 1.4, c.pos.y + 0.3, c.pos.z - c.fz * 3.3 - c.fx * s * 1.4), 'smoke', 0.9, 0.9); } }
-    for (const o of cars) { if (o === c || o.tank) continue; const dx = o.pos.x - c.pos.x, dz = o.pos.z - c.pos.z, lz = dx * c.fx + dz * c.fz, lx = dx * c.fz - dz * c.fx; if (Math.abs(lz) < 5 && Math.abs(lx) < 2.6 && Math.abs(o.pos.y - c.pos.y) < 2 && Math.abs(c.speed) > 2.5 && gameT > (o.crushT || 0)) { o.crushT = gameT + 0.35; if (!o.exploded) damageCar(o, 70, true); const l = Math.hypot(dx, dz) || 1; o.pos.x += dx / l * 0.8; o.pos.z += dz / l * 0.8; o.syncMesh(); noise(0.3, 0.3, 'lowpass', 500); if (o.mode === 'traffic' && o.driver === 'ai') o.panicT = 6; } }
+    for (const o of cars) { if (o === c || o.tank) continue; const dx = o.pos.x - c.pos.x, dz = o.pos.z - c.pos.z, lz = dx * c.fx + dz * c.fz, lx = dx * c.fz - dz * c.fx; if (Math.abs(lz) < 5 && Math.abs(lx) < 2.6 && Math.abs(o.pos.y - c.pos.y) < 2 && Math.abs(c.speed) > 1 && gameT > (o.crushT || 0)) { o.crushT = gameT + 0.35; if (!o.exploded) damageCar(o, 70, true); const l = Math.hypot(dx, dz) || 1; o.pos.x += dx / l * 0.8; o.pos.z += dz / l * 0.8; o.syncMesh(); noise(0.3, 0.3, 'lowpass', 500); if (o.mode === 'traffic' && o.driver === 'ai') o.panicT = 6; } }
   }
   // Kampfhubschrauber: linke Maustaste = Raketen, rechte Maustaste = Bordkanone
   const a = player.air;
@@ -15678,11 +15686,11 @@ function interactions(dt) {
       const dx = ca[0] - cb[0], dz = ca[1] - cb[1], d = Math.hypot(dx, dz);
       if (d < 2.3 && d > 1e-4) {
         const nx = dx / d, nz = dz / d, o = (2.3 - d) / 2;
-        const ma = A.mode === 'wreck' ? 0 : 1, mb = B.mode === 'wreck' ? 0 : 1, s = ma + mb || 1;
+        const ta = A.tank && !B.tank, tb = B.tank && !A.tank, ma = ta || (A.mode === 'wreck' && !tb) ? 0 : 1, mb = tb || (B.mode === 'wreck' && !ta) ? 0 : 1, s = ma + mb || 1; // ein Panzer schiebt alles weg
         A.pos.x += nx * o * 2 * ma / s; A.pos.z += nz * o * 2 * ma / s; B.pos.x -= nx * o * 2 * mb / s; B.pos.z -= nz * o * 2 * mb / s;
         const vrel = (A.fx * A.speed - B.fx * B.speed) * nx + (A.fz * A.speed - B.fz * B.speed) * nz;
         if (vrel < -1) {
-          const imp = -vrel; A.speed *= 0.6; B.speed *= 0.6;
+          const imp = -vrel; A.speed *= ta ? 0.97 : 0.6; B.speed *= tb ? 0.97 : 0.6;
           if (A === player.car || B === player.car) {
             const other = A === player.car ? B : A;
             if (imp > 5) { damageCar(player.car, imp * 0.6); damageCar(other, imp * 0.8); crashSound(undefined, 0, imp / 30); shake = Math.min(1, imp / 25); }
