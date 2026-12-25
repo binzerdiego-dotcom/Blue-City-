@@ -244,3 +244,9 @@ Hier stehen alle Updates untereinander. **Das neueste Update steht immer ganz un
 - **Richtige Parkplätze:** Hinter vielen Wohnhäusern standen die Autos auf dem Rasen, weil er den Parkplatz verdeckt hat – jetzt gibt es dort Asphalt mit eingezeichneten Parkbuchten
 - **Schönerer Rasen in der Stadt:** mit Halmen und Flecken statt einer glatten grünen Fläche
 - **Menü:** drei neue Kamerafahrten (Freizeitpark, Strandhotel, Yachthafen) und neue Neuigkeiten-Seite
+
+### Update 29 – 25.12.2026 – Pier, Arena und Panzer repariert
+- **Läden auf dem Blue Pier:** Beim Verlassen von Pier Grill, Eis & Waffeln und Pier Bar landete man unter dem Steg am Meeresboden – jetzt steht man wieder vor der Tür
+- **Azur Arena:** Vor dem Fanshop war der Boden bis zu 2 m tiefer als der gezeichnete Asphalt, man versank darin – jetzt ist der ganze Platz eben. Genauso der Parkstreifen am Azur-Ring
+- **Panzer:** walzt Autos platt und schiebt Wracks zur Seite, statt an einem Kleinwagen hängen zu bleiben
+- **Kleinigkeiten:** lange Missionstitel passen auf kleine Bildschirme; Revolver, Raketenwerfer, Taser und Laser werfen keine Patronenhülsen mehr aus
