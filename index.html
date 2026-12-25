@@ -440,7 +440,7 @@ var bcLoader = (function () {
     <button class="mbtn" data-panel="about"><svg viewBox="0 0 24 24"><path d="M4 20.5V9.5h5v11M9 20.5v-17h6v17M15 20.5v-8h5v8M2.5 20.5h19M11.5 7h1M11.5 11h1M11.5 15h1"/></svg>Über das Spiel</button>
     <div id="mnCash"><small>Dein Geld</small><span id="mnCashV">$400</span></div>
   </div>
-  <div id="mnFoot">Version 2.9 · ESC im Spiel öffnet die Pause</div>
+  <div id="mnFoot">Version 3.0 · ESC im Spiel öffnet die Pause</div>
   <div id="mnPanel" class="panel">
     <div data-view="settings">
       <h2>EINSTELLUNGEN</h2><div class="hint">Werden automatisch gespeichert</div>
@@ -497,8 +497,12 @@ var bcLoader = (function () {
       </div>
     </div>
     <div data-view="news">
-      <h2>NEUIGKEITEN</h2><div class="hint">Update 29</div>
+      <h2>NEUIGKEITEN</h2><div class="hint">Update 30</div>
       <ul>
+        <li><b>Flüssiger:</b> Autos und Fußgänger brauchen deutlich weniger Rechenzeit.</li>
+        <li><b>Flugschule:</b> neue Strecke ohne Hochhäuser im Weg, und das Propellerflugzeug kurvt jetzt viel enger.</li>
+        <li><b>Panzer-Randale:</b> Im Panzer stirbst du nicht mehr, wenn neben dir ein Auto explodiert.</li>
+        <li class="old" style="color:#8fb3d6">Davor in Update 29:</li>
         <li><b>Repariert:</b> Aus den Läden auf dem Blue Pier fällt man nicht mehr ins Wasser, und auf dem Vorplatz der Azur Arena versinkt man nicht mehr im Boden.</li>
         <li><b>Panzer:</b> Er walzt Autos jetzt richtig platt, statt an einem Kleinwagen hängen zu bleiben.</li>
         <li class="old" style="color:#8fb3d6">Davor in Update 28:</li>
@@ -9155,7 +9159,7 @@ class Car {
   syncMesh() { this.mesh.position.set(this.pos.x, this.pos.y + this.susp, this.pos.z); this.mesh.rotation.set(-this.pitch - this.bodyP, this.heading, this.roll + this.bodyR, 'YXZ'); }
   doorPoint(off = 1.35) { const c = Math.cos(this.heading), s = Math.sin(this.heading), lx = this.T.w / 2 + off, lz = this.doorPiv.position.z - 0.55; return { x: this.pos.x + lx * c + lz * s, z: this.pos.z - lx * s + lz * c }; }
   seatWorld() { const c = Math.cos(this.heading), s = Math.sin(this.heading), lx = this.seatX, lz = this.seatZ; return { x: this.pos.x + lx * c + lz * s, z: this.pos.z - lx * s + lz * c }; }
-  remove() { if (this.ai) releaseRes(this); scene.remove(this.mesh); this.lodFull = false; const i = cars.indexOf(this); if (i >= 0) cars.splice(i, 1); if (this === player.car) player.car = null; }
+  remove() { this.gone = true; if (this.ai) releaseRes(this); scene.remove(this.mesh); this.lodFull = false; const i = cars.indexOf(this); if (i >= 0) cars.splice(i, 1); if (this === player.car) player.car = null; }
 }
 // --- Update 26: Fern-Darstellung der Autos -------------------------------------------------------------------------
 // Jedes Auto besteht aus ~14 Einzelteilen mit zusammen 5.000–8.000 Dreiecken. Bei über 200 sichtbaren Autos war das (mit Schatten)
@@ -9379,10 +9383,10 @@ function explodeCar(c) {
   fxExplosion(p); explosionSound(c.pos.x, c.pos.z);
   c.pos.y += 0.6; c.pitch = rand(-0.2, 0.2); c.roll = rand(-0.3, 0.3); c.syncMesh();
   if (c === player.car) { damagePlayer(999, 0, true); }
-  else if (!player.inside) { const d = Math.hypot(player.pos.x - c.pos.x, player.pos.z - c.pos.z); if (d < 9) { damagePlayer(90 * (1 - d / 9) + 10, 0.2, true); if (!player.car) player.vy = 7; } }
+  else if (!player.inside && !(player.car && player.car.tank)) { const d = Math.hypot(player.pos.x - c.pos.x, player.pos.z - c.pos.z); if (d < 9) { damagePlayer(90 * (1 - d / 9) + 10, 0.2, true); if (!player.car) player.vy = 7; } }
   if (player.car === null && Math.hypot(player.pos.x - c.pos.x, player.pos.z - c.pos.z) < 40) shake = 1;
   for (const p2 of peds) { const d = p2.pos.distanceTo(c.pos); if (d < 8) p2.hit(120, null, true); else if (d < 35) p2.scare(c.pos.x, c.pos.z, 8); }
-  for (const o of cars) if (o !== c && !o.exploded && o.pos.distanceTo(c.pos) < 7) damageCar(o, 120, true);
+  for (const o of cars) if (o !== c && !o.exploded && o.pos.distanceTo(c.pos) < 7) damageCar(o, o.tank ? 12 : 120, true); // Panzer: Panzerung hält brennende Autos aus
   noticeGunfire(c.pos.x, c.pos.z, false);
 }
 function updateCarFx(c, dt, near) {
@@ -9510,12 +9514,23 @@ function aiPath(c, st, maxD, step, offK = 1) {
   for (let sb = RB + step; sb <= B.len && d <= maxD && n < 90; sb += step) { const lp = lanePoint(B, bd, sb, offB); d += Math.hypot(lp.x - px, lp.z - pz); px = lp.x; pz = lp.z; PX[n] = px; PZ[n] = pz; PS[n] = d; n++; }
   return n;
 }
+// Update 30: Raster mit 42-m-Feldern. Einmal pro Bild werden Autos und Leute einsortiert; jedes Auto schaut danach nur noch in die
+// Felder auf seinem Fahrweg (vorher verglich sich jedes Auto mit allen ~390 Autos und ~190 Leuten = der größte Rechenbrocken im Spiel)
+const NG = { n: 96, c: 42, car: new Int32Array(96 * 96), carN: [], carL: [], ped: new Int32Array(96 * 96), pedN: [], pedL: [] };
+const ngI = v => { const i = Math.floor(v / NG.c) + 48; return i < 0 ? 0 : i > 95 ? 95 : i; };
+function gridFill() {
+  NG.car.fill(-1); NG.ped.fill(-1); NG.carL.length = NG.carN.length = NG.pedL.length = NG.pedN.length = 0;
+  for (let i = cars.length - 1, k = 0; i >= 0; i--, k++) { const o = cars[i], q = ngI(o.pos.x) * 96 + ngI(o.pos.z); NG.carL[k] = o; NG.carN[k] = NG.car[q]; NG.car[q] = k; }
+  let k = 0; for (const o of peds) { if (o.parked || !o.mesh.visible) continue; const q = ngI(o.pos.x) * 96 + ngI(o.pos.z); NG.pedL[k] = o; NG.pedN[k] = NG.ped[q]; NG.ped[q] = k++; }
+}
 // Abstand zum nächsten Hindernis auf dem eigenen Fahrweg (Autos, Fußgänger, Spieler, Polizisten)
 function aiLeader(c, n) {
   let best = 1e9, bv = 0, bo = null;
   const hw = c.T.w / 2, maxD = PS[n - 1] + 6, y = c.pos.y;
-  for (const o of cars) {
-    if (o === c) continue;
+  let x0 = PX[0], x1 = x0, z0 = PZ[0], z1 = z0; for (let i = 1; i < n; i++) { const x = PX[i], z = PZ[i]; if (x < x0) x0 = x; else if (x > x1) x1 = x; if (z < z0) z0 = z; else if (z > z1) z1 = z; }
+  const gx0 = ngI(x0 - 9), gx1 = ngI(x1 + 9), gz0 = ngI(z0 - 9), gz1 = ngI(z1 + 9);
+  for (let gx = gx0; gx <= gx1; gx++) for (let gz = gz0; gz <= gz1; gz++) for (let k = NG.car[gx * 96 + gz]; k >= 0; k = NG.carN[k]) {
+    const o = NG.carL[k]; if (o === c || o.gone || o.pos.x < x0 - 9 || o.pos.x > x1 + 9 || o.pos.z < z0 - 9 || o.pos.z > z1 + 9) continue;
     const dx = o.pos.x - c.pos.x, dz = o.pos.z - c.pos.z;
     if (dx * dx + dz * dz > (maxD + 6) * (maxD + 6) || Math.abs(o.pos.y - y) > 3) continue;
     const hl = o.T.len / 2 - 0.7, ax = o.pos.x + o.fx * hl, az = o.pos.z + o.fz * hl, bx = o.pos.x - o.fx * hl, bz = o.pos.z - o.fz * hl;
@@ -9534,7 +9549,7 @@ function aiLeader(c, n) {
     for (let i = 0; i < n && PS[i] < best; i++) { const qx = PX[i] - x, qz = PZ[i] - z; if (qx * qx + qz * qz < thr2) { best = PS[i]; bv = 0; bo = who; break; } }
   };
   if (!player.car && !player.inside && player.state !== 'dead' && Math.abs(player.pos.y - y) < 3) pt(player.pos.x, player.pos.z, 0.7, 'player');
-  for (const p of peds) if (p.state !== 'dead' && p.state !== 'thrown' && p.mesh.visible && Math.abs(p.pos.y - y) < 3) pt(p.pos.x, p.pos.z, 0.6, p);
+  for (let gx = gx0; gx <= gx1; gx++) for (let gz = gz0; gz <= gz1; gz++) for (let k = NG.ped[gx * 96 + gz]; k >= 0; k = NG.pedN[k]) { const p = NG.pedL[k]; if (p.pos.x > x0 - 4 && p.pos.x < x1 + 4 && p.pos.z > z0 - 4 && p.pos.z < z1 + 4 && p.state !== 'dead' && p.state !== 'thrown' && p.mesh.visible && Math.abs(p.pos.y - y) < 3) pt(p.pos.x, p.pos.z, 0.6, p); }
   for (const p of cops) if (p.state === 'chase') pt(p.pos.x, p.pos.z, 0.6, p);
   return { d: best, v: bv, o: bo };
 }
@@ -11935,7 +11950,7 @@ function explodeAt(p, o = {}) {
   const dPl = Math.hypot(player.pos.x - p.x, player.pos.y + 1 - p.y, player.pos.z - p.z); if (dPl < 45) shake = Math.max(shake, 1.1 * (1 - dPl / 45));
   for (const q of peds.slice()) { if (!q.alive || q.state === 'away') continue; const d = q.pos.distanceTo(p); if (d < r) q.hit(dmg * (1 - d / r * 0.7), by ? 'player' : null, true); else if (d < 42) q.scare(p.x, p.z, 8); }
   for (const q of cops.slice()) { if (q.state === 'dead' || q.state === 'gone') continue; const d = q.pos.distanceTo(p); if (d < r) q.damage(dmg * (1 - d / r * 0.7), by); }
-  for (const c of cars.slice()) { if (c.exploded) continue; const d = c.pos.distanceTo(p); if (d < r + 1) { const f = 1 - d / (r + 1) * 0.6; damageCar(c, dmg * 1.5 * f, true); if (c.driver === 'ai' && c.mode === 'traffic') c.panicT = 6; if (!c.tank) { c.speed += (R() - 0.5) * 4; const l = Math.hypot(c.pos.x - p.x, c.pos.z - p.z) || 1; c.pos.x += (c.pos.x - p.x) / l * 0.5 * f; c.pos.z += (c.pos.z - p.z) / l * 0.5 * f; } if (c.dead && c.burnT > 0.4 && !c.tank) c.burnT = rand(0.05, 0.4); } }
+  for (const c of cars.slice()) { if (c.exploded) continue; const d = c.pos.distanceTo(p); if (d < r + 1) { const f = 1 - d / (r + 1) * 0.6; damageCar(c, dmg * 1.5 * f * (by && c.tank && c === player.car ? 0.08 : 1), true); /* eigene Granaten schaden dem eigenen Panzer kaum */ if (c.driver === 'ai' && c.mode === 'traffic') c.panicT = 6; if (!c.tank) { c.speed += (R() - 0.5) * 4; const l = Math.hypot(c.pos.x - p.x, c.pos.z - p.z) || 1; c.pos.x += (c.pos.x - p.x) / l * 0.5 * f; c.pos.z += (c.pos.z - p.z) / l * 0.5 * f; } if (c.dead && c.burnT > 0.4 && !c.tank) c.burnT = rand(0.05, 0.4); } }
   for (const a of aircraft) if (!a.dead && a.mesh.visible && a.pos.distanceTo(p) < r + 5) damageAir(a, dmg * 0.6);
   if (player.state === 'alive' && !player.inside && dPl < r) { const f = 1 - dPl / r; if (player.car) { if (!player.car.tank) damagePlayer(dmg * 0.3 * f, 0.3); } else { damagePlayer(dmg * 0.65 * f, 0.3); player.vy = Math.max(player.vy, 6 * f); } }
   if (by && !player.inside) { noticeGunfire(p.x, p.z, true); if (missionHook.boom) missionHook.boom(p, r); }
@@ -14565,7 +14580,7 @@ function updatePlayerJet(a, dt) {
     if (stall) a.pitch = lerp(a.pitch, -0.35, dt * 0.8);
     a.pitch = clamp(a.pitch, -0.7, 0.55);
     a.roll = lerp(a.roll, turn * 0.8, dt * (small ? 2.4 : 1.6));
-    a.heading += Math.tan(a.roll) * 9.8 / Math.max(a.speed, VS * 0.87) * (small ? 1.6 : 2.6) * dt;
+    a.heading += Math.tan(a.roll) * 9.8 / Math.max(a.speed, VS * 0.87) * (small ? 2.7 : 2.6) * dt; // Update 30: das kleine Propellerflugzeug kurvt jetzt enger als ein Jet
     a.speed = clamp(a.speed + (thrust - 9.8 * Math.sin(a.pitch) - (T.th || 10.5) / (T.maxV * T.maxV) * a.speed * a.speed * 0.95) * dt, 0, a.T.maxV);
     a.vy = a.speed * Math.sin(a.pitch) - (stall ? (VS - a.speed) * 0.35 : 0);
     flyFwd(a, dt); a.pos.y += a.vy * dt;
@@ -15270,7 +15285,7 @@ const ST = {
   // Wellen von Gegnern
   waves: (spots, waves, text, o = {}) => ({ text, calm: true, start() { this.w = 0; this.a = []; this.t = 2; }, tick(m, dt) { const n = this.a.filter(p => p.alive).length; if (!n) { if (this.w >= waves.length) return true; this.t -= dt; m.sub = 'Welle ' + (this.w + 1) + '/' + waves.length + ' kommt…'; if (this.t <= 0) { const W = waves[this.w++]; this.t = 4; for (let k = 0; k < W.n; k++) { const s = pick(spots), [x, z] = freeAt(s[0] + rand(-6, 6), s[1] + rand(-6, 6)); const p = actor(x, z, { kind: 'enemy', team: 'mis', weapon: pick(W.w), hp: W.hp || 90, dmgK: o.dmgK || 0.5, look: o.look ? o.look() : undefined, y: o.y }); this.a.push(p); m.actors.push(p); p.startFight(); } showMsg('Welle ' + this.w + '!', 1.6); beep(500, 0.3, 'sawtooth', 0.05); } } else { m.sub = 'Welle ' + this.w + '/' + waves.length + ' · Gegner: ' + n; for (const p of this.a) if (p.alive) { p.hostT = 60; if (p.state === 'idle') p.startFight(); if (p.pos.distanceTo(player.pos) > 100) p.moveTo(player.pos.x, player.pos.z, 4, dt); } } setTgt(m, o.x, o.z); if (o.x !== undefined && !nearP(o.x, o.z, o.r || 120)) { m.sub = 'Zurück zum Einsatzort!'; this.out = (this.out || 0) + dt; if (this.out > 14) m.failed = 'Einsatzort verlassen'; } else this.out = 0; return false; }, end(m) { m.sub = ''; } }),
   // durch Ringe fliegen
-  rings: (list, text, o = {}) => ({ text, start(m) { this.i = 0; if (o.time) m.time = o.time; this.g = makeRing(); scene.add(this.g); m.objs.push(this.g); this.put(m); }, put(m) { const p = list[this.i], q = list[this.i + 1] || list[this.i - 1]; this.g.position.set(p[0], p[1], p[2]); this.g.lookAt(q[0], q[1], q[2]); setTgt(m, p[0], p[2]); }, tick(m) { const p = list[this.i]; m.sub = 'Ring ' + (this.i + 1) + '/' + list.length; if (!player.air || !player.air.boat !== !o.boat) { m.sub = o.boat ? 'Zurück ins Boot!' : 'Du brauchst ein Fluggerät!'; return false; } if (Math.hypot(player.pos.x - p[0], player.pos.y - p[1], player.pos.z - p[2]) < 24) { this.i++; beep(880 + this.i * 40, 0.15, 'sine', 0.08); if (o.add) m.time += o.add; if (this.i >= list.length) return true; this.put(m); } return false; }, end(m) { this.g.visible = false; m.sub = ''; m.time = undefined; } }),
+  rings: (list, text, o = {}) => ({ text, start(m) { this.i = 0; if (o.time) m.time = o.time; this.g = makeRing(); scene.add(this.g); m.objs.push(this.g); this.put(m); }, put(m) { const p = list[this.i], q = list[this.i + 1] || list[this.i - 1]; this.g.position.set(p[0], p[1], p[2]); this.g.lookAt(q[0], q[1], q[2]); setTgt(m, p[0], p[2]); }, tick(m) { const p = list[this.i]; m.sub = 'Ring ' + (this.i + 1) + '/' + list.length; if (!player.air || !player.air.boat !== !o.boat) { m.sub = o.boat ? 'Zurück ins Boot!' : 'Du brauchst ein Fluggerät!'; return false; } if (Math.hypot(player.pos.x - p[0], player.pos.y - p[1], player.pos.z - p[2]) < (player.air.heli || o.boat ? 24 : 30)) { this.i++; beep(880 + this.i * 40, 0.15, 'sine', 0.08); if (o.add) m.time += o.add; if (this.i >= list.length) return true; this.put(m); } return false; }, end(m) { this.g.visible = false; m.sub = ''; m.time = undefined; } }),
   ride: text => ({ text, start(m) { setTgt(m, HERO.coaster.x, HERO.coaster.z); }, tick() { return !!(player.seat && player.seat.ride); } }),
   call: fn => ({ start(m) { fn(m); }, tick() { return true; } }),
   fly: (text, army) => ({ text, start(m) { this.t = 0; }, tick(m, dt) { if (player.air && !player.air.boat && (!army || player.air.kind === 'army')) return true; const a = army ? ARMY.a : nearestHeli(); if (army && (!a || a.dead)) { spawnArmyHeli(); return false; } if (a) setTgt(m, a.pos.x, a.pos.z, a.pos.y); return false; } }),
@@ -15468,7 +15483,7 @@ const SIDE = [
   { id: 'auto', name: 'Auto-Jäger', x: 158, z: -52, color: 0xb8c4d0, info: () => 'Gesuchtes Auto bringen', def() { const K = pick(['pico', 'aurora', 'terra', 'prarie', 'bastion', 'strada', 'vento', 'regent', 'taxi']), n = CAR_MODELS[K].name, pay = { normal: 900, mid: 2400, service: 1100, hyper: 5000 }[CAR_MODELS[K].cls] || 900; return { id: 'auto', side: true, title: 'Gesucht: ' + n, money: pay, at: () => this, intro: [['Schrauber-Susi', 'Ich brauche einen „' + n + '“. ' + ({ taxi: 'Die gelben Taxis fahren in der Innenstadt.', prarie: 'Pick-ups fahren meistens auf dem Land.', strada: 'Schau mal in Westbucht oder der Innenstadt.', vento: 'Reiche Leute in Westbucht fahren so was.', regent: 'Die Schicken stehen in der Innenstadt.', bastion: 'In der Innenstadt siehst du ihn oft.' }[K] || 'Den siehst du überall in der Stadt.')], ['Schrauber-Susi', 'Aber ohne Polizei im Schlepptau!']], steps: m => [ST.until(m => { let b = null, bd = 260; for (const c of cars) if (c.kind === K && !c.dead && c !== player.car) { const d = c.pos.distanceTo(player.pos); if (d < bd) { bd = d; b = c; } } if (b) { setTgt(m, b.pos.x, b.pos.z, b.pos.y); m.sub = 'Einer in der Nähe: ' + Math.round(bd) + ' m'; } else { setTgt(m); m.sub = 'Fahr herum und such'; } targetBeam.visible = !!b; if (player.car && player.car.kind === K) { m.car = player.car; return true; } return false; }, 'Finde einen „' + n + '“ und steig ein', { end: m => { m.sub = ''; } }), ST.drive(...roadSpot(this.x, this.z).slice(0, 2), 10, 'Bring ihn zur Werkstatt (ohne Polizei!)', { clean: true }), ST.call(m => { const c = m.car; m.pay = Math.round(pay * (0.5 + c.health / 200)); m.car = null; fadeTo(() => { if (player.car === c) { const dp = c.doorPoint(1.2); c.driver = 'none'; player.car = null; player.h.mesh.visible = true; player.action = null; const [x, z] = freeAt(this.x + 2, this.z, 0.5); player.pos.set(x, groundAt(x, z), z); } c.remove(); }); })] }; } },
   { id: 'kopf', name: 'Kopfgeldjäger', x: 386, z: 41, color: 0x3f7fff, info: () => 'Stufe ' + Math.min(8, level('kopf')), def() { const l = Math.min(8, level('kopf')), S = pick([[-374, 440, 'Seedorf'], [-415, -410, 'Nordkap'], [53, 600, 'Südstrand'], [537, -444, 'Fischerhafen'], [1262, 40, 'Sonnental'], [-330, 374, 'Farmland'], [700, -540, 'beim Gefängnis'], [6, 772, 'Autokino'], [-250, -672, 'Campingplatz'], [650, 312, 'Azur Arena'], [1400, 850, 'Leuchtturm']]), nm = pick(['Messer-Manni', 'Die Viper', 'Eis-Egon', 'Rosa Risiko', 'Knochen-Kurt', 'Lady Donner', 'Dynamit-Dieter', 'Schatten-Sven']), W = ['pistol', 'smg', 'shotgun', 'rifle'], [bx, bz] = roadSpot(S[0], S[1]); return { id: 'kopf', side: true, title: 'Kopfgeld: ' + nm, money: 1000 + l * 450, at: () => this, intro: [['Kommissar Brandt', nm + ' versteckt sich: ' + S[2] + '. Mit ' + (1 + Math.ceil(l / 2)) + ' Freunden. Sei vorsichtig!']], steps: () => [ST.go(bx, bz, 60, 'Fahr nach: ' + S[2]), ST.kill([[bx + 5, bz + 5, l > 3 ? 'lmg' : 'smg', 180 + l * 40, { boss: true, name: nm }], ...Array.from({ length: 1 + Math.ceil(l / 2) }, (_, k) => [bx + Math.sin(k * 2) * 8, bz + Math.cos(k * 2) * 8, pick(W), 90 + l * 5])], 'Schalte ' + nm + ' aus', { look: krall, dmgK: 0.35 + l * 0.03 })] }; } },
   { id: 'sprint', name: 'Küstensprint', x: 790, z: 20, color: 0xffd25c, info: () => SM.best.sprint ? 'Rekord ' + SM.best.sprint.toFixed(1) + ' s' : 'Zeitrennen über die Insel', def() { return { id: 'sprint', side: true, title: 'Küstensprint', money: 1500, at: () => this, steps: m => { const P = [[752, 12], [964, 658], [1262, 640], [1310, 190], [1160, -30], [1150, -470], [697, -536], [537, -444]].map(([x, z]) => roadSpot(x, z)); m.time = 330; const t0 = { t: 0 }; return [ST.car('tempesta', () => roadSpot(this.x, this.z), 'Steig in den Sportwagen', { paint: 0xffd25c }), ST.call(m => { m.time = 330; t0.t = gameT; }), ...P.slice(1).map((p, k) => ({ text: 'Küstensprint: Punkt ' + (k + 1) + ' von ' + (P.length - 1), start(m) { setTgt(m, p[0], p[1]); }, tick() { return player.car && nearP(p[0], p[1], 14); }, end() { beep(880, 0.15); } })), ST.call(m => { const t = gameT - t0.t; m.time = undefined; if (!SM.best.sprint || t < SM.best.sprint) { SM.best.sprint = +t.toFixed(1); m.pay = 3000; setTimeout(() => showMsg('Neuer Rekord: ' + t.toFixed(1) + ' s', 3), 2500); } })]; } }; } },
-  { id: 'flug', name: 'Flugschule', x: 858, z: -286, color: 0x9fd0ff, info: () => 'Mit Hubschrauber oder Propellerflugzeug', def() { return { id: 'flug', side: true, title: 'Flugschule', money: 1800, at: () => this, intro: [['Fluglehrer Otto', 'Schnapp dir das Propellerflugzeug neben mir oder einen Hubschrauber.'], ['Fluglehrer Otto', 'Dann durch alle zehn Ringe über der Insel. Guten Flug!']], steps: () => [ST.until(m => { let b = null, bd = 1e9; for (const a of aircraft) if (a.kind !== 'jet' && !a.boat && !a.dead && a.mode === 'parked') { const d = a.pos.distanceTo(player.pos); if (d < bd) { bd = d; b = a; } } if (b) setTgt(m, b.pos.x, b.pos.z, b.pos.y); return !!player.air && !player.air.boat; }, 'Steig in ein Fluggerät'), ST.rings([[975, 90, 420], [960, 120, 760], [700, 130, 820], [300, 120, 700], [-100, 120, 600], [-420, 130, 420], [-640, 130, 60], [-560, 190, -260], [-200, 170, -420], [240, 110, -640]], 'Flieg durch die Ringe'), ST.until(() => !player.air, 'Lande und steig aus')] }; } },
+  { id: 'flug', name: 'Flugschule', x: 858, z: -286, color: 0x9fd0ff, info: () => 'Mit Hubschrauber oder Propellerflugzeug', def() { return { id: 'flug', side: true, title: 'Flugschule', money: 1800, at: () => this, intro: [['Fluglehrer Otto', 'Schnapp dir das Propellerflugzeug neben mir oder einen Hubschrauber.'], ['Fluglehrer Otto', 'Dann durch alle zehn Ringe über der Insel. Guten Flug!']], steps: () => [ST.until(m => { let b = null, bd = 1e9; for (const a of aircraft) if (a.kind !== 'jet' && !a.boat && !a.dead && a.mode === 'parked') { const d = a.pos.distanceTo(player.pos); if (d < bd) { bd = d; b = a; } } if (b) setTgt(m, b.pos.x, b.pos.z, b.pos.y); return !!player.air && !player.air.boat; }, 'Steig in ein Fluggerät'), ST.rings([[800, 90, 250], [770, 110, 560], [620, 125, 800], [320, 130, 870], [-90, 125, 690], [-430, 130, 450], [-640, 145, 100], [-590, 195, -260], [-240, 175, -470], [240, 115, -640]], 'Flieg durch die Ringe'), ST.until(() => !player.air, 'Lande und steig aus')] }; } },
   { id: 'arena', name: 'Überlebenskampf', x: 24, z: 758, color: 0xc05cff, info: () => SM.best.arena ? 'Rekord: Welle ' + SM.best.arena : 'Endlose Gegner-Wellen', def() { return { id: 'arena', side: true, endless: true, title: 'Überlebenskampf', money: 0, at: () => this, intro: [['Lola', 'Szene: Du gegen alle. Je mehr Wellen, desto mehr Gage. Mit J hörst du auf.']], steps: () => [{ text: 'Überlebe so viele Wellen wie möglich', calm: true, start(m) { this.w = 0; this.a = []; this.t = 3; m.pay = 0; }, tick(m, dt) { const n = this.a.filter(p => p.alive).length; if (!n) { if (this.w && !this.got) { this.got = true; const g = 150 + this.w * 100; changeMoney(g); cashSound(); showMsg('Welle ' + this.w + ' geschafft: +$' + g, 2); player.health = Math.min(100, player.health + 35); if (!SM.best.arena || this.w > SM.best.arena) { SM.best.arena = this.w; saveStory(); } } this.t -= dt; if (this.t <= 0) { this.w++; this.got = false; this.t = 5; const W = this.w < 3 ? ['bat', 'knife', 'pistol'] : this.w < 6 ? ['pistol', 'smg', 'shotgun'] : ['smg', 'shotgun', 'rifle', 'lmg']; for (const p of this.a) SM.trash.push({ p, t: 30 }); this.a = []; for (let k = 0; k < Math.min(9, 2 + this.w); k++) { const g = k * 2.4 + this.w, [x, z] = freeAt(Math.sin(g) * 30, 776 + Math.cos(g) * 14); const p = actor(x, z, { kind: 'enemy', team: 'mis', weapon: pick(W), hp: 70 + this.w * 8, dmgK: 0.35 + this.w * 0.03, look: krall() }); this.a.push(p); m.actors.push(p); p.startFight(); } } } else for (const p of this.a) if (p.alive) { p.hostT = 60; if (p.state === 'idle') p.startFight(); } m.sub = n ? 'Welle ' + this.w + ' · Gegner: ' + n : 'Nächste Welle: ' + Math.ceil(this.t) + ' s'; if (!nearP(0, 772, 110)) { m.sub = 'Zurück zum Autokino!'; this.out = (this.out || 0) + dt; if (this.out > 10) { mission.def.endless && finishStory(m); return false; } } else this.out = 0; return false; }, end(m) { m.sub = ''; } }] }; } },
   { id: 'kiste', name: 'Schatzsuche am Strand', x: 413, z: 776, color: 0xd8b050, info: () => 'Finde 6 Kisten', def() { return { id: 'kiste', side: true, title: 'Schatzsuche', money: 900, at: () => this, steps: () => [ST.get([[380, 770], [330, 742], [272, 724], [200, 706], [120, 690], [40, 690]].map(([x, z]) => { for (let k = 0; k < 20 && groundAt(x, z) < 1; k++) z -= 4; return [x, z]; }), 'Sammle die Schatzkisten am Strand', { kind: 'case', name: 'Kiste', time: 110, add: 25 })] }; } },
   { id: 'boot', name: 'Bootsrennen', x: 1290, z: 942, color: 0x22c7ff, info: () => SM.best.boot ? 'Rekord ' + SM.best.boot.toFixed(1) + ' s' : 'Mit dem Motorboot durch die Tore', def() { let t0 = 0; return { id: 'boot', side: true, title: 'Bootsrennen', money: 1600, at: () => this, intro: [['Käpt’n Jörn', 'Moin! Die Motorboote am ersten Steg darfst du einfach nehmen.'], ['Käpt’n Jörn', 'Fahr durch alle Tore: am Pier vorbei bis zum Strandhotel und zurück. Shift ist der Turbo!']],
@@ -15681,6 +15696,7 @@ function interactions(dt) {
   for (let i = 0; i < srt.length; i++) for (let j = i + 1; j < srt.length; j++) {
     const A = srt[i], B = srt[j]; if (B.pos.x - A.pos.x > 7) break;
     if (Math.abs(A.pos.x - B.pos.x) > 6 || Math.abs(A.pos.z - B.pos.z) > 6 || Math.abs(A.pos.y - B.pos.y) > 3) continue;
+    { const dx = A.pos.x - B.pos.x, dz = A.pos.z - B.pos.z; if (dx * dx + dz * dz > 23.1) continue; } // je Auto zwei Kreise (±1,25 m, Radius 1,15 m): weiter weg ist keine Berührung möglich
     const c1 = carCircles(A), c2 = carCircles(B);
     for (const ca of c1) for (const cb of c2) {
       const dx = ca[0] - cb[0], dz = ca[1] - cb[1], d = Math.hypot(dx, dz);
@@ -15693,7 +15709,7 @@ function interactions(dt) {
           const imp = -vrel; A.speed *= ta ? 0.97 : 0.6; B.speed *= tb ? 0.97 : 0.6;
           if (A === player.car || B === player.car) {
             const other = A === player.car ? B : A;
-            if (imp > 5) { damageCar(player.car, imp * 0.6); damageCar(other, imp * 0.8); crashSound(undefined, 0, imp / 30); shake = Math.min(1, imp / 25); }
+            if (imp > 5) { if (!player.car.tank || other.tank) damageCar(player.car, imp * 0.6); damageCar(other, imp * 0.8); crashSound(undefined, 0, imp / 30); shake = Math.min(1, imp / 25); }
             if (other.police && other.driver === 'ai' && imp > 4 && wanted === 0) addWanted(1, 'Polizei gerammt');
             if (other.mode === 'traffic' && imp > 4) { if (R() < 0.5) npcShout(other, 'car'); if (imp > 12 && R() < 0.3) reportCrime(other.pos.x, other.pos.z, 1, 'Unfall mit Fahrerflucht'); }
           } else if (imp > 6) { damageCar(A, imp * 0.5); damageCar(B, imp * 0.5); }
@@ -15703,9 +15719,9 @@ function interactions(dt) {
   }
   for (let i = 0; i < cars.length; i++) {
     const c = cars[i], sp = Math.abs(c.speed); if (sp < 2.5 || player.inside && c !== player.car) continue;
-    const cir = carCircles(c);
-    for (const p of peds) {
-      if (!p.alive || p.state === 'thrown' || Math.abs(p.pos.x - c.pos.x) > 6 || Math.abs(p.pos.z - c.pos.z) > 6) continue;
+    const cir = carCircles(c), hx0 = ngI(c.pos.x - 8), hx1 = ngI(c.pos.x + 8), hz0 = ngI(c.pos.z - 8), hz1 = ngI(c.pos.z + 8);
+    for (let gx = hx0; gx <= hx1; gx++) for (let gz = hz0; gz <= hz1; gz++) for (let k = NG.ped[gx * 96 + gz]; k >= 0; k = NG.pedN[k]) { // nur Leute aus den Nachbarfeldern
+      const p = NG.pedL[k]; if (!p.alive || p.state === 'thrown' || Math.abs(p.pos.x - c.pos.x) > 6 || Math.abs(p.pos.z - c.pos.z) > 6) continue;
       let hit = false;
       for (const cc of cir) if (Math.hypot(p.pos.x - cc[0], p.pos.z - cc[1]) < 1.5) {
         hit = true;
@@ -16120,6 +16136,7 @@ function update(dt) {
     else if (player.state === 'dead') { player.fallT = (player.fallT || 0) + dt; poseFallen(player.h, Math.min(1, player.fallT * 2.5), 1); player.h.mesh.position.copy(player.pos); }
     if (player.stateT <= 0) respawn(player.state === 'dead' ? HOSPITAL : POLICE_HQ);
   }
+  gridFill();
   const tgt = player.pos; let rsBudget = 3; // höchstens drei Autos/Fußgänger pro Bild neu einsetzen, damit nichts hakt
   for (const c of cars.slice()) {
     const d = Math.hypot(c.pos.x - tgt.x, c.pos.z - tgt.z);
@@ -16292,7 +16309,7 @@ const MENU_SHOTS = (() => {
 const MENU_TOT = MENU_SHOTS.reduce((a, s) => a + s.d, 0), DAY_START = dayTime;
 // Leben im Menü: Autos, Züge, Flugzeuge, Leute, Wind und Wetter laufen in der Nähe der Kamera weiter
 function menuLife(dt) {
-  gameT += dt; const q = camera.position;
+  gameT += dt; const q = camera.position; gridFill();
   for (const c of cars) { const d = Math.hypot(c.pos.x - q.x, c.pos.z - q.z); if (c.mode === 'traffic' && d < 450) { updateTraffic(c, dt); updateCarFx(c, dt, d < 160); } }
   for (const p of peds) { if (p.beach || p.kind === 'gang' || p.state === 'away' || Math.hypot(p.pos.x - q.x, p.pos.z - q.z) > 140) continue; humanLod(p.h, Math.hypot(p.pos.x - q.x, p.pos.z - q.z)); p.update(dt); }
   updateAircraft(dt); updateTrains(dt); for (const f of animated) f(dt, gameT); updateSignals(); updateLampLights(dt, q);

@@ -250,3 +250,9 @@ Hier stehen alle Updates untereinander. **Das neueste Update steht immer ganz un
 - **Azur Arena:** Vor dem Fanshop war der Boden bis zu 2 m tiefer als der gezeichnete Asphalt, man versank darin – jetzt ist der ganze Platz eben. Genauso der Parkstreifen am Azur-Ring
 - **Panzer:** walzt Autos platt und schiebt Wracks zur Seite, statt an einem Kleinwagen hängen zu bleiben
 - **Kleinigkeiten:** lange Missionstitel passen auf kleine Bildschirme; Revolver, Raketenwerfer, Taser und Laser werfen keine Patronenhülsen mehr aus
+
+### Update 30 – 25.12.2026 – Flüssigerer Verkehr, Flugschule und Panzer
+- **Weniger Rechenarbeit:** Autos und Fußgänger schauen nur noch auf ihre Nachbarn statt auf die ganze Insel – das entlastet den Computer in jedem Bild
+- **Flugschule:** Die Strecke führte mitten durch die Hochhäuser von Bayside, und zwei Ringe lagen so eng, dass man sie mit dem Propellerflugzeug nicht treffen konnte – jetzt gibt es eine neue, freie Strecke
+- **Propellerflugzeug:** kurvt viel enger (vorher war es so träge wie ein Jumbojet)
+- **Panzer:** Wenn neben dem Panzer ein Auto explodierte, starb man sofort oder nach zwei Autos – genau das war aber die Aufgabe bei der Panzer-Randale. Jetzt schützt die Panzerung, und Kleinwagen und eigene Granaten machen dem Panzer kaum noch etwas aus. Soldaten, Polizei und Hubschrauber bleiben gefährlich
