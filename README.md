@@ -202,3 +202,45 @@ Hier stehen alle Updates untereinander. **Das neueste Update steht immer ganz un
 - **Mehr Leute:** An den neuen Orten arbeiten und wohnen Menschen, z. B. Soldaten, Wärter, Golfer, Camper, Hafenarbeiter, Badegäste
 - **Straßen verbessert:** neue Straßen zu allen neuen Orten, die Küstenstraße führt außen um Fort Azur herum, holprige Auffahrten geglättet, Autos kreisen nicht mehr um ihr Ziel
 - Menü, Steuerung, Karte, Legende und Ladebildschirm-Tipps erneuert
+
+### Update 26 – 24.12.2026 – Neuer Start, Wetter, echte Wellen, bessere Häuser und viel weniger Ruckeln
+- **Viel weniger Ruckeln:** Boden, Straßen, Häuser und Autos werden in Kacheln und mit Fern-Modellen gezeichnet (nur noch etwa ein Drittel der Arbeit für die Grafikkarte in der Innenstadt), Schatten nur dort, wo man sie sieht; alles wird schon beim Laden auf die Grafikkarte gelegt – kein Haken mehr nach „Spielen“ oder in einem neuen Viertel; großer Hänger beim Fahren auf dem Land ist weg
+- **Kamera komplett neu:** kein Springen und Abhacken mehr beim Umschauen (falsche Maus-Sprünge vom Browser werden erkannt und weggelassen), und man kann **bis ganz nach oben in den Himmel** schauen
+- **Sonne und Mond** laufen auf derselben Bahn: Aufgang im Osten, höchster Punkt im Süden, Untergang im Westen
+- **Wetter:** klar, wolkig, **Regen** mit nassen Straßen und Pfützen, **Sturm** mit starkem Wind, Blitz und Donner – wechselt von selbst oder fest einstellbar unter Einstellungen
+- **Meer:** richtiger Seegang mit vielen Wellen in verschiedenen Größen, bei Sturm hohe See; man schwimmt auf den Wellen mit
+- **Alle Sounds neu:** Motoren aus einzelnen Zündungen berechnet (jede Autoklasse klingt anders), Reifen, Fahrtwind, Regen, Donner, Brandung, Schritte, Waffen und Raumklang
+- **Neue Figuren:** Körper aus einem Stück mit Gelenken (keine Spalten mehr an Schultern und Knien), Finger, Haarsträhnen, Stofffalten und echte Kragen
+- **Alle Häuser verbessert:** Räume hinter den Fenstern, helle Eingangshallen, Schaufenster mit Schildern und Markisen, Fensterrahmen mit Tiefe, Dachtechnik, Klimageräte, Dachrinnen; Schattenseiten sind nicht mehr so dunkel; der **Hauptbahnhof** ist jetzt eine helle Glashalle
+- **Neuer Ladebildschirm** mit vier Bildern aus dem Spiel und einer Sonne, die mit dem Laden aufgeht
+- **Neues Startmenü** mit neuem Logo und neun Kamerafahrten über die lebendige Insel – vom Sonnenaufgang bis zum Unwetter; eigenes Pausenmenü
+- **Fehler behoben:** Flugzeuge können am Boden mit **S** rückwärts rollen (vorher kam man mit einem Jet nie vom Terminal weg); Handy-Selfie mit ausgestrecktem Arm; Kartenlegende ordentlich in einer Zeile; keine halben Fenster mehr an Hausecken
+
+### Update 27 – 24.12.2026 – Casino „Blue Diamond“ und viele Fehler behoben
+- **Neues Casino „Blue Diamond“** in der Neonmeile: runder Glasturm mit drehendem Diamanten auf dem Dach, Leuchtschrift, rotem Teppich, Brunnen, Luxusautos und Türstehern; eigenes Chip-Symbol auf der Karte
+- **Großer Spielsaal** zum Hineingehen: Kronleuchter, Teppich, Bar, Kasse, Croupiers, Gäste, Security, Lounge-Musik und ein Auto auf dem Drehteller
+- **Automaten „Diamond Rush“:** 3 Walzen, 5 Linien, bis zum 1.500-fachen des Linieneinsatzes
+- **Roulette:** richtiger Tisch zum Setzen mit Chips (Zahlen, Rot/Schwarz, Gerade/Ungerade, Dutzend, Kolonne)
+- **Blackjack** mit Verdoppeln und Teilen – ein Blackjack zahlt 3 zu 2
+- **Pferderennen „Blue Derby“:** sechs Pferde mit eigenen Quoten, das Rennen läuft live
+- **Glücksrad:** eine Drehung pro Spieltag gratis (alle 20 Minuten) – Geld, Munition, Weste oder das **Auto**. Gewonnene Autos (bis zu drei) parken danach immer neben dem Startpunkt
+- **VIP-Club** an der Kasse: Gast, Silber, Gold, Diamant – mit höherem Einsatz-Limit und gratis Cocktails; dazu eine Statistik
+- **Überfall aufs Casino:** viel Beute, aber bewaffnete Security, drei Sterne und Hausverbot; mit drei oder mehr Sternen kommt man nicht hinein
+- Neue Gespräche, Tipps, Handy-Nachrichten und eine Kamerafahrt im Menü zum Casino
+- **Fehler behoben:**
+  - Fast alle Leute hielten dauernd ein Handy in der Hand
+  - Aus dem Auto gezerrte Leute verschwanden einfach
+  - Bewohner und Gäste blieben im Sofa oder Stuhl stecken, wenn sie aufstehen, kämpfen oder sich ducken
+  - Der DJ im Club steckte in der Bühne – jetzt steht er hinter seinem Pult
+  - Bei vier Villen am Hang lag das Auto unter der Einfahrt begraben
+  - Autos parkten in Häusern, und Bänke schwebten am Stadtrand in der Luft
+  - Nach dem Tod blieb man manchmal im Sitzen, Schleichen oder Schwimmen hängen
+
+### Update 28 – 25.12.2026 – Alles in einem: Volle Insel, Wetter, neue Figuren und Casino
+- **Drei Updates in einem Spiel:** „Volle Insel“ (Update 26), „Neuer Start, Wetter und echte Wellen“ (auch Update 26, parallel gebaut) und „Casino Blue Diamond“ (Update 27) stecken jetzt zusammen in einer Version. Nichts davon fehlt: 17 Missionen, 12 Nebenjobs, 14 neue Waffen, alle neuen Orte, Wetter, neue Sounds, neue Figuren und das Casino
+- **Läuft noch flüssiger:** viel weniger Zeichenaufrufe in der Stadt und am Strandhotel, ferne Landschaft wird zusammengefasst, feine Figuren werden Stück für Stück aufgebaut, alle Autos und Leuchtspuren sind schon beim Laden fertig
+- **Weniger Speicher:** Reste vom Laden werden schon im Ladebildschirm weggeräumt (vorher gab es dafür nach etwa zwei Minuten einen kurzen Haken mitten im Spiel)
+- **Boote reiten auf den Wellen:** Motorboote, Jetskis und die Boote auf dem Meer schaukeln mit dem neuen Seegang, bei Sturm richtig kräftig; eigener Bootsmotor-Sound, Panzer und Traktor mit Dieselmotor
+- **Richtige Parkplätze:** Hinter vielen Wohnhäusern standen die Autos auf dem Rasen, weil er den Parkplatz verdeckt hat – jetzt gibt es dort Asphalt mit eingezeichneten Parkbuchten
+- **Schönerer Rasen in der Stadt:** mit Halmen und Flecken statt einer glatten grünen Fläche
+- **Menü:** drei neue Kamerafahrten (Freizeitpark, Strandhotel, Yachthafen) und neue Neuigkeiten-Seite
