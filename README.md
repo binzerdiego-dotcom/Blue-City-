@@ -186,3 +186,19 @@ Hier stehen alle Updates untereinander. **Das neueste Update steht immer ganz un
 - **Hippies:** in Bambule leben nur Hippies – lange Haare, Bärte, Stirnbänder, Sonnenbrillen, barfuß in bunten Badesachen. Sie liegen unter den Strohschirmen, sitzen am Feuer und an der Bar, tanzen, quatschen, bummeln am Strand und stehen im Wasser („Peace, Bruder!“)
 - **Hinsetzen überall:** auf jede Bank, jeden Stuhl, jeden Barhocker und jede Liege auf der ganzen Karte mit **E** – in der Stadt, an Bahnhöfen, in der U-Bahn, im Flughafen, an der Beach Bar, an den Villen-Pools, in Bars und Läden und in Bambule. Auf Liegen legt man sich hin. **E** oder Loslaufen = aufstehen. Ausruhen bringt langsam Leben zurück
 - Neue Karten „Neu in Blue City“ im Menü und neue Ladebildschirm-Tipps
+
+### Update 26 – 24.12.2026 – Volle Insel: Missionen, Waffen, Boote und viel mehr Tempo
+- **Läuft viel flüssiger:** Die ganze Welt wird jetzt in Kacheln gezeichnet, ferne Autos, Menschen und Häuser werden einfacher dargestellt, kleine Teile in der Ferne ausgeblendet. Neu in den Einstellungen: **„Automatische Leistung“** passt die Grafik von selbst an, wenn der Computer nicht hinterherkommt
+- **Eine richtige Geschichte mit 17 Missionen:** Milo, Vera, Hinnerk, Major Falk und viele andere helfen dir gegen den Gangsterboss Viktor Krall – mit Gesprächen, Schutzgeld-Schlägern, Beschattung, Gefängnis-Ausbruch, Bomben auf dem Pier und einem Finale auf dem Schiff „Azur Star“. Start: gelbes Licht, dann **E**
+- **12 Nebenjobs** (Start mit **J**): Rennen am Azur-Ring, Pizza-Blitz, Auto-Jäger, Kopfgeldjäger, Küstensprint, Flugschule, Überlebenskampf, Schatzsuche, Bootsrennen, Treibgut fischen, Weinlieferung und Panzer-Randale – dazu Taxi-Schichten im Taxi
+- **Navi:** Eine Linie auf Karte und Minikarte zeigt den Weg zum Ziel. Neue App **„Aufträge“** auf dem B Phone. Der Spielstand der Geschichte wird automatisch gespeichert
+- **14 neue Waffen:** Katana, Elektroschocker, Revolver, Automatik-Flinte, Leichtes MG, Scharfschützengewehr mit Zielfernrohr, Minigun, Flammenwerfer, Granatwerfer, Raketenwerfer, Handgranate, Molotow-Cocktail, Haftbombe (**R** = zünden) und der geheime Azur-Laser. Das Waffenrad hat jetzt zwei Ringe
+- **30 Glücks-Flamingos** sind auf der Insel versteckt – wer alle findet, bekommt den Azur-Laser
+- **Die Insel ist jetzt voll:** Städtchen Sonnental mit Rathaus und Läden, Rennstrecke Azur-Ring, Sperrgebiet Fort Azur, Containerhafen Port Azur, Gefängnis, Stadion Azur Arena, Golfclub, Autokino, Campingplatz, Sternwarte, Funkturm mit Aufzug und Aussichtsplattform, Solarpark
+- **Blue Pier:** Freizeitpark auf dem Meer mit Riesenrad, Achterbahn, Freifallturm und Kettenkarussell – alles zum Mitfahren
+- **Strandhotel Azur** mit Pool, Strandhäuschen und Aufzug zur Dachterrasse mit Skybar, **Weingut Azurhang** mit Reben und Weinstube, geheimnisvoller **Steinkreis**
+- **Yachthafen Azur mit Booten:** Motorboote und Jetskis zum Selberfahren (**W/S** Gas, **A/D** Lenken, **Shift** Turbo, **E** Aussteigen). Rund um die Insel fahren jetzt Boote und Segelschiffe. Im Wasser kannst du mit **E** auf einen Steg klettern
+- **Panzer und Kampfhubschrauber** in Fort Azur – wer sie klaut, bekommt es mit der Polizei und den Soldaten zu tun
+- **Mehr Leute:** An den neuen Orten arbeiten und wohnen Menschen, z. B. Soldaten, Wärter, Golfer, Camper, Hafenarbeiter, Badegäste
+- **Straßen verbessert:** neue Straßen zu allen neuen Orten, die Küstenstraße führt außen um Fort Azur herum, holprige Auffahrten geglättet, Autos kreisen nicht mehr um ihr Ziel
+- Menü, Steuerung, Karte, Legende und Ladebildschirm-Tipps erneuert
