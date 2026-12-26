@@ -256,3 +256,10 @@ Hier stehen alle Updates untereinander. **Das neueste Update steht immer ganz un
 - **Flugschule:** Die Strecke führte mitten durch die Hochhäuser von Bayside, und zwei Ringe lagen so eng, dass man sie mit dem Propellerflugzeug nicht treffen konnte – jetzt gibt es eine neue, freie Strecke
 - **Propellerflugzeug:** kurvt viel enger (vorher war es so träge wie ein Jumbojet)
 - **Panzer:** Wenn neben dem Panzer ein Auto explodierte, starb man sofort oder nach zwei Autos – genau das war aber die Aufgabe bei der Panzer-Randale. Jetzt schützt die Panzerung, und Kleinwagen und eigene Granaten machen dem Panzer kaum noch etwas aus. Soldaten, Polizei und Hubschrauber bleiben gefährlich
+
+### Update 31 – 26.12.2026 – Kapitel 2: Die Kobra
+- **Drei neue Missionen** nach dem Finale (jetzt 20): „Ungebetene Gäste“ auf der Dachterrasse vom Strandhotel, „Fässer im Blauen“ mit dem Boot ab dem Yachthafen und „Die Kobra beißt zu“ mit Club-Verteidigung, Goldtransporter und Endkampf auf dem Weingut. Los geht es bei Milo
+- **Polizeihubschrauber:** sah dich bisher durch Wände und flog dir endlos hinterher – mit 5 Sternen konnte man sich nicht einmal in einem Haus verstecken. Jetzt braucht er freie Sicht, sucht sonst dort, wo er dich zuletzt gesehen hat, und muss nach rund 100 Sekunden tanken
+- **Hubschrauber-Landung:** Er rutschte oft neben den Landeplatz und startete danach nie wieder – jetzt bremst er ab und landet genau
+- **Panzer-Randale:** Der letzte Schritt „Häng die Polizei ab“ war mit dem Panzer nicht zu schaffen – jetzt pfeift Major Falk die Hubschrauber zurück
+- **Auto-Jäger:** Bringst du das Auto mit Polizei im Schlepptau, steht jetzt da, warum die Werkstatt es noch nicht nimmt

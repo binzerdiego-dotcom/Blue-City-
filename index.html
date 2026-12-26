@@ -427,7 +427,7 @@ var bcLoader = (function () {
   <div id="mnBrand"><div class="bcLogo"><span class="b">BLUE</span><span class="c">CITY</span></div><div class="bcTag">Die Stadt schläft nie</div><div id="mnPause">PAUSE</div></div>
   <div id="mnLoc"><div id="mnSky"><div id="mnSunA"></div></div><div><span id="mnLocN">Blue City</span><span id="mnWx">Klar</span></div><span id="mnClock">19:00</span></div>
   <div id="mnNews">
-    <button class="it" data-panel="news"><span class="new">NEU</span><b>17 Missionen &amp; 12 Nebenjobs</b></button>
+    <button class="it" data-panel="news"><span class="new">NEU</span><b>20 Missionen &amp; 12 Nebenjobs</b></button>
     <button class="it" data-panel="news"><span class="new">NEU</span><b>14 neue Waffen, Boote &amp; Panzer</b></button>
     <button class="it" data-panel="news"><b>Casino „Blue Diamond“ mit Glücksrad</b></button>
     <button class="it" data-panel="news"><b>Wetter, Sturm &amp; neue Figuren</b></button>
@@ -440,7 +440,7 @@ var bcLoader = (function () {
     <button class="mbtn" data-panel="about"><svg viewBox="0 0 24 24"><path d="M4 20.5V9.5h5v11M9 20.5v-17h6v17M15 20.5v-8h5v8M2.5 20.5h19M11.5 7h1M11.5 11h1M11.5 15h1"/></svg>Über das Spiel</button>
     <div id="mnCash"><small>Dein Geld</small><span id="mnCashV">$400</span></div>
   </div>
-  <div id="mnFoot">Version 3.0 · ESC im Spiel öffnet die Pause</div>
+  <div id="mnFoot">Version 3.1 · ESC im Spiel öffnet die Pause</div>
   <div id="mnPanel" class="panel">
     <div data-view="settings">
       <h2>EINSTELLUNGEN</h2><div class="hint">Werden automatisch gespeichert</div>
@@ -497,8 +497,12 @@ var bcLoader = (function () {
       </div>
     </div>
     <div data-view="news">
-      <h2>NEUIGKEITEN</h2><div class="hint">Update 30</div>
+      <h2>NEUIGKEITEN</h2><div class="hint">Update 31</div>
       <ul>
+        <li><b>Kapitel 2 – Die Kobra:</b> drei neue Missionen nach dem Finale. Kralls Schwester Sofia will die Insel! Los geht’s bei Milo.</li>
+        <li><b>Verstecken klappt:</b> Der Polizeihubschrauber sieht dich nicht mehr durch Wände. Im Haus wirst du die Sterne los.</li>
+        <li><b>Panzer-Randale:</b> lässt sich jetzt wirklich zu Ende spielen.</li>
+        <li class="old" style="color:#8fb3d6">Davor in Update 30:</li>
         <li><b>Flüssiger:</b> Autos und Fußgänger brauchen deutlich weniger Rechenzeit.</li>
         <li><b>Flugschule:</b> neue Strecke ohne Hochhäuser im Weg, und das Propellerflugzeug kurvt jetzt viel enger.</li>
         <li><b>Panzer-Randale:</b> Im Panzer stirbst du nicht mehr, wenn neben dir ein Auto explodiert.</li>
@@ -530,7 +534,7 @@ var bcLoader = (function () {
     </div>
     <div data-view="about">
       <h2>BLUE CITY</h2><div class="hint">Worum geht's?</div>
-      <p style="font-size:18px;line-height:1.5;color:#cfe4ff;margin:0">Du bist neu auf der Insel und willst nach oben. Folge der Geschichte in <span style="color:var(--mPeach)">17 Missionen</span> (gelbes Licht), verdiene Geld mit <span style="color:var(--mPeach)">12 Nebenjobs</span> – oder raube Läden aus.
+      <p style="font-size:18px;line-height:1.5;color:#cfe4ff;margin:0">Du bist neu auf der Insel und willst nach oben. Folge der Geschichte in <span style="color:var(--mPeach)">20 Missionen</span> (gelbes Licht), verdiene Geld mit <span style="color:var(--mPeach)">12 Nebenjobs</span> – oder raube Läden aus.
         Waffen kaufst du im <span style="color:var(--orange)">Waffenladen</span> (Pistolen-Symbol auf der Karte).
         Im <span style="color:#7fdcff">Casino Blue Diamond</span> kannst du dein Geld verspielen – oder ein Auto gewinnen.
         In <span style="color:var(--mPeach)">Westbucht</span> stehen die Villen der Reichen – und bei <span style="color:var(--mPink)">Sunset Motors</span> warten Hypercars darauf, geklaut zu werden.
@@ -11546,6 +11550,13 @@ function computeDist() {
     for (const e of u.edges) { const v = e.a === u ? e.b : e.a, nd = u.dist + e.len; if (nd < v.dist) v.dist = nd; }
   }
 }
+// Update 31: Der Polizeihubschrauber sieht dich nur bei freier Sicht – nicht im Haus, im Tunnel oder hinter Hochhäusern
+function heliSees(h, dt) {
+  if (!h || h.mode !== 'police' || h.pst !== 'chase' || player.inside) return false;
+  const d = h.pos.distanceTo(player.pos); if (d > 170) return false; if (player.air) return true;
+  h.eyeT = (h.eyeT || 0) - dt; if (h.eyeT <= 0) { h.eyeT = 0.3; h.eye = losClear(h.pos.x, h.pos.y - 0.5, h.pos.z, player.pos.x, player.pos.y + (player.car ? 1.6 : 1.4), player.pos.z); }
+  return !!h.eye;
+}
 function updateWanted(dt) {
   const activePolice = cars.filter(c => c.mode === 'police' || c.mode === 'policeStop');
   const footCops = cops.filter(c => c.state === 'chase');
@@ -11555,7 +11566,7 @@ function updateWanted(dt) {
     policeSpawnT -= dt;
     if (activePolice.length < want && policeSpawnT <= 0) { spawnPolice(); policeSpawnT = 2.5; }
     let seen = !!(player.air && !player.air.ground); // Radar verfolgt Luftfahrzeuge
-    for (const h of policeHelis) if (h && h.mode === 'police' && h.pst === 'chase' && h.pos.distanceTo(player.pos) < 170) seen = true;
+    for (const h of policeHelis) if (heliSees(h, dt)) seen = true;
     if (!player.inside) {
       for (const c of activePolice) if (c.pos.distanceTo(player.pos) < 60) seen = true;
       for (const c of footCops) if (c.pos.distanceTo(player.pos) < 50) seen = true;
@@ -14765,7 +14776,7 @@ function spawnPoliceHeli(i) {
   const h = new Aircraft('police'); h.place(p.x, R0.y, p.z, R0.padRot); h.onRoof = true; h.roofObj = R0; h.padIdx = i; h.mode = 'parked'; h.pst = 'parked';
   policeHelis[i] = h; return h;
 }
-function launchPoliceHeli(a, delay) { a.mode = 'police'; a.pst = 'spin'; a.pT = -delay; a.ground = true; a.vel.set(0, 0, 0); a.orbit = rand(0, 6.28); a.fireT = 2.5; a.burst = 0; }
+function launchPoliceHeli(a, delay) { a.mode = 'police'; a.pst = 'spin'; a.pT = -delay; a.ground = true; a.vel.set(0, 0, 0); a.orbit = rand(0, 6.28); a.fireT = 2.5; a.burst = 0; a.fuel = 100; a.empty = false; a.eye = true; a.eyeT = 0; }
 function heliShoot(a, dist) {
   const pc = player.car, mz = a.local(0.7, 0.8, 2.9), tgt = new THREE.Vector3(player.pos.x, player.pos.y + (pc ? 1 : 1.2), player.pos.z);
   if (!losClear(mz.x, mz.y, mz.z, tgt.x, tgt.y, tgt.z)) return;
@@ -14779,11 +14790,12 @@ function heliShoot(a, dist) {
   }
   noticeGunfire(a.pos.x, a.pos.z, false);
 }
-const _hv = new THREE.Vector3(), _hq = new THREE.Quaternion(), _hd = new THREE.Vector3(0, -1, 0);
+const _hl = new THREE.Vector3(), _hv = new THREE.Vector3(), _hq = new THREE.Quaternion(), _hd = new THREE.Vector3(0, -1, 0);
 function updatePoliceHeli(a, dt) {
-  const R0 = POLICE_ROOF, pad = R0.pads[a.padIdx], tp = player.air ? player.air.pos : player.car ? player.car.pos : player.pos;
+  const R0 = POLICE_ROOF, pad = R0.pads[a.padIdx], lost = !player.air && seenT >= 3, tg = policeTarget(), tp = player.air ? player.air.pos : lost ? _hl.set(tg.x, groundAt(tg.x, tg.z), tg.z) : tg;
   a.pT += dt; if (a.pT < 0) return;
-  const want = wanted >= 5 && player.state === 'alive';
+  if (a.pst === 'chase' && !a.empty && (a.fuel -= dt) <= 0) { a.empty = true; if (!policeHelis.some(h => h && h !== a && h.mode === 'police' && h.pst === 'chase' && !h.empty)) showMsg('Die Hubschrauber müssen tanken – jetzt abhauen!', 3); }
+  const want = wanted >= 5 && player.state === 'alive' && !a.empty;
   if (a.pst === 'spin') { a.spin = Math.min(1, a.spin + dt * 0.45); if (a.spin >= 1) a.pst = 'up'; return; }
   a.spin = 1;
   if (!want && a.pst !== 'land' && a.pst !== 'home') a.pst = 'home';
@@ -14794,9 +14806,9 @@ function updatePoliceHeli(a, dt) {
     tx = tp.x + Math.cos(ph) * rr; tz = tp.z + Math.sin(ph) * rr; ty = Math.max(tp.y + 28, groundAt(tx, tz) + 24);
     for (let k = 0; k < 16 && (insideBuilding(tx, ty, tz) || insideBuilding(tx, ty - 7, tz)); k++) ty += 12;
     face = tp;
-  } else if (a.pst === 'home') { if (Math.hypot(a.pos.x - pad.x, a.pos.z - pad.z) < 3 && Math.abs(a.pos.y - (R0.y + 32)) < 6) a.pst = 'land'; }
+  } else if (a.pst === 'home') { if (Math.hypot(a.pos.x - pad.x, a.pos.z - pad.z) < 3 && Math.hypot(a.vel.x, a.vel.z) < 4 && Math.abs(a.pos.y - (R0.y + 32)) < 6) a.pst = 'land'; } // erst abbremsen, sonst rutscht er neben den Platz
   else if (a.pst === 'land') ty = R0.y;
-  const dx = tx - a.pos.x, dy = ty - a.pos.y, dz = tz - a.pos.z, dist = Math.hypot(dx, dz) || 1, vmax = a.pst === 'land' ? 2 : 42, k = Math.min(1, dist / 30);
+  const dx = tx - a.pos.x, dy = ty - a.pos.y, dz = tz - a.pos.z, dist = Math.hypot(dx, dz) || 1, vmax = a.pst === 'land' ? 2 : 42, k = Math.min(1, dist / (a.pst === 'land' ? 2 : 30));
   _hv.set(dx / dist * vmax * k, clamp(dy * 0.8, a.pst === 'land' ? -3 : -9, 11), dz / dist * vmax * k);
   a.vel.lerp(_hv, Math.min(1, dt * 1.1));
   // vorausschauend: Hindernis/Boden in Flugrichtung -> steigen
@@ -14808,9 +14820,9 @@ function updatePoliceHeli(a, dt) {
   a.heading = lerpAngle(a.heading, wantH, dt * 1.6);
   const fwd = a.vel.x * a.fx + a.vel.z * a.fz, side = a.vel.x * a.fz - a.vel.z * a.fx;
   a.pitch = lerp(a.pitch, -clamp(fwd / 42, -1, 1) * 0.24, dt * 2); a.roll = lerp(a.roll, clamp(side / 42, -1, 1) * 0.3, dt * 2);
-  if (a.pst === 'land' && a.pos.y <= R0.y + 0.05) { a.pos.y = R0.y; a.vel.set(0, 0, 0); a.mode = 'parked'; a.pst = 'parked'; a.ground = true; a.onRoof = true; a.pitch = a.roll = 0; a.speed = 0; }
+  if (a.pst === 'land' && a.pos.y <= R0.y + 0.05) { a.pos.y = R0.y; a.vel.set(0, 0, 0); a.mode = 'parked'; a.pst = 'parked'; a.ground = true; a.onRoof = true; a.pitch = a.roll = 0; a.speed = 0; a.restT = a.empty ? gameT + 45 : 0; }
   else a.ground = false;
-  if (a.pst === 'chase' && !player.inside) {
+  if (a.pst === 'chase' && !player.inside && !lost) {
     const d3 = a.pos.distanceTo(tp); a.fireT -= dt;
     if (a.fireT <= 0 && d3 < 125) { a.burst++; a.fireT = a.burst % 6 ? 0.12 : rand(1.2, 2.2); heliShoot(a, d3); }
   }
@@ -14828,7 +14840,7 @@ function managePoliceHelis(dt) {
   if (!POLICE_ROOF) return;
   for (let i = 0; i < 2; i++) {
     const h = policeHelis[i], P = POLICE_ROOF.pads[i], onPad = h && !h.dead && h.mode === 'parked' && h.pst === 'parked' && Math.hypot(h.pos.x - P.x, h.pos.z - P.z) < 3;
-    if (onPad && !h.owned) { polRespawn[i] = 0; if (wanted >= 5 && player.state === 'alive') { launchPoliceHeli(h, i * 4); if (i === 0) showMsg('Polizeihubschrauber steigen auf!', 2.5); } }
+    if (onPad && !h.owned) { polRespawn[i] = 0; if (wanted >= 5 && player.state === 'alive' && !(h.restT > gameT)) { launchPoliceHeli(h, i * 4); if (i === 0) showMsg('Polizeihubschrauber steigen auf! Versteck dich in einem Haus.', 3.5); } }
     else if (!h || h.dead || h.owned) {
       polRespawn[i] += dt;
       if (polRespawn[i] > 90 && wanted === 0 && Math.hypot(player.pos.x - P.x, player.pos.z - P.z) > 160 && !aircraft.some(o => !o.dead && Math.hypot(o.pos.x - P.x, o.pos.z - P.z) < 7 && Math.abs(o.pos.y - POLICE_ROOF.y) < 3)) {
@@ -14837,7 +14849,7 @@ function managePoliceHelis(dt) {
     }
   }
   let best = null; for (const h of policeHelis) if (h && h.mode === 'police' && h.pst === 'chase' && (!best || h.pos.distanceTo(player.pos) < best.pos.distanceTo(player.pos))) best = h;
-  if (best && nightF > 0.15) { heliSpot.position.copy(best.local(0.7, 0.9, 2.6)); heliSpot.target.position.copy(player.car ? player.car.pos : player.pos); heliSpot.intensity = 3.5 * nightF; } else heliSpot.intensity = 0;
+  if (best && nightF > 0.15) { heliSpot.position.copy(best.local(0.7, 0.9, 2.6)); if (seenT >= 3 && !player.air) heliSpot.target.position.set(lastSeen.x, groundAt(lastSeen.x, lastSeen.z), lastSeen.z); else heliSpot.target.position.copy(player.car ? player.car.pos : player.pos); heliSpot.intensity = 3.5 * nightF; } else heliSpot.intensity = 0;
 }
 function updateAircraft(dt) {
   airClock += dt;
@@ -15268,7 +15280,7 @@ const ST = {
   car: (kind, spot, text, o = {}) => ({ text, calm: !o.steal, start(m) { const c = o.use ? o.use() : new Car(o.paint || 0xffffff, kind); if (!c) { m.failed = 'Fahrzeug nicht da'; return; } if (!o.use) { const [x, z, h] = typeof spot === 'function' ? spot() : spot; for (const q of cars.slice()) if (q !== c && q !== player.car && Math.hypot(q.pos.x - x, q.pos.z - z) < 6) q.remove(); c.place(x, z, h); } c.mode = 'parked'; c.owned = !o.steal; m.car = c; m.cars.push(c); setTgt(m, c.pos.x, c.pos.z, c.pos.y); }, tick(m) { if (player.car === m.car) { if (o.steal) addWanted(Math.max(0, o.steal - wanted), 'Autodiebstahl'); return true; } setTgt(m, m.car.pos.x, m.car.pos.z, m.car.pos.y); return false; } }),
   anycar: text => ({ text, start(m) { setTgt(m); }, tick() { return !!player.car; } }),
   // mit dem Missionsauto zum Ziel
-  drive: (x, z, r, text, o = {}) => ({ text, start(m) { setTgt(m, x, z); if (o.time) m.time = o.time; }, tick(m) { if (player.car === m.car) { if (!this.on) { this.on = true; setTgt(m, x, z); } } else if (m.car) { this.on = false; setTgt(m, m.car.pos.x, m.car.pos.z, m.car.pos.y); return false; } return nearP(x, z, r) && Math.abs(player.car.speed) < 5 && (!o.clean || wanted === 0); } }),
+  drive: (x, z, r, text, o = {}) => ({ text, start(m) { setTgt(m, x, z); if (o.time) m.time = o.time; }, tick(m) { if (o.clean) m.sub = wanted ? 'Erst die Polizei abhängen!' : ''; if (player.car === m.car) { if (!this.on) { this.on = true; setTgt(m, x, z); } } else if (m.car) { this.on = false; setTgt(m, m.car.pos.x, m.car.pos.z, m.car.pos.y); return false; } return nearP(x, z, r) && Math.abs(player.car.speed) < 5 && (!o.clean || wanted === 0); } }),
   // Gegner: [x, z, Waffe, Leben, Extras]
   kill: (list, text, o = {}) => ({ text, calm: true, start(m) { this.a = list.map(([x, z, w, hp, e]) => { const [fx, fz] = e && e.y !== undefined ? [x, z] : freeAt(x, z); const p = actor(fx, fz, Object.assign({ kind: 'enemy', team: 'mis', weapon: w, hp: hp || 100, dmgK: o.dmgK || 0.6, look: o.look ? o.look() : undefined, r: 1.2 }, e || {})); if (e && e.name) p.name = e.name; m.actors.push(p); return p; }); if (o.hot) for (const p of this.a) p.startFight(); m.left = this.a.length; }, tick(m) { let best = null, bd = 1e9, n = 0; for (const p of this.a) if (p.alive) { n++; const d = Math.hypot(p.pos.x - player.pos.x, p.pos.z - player.pos.z); if (d < bd) { bd = d; best = p; } } m.sub = 'Gegner übrig: ' + n; if (best) { if (!this.tt || gameT > this.tt) { this.tt = gameT + 0.5; setTgt(m, best.pos.x, best.pos.z, best.pos.y); } targetBeam.visible = bd > 14; } if (o.hot) for (const p of this.a) if (p.alive && p.state === 'idle' && p.pos.distanceTo(player.pos) < 90) p.startFight(); return n === 0; }, end(m) { m.sub = ''; targetBeam.visible = false; } }),
   // Dinge einsammeln
@@ -15296,6 +15308,7 @@ function makeGet(kind) {
   const g = new THREE.Group(); g.userData.dyn = true;
   if (kind === 'case') { const L = []; cbox(L, 0.8, 0.55, 0.22, 0x2a1c12, 0, 0, 0); cbox(L, 0.82, 0.05, 0.24, 0xd8b050, 0, 0.1, 0); cbox(L, 0.22, 0.08, 0.06, 0x111111, 0, 0.32, 0); const m = new THREE.Mesh(mergeColored(L), gunMat); g.add(m); }
   else if (kind === 'meteor') { g.add(new THREE.Mesh(new THREE.IcosahedronGeometry(0.45, 0), new THREE.MeshStandardMaterial({ color: 0x3a2030, emissive: 0xc040ff, emissiveIntensity: 0.8, flatShading: true }))); }
+  else if (kind === 'fass') { const c = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 1.7, 14), new THREE.MeshStandardMaterial({ color: 0x2f9a52, roughness: 0.55 })); g.add(c); for (const y of [-0.5, 0.5]) { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.65, 0.14, 14), new THREE.MeshStandardMaterial({ color: 0xffd23c, roughness: 0.5 })); b.position.y = y; g.add(b); } g.rotation.z = 0.22; }
   else g.add(new THREE.Mesh(getGeo, getMat));
   const r = new THREE.Mesh(pickRingG, pickRingMat); r.position.y = -0.6; g.add(r); const b = new THREE.Mesh(getBeamG, getBeamM); g.add(b); return g;
 }
@@ -15365,6 +15378,7 @@ function storyKey() { // Taste J
 // ---------------------------------------------------------------------
 const roadSpot = (x, z) => { const n = nearestEdge(x, z, e => !e.track && !e.ramp && !e.hwy && e.len > 24), p = edgeSample(n.e, clamp(n.s, 9, n.e.len - 9)), o = n.e.hw * 0.5; return [p.x - p.tz * o, p.z + p.tx * o, Math.atan2(p.tx, p.tz)]; };
 const nearestHeli = () => { let b = null, bd = 1e9; for (const a of aircraft) if (a.heli && !a.dead && a.mesh.visible && a.mode === 'parked') { const d = a.pos.distanceTo(player.pos); if (d < bd) { bd = d; b = a; } } return b; };
+const cobra = () => ({ female: R() < 0.4, outfit: 'suit', jacket: 0x1f6a3c, shirt: 0x0f0f0f, pants: 0x173d26, shoes: 0x0c0c0c, glasses: R() < 0.5 ? 'sun' : null, style: pick(['ponytail', 'buzz', 'fade', 'short']), bottoms: 'trousers' });
 const krall = () => ({ female: R() < 0.2, outfit: 'suit', jacket: 0x17181c, shirt: 0xb01c2c, pants: 0x17181c, shoes: 0x0c0c0c, glasses: 'sun', style: pick(['bald', 'buzz', 'fade', 'short']), bottoms: 'trousers' });
 const missionCalm = () => !!(mission && mission.type === 'story' && mission.step && mission.step.calm); // im Einsatz ruft niemand gleich die Polizei
 // Begleiter, der dem Spieler folgt und ins Auto mit einsteigt
@@ -15470,7 +15484,18 @@ const STORY = [
   { id: 'm17', giver: 'hinnerk', req: ['m16'], title: 'Endspiel auf der Azur Star', sub: 'Das Finale', money: 25000, gift: [['minigun', 600]],
     intro: [['Hinnerk', 'Da liegt sie: die „Azur Star“. Krall ist an Bord und will heute Nacht verschwinden.'], ['Hinnerk', 'Über die Gangway kommst du rauf. Er wartet auf der Brücke. Mit einer Minigun.'], ['Du', 'Dann bringe ich besser was mit.']],
     steps: () => { const y = HR.ship.y, S = HR.ship, B = HR.shipBridge, e = { y }; return [ST.call(() => { player.armor = 100; player.armorType = 'heavy'; }), ST.kill([[S.x - 34, S.z + 34, 'smg', 110], [S.x - 14, S.z + 36, 'rifle', 110], [S.x + 8, S.z + 40, 'shotgun', 120]], 'Räum den Kai frei', { look: krall, dmgK: 0.4 }), ST.go(S.x, S.z, 14, 'Über die Gangway aufs Schiff', { y }), ST.kill([[S.x - 14, S.z - 4, 'smg', 110, e], [S.x - 30, S.z + 3, 'rifle', 110, e], [S.x - 48, S.z - 4, 'smg', 110, e], [S.x - 62, S.z + 3, 'shotgun', 120, e]], 'Kämpf dich zur Brücke vor', { look: krall, hot: true, dmgK: 0.4 }), ST.say([['Krall', 'DU schon wieder! Weißt du, was diese Insel wert ist?!'], ['Du', 'Mehr, als du bezahlen kannst.']]), ST.kill([[B.x, B.z, 'lmg', 900, { y: B.y, boss: true, name: 'Viktor Krall' }], [B.x + 9, B.z + 4, 'smg', 120, { y: B.y }], [B.x + 9, B.z - 4, 'smg', 120, { y: B.y }]], 'Besiege Viktor Krall', { look: () => Object.assign(krall(), { female: false, jacket: 0xf4f4f4, pants: 0xf4f4f4, style: 'bald', beard: 'full' }), hot: true, dmgK: 0.42 }), { text: 'Kralls Bombe tickt! Runter vom Schiff!', start(m) { m.time = 60; const [x, z] = [1300, -712]; setTgt(m, x, z); }, tick(m) { return player.pos.z > -748 && player.pos.y < 8 || Math.hypot(player.pos.x - S.x, player.pos.z - S.z) > 95; }, end(m) { m.time = undefined; } }, ST.call(() => { for (let k = 0; k < 7; k++) setTimeout(() => explodeAt(new THREE.Vector3(B.x + k * 14 + rand(-4, 4), y + 4, B.z + rand(-6, 6)), { r: 9, dmg: 40, byPlayer: false }), k * 380); }), ST.wait(3.5, 'BUMM!'), ST.say([['Hinnerk', 'Tja. Das war’s mit Krall.'], ['Milo', '(Telefon) Du hast es geschafft! Die Insel ist frei!'], ['Bürgermeisterin Adler', '(Telefon) Blue City sagt Danke. Heute feiern wir dich!']])]; },
-    after: () => { setTimeout(() => { bigMsg('BLUE CITY IST FREI', 'linear-gradient(180deg,#fff,#ffd25c)', 'Du hast die Geschichte geschafft! Nebenjobs, Rennen und Flamingos warten noch.'); setTimeout(hideBig, 7000); }, 4000); } },
+    after: () => { setTimeout(() => { bigMsg('BLUE CITY IST FREI', 'linear-gradient(180deg,#fff,#ffd25c)', 'Viktor Krall ist besiegt! Aber Milo hat schon wieder Neuigkeiten …'); setTimeout(hideBig, 7000); }, 4000); } },
+  // --- Update 31, Kapitel 2: Kralls Schwester Sofia, „die Kobra“ (Strandhotel, Yachthafen, Weingut) ---
+  { id: 'm18', giver: 'milo', req: ['m17'], title: 'Ungebetene Gäste', sub: 'Kapitel 2 · Die Kobra', money: 8000, gift: [['sticky', 8], ['armor', 0]],
+    intro: [['Milo', 'Krall ist weg. Die schlechte Nachricht: Er hat eine Schwester.'], ['Milo', 'Sofia Krall. Alle nennen sie nur „die Kobra“. Sie hat sich im Strandhotel Azur breitgemacht.'], ['Du', 'Und jetzt will sie die Insel.'], ['Milo', 'Auf der Dachterrasse steht ihr Laptop. Hol ihn, dann wissen wir, was sie vorhat.']],
+    steps: () => { const H = HR.hotel, D = HR.hotelRoof, e = { y: D.y }; return [ST.go(H.x, H.z - 6, 26, 'Fahr zum Strandhotel Azur'), ST.kill([[H.x - 12, H.z - 5, 'smg', 110], [H.x + 12, H.z - 5, 'smg', 110], [H.x - 4, H.z - 9, 'shotgun', 120], [H.x + 5, H.z - 10, 'pistol', 100]], 'Schalte Sofias Wachen vor dem Hotel aus', { look: cobra, hot: true, dmgK: 0.4 }), ST.go(D.x, D.z, 12, 'Nimm den Aufzug auf die Dachterrasse', { y: D.y }), ST.kill([[D.x - 16, D.z + 5, 'smg', 110, e], [D.x - 42, D.z, 'rifle', 110, e], [D.x - 3, D.z + 1, 'shotgun', 120, e], [D.x - 40, D.z + 5, 'smg', 110, e]], 'Räum die Dachterrasse', { look: cobra, hot: true, dmgK: 0.4 }), ST.get([[D.x - 41, D.z + 3, D.y]], 'Schnapp dir Sofias Laptop', { kind: 'case', name: 'Laptop' }), ST.lose(2, 'Häng die Polizei ab (Tipp: in einem Haus verstecken)'), ST.say([['Milo', '(Telefon) Oha. Sofia schmuggelt Waffen übers Meer, in Fässern! Pina vom Blue Pier hat heute früh welche gesehen.']])]; } },
+  { id: 'm19', giver: 'pina', req: ['m18'], title: 'Fässer im Blauen', sub: 'Kapitel 2 · Yachthafen Azur', money: 9000, gift: [['rpg', 10]],
+    intro: [['Pina', 'Da draußen schwimmen komische Fässer! Ein Schiff hat sie heute Nacht über Bord geworfen.'], ['Pina', 'Sofias Leute holen sie bald ab. Nimm dir ein Boot am Yachthafen und sei schneller!'], ['Du', 'Waffen in Fässern. Kreativ ist sie ja.']],
+    steps: () => { const M = HR.marina; return [boatStep(), ST.get([[1200, -0.6, 1190], [1090, -0.6, 1240], [960, -0.6, 1205], [850, -0.6, 1130], [990, -0.6, 1290], [1150, -0.6, 1290]].map(([x, y, z]) => [x, z, y]), 'Sammle die Fässer aus dem Meer', { kind: 'fass', name: 'Fass', time: 75, add: 10 }), ST.go(HR.marinaEnd.x, HR.marinaEnd.z + 14, 34, 'Bring die Fässer zurück zum Yachthafen'), ST.until(() => !player.air, 'Leg am Steg an und steig aus'), ST.kill([[M.x - 10, M.z - 8, 'smg', 110], [M.x + 10, M.z - 8, 'smg', 110], [M.x - 22, M.z - 14, 'rifle', 110], [M.x + 22, M.z - 14, 'shotgun', 120], [M.x, M.z - 20, 'smg', 110]], 'Sofias Leute wollen ihre Fässer zurück!', { look: cobra, hot: true, dmgK: 0.4 }), ST.say([['Pina', '(Telefon) Die Fässer sind sicher! Aber Vera hat angerufen. Vor dem „Neon Lagoon“ stehen lauter Leute in Grün …']])]; } },
+  { id: 'm20', giver: 'vera', req: ['m19'], title: 'Die Kobra beißt zu', sub: 'Kapitel 2 · Das Ende', money: 30000, gift: [['minigun', 800], ['armor', 0]],
+    intro: [['Vera', 'Gut, dass du da bist! Sofia schickt ihre ganze Bande zu meinem Club. Jetzt gleich!'], ['Du', 'Dann bleibt der Club heute eben etwas länger offen.']],
+    steps: () => { const W = HR.wine; return [ST.waves([[440, 92], [488, 100], [452, 138], [478, 66]], [{ n: 4, w: ['smg', 'pistol'] }, { n: 5, w: ['smg', 'shotgun', 'rifle'], hp: 100 }], 'Beschütze Veras Club', { look: cobra, x: 463, z: 104, r: 90, dmgK: 0.38 }), ST.say([['Sofia Krall', '(Telefon) Nicht schlecht. Mein Bruder hatte recht mit dir. Aber mein Gold siehst du nie!'], ['Vera', 'Ihr Goldtransporter! Der ist noch in der Stadt. Los, hinterher!']]), ST.anycar('Schnapp dir ein schnelles Auto'), ST.chase([{ x: 400, z: 180, kind: 'bastion', paint: 0x1f7a3c, hp: 420, v: 1.15 }], 'Stoppe Sofias Goldtransporter (rammen oder schießen)'), ST.lose(2, 'Häng die Polizei ab (Tipp: in einem Haus verstecken)'), ST.say([['Vera', '(Telefon) Volltreffer! Sofia sitzt oben im Norden, auf dem Weingut Azurhang. Mach dem ein Ende!']]), ST.go(W.x, W.z + 6, 42, 'Fahr zum Weingut Azurhang'), ST.call(() => { player.armor = 100; player.armorType = 'heavy'; showMsg('Schwere Weste angezogen', 1.6); }), ST.kill([[W.x + 4, W.z + 5, 'smg', 110], [W.x + 20, W.z + 6, 'rifle', 110], [W.x + 36, W.z + 7, 'smg', 110], [W.x + 14, W.z - 6, 'shotgun', 120]], 'Kämpf dich auf das Weingut', { look: cobra, hot: true, dmgK: 0.4 }), ST.say([['Sofia Krall', 'Du ruinierst meiner Familie wirklich JEDEN Plan!'], ['Du', 'Ich bin eben zuverlässig.']]), ST.kill([[W.x + 15, W.z - 12, 'rifle', 1000, { boss: true, name: 'Sofia Krall', look: { female: true, outfit: 'suit', jacket: 0x1f9a4c, shirt: 0x101010, pants: 0x1f9a4c, shoes: 0x0c0c0c, style: 'long', hair: 0x14100c, glasses: 'sun', bottoms: 'trousers' } }], [W.x + 8, W.z - 4, 'smg', 120], [W.x + 22, W.z - 4, 'smg', 120]], 'Besiege Sofia, die Kobra', { look: cobra, hot: true, dmgK: 0.42 }), ST.say([['Vera', '(Telefon) Die Kobra ist erledigt! Heute gehen alle Getränke aufs Haus.'], ['Milo', '(Telefon) Bitte sag mir, dass die Kralls nicht noch mehr Geschwister haben …']])]; },
+    after: () => { setTimeout(() => { bigMsg('DIE KOBRA IST BESIEGT', 'linear-gradient(180deg,#d6ffe0,#22c76a)', 'Kapitel 2 geschafft! Nebenjobs, Rennen und Flamingos warten noch.'); setTimeout(hideBig, 7000); }, 4000); } },
 ];
 // ---------------------------------------------------------------------
 // NEBENJOBS (Taste J) – beliebig oft spielbar
@@ -15490,7 +15515,7 @@ const SIDE = [
     steps: () => [boatStep(), ST.call(() => { t0 = gameT; }), ST.rings([[1240, 3, 1170], [1120, 3, 1235], [980, 3, 1205], [860, 3, 1110], [730, 3, 1040], [600, 3, 985], [690, 3, 1130], [860, 3, 1215], [1040, 3, 1270], [1210, 3, 1215], [1283, 3, 1165]], 'Fahr durch die Tore', { time: 50, add: 6.5, boat: true }), ST.call(m => { const t = gameT - t0; m.time = undefined; if (!SM.best.boot || t < SM.best.boot) { SM.best.boot = t; saveStory(); } showMsg('Deine Zeit: ' + t.toFixed(1) + ' s', 3); })] }; } },
   { id: 'fang', name: 'Treibgut fischen', x: 1276, z: 942, color: 0x4fe0c8, info: () => '8 Kisten aus dem Meer holen', def() { return { id: 'fang', side: true, title: 'Treibgut fischen', money: 1300, at: () => this, intro: [['Angler-Anni', 'Einem Frachter sind Kisten ins Meer gefallen. Hol sie mit dem Boot, bevor sie untergehen!']], steps: () => [boatStep(), ST.get([[1330, 1165], [1400, 1090], [1210, 1190], [1150, 1240], [1175, 1105], [1000, 1220], [930, 1120], [1240, 1240]].map(([x, z]) => [x, z, -0.7]), 'Sammle die Kisten im Wasser ein', { kind: 'case', name: 'Kiste', time: 100, add: 18 })] }; } },
   { id: 'wein', name: 'Weinlieferung', x: 898, z: -634, color: 0xc86aa0, info: () => 'Vorsichtig fahren – Flaschen gehen kaputt!', def() { let q = 100; return { id: 'wein', side: true, title: 'Weinlieferung', money: 600, at: () => this, intro: [['Winzerin Klara', '200 Flaschen Azurhang-Rotwein. Drei Lokale warten schon.'], ['Winzerin Klara', 'Fahr vorsichtig: Je mehr Flaschen heil bleiben, desto mehr Geld bekommst du!']], steps: () => [ST.car('prarie', () => roadSpot(905, -597), 'Steig in den Lieferwagen', { paint: 0x5a1428 }), ST.call(() => { q = 100; }), ...[[1246, 40, 'Zum Goldenen Hirsch'], [1262, 640, 'Bayside'], [771, 804, 'Strandhotel']].map(([x, z, n]) => { const s = roadSpot(x, z); return { text: 'Liefere den Wein: ' + n, start(m) { setTgt(m, s[0], s[1]); }, tick(m) { const c = m.car; if (!c || c.exploded) return false; q = Math.min(q, c.health); m.sub = 'Heile Flaschen: ' + Math.max(0, Math.round(q * 2)) + '/200'; if (q < 35) { m.failed = 'Fast alle Flaschen sind kaputt!'; return false; } return player.car === c && nearP(s[0], s[1], 10) && Math.abs(c.speed) < 2; }, end(m) { m.sub = ''; cashSound(); } }; }), ST.call(m => { m.pay = Math.round(600 + q * 14); })] }; } },
-  { id: 'panzer', name: 'Panzer-Randale', x: 1284, z: -352, color: 0x7a8a4a, need: () => SM.done.m10 ? null : 'erst nach der Mission „Stahlkoloss“', info: () => SM.best.panzer ? 'Rekord: ' + SM.best.panzer + ' Autos' : '90 Sekunden zerstören', def() { return { id: 'panzer', side: true, title: 'Panzer-Randale', money: 0, at: () => this, steps: () => [ST.car('tank', () => roadSpot(1240, -365), 'Steig in den Panzer', {}), ST.until((m, dt) => { if (!m.rt) { m.rt = 90; m.cnt = 0; m.seen = new Set(); } m.rt -= dt; for (const c of cars) if (c.exploded && !m.seen.has(c) && c !== m.car) { m.seen.add(c); if (m.rt < 89) { m.cnt++; cashSound(); } } m.sub = Math.ceil(m.rt) + ' s · Autos: ' + m.cnt; m.pay = m.cnt * 300; return m.rt <= 0; }, 'Zerstöre so viele Autos wie möglich!', { calm: true, end: m => { m.sub = ''; if (m.cnt && (!SM.best.panzer || m.cnt > SM.best.panzer)) SM.best.panzer = m.cnt; } }), ST.lose(0, 'Häng die Polizei ab')] }; } },
+  { id: 'panzer', name: 'Panzer-Randale', x: 1284, z: -352, color: 0x7a8a4a, need: () => SM.done.m10 ? null : 'erst nach der Mission „Stahlkoloss“', info: () => SM.best.panzer ? 'Rekord: ' + SM.best.panzer + ' Autos' : '90 Sekunden zerstören', def() { return { id: 'panzer', side: true, title: 'Panzer-Randale', money: 0, at: () => this, steps: () => [ST.car('tank', () => roadSpot(1240, -365), 'Steig in den Panzer', {}), ST.until((m, dt) => { if (!m.rt) { m.rt = 90; m.cnt = 0; m.seen = new Set(); } m.rt -= dt; for (const c of cars) if (c.exploded && !m.seen.has(c) && c !== m.car) { m.seen.add(c); if (m.rt < 89) { m.cnt++; cashSound(); } } m.sub = Math.ceil(m.rt) + ' s · Autos: ' + m.cnt; m.pay = m.cnt * 300; return m.rt <= 0; }, 'Zerstöre so viele Autos wie möglich!', { calm: true, end: m => { m.sub = ''; if (m.cnt && (!SM.best.panzer || m.cnt > SM.best.panzer)) SM.best.panzer = m.cnt; } }), ST.call(() => { if (wanted > 3) { wanted = 3; wantedTimer = 0; } showMsg('Major Falk: „Die Hubschrauber halte ich dir vom Hals!“', 3.5); }), ST.lose(0, 'Häng die Polizei ab (Tipp: in einem Haus verstecken)')] }; } },
 ];
 for (const j of SIDE) { const y = groundAt(j.x, j.z), [x, z] = freeAt(j.x, j.z, 1.4); if (Math.abs(groundAt(x, z) - y) < 3) { j.x = x; j.z = z; } }
 for (const id in CONTACT) { const c = CONTACT[id]; c.id = id; const [x, z] = freeAt(c.x, c.z, 0.7); c.x = x; c.z = z; if (id === 'pina') { c.y = HERO.pier.y; } }
