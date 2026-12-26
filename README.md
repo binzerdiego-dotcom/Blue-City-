@@ -263,3 +263,14 @@ Hier stehen alle Updates untereinander. **Das neueste Update steht immer ganz un
 - **Hubschrauber-Landung:** Er rutschte oft neben den Landeplatz und startete danach nie wieder – jetzt bremst er ab und landet genau
 - **Panzer-Randale:** Der letzte Schritt „Häng die Polizei ab“ war mit dem Panzer nicht zu schaffen – jetzt pfeift Major Falk die Hubschrauber zurück
 - **Auto-Jäger:** Bringst du das Auto mit Polizei im Schlepptau, steht jetzt da, warum die Werkstatt es noch nicht nimmt
+
+### Update 32 – 26.12.2026 – Neue Waffen
+- **Sechs Spezialwaffen** im Waffenladen (jetzt 27 Waffen im Waffenrad). Jede liegt auch einmal irgendwo auf der Insel zum Finden:
+  - **Bumerang:** fliegt zum Fadenkreuz, haut Gegner um, kommt immer zurück und bringt herumliegende Geldscheine mit
+  - **Armbrust:** lautlos und mit Zielfernrohr – niemand erschrickt oder ruft wegen des Schusses die Polizei. Bolzen kann man wieder einsammeln
+  - **Feuerwerks-Werfer:** Explosion mit bunten Funken; in den Himmel geschossen gibt es Herzen, Sterne und Ringe, und die Leute staunen
+  - **Windkanone:** pustet Leute, Autos und anfliegende Raketen weg und löscht Feuer. Auf den Boden gezielt gibt es einen Riesensprung
+  - **Frostkanone:** steckt Leute und Autos in einen Eisblock (Treffer auf Eis zählen dreifach) und löscht brennende Autos
+  - **Lenkraketen-Werfer:** erfasst beim Zielen Autos, Boote und Hubschrauber, die Rakete fliegt hinterher
+- **Verkehr:** Beim Bremsen rutschten Autos oft in den Rückwärtsgang und fuhren endlos rückwärts, teils quer über die Wiese – jetzt bleiben sie einfach stehen. Verkeilte Autos an engen Kreuzungen lösen den Stau nach ein paar Sekunden selbst auf
+- **Brennende Autos** rollen aus, statt rückwärts davonzurasen, und abgesoffene Autos stehen nicht mehr als Hindernis auf der Straße

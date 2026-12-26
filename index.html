@@ -57,6 +57,10 @@
   #cross:before{left:11px;top:0;width:2px;height:24px}
   #cross:after{top:11px;left:0;height:2px;width:24px}
   #cross.hit:before,#cross.hit:after{background:#ff3f6a}
+  #lock{position:absolute;left:0;top:0;width:0;height:0;display:none;color:#ffc24a}
+  #lock.on{color:#ff3f4a}
+  #lock i{position:absolute;left:-24px;top:-24px;width:44px;height:44px;border:2px solid currentColor;transform:rotate(45deg) scale(var(--k,1));box-shadow:0 0 8px currentColor}
+  #lock span{position:absolute;left:-60px;top:38px;width:120px;text-align:center;font:700 14px Rajdhani;letter-spacing:1px;text-shadow:0 1px 3px #000}
   #dmg{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 120px 30px rgba(200,0,0,0)}
   #mission{position:absolute;top:18px;left:50%;transform:translateX(-50%);padding:8px 20px;font-size:18px;font-weight:700;display:none;text-align:center}
   #mission .t{color:var(--orange);font-size:22px}
@@ -354,7 +358,7 @@ var BC_ART = ["data:image/webp;base64,UklGRq5LAgBXRUJQVlA4IKJLAgCwjwedASpABoQDPo
 document.querySelectorAll('#ldArt .sl>i').forEach(function (e, k) { e.style.backgroundImage = 'url(' + BC_ART[k] + ')'; });
 // ===================== LADEFORTSCHRITT =====================
 var bcLoader = (function () {
-  var TIPS = ['Im <span style="color:#ff3fa4">Kanalviertel</span> regiert die Gang – geh nur mit Waffe hin.', 'Halte <b style="margin:0">F</b> für das Waffenrad. Die Zeit verlangsamt sich dabei.', 'Die Polizei vergisst schneller, wenn du außer Sichtweite bist.', 'Mit <b style="margin:0">M</b> öffnest du die Karte und setzt Wegpunkte.', 'Läden ausrauben bringt Geld – aber auch Sterne.', 'Abends taucht die Stadt in violettes Licht – die schönste Stunde für eine Spritztour.', 'Dein blauer Sportwagen parkt direkt neben dem Start.', 'Bei <span style="color:#ff3f9e">Sunset Motors</span> in Westbucht stehen Hypercars – Klauen löst aber Alarm aus.', 'In <span style="color:#ffb26b">Westbucht</span> wohnen die Reichen. Dort parken die teuren Autos.', 'Auf dem Land fahren eher Pick-ups und Kombis, in der Stadt Limousinen und Kleinwagen.', 'Die <span style="color:#ffb347">Autobahn A1</span> führt einmal um die Insel – und als Hochstraße mitten über die Innenstadt.', 'Die <b style="margin:0">schwere Schutzweste</b> im Waffenladen fängt 90 % des Schadens ab.', 'Mit Tempo über eine Kuppe? Dann hebt dein Auto ab. Je schneller, desto weiter.', 'Handbremse (<b style="margin:0">Leertaste</b>) in der Kurve bringt das Heck zum Driften.', 'Bei 5 Sternen starten die <span style="color:#3fa9ff">Polizeihubschrauber</span> vom Revierdach – und sie schießen.', 'Das Flughafen-Terminal ist begehbar. Auf dem Vorfeld stehen kleine Propellerflugzeuge.', 'Verhaftet? Kostet nur 100 $ Kaution (unter 100 $ nur 20 $) – deine Waffen behältst du.', 'Die <span style="color:#ff3fa4">Ringbahn</span> fährt einmal um die Insel und hält am Flughafen, am Hauptbahnhof und in Westbucht – mit <b style="margin:0">E</b> einsteigen.', 'Die <span style="color:#3f7fff">U-Bahn</span> fährt unter der Innenstadt im Kreis. Eingänge haben ein blaues U-Schild.', 'Auf den Feldern bei Seedorf stehen grüne und rote <b style="margin:0">Traktoren</b> – langsam, aber sie kommen überall durch.', 'Autobahn-Ausfahrten gibt es an beiden Stadtenden, in Westbucht, Seedorf und Bambule.', 'Neben der Bahnbrücke im Nordosten liegt ein stilles Tal … schau dich dort mal genauer um.', 'Drück <b style="margin:0">P</b> für dein B Phone – mit der Kamera machst du Fotos für die Galerie.', 'Im Auto schaltest du mit <b style="margin:0">F</b> das Radio <span style="color:#3fa9ff">BLUE MUSIC</span> ein.', 'Mit <b style="margin:0">Strg</b> oder <b style="margin:0">C</b> schleichst du – so passt du auch unter niedrige Stellen.', 'Ziel im Laden mit der Waffe auf den Verkäufer – er rückt das Geld aus der Kasse raus.', 'Im Wasser tauchst du mit <b style="margin:0">C</b> ab. Behalte deine Luft im Auge!', '<span style="color:#3ff0ff">Bayside</span> ist die Skyline an der Ostküste.', 'Wenn du jemanden angreifst, kommt nicht sofort die Polizei – erst wenn ein <span style="color:#ffb347">Zeuge zum Handy greift</span>. Halte ihn auf oder hau ab!', 'Die Leute merken sich, wenn du sie schlägst oder beleidigst. Ein „Hallo“ macht das nicht sofort wieder gut.', 'Viele Passanten sind zu zweit unterwegs, gehen in Läden, setzen sich auf Bänke oder bleiben bei Bekannten stehen.', '<span style="color:#e0b060">Bambule</span> ist das Bambushütten-Dorf am Nordstrand. Folge dem Wegweiser an der Straße nach Fischerhafen.', 'Mit <b style="margin:0">E</b> setzt du dich auf jede Bank, jeden Stuhl und jeden Barhocker – und legst dich auf Liegen. Ausruhen bringt langsam Leben zurück.', 'In der <span style="color:#e0b060">Bambule Bar</span> gibt es frische Kokos-Drinks für 10 $.', 'Abends brennen in Bambule die Fackeln und das Lagerfeuer – die Hippies tanzen drumherum.', 'Folge der Linie auf der Minikarte zum <span style="color:#ffcc3f">gelben Licht</span> – dort geht die Geschichte weiter.', 'Nebenjobs startest du an den farbigen Lichtern mit <b style="margin:0">J</b>. Zweimal <b style="margin:0">J</b> bricht einen Auftrag ab.', 'Auf dem B Phone (<b style="margin:0">P</b>) zeigt die App <span style="color:#ffcc3f">Aufträge</span> alle Missionen und Jobs – ein Klick stellt das Navi ein.', 'Haftbomben: erst werfen, dann mit <b style="margin:0">R</b> alle auf einmal zünden.', 'Mit dem <span style="color:#ff4d5e">Scharfschützengewehr</span> schaust du durch das Zielfernrohr: rechte Maustaste halten.', 'Am <span style="color:#22c7ff">Yachthafen Azur</span> liegen Motorboote und Jetskis am Steg. <b style="margin:0">E</b> = einsteigen, <b style="margin:0">Shift</b> = Turbo.', 'Im Wasser neben einem Steg? Mit <b style="margin:0">E</b> kletterst du hinauf.', 'Das <span style="color:#7a8a4a">Fort Azur</span> ist Sperrgebiet. Dort stehen ein Panzer und ein Kampfhubschrauber …', '30 <span style="color:#ff7ac8">Glücks-Flamingos</span> sind auf der Insel versteckt. Wer alle findet, bekommt den Azur-Laser.', 'Mit dem Aufzug geht es auf die Dachterrasse vom <span style="color:#3ff0ff">Strandhotel Azur</span> – und auf den Funkturm.', 'Auf dem <span style="color:#ff3fa4">Blue Pier</span> kannst du Riesenrad und Achterbahn fahren.', 'Ruckelt es? In den Einstellungen regelt <b style="margin:0">Automatische Leistung</b> die Grafik von selbst.', 'Bei <span style="color:#8fcfff">Sturm</span> sind die Straßen nass und rutschig. Bremse früher!', 'Schau nach oben: Die Sonne geht im Osten auf und im Westen unter – der Mond auch.', 'Das Wetter kannst du in den Einstellungen unter „Spiel“ selbst festlegen.', 'Bei Unwetter schlagen die Wellen am Strand viel höher.', 'Im <span style="color:#7fdcff">Casino Blue Diamond</span> ist eine Drehung am Glücksrad pro Tag gratis.', 'Das Casino erkennst du am drehenden <span style="color:#7fdcff">Diamanten</span> auf dem Dach – mitten in der Neonmeile.', 'Im Casino passt bewaffnete Security auf. Ein Überfall bringt viel Geld, aber drei Sterne und Hausverbot.', 'Auf Dauer gewinnt im Casino immer die Bank. Hör auf, solange du vorne liegst!'];
+  var TIPS = ['Im <span style="color:#ff3fa4">Kanalviertel</span> regiert die Gang – geh nur mit Waffe hin.', 'Halte <b style="margin:0">F</b> für das Waffenrad. Die Zeit verlangsamt sich dabei.', 'Die Polizei vergisst schneller, wenn du außer Sichtweite bist.', 'Mit <b style="margin:0">M</b> öffnest du die Karte und setzt Wegpunkte.', 'Läden ausrauben bringt Geld – aber auch Sterne.', 'Abends taucht die Stadt in violettes Licht – die schönste Stunde für eine Spritztour.', 'Dein blauer Sportwagen parkt direkt neben dem Start.', 'Bei <span style="color:#ff3f9e">Sunset Motors</span> in Westbucht stehen Hypercars – Klauen löst aber Alarm aus.', 'In <span style="color:#ffb26b">Westbucht</span> wohnen die Reichen. Dort parken die teuren Autos.', 'Auf dem Land fahren eher Pick-ups und Kombis, in der Stadt Limousinen und Kleinwagen.', 'Die <span style="color:#ffb347">Autobahn A1</span> führt einmal um die Insel – und als Hochstraße mitten über die Innenstadt.', 'Die <b style="margin:0">schwere Schutzweste</b> im Waffenladen fängt 90 % des Schadens ab.', 'Mit Tempo über eine Kuppe? Dann hebt dein Auto ab. Je schneller, desto weiter.', 'Handbremse (<b style="margin:0">Leertaste</b>) in der Kurve bringt das Heck zum Driften.', 'Mit der <b style="margin:0">Windkanone</b> auf den Boden zielen und schießen: Riesensprung!', 'Die <b style="margin:0">Frostkanone</b> löscht brennende Autos – und friert Verfolger ein.', 'Ein <b style="margin:0">Lenkraketen-Werfer</b> ist die beste Antwort auf Polizeihubschrauber.', 'Bei 5 Sternen starten die <span style="color:#3fa9ff">Polizeihubschrauber</span> vom Revierdach – und sie schießen.', 'Das Flughafen-Terminal ist begehbar. Auf dem Vorfeld stehen kleine Propellerflugzeuge.', 'Verhaftet? Kostet nur 100 $ Kaution (unter 100 $ nur 20 $) – deine Waffen behältst du.', 'Die <span style="color:#ff3fa4">Ringbahn</span> fährt einmal um die Insel und hält am Flughafen, am Hauptbahnhof und in Westbucht – mit <b style="margin:0">E</b> einsteigen.', 'Die <span style="color:#3f7fff">U-Bahn</span> fährt unter der Innenstadt im Kreis. Eingänge haben ein blaues U-Schild.', 'Auf den Feldern bei Seedorf stehen grüne und rote <b style="margin:0">Traktoren</b> – langsam, aber sie kommen überall durch.', 'Autobahn-Ausfahrten gibt es an beiden Stadtenden, in Westbucht, Seedorf und Bambule.', 'Neben der Bahnbrücke im Nordosten liegt ein stilles Tal … schau dich dort mal genauer um.', 'Drück <b style="margin:0">P</b> für dein B Phone – mit der Kamera machst du Fotos für die Galerie.', 'Im Auto schaltest du mit <b style="margin:0">F</b> das Radio <span style="color:#3fa9ff">BLUE MUSIC</span> ein.', 'Mit <b style="margin:0">Strg</b> oder <b style="margin:0">C</b> schleichst du – so passt du auch unter niedrige Stellen.', 'Ziel im Laden mit der Waffe auf den Verkäufer – er rückt das Geld aus der Kasse raus.', 'Im Wasser tauchst du mit <b style="margin:0">C</b> ab. Behalte deine Luft im Auge!', '<span style="color:#3ff0ff">Bayside</span> ist die Skyline an der Ostküste.', 'Wenn du jemanden angreifst, kommt nicht sofort die Polizei – erst wenn ein <span style="color:#ffb347">Zeuge zum Handy greift</span>. Halte ihn auf oder hau ab!', 'Die Leute merken sich, wenn du sie schlägst oder beleidigst. Ein „Hallo“ macht das nicht sofort wieder gut.', 'Viele Passanten sind zu zweit unterwegs, gehen in Läden, setzen sich auf Bänke oder bleiben bei Bekannten stehen.', '<span style="color:#e0b060">Bambule</span> ist das Bambushütten-Dorf am Nordstrand. Folge dem Wegweiser an der Straße nach Fischerhafen.', 'Mit <b style="margin:0">E</b> setzt du dich auf jede Bank, jeden Stuhl und jeden Barhocker – und legst dich auf Liegen. Ausruhen bringt langsam Leben zurück.', 'In der <span style="color:#e0b060">Bambule Bar</span> gibt es frische Kokos-Drinks für 10 $.', 'Abends brennen in Bambule die Fackeln und das Lagerfeuer – die Hippies tanzen drumherum.', 'Folge der Linie auf der Minikarte zum <span style="color:#ffcc3f">gelben Licht</span> – dort geht die Geschichte weiter.', 'Nebenjobs startest du an den farbigen Lichtern mit <b style="margin:0">J</b>. Zweimal <b style="margin:0">J</b> bricht einen Auftrag ab.', 'Auf dem B Phone (<b style="margin:0">P</b>) zeigt die App <span style="color:#ffcc3f">Aufträge</span> alle Missionen und Jobs – ein Klick stellt das Navi ein.', 'Haftbomben: erst werfen, dann mit <b style="margin:0">R</b> alle auf einmal zünden.', 'Mit dem <span style="color:#ff4d5e">Scharfschützengewehr</span> schaust du durch das Zielfernrohr: rechte Maustaste halten.', 'Am <span style="color:#22c7ff">Yachthafen Azur</span> liegen Motorboote und Jetskis am Steg. <b style="margin:0">E</b> = einsteigen, <b style="margin:0">Shift</b> = Turbo.', 'Im Wasser neben einem Steg? Mit <b style="margin:0">E</b> kletterst du hinauf.', 'Das <span style="color:#7a8a4a">Fort Azur</span> ist Sperrgebiet. Dort stehen ein Panzer und ein Kampfhubschrauber …', '30 <span style="color:#ff7ac8">Glücks-Flamingos</span> sind auf der Insel versteckt. Wer alle findet, bekommt den Azur-Laser.', 'Mit dem Aufzug geht es auf die Dachterrasse vom <span style="color:#3ff0ff">Strandhotel Azur</span> – und auf den Funkturm.', 'Auf dem <span style="color:#ff3fa4">Blue Pier</span> kannst du Riesenrad und Achterbahn fahren.', 'Ruckelt es? In den Einstellungen regelt <b style="margin:0">Automatische Leistung</b> die Grafik von selbst.', 'Bei <span style="color:#8fcfff">Sturm</span> sind die Straßen nass und rutschig. Bremse früher!', 'Schau nach oben: Die Sonne geht im Osten auf und im Westen unter – der Mond auch.', 'Das Wetter kannst du in den Einstellungen unter „Spiel“ selbst festlegen.', 'Bei Unwetter schlagen die Wellen am Strand viel höher.', 'Im <span style="color:#7fdcff">Casino Blue Diamond</span> ist eine Drehung am Glücksrad pro Tag gratis.', 'Das Casino erkennst du am drehenden <span style="color:#7fdcff">Diamanten</span> auf dem Dach – mitten in der Neonmeile.', 'Im Casino passt bewaffnete Security auf. Ein Überfall bringt viel Geld, aber drei Sterne und Hausverbot.', 'Auf Dauer gewinnt im Casino immer die Bank. Hör auf, solange du vorne liegst!'];
   var ti = Math.floor(Math.random() * TIPS.length), tipEl = document.getElementById('ldTip');
   function tip() { tipEl.style.opacity = 0; setTimeout(function () { tipEl.innerHTML = '<b class="t">TIPP</b>' + TIPS[ti++ % TIPS.length]; tipEl.style.opacity = 1; }, 400); }
   tip(); var tipI = setInterval(tip, 4200);
@@ -395,7 +399,7 @@ var bcLoader = (function () {
   <div id="banner"><div class="n"></div><div class="s"></div></div>
   <div id="speedo" class="panel"><div class="vn"></div><b>0</b> <small>km/h</small></div>
   <div id="weapon" class="panel"></div>
-  <div id="cross"></div>
+  <div id="cross"></div><div id="lock"><i></i><span></span></div>
   <div id="dmg"></div>
   <div id="bubbles"></div>
   <div id="mission" class="panel"></div>
@@ -428,7 +432,7 @@ var bcLoader = (function () {
   <div id="mnLoc"><div id="mnSky"><div id="mnSunA"></div></div><div><span id="mnLocN">Blue City</span><span id="mnWx">Klar</span></div><span id="mnClock">19:00</span></div>
   <div id="mnNews">
     <button class="it" data-panel="news"><span class="new">NEU</span><b>20 Missionen &amp; 12 Nebenjobs</b></button>
-    <button class="it" data-panel="news"><span class="new">NEU</span><b>14 neue Waffen, Boote &amp; Panzer</b></button>
+    <button class="it" data-panel="news"><span class="new">NEU</span><b>6 Spezialwaffen: Frost, Wind &amp; Feuerwerk</b></button>
     <button class="it" data-panel="news"><b>Casino „Blue Diamond“ mit Glücksrad</b></button>
     <button class="it" data-panel="news"><b>Wetter, Sturm &amp; neue Figuren</b></button>
   </div>
@@ -440,7 +444,7 @@ var bcLoader = (function () {
     <button class="mbtn" data-panel="about"><svg viewBox="0 0 24 24"><path d="M4 20.5V9.5h5v11M9 20.5v-17h6v17M15 20.5v-8h5v8M2.5 20.5h19M11.5 7h1M11.5 11h1M11.5 15h1"/></svg>Über das Spiel</button>
     <div id="mnCash"><small>Dein Geld</small><span id="mnCashV">$400</span></div>
   </div>
-  <div id="mnFoot">Version 3.1 · ESC im Spiel öffnet die Pause</div>
+  <div id="mnFoot">Version 3.2 · ESC im Spiel öffnet die Pause</div>
   <div id="mnPanel" class="panel">
     <div data-view="settings">
       <h2>EINSTELLUNGEN</h2><div class="hint">Werden automatisch gespeichert</div>
@@ -497,8 +501,17 @@ var bcLoader = (function () {
       </div>
     </div>
     <div data-view="news">
-      <h2>NEUIGKEITEN</h2><div class="hint">Update 31</div>
+      <h2>NEUIGKEITEN</h2><div class="hint">Update 32</div>
       <ul>
+        <li><b>6 Spezialwaffen</b> im Waffenladen – jede liegt auch einmal irgendwo auf der Insel versteckt:</li>
+        <li><b>Bumerang:</b> kommt immer zurück und bringt sogar Geldscheine mit.</li>
+        <li><b>Armbrust:</b> lautlos, mit Zielfernrohr. Bolzen kannst du wieder einsammeln.</li>
+        <li><b>Feuerwerks-Werfer:</b> schieß in den Himmel und die Leute staunen – mit Herzen, Sternen und Ringen.</li>
+        <li><b>Windkanone:</b> pustet Leute, Autos und sogar Raketen weg. Ziel auf den Boden für einen Riesensprung!</li>
+        <li><b>Frostkanone:</b> friert Leute und Autos ein und löscht brennende Autos.</li>
+        <li><b>Lenkraketen-Werfer:</b> rechte Maustaste halten, bis der Rahmen rot ist – die Rakete findet ihr Ziel.</li>
+        <li><b>Verkehr:</b> Festgefahrene Autos fahren nicht mehr endlos rückwärts.</li>
+        <li class="old" style="color:#8fb3d6">Davor in Update 31:</li>
         <li><b>Kapitel 2 – Die Kobra:</b> drei neue Missionen nach dem Finale. Kralls Schwester Sofia will die Insel! Los geht’s bei Milo.</li>
         <li><b>Verstecken klappt:</b> Der Polizeihubschrauber sieht dich nicht mehr durch Wände. Im Haus wirst du die Sterne los.</li>
         <li><b>Panzer-Randale:</b> lässt sich jetzt wirklich zu Ende spielen.</li>
@@ -8071,13 +8084,14 @@ const SHOT_SND = { // [Knall-Dauer, Filter, Frequenz, tiefer Schlag Hz, Schlag-S
   pistol: { d: 0.13, f: 2100, th: 150, tv: 0.9, rev: 0.7, cl: 2600 }, smg: { d: 0.09, f: 2700, th: 175, tv: 0.65, rev: 0.5, cl: 3100 },
   shotgun: { d: 0.3, f: 1300, th: 85, tv: 1.35, rev: 1.1, cl: 1500 }, rifle: { d: 0.18, f: 3300, th: 120, tv: 1.0, rev: 1.0, cl: 3600 },
   revolver: { d: 0.24, f: 1700, th: 95, tv: 1.25, rev: 1.0, cl: 2000 }, autoshot: { d: 0.24, f: 1400, th: 90, tv: 1.2, rev: 1.0, cl: 1700 }, lmg: { d: 0.14, f: 2900, th: 125, tv: 0.95, rev: 0.8, cl: 3300 }, minigun: { d: 0.06, f: 2500, th: 150, tv: 0.6, rev: 0.4, cl: 3000 },
+  xbow: { d: 0.05, f: 1500, th: 210, tv: 0.8, rev: 0.1, cl: 2300 }, homing: { d: 0.5, f: 1000, th: 75, tv: 1.0, rev: 1.1, cl: 1400 }, party: { d: 0.12, f: 1100, th: 160, tv: 0.7, rev: 0.4, cl: 1600 },
   sniper: { d: 0.42, f: 3000, th: 75, tv: 1.4, rev: 1.6, cl: 3800 }, gl: { d: 0.14, f: 700, th: 110, tv: 1.1, rev: 0.6, cl: 900 }, rpg: { d: 0.55, f: 900, th: 70, tv: 1.1, rev: 1.2, cl: 1200 }, taser: { d: 0.2, f: 4200, th: 900, tv: 0.15, rev: 0.2, cl: 5200 }, laser: { d: 0.1, f: 3400, th: 1400, tv: 0.3, rev: 0.4, cl: 5000 }, tank: { d: 0.7, f: 700, th: 45, tv: 1.7, rev: 1.8, cl: 900 },
 };
 function shotSound(type, x, z, vol = 0.3) {
   const S = SHOT_SND[type] || SHOT_SND.pistol, own = Math.hypot(x - player.pos.x, z - player.pos.z) < 2, o = own ? spot(undefined, 0, 0, S.rev * vol * 1.6) : spot(x, z, 320, S.rev * vol * 2.2); if (!o) return;
   const v = vol * 1.5; noise(0.012, v * 1.5, 'highpass', S.cl, 0.7, o); noise(S.d, v * 1.25, 'bandpass', S.f, 0.45, o, S.f * 0.3); noise(S.d * 1.8, v * 0.8, 'lowpass', 420, 0.6, o, 120); beep(S.th * rand(0.94, 1.06), S.d * 0.9, 'sine', v * S.tv, 38, o);
   if (type === 'shotgun' && own) setTimeout(() => { noise(0.05, 0.1, 'bandpass', 1700, 2); setTimeout(() => noise(0.06, 0.12, 'bandpass', 1100, 2), 130); }, 330);
-  if (own && !player.inside && !(player.car && player.car.tank) && !['revolver', 'gl', 'rpg', 'tank', 'taser', 'laser'].includes(type) && (type !== 'minigun' || R() < 0.15)) setTimeout(() => pling(audio.world, rand(3600, 4600), [[1, 1, 1], [1.62, 0.5, 0.6]], 0.09, 0.012), rand(320, 480)); // Hülse fällt
+  if (own && !player.inside && !(player.car && player.car.tank) && !['revolver', 'gl', 'rpg', 'tank', 'taser', 'laser', 'xbow', 'homing', 'party'].includes(type) && (type !== 'minigun' || R() < 0.15)) setTimeout(() => pling(audio.world, rand(3600, 4600), [[1, 1, 1], [1.62, 0.5, 0.6]], 0.09, 0.012), rand(320, 480)); // Hülse fällt
 }
 function swingSound() { noise(0.2, 0.09, 'bandpass', 420, 1.6, undefined, 1500); }
 function hitSound() { noise(0.05, 0.3, 'bandpass', 1300, 0.7); noise(0.14, 0.34, 'lowpass', 340); beep(105, 0.12, 'sine', 0.3, 48); }
@@ -9442,14 +9456,16 @@ function aiSteer(c, tx, tz, dt, sharp = 1) {
   return alpha;
 }
 function aiSpeed(c, acc, dt) {
-  if (c.dead) acc = -6;
+  if (c.dead) { c.speed = Math.sign(c.speed) * Math.max(0, Math.abs(c.speed) - 6 * dt); c.acc = 0; c.lat *= Math.max(0, 1 - 8 * dt); return; } // Brennende Autos rollen aus (vorher rasten sie rückwärts davon)
+  // Bremsen endet beim Stillstand; rückwärts geht es nur beim gewollten Zurücksetzen (vorher wurde aus dem Bremsen eine immer schnellere Rückwärtsfahrt)
   const v0 = c.speed; c.speed += acc * dt;
-  if (v0 > 0 && c.speed < 0 && acc < 0 && !(c.reverseT > 0)) c.speed = 0;
+  if (!(c.reverseT > 0) && c.speed < 0) c.speed = v0 >= 0 ? 0 : Math.min(0, v0 + Math.max(4, acc) * dt);
   c.acc = lerp(c.acc, acc, Math.min(1, dt * 5));
   c.lat *= Math.max(0, 1 - 8 * dt);
 }
 // alte Schnittstelle (Polizei, direkte Verfolgung): Ziel anfahren mit Wunschtempo
 function driveAI(c, ax, az, targetSpeed, dt) {
+  if (c.frz > 0) return; // eingefroren
   if (c.reverseT > 0) { c.reverseT -= dt; targetSpeed = -7; if (c.reverseT <= 0 && c.mode === 'traffic') resetAI(c); }
   if (c.dead) targetSpeed = 0;
   aiSteer(c, ax, az, dt);
@@ -9534,7 +9550,7 @@ function aiLeader(c, n) {
   let x0 = PX[0], x1 = x0, z0 = PZ[0], z1 = z0; for (let i = 1; i < n; i++) { const x = PX[i], z = PZ[i]; if (x < x0) x0 = x; else if (x > x1) x1 = x; if (z < z0) z0 = z; else if (z > z1) z1 = z; }
   const gx0 = ngI(x0 - 9), gx1 = ngI(x1 + 9), gz0 = ngI(z0 - 9), gz1 = ngI(z1 + 9);
   for (let gx = gx0; gx <= gx1; gx++) for (let gz = gz0; gz <= gz1; gz++) for (let k = NG.car[gx * 96 + gz]; k >= 0; k = NG.carN[k]) {
-    const o = NG.carL[k]; if (o === c || o.gone || o.pos.x < x0 - 9 || o.pos.x > x1 + 9 || o.pos.z < z0 - 9 || o.pos.z > z1 + 9) continue;
+    const o = NG.carL[k]; if (o === c || o.gone || (c.ghT > 0 && o.mode === 'traffic' && Math.abs(o.speed) < 1.5) || o.pos.x < x0 - 9 || o.pos.x > x1 + 9 || o.pos.z < z0 - 9 || o.pos.z > z1 + 9) continue;
     const dx = o.pos.x - c.pos.x, dz = o.pos.z - c.pos.z;
     if (dx * dx + dz * dz > (maxD + 6) * (maxD + 6) || Math.abs(o.pos.y - y) > 3) continue;
     const hl = o.T.len / 2 - 0.7, ax = o.pos.x + o.fx * hl, az = o.pos.z + o.fz * hl, bx = o.pos.x - o.fx * hl, bz = o.pos.z - o.fz * hl;
@@ -9666,12 +9682,15 @@ function updateTraffic(c, dt) {
     c.blockT += dt;
     if ((L.o === 'player' || L.o === player.car) && c.blockT > 1.4 && !c.honked) { c.honked = true; hornSound(c.pos.x, c.pos.z, 0.06); if (R() < 0.5 && L.o === 'player') npcShout(c, 'honk'); }
     if (staticObs && c.blockT > 3 && !(c.ovT > 0) && !e.hwy && !e.ramp && oncomingClear(c, st)) c.ovT = 7;
+    // ineinander verkeilt (z. B. an zwei engen Kreuzungen hintereinander): nach 8 s schiebt sich immer eines der Autos im Schritttempo vorbei
+    if (c.blockT > 8 && !(c.ghT > 0) && L.o instanceof Car && L.o.mode === 'traffic' && Math.abs(L.o.speed) < 0.5 && !(L.o.ghT > 0) && R() < dt) { c.ghT = 4; c.blockT = 3; }
     if (c.blockT > 16 && Math.hypot(c.pos.x - player.pos.x, c.pos.z - player.pos.z) > 110) { if (c.keep) unblockKeep(c); else spawnTrafficCar(c); return; }
   } else if (v > 2) { c.blockT = 0; c.honked = false; }
   if (c.ovT > 0) { c.ovT -= dt; acc = Math.min(acc, idmAcc(v, 6, 1e9, 0)); }
+  if (c.ghT > 0) { c.ghT -= dt; acc = Math.min(acc, idmAcc(v, 4, 1e9, 0)); }
   // festgefahren (z. B. an einem Pfosten hängengeblieben): kurz zurücksetzen
   if (c.reverseT > 0) { c.reverseT -= dt; acc = c.speed > -3.5 ? -4 : 0; }
-  else if (v < 0.4 && acc > 0.4 && (!L.o || L.d > 7)) { c.stuck += dt; if (c.stuck > 1.4) { c.reverseT = 1.1; c.stuck = 0; } }
+  else if (Math.abs(c.speed) < 0.4 && acc > 0.4 && (!L.o || L.d > 7)) { c.stuck += dt; /* noch am Zurückrollen zählt nicht – sonst fuhr das Auto endlos rückwärts */ if (c.stuck > 1.4) { c.reverseT = 1.1; c.stuck = 0; } }
   else if (v > 1.5) c.stuck = 0;
   // Zielpunkt fürs Lenken: auf dem Fahrweg, vorausschauend abhängig vom Tempo
   const lk = clamp(3 + v * 0.45, 4, 15); let k = 0; while (k < n - 1 && PS[k] < lk) k++;
@@ -9790,9 +9809,10 @@ function spawnTrafficCar(car, minD = 130, maxD = 300) {
   if (cars.some(o => o !== car && Math.hypot(o.pos.x - lp.x, o.pos.z - lp.z) < 16 && Math.abs(o.pos.y - lp.y) < 4)) return null;
   const kind = randomKind(lp.x, lp.z, !r.e.city);
   if (car && car.kind !== kind && car.mode === 'traffic' && R() < 0.75) { car.remove(); car = null; } // passend zur Gegend neu besetzen
+  if (car && (car.dead || car.darkened)) { car.remove(); car = null; } // abgesoffene Autos nicht als kaputtes Hindernis auf die Straße zurücksetzen
   const c = car || new Car(null, kind);
   c.place(lp.x, lp.z, Math.atan2(lp.tx, lp.tz), lp.y + 0.5); c.speed = r.e.hwy ? 18 : 8; c.lat = 0; c.driver = 'ai'; c.mode = 'traffic'; c.stuck = 0; c.reverseT = 0; c.doorTgt = 0; c.doorA = 0;
-  c.lane = lane; c.drvK = rand(0.9, 1.08); c.blockT = 0; c.ovT = 0; c.panicT = 0; c.honked = false;
+  c.lane = lane; c.drvK = rand(0.9, 1.08); c.blockT = 0; c.ovT = 0; c.ghT = 0; c.panicT = 0; c.honked = false;
   setAIFromEdge(c, r.e, dir, projectEdge(r.e, lp.x, lp.z, 0, true).seg);
   return c;
 }
@@ -10671,7 +10691,7 @@ class Ped {
     if (this.talkCD <= 0) npcShout(this, this.kind === 'enemy' ? 'enemyAttack' : this.kind === 'gang' ? 'gangAttack' : 'retort');
   }
   hit(dmg, attacker, explosive) {
-    if (!this.alive) return;
+    if (!this.alive) return; if (this.frz > 0) dmg *= 3; // Eis ist spröde
     this.hp -= dmg; this.hurtT = 0.25;
     if (this.hp <= 0) { this.die(attacker === 'player'); if (explosive) this.fallF = 1; return; }
     if (this.kind === 'enemy') { if (attacker === 'player') { if (R() < 0.3) say(this, say1('hurt'), 'angry', 1.2); teamHostile(this); } return; }
@@ -10699,6 +10719,7 @@ class Ped {
     if (this.kind === 'gang' && byPlayer) gangHostile(this.pos.x, this.pos.z);
   }
   update(dt) {
+    if (this.frz > 0 && this.alive) { this.mesh.position.copy(this.pos); return; } // eingefroren
     if (this.talkCD > 0) this.talkCD -= dt;
     if (this.group && this.state !== 'social') leaveGroup(this);
     if (this.state === 'away') { this.timer -= dt; if (this.timer <= 0) { if (this.leader && this.leader.state === 'away') this.timer = 1; else this.comeOut(); } return; }
@@ -11450,7 +11471,7 @@ function updatePlayerFoot(dt) {
     if (W.twoHand) { h.armL.rotation.x = tilt + 0.25; h.armL.rotation.z = -0.45; h.elbowL.rotation.x = -0.35; }
   } else if (W.melee && player.aiming) { player.yaw = lerpAngle(player.yaw, camYaw, dt * 20); }
   if (phone.open && !player.swim) posePhoneHold(h, phone.cam && phone.selfie);
-  player.gun.visible = !player.swim && arms.cur !== 'fist' && !phone.open;
+  player.gun.visible = !player.swim && arms.cur !== 'fist' && !phone.open && !(boomer.on && arms.cur === 'boomer');
   h.mesh.position.copy(player.pos); h.mesh.rotation.y = player.yaw;
   if (player.swim && player.swimLie > 0.01) { const k = Math.sin(h.body.rotation.x) * 1.05; h.mesh.position.x -= Math.sin(player.yaw) * k; h.mesh.position.z -= Math.cos(player.yaw) * k; } // liegend: Körpermitte statt Füße an der Position
   // Anrempeln
@@ -11675,9 +11696,18 @@ Object.assign(WEAPONS, {
   sticky: { name: 'Haftbombe', dmg: 220, rate: 0.7, mag: 1, range: 40, reload: 0.5, spread: 0, vol: 0, len: 0.1, price: 900, ammoPrice: 550, ammoPack: 5, thrown: true, proj: 'sticky', boomR: 9 },
   laser: { name: 'Azur-Laser', dmg: 75, rate: 0.16, mag: 60, spread: 0.002, range: 300, pellets: 1, auto: true, reload: 1.6, vol: 0.25, len: 0.9, price: 0, ammoPrice: 400, ammoPack: 120, twoHand: true, laser: true },
 });
-// Waffenrad: innerer Ring (Nahkampf, Pistolen, Würfe) und äußerer Ring (große Waffen)
-const WHEEL_IN = ['fist', 'knife', 'bat', 'katana', 'taser', 'grenade', 'molotov', 'sticky'], WHEEL_OUT = ['pistol', 'revolver', 'smg', 'shotgun', 'autoshot', 'rifle', 'lmg', 'minigun', 'sniper', 'gl', 'rpg', 'flamer', 'laser'];
-const WEAPON_ORDER = ['fist', 'knife', 'bat', 'katana', 'taser', 'pistol', 'revolver', 'smg', 'shotgun', 'autoshot', 'rifle', 'lmg', 'minigun', 'sniper', 'gl', 'rpg', 'flamer', 'grenade', 'molotov', 'sticky', 'laser'];
+// Update 32: Spezialwaffen, die ganz anders funktionieren. back = kommt zurück, bolt = lautloser Bolzen, wind = Druckwelle, frost = friert ein, lock = Ziel erfassen, info = Text im Laden
+Object.assign(WEAPONS, {
+  boomer: { name: 'Bumerang', dmg: 55, rate: 0.35, spread: 0, range: 34, vol: 0, len: 0.1, price: 850, back: true, info: 'Kommt immer zurück · bringt Geldscheine mit' },
+  xbow: { name: 'Armbrust', dmg: 125, rate: 0.4, mag: 1, spread: 0.001, range: 160, pellets: 1, auto: false, reload: 1.3, vol: 0.2, len: 0.6, price: 2400, ammoPrice: 90, ammoPack: 12, twoHand: true, zoom: 26, bolt: true, info: 'Lautlos · Zielfernrohr · Bolzen wieder einsammeln' },
+  party: { name: 'Feuerwerks-Werfer', dmg: 110, rate: 0.55, mag: 5, spread: 0.004, range: 200, pellets: 1, auto: false, reload: 2.2, vol: 0.3, len: 0.8, price: 4800, ammoPrice: 190, ammoPack: 15, twoHand: true, proj: 'party', psp: 42, life: 1.6, boomR: 6, info: 'Buntes Feuerwerk · in den Himmel oder auf Gegner' },
+  wind: { name: 'Windkanone', dmg: 12, rate: 0.9, mag: 8, spread: 0, range: 18, pellets: 0, auto: false, reload: 2.4, vol: 0.4, len: 0.9, price: 7800, ammoPrice: 160, ammoPack: 24, twoHand: true, wind: true, info: 'Pustet Leute und Autos weg · nach unten = Riesensprung' },
+  frost: { name: 'Frostkanone', dmg: 3, rate: 0.05, mag: 160, spread: 0, range: 14, pellets: 0, auto: true, reload: 2.8, vol: 0.2, len: 1, price: 11000, ammoPrice: 240, ammoPack: 320, twoHand: true, frost: true, info: 'Friert Leute und Autos ein · löscht Feuer' },
+  homing: { name: 'Lenkraketen-Werfer', dmg: 240, rate: 1.2, mag: 1, spread: 0.002, range: 300, pellets: 1, auto: false, reload: 2.6, vol: 0.55, len: 1.1, price: 26000, ammoPrice: 1300, ammoPack: 4, twoHand: true, proj: 'rocket', psp: 56, life: 9, boomR: 9, lock: true, info: 'Zielen = Ziel erfassen · verfolgt Autos und Hubschrauber' },
+});
+// Waffenrad: innerer Ring (Nahkampf, Leises, Würfe) und äußerer Ring (große Waffen)
+const WHEEL_IN = ['fist', 'knife', 'bat', 'katana', 'taser', 'xbow', 'boomer', 'grenade', 'molotov', 'sticky'], WHEEL_OUT = ['pistol', 'revolver', 'smg', 'shotgun', 'autoshot', 'rifle', 'lmg', 'minigun', 'sniper', 'gl', 'rpg', 'homing', 'party', 'wind', 'frost', 'flamer', 'laser'];
+const WEAPON_ORDER = ['fist', 'knife', 'bat', 'katana', 'boomer', 'taser', 'pistol', 'revolver', 'smg', 'shotgun', 'autoshot', 'rifle', 'lmg', 'minigun', 'sniper', 'xbow', 'gl', 'rpg', 'homing', 'party', 'wind', 'frost', 'flamer', 'grenade', 'molotov', 'sticky', 'laser'];
 const ARMOR_PRICE = 250, ARMOR_HEAVY_PRICE = 650;
 // Anteil des Schadens, den die Weste abfängt
 const ARMOR_ABSORB = { light: 0.75, heavy: 0.9 };
@@ -11703,6 +11733,12 @@ const ICONS = {
   molotov: 'M44 14h12v6l7 6v12H37V26l7-6zM50 13c-6-5 1-8 0-13 8 5 6 9 3 13z',
   sticky: 'M24 12h52v20H24zM30 16v12M44 16h12v6H44zM70 16v12M48 4h4v8h-4z',
   laser: 'M4 18h18l6-6h30v4h26v-3h4v11h-4v-3H58v4H44l-4 12H30l3-12H22l-6 6H6zM92 17h6v3h-6z',
+  boomer: 'M10 34Q14 9 48 5Q84 8 92 32L82 36Q74 18 48 17Q26 18 21 36z',
+  xbow: 'M4 22h56v-4h32l6 3-6 3H60v4H30l-8 9H12l6-11H4zM62 3q14 8 14 18t-14 18l-3-3q9-7 9-15t-9-15z',
+  party: 'M8 9h48v7H8zM8 18h54v6H8zM8 26h48v7H8zM20 33h9l-3 6h-9zM80 6l3 8 8-3-5 7 8 4-9 1 2 9-7-6-6 7 1-9-9-1 8-4-5-7 8 3z',
+  wind: 'M6 16h24l6-6h20l24-7v34l-24-7H36l-4 3-3 7H18l3-9H6zM85 10h9v3h-9zM85 19h13v3H85zM85 28h9v3h-9z',
+  frost: 'M6 15h40v-3h10v3h14v8H52l-4 5H38l-4 10H24l3-10H6zM12 29h9v8h-9zM86 6l2 8 7-4-4 7 8 2-8 2 4 7-7-4-2 8-2-8-7 4 4-7-8-2 8-2-4-7 7 4z',
+  homing: 'M4 11h64v15H4zM68 13l9 1v9l-9 1zM20 4h16v7H20zM30 26h8l-3 11h-8zM52 26h6l-2 9h-6zM88 10a8 8 0 1 1-.1 0zM88 14a4 4 0 1 0 .1 0z',
 };
 const iconSvg = (t, cls = '') => '<svg viewBox="0 0 100 40" class="' + cls + '"><path d="' + ICONS[t] + '"/></svg>';
 const arms = { cur: 'fist', owned: { fist: true }, clip: {}, ammo: {}, cool: 0, reloadT: 0 };
@@ -11717,6 +11753,12 @@ if (!arms.owned.pistol) { arms.owned.pistol = true; arms.clip.pistol = WEAPONS.p
 let mouseL = false, mouseR = false, aimF = 0, hitMarkT = 0;
 // --- 3D-Modelle in der Hand ---
 const gunMat = new THREE.MeshStandardMaterial({ vertexColors: true, metalness: 0.5, roughness: 0.45 });
+// Bumerang: zwei Arme im Winkel, bunte Streifen; flat = liegend (im Flug), sonst wie in der Hand gehalten
+function boomGeo(L, flat) {
+  for (const k of [-1, 1]) for (const [w, x, c] of [[0.36, 0.18, 0xc9803a], [0.05, 0.2, 0x1f6fd0], [0.05, 0.27, 0xf4f4f4], [0.05, 0.34, 0xd0342a]]) {
+    const b = new THREE.BoxGeometry(w, c === 0xc9803a ? 0.075 : 0.079, c === 0xc9803a ? 0.022 : 0.026); b.translate(k * x, 0, 0); b.rotateZ(-k * 0.62); if (flat) { b.rotateX(-Math.PI / 2); b.scale(1.5, 1.5, 1.5); } else { b.rotateZ(Math.PI / 2 * 0.75); b.translate(0, -0.1, 0.04); } paint(b, c); L.push(b);
+  }
+}
 function weaponModel(type) {
   const L = [], D = 0x1d1f22, G = 0x2c3036, BR = 0x6b4a2b;
   if (type === 'knife') { cbox(L, 0.04, 0.11, 0.05, 0x222222, 0, 0.02, 0); cbox(L, 0.08, 0.015, 0.06, 0x9aa0a6, 0, -0.04, 0); cbox(L, 0.012, 0.22, 0.045, 0xdfe5ea, 0, -0.16, 0.005); }
@@ -11738,6 +11780,16 @@ function weaponModel(type) {
   else if (type === 'molotov') { const c = new THREE.CylinderGeometry(0.05, 0.055, 0.2, 10); c.translate(0, -0.02, 0.03); paint(c, 0x4a7a3a); L.push(c); const n = new THREE.CylinderGeometry(0.02, 0.035, 0.1, 8); n.translate(0, 0.12, 0.03); paint(n, 0x4a7a3a); L.push(n); cbox(L, 0.03, 0.09, 0.03, 0xe8dcc0, 0, 0.2, 0.03); }
   else if (type === 'sticky') { cbox(L, 0.16, 0.09, 0.12, 0xb8a070, 0, -0.03, 0.05); cbox(L, 0.05, 0.03, 0.05, 0xff2020, 0, -0.09, 0.05); cbox(L, 0.165, 0.03, 0.04, D, 0, -0.03, 0.05); }
   else if (type === 'laser') { cbox(L, 0.08, 0.5, 0.12, 0xeaf0f6, 0, -0.14, 0.07); cbox(L, 0.05, 0.36, 0.05, 0x1f6fd0, 0, -0.52, 0.08); cbox(L, 0.09, 0.03, 0.09, 0x22e6ff, 0, -0.6, 0.08); cbox(L, 0.09, 0.03, 0.09, 0x22e6ff, 0, -0.5, 0.08); cbox(L, 0.085, 0.3, 0.02, 0x22e6ff, 0, -0.14, 0.14); cbox(L, 0.05, 0.08, 0.18, D, 0, 0.0, -0.05); cbox(L, 0.06, 0.2, 0.12, 0xeaf0f6, 0, 0.18, 0.04); }
+  else if (type === 'boomer') boomGeo(L, false);
+  else if (type === 'xbow') {
+    cbox(L, 0.05, 0.62, 0.06, BR, 0, -0.14, 0.05); cbox(L, 0.055, 0.26, 0.12, BR, 0, 0.26, 0.02); cbox(L, 0.045, 0.08, 0.13, D, 0, 0.03, -0.04); cbox(L, 0.03, 0.2, 0.03, D, 0, 0, 0.13); cbox(L, 0.07, 0.05, 0.08, D, 0, -0.44, 0.06);
+    for (const k of [-1, 1]) { const b = new THREE.BoxGeometry(0.34, 0.035, 0.05); b.translate(k * 0.17, 0, 0); b.rotateZ(k * 0.42); b.translate(0, -0.46, 0.07); paint(b, 0x2c3036); L.push(b); const q = new THREE.BoxGeometry(0.33, 0.006, 0.006); q.translate(k * 0.165, 0, 0); q.rotateZ(-k * 0.32); q.translate(0, -0.21, 0.09); paint(q, 0xe8e0d0); L.push(q); }
+    const s = new THREE.CylinderGeometry(0.009, 0.009, 0.36, 5); s.translate(0, -0.38, 0.095); paint(s, 0xc9ccd2); L.push(s); cbox(L, 0.03, 0.05, 0.004, 0xff3a2a, 0, -0.22, 0.1);
+  }
+  else if (type === 'party') { [0xe0302a, 0xf2c200, 0x2a7fe0, 0x30b060, 0xc040c0].forEach((c, i) => { const a = i / 5 * 6.283, t = new THREE.CylinderGeometry(0.035, 0.035, 0.6, 8); t.translate(Math.cos(a) * 0.055, -0.34, 0.08 + Math.sin(a) * 0.055); paint(t, c); L.push(t); }); for (const y of [-0.12, -0.56]) { const r = new THREE.CylinderGeometry(0.105, 0.105, 0.05, 14); r.translate(0, y, 0.08); paint(r, 0xf4f4f4); L.push(r); } cbox(L, 0.07, 0.2, 0.1, D, 0, 0.02, 0.06); cbox(L, 0.05, 0.08, 0.16, D, 0, 0.03, -0.05); cbox(L, 0.055, 0.24, 0.1, 0xe0302a, 0, 0.22, 0.05); }
+  else if (type === 'wind') { const b = new THREE.CylinderGeometry(0.075, 0.075, 0.5, 14); b.translate(0, -0.2, 0.08); paint(b, 0x2aa7a0); L.push(b); const h = new THREE.CylinderGeometry(0.075, 0.17, 0.26, 16, 1, true); h.translate(0, -0.58, 0.08); paint(h, 0xf0f4f6); L.push(h); const hi = h.clone(); hi.scale(-0.97, 1, 1); paint(hi, 0x17605c); L.push(hi); const r = new THREE.CylinderGeometry(0.178, 0.178, 0.03, 16, 1, true); r.translate(0, -0.7, 0.08); paint(r, 0xff9a1f); L.push(r); for (const y of [-0.05, -0.36]) { const q = new THREE.CylinderGeometry(0.09, 0.09, 0.035, 14); q.translate(0, y, 0.08); paint(q, 0xf0f4f6); L.push(q); } cbox(L, 0.05, 0.08, 0.17, D, 0, 0.02, -0.05); cbox(L, 0.06, 0.24, 0.11, D, 0, 0.18, 0.05); const t = new THREE.SphereGeometry(0.085, 10, 8); t.translate(0, 0.02, 0.2); paint(t, 0xff9a1f); L.push(t); }
+  else if (type === 'frost') { cbox(L, 0.09, 0.46, 0.11, 0xe6f2f8, 0, -0.12, 0.07); const b = new THREE.CylinderGeometry(0.028, 0.045, 0.42, 10); b.translate(0, -0.54, 0.08); paint(b, 0x9fb4c0); L.push(b); for (const y of [-0.44, -0.55, -0.66]) { const q = new THREE.CylinderGeometry(0.062, 0.062, 0.025, 10); q.translate(0, y, 0.08); paint(q, 0x4ac8f0); L.push(q); } const n = new THREE.CylinderGeometry(0.03, 0.065, 0.08, 10); n.translate(0, -0.77, 0.08); paint(n, 0xe6f2f8); L.push(n); const t = new THREE.CylinderGeometry(0.065, 0.065, 0.32, 12); t.translate(0, -0.06, -0.06); paint(t, 0x4ac8f0); L.push(t); cbox(L, 0.095, 0.3, 0.02, 0x4ac8f0, 0, -0.12, 0.13); cbox(L, 0.05, 0.08, 0.14, D, 0, 0.12, -0.02); cbox(L, 0.06, 0.2, 0.12, 0xe6f2f8, 0, 0.2, 0.04); }
+  else if (type === 'homing') { cbox(L, 0.15, 1.05, 0.15, 0x4d5a3a, 0, -0.16, 0.17); cbox(L, 0.17, 0.06, 0.17, D, 0, -0.68, 0.17); cbox(L, 0.17, 0.06, 0.17, D, 0, 0.36, 0.17); const n = new THREE.ConeGeometry(0.055, 0.12, 10); n.rotateX(Math.PI); n.translate(0, -0.74, 0.17); paint(n, 0xe8eef2); L.push(n); cbox(L, 0.09, 0.16, 0.12, D, -0.12, -0.12, 0.2); cbox(L, 0.07, 0.01, 0.08, 0xff3a2a, -0.12, -0.205, 0.2); cbox(L, 0.07, 0.01, 0.08, 0x30ff80, -0.12, -0.035, 0.2); cbox(L, 0.045, 0.07, 0.15, D, 0, 0, 0.03); cbox(L, 0.045, 0.07, 0.15, D, 0, -0.3, 0.03); }
   else if (type === 'rifle') { cbox(L, 0.07, 0.42, 0.11, 0x2f3a2c, 0, -0.12, 0.07); cbox(L, 0.03, 0.34, 0.03, D, 0, -0.5, 0.09); cbox(L, 0.06, 0.18, 0.08, D, 0, -0.38, 0.06); cbox(L, 0.05, 0.08, 0.2, 0x111111, 0, -0.16, -0.06, 0.25); cbox(L, 0.06, 0.28, 0.13, 0x2f3a2c, 0, 0.22, 0.04); cbox(L, 0.03, 0.08, 0.05, D, 0, -0.18, 0.15); }
   else return null;
   const m = new THREE.Mesh(mergeColored(L), gunMat); m.castShadow = true; m.userData.type = type; return m;
@@ -11775,7 +11827,7 @@ function startReload() {
 }
 function updateArms(dt) {
   if (arms.cool > 0) arms.cool -= dt;
-  if (hitMarkT > 0) hitMarkT -= dt;
+  if (hitMarkT > 0) hitMarkT -= dt; updateLock(dt);
   if (arms.reloadT > 0) {
     arms.reloadT -= dt;
     if (arms.reloadT <= 0) { const t = arms.cur, n = Math.min(WEAPONS[t].mag - arms.clip[t], arms.ammo[t]); arms.clip[t] += n; arms.ammo[t] -= n; arms.reloadT = 0; saveGame(); }
@@ -11809,7 +11861,7 @@ function fxGlass(p, n = 14) {
 }
 // Rauch/Feuer als Sprites aus einem Pool
 const partTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.5, 'rgba(255,255,255,.5)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
-const PART = { smoke: [0x2a2a2e, 0.6, false, 1.4], steam: [0xd8dee4, 0.35, false, 1.8], fire: [0xff7a20, 0.9, true, 2.2], tire: [0xe0e0e0, 0.3, false, 0.6], exhaust: [0xa4a8ae, 0.3, false, 1.6], boom: [0xffb040, 1, true, 3] };
+const PART = { smoke: [0x2a2a2e, 0.6, false, 1.4], steam: [0xd8dee4, 0.35, false, 1.8], fire: [0xff7a20, 0.9, true, 2.2], tire: [0xe0e0e0, 0.3, false, 0.6], exhaust: [0xa4a8ae, 0.3, false, 1.6], boom: [0xffb040, 1, true, 3], frost: [0xc4ecff, 0.55, false, 2.6], spark: [0xffe48a, 1, true, 0.4], gust: [0xeaf6ff, 0.28, false, 3] };
 const partPool = [];
 for (let i = 0; i < 180; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: partTex, transparent: true, depthWrite: false })); s.visible = false; partPool.push({ s, life: 0 }); }
 let partIdx = 0;
@@ -11821,7 +11873,7 @@ function fxParticle(p, type, size = 1, life = 1.2, vel) {
 }
 const boomLight = new THREE.PointLight(0xffa040, 0, 40, 2); scene.add(boomLight);
 function fxExplosion(p) {
-  boomLight.position.copy(p); boomLight.intensity = 8;
+  boomLight.position.copy(p); boomLight.intensity = 8; boomLight.color.setHex(0xffa040);
   for (let i = 0; i < 22; i++) fxParticle(p, 'boom', rand(1.5, 3), rand(0.5, 0.9), { x: rand(-5, 5), y: rand(1, 7), z: rand(-5, 5) });
   for (let i = 0; i < 16; i++) fxParticle(new THREE.Vector3(p.x + rand(-1, 1), p.y + rand(0, 1.5), p.z + rand(-1, 1)), 'smoke', rand(2, 3.5), rand(2, 3.5), { x: rand(-1.5, 1.5), y: rand(1.5, 4), z: rand(-1.5, 1.5) });
   fxGlass(p, 20);
@@ -11899,8 +11951,8 @@ function noticeGunfire(x, z, byPlayer) {
   for (const c of cops) if (c.state === 'chase' && Math.hypot(c.pos.x - x, c.pos.z - z) < 70) { addWanted(1, 'Schüsse'); return; }
   if (districtAt(x, z) !== 'gang') { rememberWitnesses(x, z, 40); reportCrime(x, z, 1, 'Schüsse'); } // nur per Notruf
 }
-const SHAKE_W = { shotgun: 0.35, autoshot: 0.3, rifle: 0.15, revolver: 0.25, lmg: 0.18, minigun: 0.16, sniper: 0.45, rpg: 0.6, gl: 0.35 };
-const KICK_W = { shotgun: 0.03, autoshot: 0.022, rifle: 0.012, revolver: 0.028, lmg: 0.009, minigun: 0.003, sniper: 0.04, rpg: 0.05, gl: 0.03, laser: 0.002 };
+const SHAKE_W = { wind: 0.5, party: 0.25, homing: 0.55, xbow: 0.06, shotgun: 0.35, autoshot: 0.3, rifle: 0.15, revolver: 0.25, lmg: 0.18, minigun: 0.16, sniper: 0.45, rpg: 0.6, gl: 0.35 };
+const KICK_W = { party: 0.02, homing: 0.045, xbow: 0.01, shotgun: 0.03, autoshot: 0.022, rifle: 0.012, revolver: 0.028, lmg: 0.009, minigun: 0.003, sniper: 0.04, rpg: 0.05, gl: 0.03, laser: 0.002 };
 const laserMat = new THREE.MeshBasicMaterial({ color: 0x40f0ff, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false });
 function laserBeam(a, b) { const L = a.distanceTo(b), g = new THREE.CylinderGeometry(0.035, 0.035, L, 5); g.rotateX(Math.PI / 2); const m = new THREE.Mesh(g, laserMat); m.position.copy(a).lerp(b, 0.5); m.lookAt(b); fxScene().add(m); fxList.push({ o: m, t: 0.07, geo: g }); fxPuff(b, sparkMat, 2, 0.1); }
 function playerFire() {
@@ -11911,28 +11963,32 @@ function playerFire() {
   if (w.melee) { meleeAttack(); return; }
   if (player.car || player.air || player.ride || player.state !== 'alive' || player.swim || player.action || arms.cool > 0 || arms.reloadT > 0) return;
   if (w.spin && arms.spin < 0.9) return; // Minigun muss erst hochdrehen
-  if (player.inside && (w.proj || w.flame)) { arms.cool = 0.5; showMsg(w.name + ': nicht hier drinnen!', 1.2); return; }
+  if (player.inside && (w.proj || w.flame || w.wind || w.back)) { arms.cool = 0.5; showMsg(w.name + ': nicht hier drinnen!', 1.2); return; }
+  if (w.back) { throwBoomer(w); return; }
   if (!(arms.clip[t] > 0)) { if (arms.ammo[t] > 0) startReload(); else { arms.cool = 0.35; beep(160, 0.05, 'square', 0.04); showMsg('Keine Munition – kauf welche im Waffenladen', 1.5); } return; }
   arms.clip[t]--; arms.cool = w.rate; player.fireT = 0.3; player.yaw = camYaw;
   if (w.thrown) { throwWeapon(t, w); player.fireT = 0; if (arms.clip[t] === 0 && arms.ammo[t] > 0) startReload(); saveGame(); return; }
+  if (w.frost) { frostTick(w); if (arms.clip[t] === 0 && arms.ammo[t] > 0) startReload(); return; }
+  if (w.wind) { windBlast(w); if (arms.clip[t] === 0 && arms.ammo[t] > 0) setTimeout(() => { if (arms.cur === t) startReload(); }, 400); return; }
   if (w.flame) { flameTick(w); if ((arms.flN = (arms.flN || 0) + 1) % 12 === 0) noticeGunfire(player.pos.x, player.pos.z, true); if (arms.clip[t] === 0 && arms.ammo[t] > 0) startReload(); return; }
   camera.getWorldDirection(_d);
   const chest = _p.set(player.pos.x, player.pos.y + 1.5, player.pos.z);
   const skip = Math.max(0, _m.copy(chest).sub(camera.position).dot(_d) + 0.6);
   _o.copy(camera.position).addScaledVector(_d, skip);
   const mz = muzzleOf(player.pos, player.yaw, 0.6 + w.len);
-  fxFlash(mz); shotSound(t, player.pos.x, player.pos.z, w.vol); shake = Math.max(shake, SHAKE_W[t] || 0.1);
+  if (!w.bolt) fxFlash(mz); shotSound(t, player.pos.x, player.pos.z, w.vol); shake = Math.max(shake, SHAKE_W[t] || 0.1);
   camPitch = clamp(camPitch - (KICK_W[t] || 0.008) * (scoped ? 0.35 : 1), CAM_UP, CAM_DOWN);
   const spread = w.spread * (aimF > 0.5 ? 0.6 : 1.4) * (keys.KeyW || keys.KeyA || keys.KeyS || keys.KeyD ? 1.5 : 1);
   if (w.proj) { // Rakete / Granatwerfer: Geschoss fliegt zum Punkt unter dem Fadenkreuz
-    const r = castShot(_o, _d, w.range, null), d = r.p.clone().sub(mz).normalize(); if (w.proj === 'gren') d.y += 0.1; const q = launchProj(w.proj, mz, d.normalize(), w.psp, { life: w.proj === 'gren' ? 3 : 6, r: w.boomR, dmg: w.dmg }); q.impact = true;
-    if (t === 'rpg') for (let k = 0; k < 6; k++) fxParticle(muzzleOf(player.pos, player.yaw + Math.PI, 0.8), 'smoke', rand(0.6, 1.2), 0.8, { x: -_d.x * rand(3, 7), y: rand(0, 1), z: -_d.z * rand(3, 7) });
-    noticeGunfire(player.pos.x, player.pos.z, true); if (arms.clip[t] === 0 && arms.ammo[t] > 0) setTimeout(() => { if (arms.cur === t) startReload(); }, 350); return;
+    const r = castShot(_o, _d, w.range, null), d = r.p.clone().sub(mz).normalize(); if (w.proj === 'gren') d.y += 0.1; const T = w.lock && lock.f >= 1 && !lockDead(lock.t) ? lock.t : null; if (T) d.y += 0.12; const q = launchProj(w.proj, mz, d.normalize(), w.psp, { life: w.life || (w.proj === 'gren' ? 3 : 6), r: w.boomR, dmg: w.dmg }); q.impact = true; q.tgt = T;
+    if (w.lock && !T) showMsg('Kein Ziel erfasst – rechte Maustaste halten', 1.4); if (w.proj === 'party') { q.col = pick(FW_COL); beep(620, 0.8, 'sine', 0.05, 2300); }
+    if (t === 'rpg' || t === 'homing') for (let k = 0; k < 6; k++) fxParticle(muzzleOf(player.pos, player.yaw + Math.PI, 0.8), 'smoke', rand(0.6, 1.2), 0.8, { x: -_d.x * rand(3, 7), y: rand(0, 1), z: -_d.z * rand(3, 7) });
+    if (w.proj !== 'party') noticeGunfire(player.pos.x, player.pos.z, true); /* Feuerwerk ist erlaubt, solange es niemanden trifft */ if (arms.clip[t] === 0 && arms.ammo[t] > 0) setTimeout(() => { if (arms.cur === t) startReload(); }, 350); return;
   }
   for (let k = 0; k < w.pellets; k++) {
     const d = new THREE.Vector3(_d.x + rand(-spread, spread), _d.y + rand(-spread, spread), _d.z + rand(-spread, spread)).normalize();
     const r = castShot(_o, d, w.range, null);
-    if (w.laser) laserBeam(mz, r.p); else if (k < 3 && (t !== 'minigun' || arms.clip[t] % 2)) tracer(mz, r.p);
+    if (w.laser) laserBeam(mz, r.p); else if (w.bolt) shootBolt(mz, r); else if (k < 3 && (t !== 'minigun' || arms.clip[t] % 2)) tracer(mz, r.p);
     if (w.stun) { if (r.type === 'ped') { r.h.grudge = Math.min(100, (r.h.grudge || 0) + 40); r.h.knockDown(w.stun); r.h.after = null; hitMarkT = 0.15; fxPuff(r.p, sparkMat, 5, 0.3); } else if (r.type === 'cop') { r.h.damage(8, true); hitMarkT = 0.15; } if (R() < 0.9) break; }
     if (r.type === 'ped') { r.h.hit(w.dmg * (r.head ? 2.5 : 1), 'player'); fxPuff(r.p, bloodMat, 3); hitMarkT = 0.15; }
     else if (r.type === 'cop') { r.h.damage(w.dmg * (r.head ? 2.5 : 1), true); fxPuff(r.p, bloodMat, 3); hitMarkT = 0.15; }
@@ -11940,7 +11996,7 @@ function playerFire() {
     else if (r.type === 'air') { damageAir(r.air, w.dmg * 0.35); fxPuff(r.p, sparkMat, 2, 0.15); hitMarkT = 0.15; if (r.air.kind === 'police' && wanted < 4) addWanted(1, 'Polizeihubschrauber beschossen'); }
     else if (r.type === 'world') fxImpact(r.p);
   }
-  noticeGunfire(player.pos.x, player.pos.z, true);
+  if (!w.bolt) noticeGunfire(player.pos.x, player.pos.z, true); // die Armbrust hört niemand
   if (arms.clip[t] === 0 && arms.ammo[t] > 0) setTimeout(() => { if (arms.cur === t) startReload(); }, 250);
 }
 
@@ -11954,10 +12010,13 @@ const PROJ_GEO = {
   molo: (() => { const L = [], c = new THREE.CylinderGeometry(0.06, 0.07, 0.22, 8); paint(c, 0x4a7a3a); L.push(c); const n = new THREE.CylinderGeometry(0.025, 0.04, 0.12, 6); n.translate(0, 0.16, 0); paint(n, 0x4a7a3a); L.push(n); cbox(L, 0.05, 0.08, 0.05, 0xffa030, 0, 0.25, 0); return mergeColored(L); })(),
   sticky: (() => { const L = []; cbox(L, 0.2, 0.1, 0.14, 0xb8a070, 0, 0, 0); cbox(L, 0.06, 0.04, 0.06, 0xff2020, 0, 0.07, 0); cbox(L, 0.21, 0.03, 0.05, 0x222222, 0, 0.02, 0); return mergeColored(L); })(),
   shell: (() => { const L = [], c = new THREE.CylinderGeometry(0.09, 0.09, 0.5, 8); c.rotateX(Math.PI / 2); paint(c, 0xd8b050); L.push(c); return mergeColored(L); })(),
+  party: (() => { const L = [], c = new THREE.CylinderGeometry(0.055, 0.055, 0.36, 8); c.rotateX(Math.PI / 2); paint(c, 0xe0302a); L.push(c); const n = new THREE.ConeGeometry(0.08, 0.16, 8); n.rotateX(Math.PI / 2); n.translate(0, 0, 0.26); paint(n, 0xf2c200); L.push(n); cbox(L, 0.02, 0.02, 0.7, 0xd8c090, 0.06, 0, -0.35); return mergeColored(L); })(),
+  boomer: (() => { const L = []; boomGeo(L, true); return mergeColored(L); })(),
+  bolt: (() => { const L = [], c = new THREE.CylinderGeometry(0.014, 0.014, 0.5, 5); c.rotateX(Math.PI / 2); c.translate(0, 0, -0.25); paint(c, 0xc9ccd2); L.push(c); for (const a of [0, 1]) { const f = new THREE.BoxGeometry(a ? 0.09 : 0.01, a ? 0.01 : 0.09, 0.1); f.translate(0, 0, -0.44); paint(f, 0xff3a2a); L.push(f); } return mergeColored(L); })(),
 };
 // Explosion mit Schaden an Menschen, Autos, Flugzeugen und am Spieler
 function explodeAt(p, o = {}) {
-  const r = o.r || 8, dmg = o.dmg || 160, by = o.byPlayer !== false; fxExplosion(p); explosionSound(p.x, p.z);
+  const r = o.r || 8, dmg = o.dmg || 160, by = o.byPlayer !== false; if (o.party) { fwBurst(p, 9, o.col); fireworkSound(p.x, p.z); } else { fxExplosion(p); explosionSound(p.x, p.z); }
   const dPl = Math.hypot(player.pos.x - p.x, player.pos.y + 1 - p.y, player.pos.z - p.z); if (dPl < 45) shake = Math.max(shake, 1.1 * (1 - dPl / 45));
   for (const q of peds.slice()) { if (!q.alive || q.state === 'away') continue; const d = q.pos.distanceTo(p); if (d < r) q.hit(dmg * (1 - d / r * 0.7), by ? 'player' : null, true); else if (d < 42) q.scare(p.x, p.z, 8); }
   for (const q of cops.slice()) { if (q.state === 'dead' || q.state === 'gone') continue; const d = q.pos.distanceTo(p); if (d < r) q.damage(dmg * (1 - d / r * 0.7), by); }
@@ -11981,11 +12040,12 @@ function projHitActor(q) { // trifft die Rakete/der Molotow jemanden direkt?
   if (!q.by && player.state === 'alive' && Math.hypot(player.pos.x - q.p.x, player.pos.y + 1 - q.p.y, player.pos.z - q.p.z) < (player.car ? 2.4 : 1.1)) return true;
   return false;
 }
-function boomProj(q) { removeProj(q); if (q.kind === 'molo') { startFire(q.p.x, q.p.y, q.p.z, 4.2, 9, q.by); return; } explodeAt(q.p, { r: q.r || 8, dmg: q.dmg || 170, byPlayer: q.by }); }
+function boomProj(q) { removeProj(q); if (q.kind === 'molo') { startFire(q.p.x, q.p.y, q.p.z, 4.2, 9, q.by); return; } if (q.kind === 'party') { if (q.p.y - groundAt(q.p.x, q.p.z, q.p.y) > 12 && !aircraft.some(a => !a.dead && a.mesh.visible && a.pos.distanceTo(q.p) < 12)) partySky(q.p, q.col); else explodeAt(q.p, { r: q.r, dmg: q.dmg, byPlayer: q.by, party: true, col: q.col }); return; } explodeAt(q.p, { r: q.r || 8, dmg: q.dmg || 170, byPlayer: q.by }); }
 function updateProjs(dt) {
   for (const q of projs.slice()) {
     q.t -= dt; if (q.stuck) { if (q.stuck.car) { const c = q.stuck.car; if (c.exploded || !cars.includes(c)) { removeProj(q); continue; } const cs = Math.cos(c.heading), sn = Math.sin(c.heading); q.p.set(c.pos.x + q.stuck.x * cs + q.stuck.z * sn, c.pos.y + q.stuck.y, c.pos.z - q.stuck.x * sn + q.stuck.z * cs); q.m.position.copy(q.p); } continue; }
-    const straight = q.kind === 'rocket' || q.kind === 'shell', n = Math.max(1, Math.ceil(q.v.length() * dt / 0.7)); let done = false;
+    if (q.tgt) steerRocket(q, dt);
+    const straight = q.kind === 'rocket' || q.kind === 'shell' || q.kind === 'party', n = Math.max(1, Math.ceil(q.v.length() * dt / 0.7)); let done = false;
     for (let i = 0; i < n && !done; i++) {
       const s = dt / n; if (!straight) q.v.y -= 15 * s; else if (q.kind === 'shell') q.v.y -= 3 * s; q.p.addScaledVector(q.v, s);
       if (projHitWorld(q.p.x, q.p.y, q.p.z)) {
@@ -12002,7 +12062,7 @@ function updateProjs(dt) {
     if (done) continue;
     if (q.t <= 0 && q.kind !== 'sticky') { boomProj(q); continue; }
     q.m.position.copy(q.p);
-    if (straight) { q.m.lookAt(q.p.x + q.v.x, q.p.y + q.v.y, q.p.z + q.v.z); q.fx = (q.fx || 0) - dt; if (q.fx <= 0 && q.kind === 'rocket') { q.fx = 0.025; fxParticle(q.p, 'smoke', 0.7, 0.9, { x: 0, y: 0.3, z: 0 }); fxParticle(q.p, 'fire', 0.5, 0.2, { x: 0, y: 0, z: 0 }); } }
+    if (straight) { q.m.lookAt(q.p.x + q.v.x, q.p.y + q.v.y, q.p.z + q.v.z); q.fx = (q.fx || 0) - dt; if (q.fx <= 0 && q.kind === 'rocket') { q.fx = 0.025; fxParticle(q.p, 'smoke', 0.7, 0.9, { x: 0, y: 0.3, z: 0 }); fxParticle(q.p, 'fire', 0.5, 0.2, { x: 0, y: 0, z: 0 }); } else if (q.fx <= 0 && q.kind === 'party') { q.fx = 0.03; fxParticle(q.p, 'spark', 0.45, 0.5, { x: rand(-1, 1), y: rand(-1.5, 0), z: rand(-1, 1) }); } }
     else { q.m.rotation.x += dt * q.spin; q.m.rotation.z += dt * q.spin * 0.6; }
   }
 }
@@ -12034,6 +12094,184 @@ function flameTick(w) {
   for (const p of activePeds()) if (p.alive && p.state !== 'away' && inCone(p.pos)) { p.hit(w.dmg, 'player'); hitMarkT = 0.12; }
   if (!player.inside) { for (const c of cops) if (c.state === 'chase' && inCone(c.pos)) { c.damage(w.dmg, true); hitMarkT = 0.12; } for (const c of cars) if (!c.exploded && inCone(c.pos, 1.5)) damageCar(c, w.dmg * 0.5); }
 }
+// =====================================================================
+// UPDATE 32: SPEZIALWAFFEN – Bumerang, Armbrust, Feuerwerk, Windkanone, Frostkanone, Lenkraketen
+// =====================================================================
+// --- Bumerang: fliegt im Bogen hinaus und immer zurück in die Hand; sammelt unterwegs Geldscheine ein ---
+const boomer = { on: false, m: null, p: new THREE.Vector3(), d: new THREE.Vector3(), t: 0, tb: 0, back: false, hits: new Set(), carry: [] };
+const hittable = p => p.alive && p.state !== 'away' && p.state !== 'thrown' && !p.parked && !(p.beach && p.bm === 'parked');
+function throwBoomer(w) {
+  if (boomer.on) return; const b = boomer; camera.getWorldDirection(_d); player.yaw = camYaw; player.swingT = 0.32; arms.cool = w.rate; swingSound();
+  const skip = Math.max(0, _m.set(player.pos.x, player.pos.y + 1.5, player.pos.z).sub(camera.position).dot(_d) + 0.6); _o.copy(camera.position).addScaledVector(_d, skip);
+  const aim = castShot(_o, _d, w.range, null).p; b.p.set(player.pos.x + Math.sin(camYaw) * 0.6 - Math.cos(camYaw) * 0.35, player.pos.y + 1.5, player.pos.z + Math.cos(camYaw) * 0.6 + Math.sin(camYaw) * 0.35);
+  if (worldBlocked(b.p.x, b.p.y, b.p.z)) b.p.set(player.pos.x, player.pos.y + 1.5, player.pos.z);
+  b.d.copy(aim).sub(b.p).normalize(); b.on = true; b.back = false; b.t = b.tb = 0; b.hits.clear(); b.carry.length = 0;
+  if (!b.m) { b.m = new THREE.Mesh(PROJ_GEO.boomer, gunMat); b.m.castShadow = true; b.m.userData.dyn = true; scene.add(b.m); } b.m.visible = true; b.m.position.copy(b.p);
+}
+function catchBoomer(quiet) { const b = boomer; b.on = false; if (b.m) b.m.visible = false; for (const c of b.carry) if (pickups.includes(c)) { c.x = player.pos.x; c.z = player.pos.z; c.y = player.pos.y; } b.carry.length = 0; if (!quiet) { noise(0.05, 0.12, 'bandpass', 900, 1.2); beep(520, 0.06, 'sine', 0.05); } }
+function updateBoomer(dt) {
+  const b = boomer; if (!b.on) return; b.t += dt; const w = WEAPONS.boomer;
+  if (player.inside || player.state !== 'alive' || b.t > 8) { catchBoomer(true); return; }
+  const n = Math.max(1, Math.ceil(36 * dt / 0.5)), s = dt / n, turn = () => { b.back = true; b.tb = b.t; b.hits.clear(); };
+  for (let i = 0; i < n; i++) {
+    if (!b.back) {
+      const k = b.t / 1.15, sp = 32 * (1 - k * 0.95) + 3; _m.copy(b.p); b.p.addScaledVector(b.d, sp * s); // hinaus genau dorthin, wohin das Fadenkreuz zeigt
+      if (worldBlocked(b.p.x, b.p.y, b.p.z)) { b.p.copy(_m); fxImpact(b.p); noise(0.05, 0.25 * distVol(b.p.x, b.p.z, 60), 'bandpass', 1200, 1.4); turn(); } else if (k >= 1) turn();
+    } else { // Heimweg: über Hindernisse hinweg, damit er sicher ankommt
+      _m.set(player.pos.x - b.p.x, player.pos.y + 1.3 - b.p.y, player.pos.z - b.p.z); const L = _m.length(), v = Math.min(46, 10 + (b.t - b.tb) * 30) * s;
+      if (L < 0.8 + v) { catchBoomer(); return; } b.p.addScaledVector(_m, v / L); const side = Math.cos(Math.min(1, (b.t - b.tb) / 0.7) * Math.PI / 2) * 11 * s; b.p.x -= b.d.z * side; b.p.z += b.d.x * side; // im Bogen zurück
+      const g = groundAt(b.p.x, b.p.z, b.p.y + 0.5) + 0.5; if (b.p.y < g) b.p.y = g;
+    }
+    for (const p of peds) if (!b.hits.has(p) && hittable(p) && !p.indoor && Math.hypot(p.pos.x - b.p.x, p.pos.z - b.p.z) < 0.95 && b.p.y > p.pos.y - 0.2 && b.p.y < p.pos.y + 2.1) { b.hits.add(p); p.hit(w.dmg, 'player'); if (p.alive) { p.knockDown(1.8); p.after = 'provoke'; } hitSound(); fxPuff(b.p, bloodMat, 2); hitMarkT = 0.15; }
+    for (const c of cops) if (!b.hits.has(c) && c.state === 'chase' && Math.hypot(c.pos.x - b.p.x, c.pos.z - b.p.z) < 0.95 && b.p.y > c.pos.y - 0.2 && b.p.y < c.pos.y + 2.1) { b.hits.add(c); c.damage(w.dmg, true); if (c.state === 'chase') c.koT = 1.8; hitSound(); hitMarkT = 0.15; }
+    for (const c of cars) if (!b.hits.has(c) && !c.exploded && c !== player.car && Math.abs(c.pos.x - b.p.x) < 4 && Math.abs(c.pos.z - b.p.z) < 4 && b.p.y > c.pos.y && b.p.y < c.pos.y + 1.6) { const dx = b.p.x - c.pos.x, dz = b.p.z - c.pos.z; if (Math.abs(dx * c.fx + dz * c.fz) < c.T.len / 2 && Math.abs(dx * c.fz - dz * c.fx) < c.T.w / 2) { b.hits.add(c); damageCar(c, 8); fxPuff(b.p, sparkMat, 2, 0.1); noise(0.08, 0.25, 'bandpass', 1900, 1.2); if (!b.back) { turn(); b.hits.add(c); } } }
+  }
+  for (const c of pickups) if (c.cash && !c.indoor && !b.carry.includes(c) && Math.hypot(c.x - b.p.x, c.z - b.p.z) < 2.4 && Math.abs(c.y - b.p.y) < 3) { b.carry.push(c); beep(1200, 0.05, 'sine', 0.04); }
+  for (const c of b.carry) { c.x = b.p.x; c.z = b.p.z; c.m.position.set(b.p.x, b.p.y - 0.2, b.p.z); }
+  b.m.position.copy(b.p); b.m.rotation.set(0.25, b.t * 22, 0.1); if (Math.floor(b.t * 9) !== Math.floor((b.t - dt) * 9)) noise(0.07, 0.05 * distVol(b.p.x, b.p.z, 40), 'bandpass', 700, 2);
+}
+// --- Armbrust: der Schuss selbst trifft sofort, der Bolzen fliegt sichtbar hin, bleibt stecken und lässt sich wieder einsammeln ---
+const bolts = [];
+function shootBolt(a, r) {
+  if (r.type === 'none') return; const m = new THREE.Mesh(PROJ_GEO.bolt, gunMat); m.position.copy(a); m.lookAt(r.p); m.userData.dyn = true; fxScene().add(m); const b = { m, a: a.clone(), e: r.p.clone(), L: a.distanceTo(r.p), f: 0, t: 90, inside: !!player.inside, drop: r.type !== 'world' }; bolts.push(b);
+  if (bolts.length > 24) { const o = bolts.shift(); o.m.parent && o.m.parent.remove(o.m); }
+}
+function updateBolts(dt) {
+  for (let i = bolts.length - 1; i >= 0; i--) {
+    const b = bolts[i]; b.t -= dt; let gone = b.t <= 0 || b.inside !== !!player.inside;
+    if (!gone && b.f < 1) { b.f = Math.min(1, b.f + dt * 170 / Math.max(1, b.L)); b.m.position.copy(b.a).lerp(b.e, b.f); if (b.f >= 1) { if (b.drop) { b.m.position.y = (b.inside ? interior.floorY : groundAt(b.e.x, b.e.z, b.e.y)) + 0.04; b.m.rotation.x = 0; } noise(0.04, 0.12 * distVol(b.e.x, b.e.z, 60), 'bandpass', 800, 1.5); } }
+    else if (!gone && player.state === 'alive' && !player.car && !player.air && Math.hypot(b.m.position.x - player.pos.x, b.m.position.z - player.pos.z) < 1.5 && Math.abs(b.m.position.y - player.pos.y - 0.9) < 1.6) { gone = true; arms.ammo.xbow = (arms.ammo.xbow || 0) + 1; beep(880, 0.06, 'sine', 0.05); showMsg('Bolzen zurück', 0.8); if (arms.cur === 'xbow' && !arms.clip.xbow) startReload(); }
+    if (gone) { b.m.parent && b.m.parent.remove(b.m); bolts.splice(i, 1); }
+  }
+}
+// --- Feuerwerk: Funken als Punktwolken aus einem Vorrat (ein Zeichenaufruf je Feuerwerk) ---
+const FW_COL = [[0xff3a3a, 0xffd24a], [0x3aa0ff, 0xffffff], [0x4aff7a, 0xffe04a], [0xff4ad0, 0x8a5aff], [0xffa02a, 0xff3a2a], [0x40f0ff, 0xff60e0]], FW_N = 130, fwPool = [], _fc = new THREE.Color();
+for (let i = 0; i < 8; i++) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(FW_N * 3), 3)); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(FW_N * 3), 3)); const m = new THREE.Points(g, new THREE.PointsMaterial({ size: 1.1, map: partTex, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); m.visible = false; m.frustumCulled = false; m.userData.dyn = true; scene.add(m); fwPool.push({ m, v: new Float32Array(FW_N * 3), t: 0, life: 1 }); }
+let fwIdx = 0;
+function fwBurst(p, sp = 14, col, shape = randi(0, 4)) { // Formen: Kugel, Doppelring, Herz, Stern, Goldregen
+  const f = fwPool[fwIdx = (fwIdx + 1) % fwPool.length], P = f.m.geometry.attributes.position, C = f.m.geometry.attributes.color, c2 = col || pick(FW_COL), rx = Math.cos(camYaw), rz = -Math.sin(camYaw), tilt = rand(0, 3.14);
+  f.t = f.life = (sp > 10 ? 2.2 : 1.3) * (shape === 4 ? 1.35 : 1); f.grav = shape === 4 ? 6 : 3; f.m.visible = true; f.m.material.size = sp > 10 ? 2.4 : 0.8; f.m.material.opacity = 1;
+  for (let i = 0; i < FW_N; i++) {
+    let x, y, z = 0, c = c2[i % 2]; const a = i / FW_N * 6.283;
+    if (shape === 1) { const o = i % 2, r = o ? 0.6 : 1; x = Math.cos(a) * r; y = Math.sin(a) * r * (o ? 1 : 0.35); if (!o) { const q = x; x = q * Math.cos(tilt) - y * Math.sin(tilt); y = q * Math.sin(tilt) + y * Math.cos(tilt); } }
+    else if (shape === 2) { const k = i % 2 ? 1 : 0.62; x = Math.pow(Math.sin(a), 3) * k; y = (13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)) / 16 * k + 0.1; if (!col) c = i % 2 ? 0xff3a6a : 0xffa0c0; }
+    else if (shape === 3) { const s = i / FW_N * 10, e = Math.floor(s), u = s - e, r0 = e % 2 ? 0.42 : 1, r1 = e % 2 ? 1 : 0.42, a0 = e / 10 * 6.283 + 1.571, a1 = (e + 1) / 10 * 6.283 + 1.571; x = lerp(Math.cos(a0) * r0, Math.cos(a1) * r1, u); y = lerp(Math.sin(a0) * r0, Math.sin(a1) * r1, u); }
+    else { const u = R() * 2 - 1, q = Math.sqrt(1 - u * u), k = shape === 4 ? rand(0.3, 1) : rand(0.88, 1.05); x = Math.cos(a) * q * k; y = u * k; z = Math.sin(a) * q * k; if (shape === 4 && i % 5) c = 0xffc860; }
+    const j = 0.04, vx = (x + rand(-j, j)) * sp, vz = (z + rand(-j, j)) * sp; f.v[i * 3] = vx * rx + vz * rz; f.v[i * 3 + 1] = (y + rand(-j, j)) * sp; f.v[i * 3 + 2] = vx * rz - vz * rx;
+    P.setXYZ(i, p.x, p.y, p.z); _fc.setHex(c); C.setXYZ(i, _fc.r, _fc.g, _fc.b);
+  }
+  P.needsUpdate = C.needsUpdate = true; boomLight.position.copy(p); boomLight.intensity = 6; boomLight.color.setHex(c2[0]);
+}
+function fireworkSound(x, z) { const o = spot(x, z, 340, 0.8); if (!o) return; noise(0.35, 0.8, 'lowpass', 520, 0.6, o, 90); beep(85, 0.3, 'sine', 0.6, 34, o); for (let i = 0; i < 12; i++) setTimeout(() => noise(0.02, rand(0.08, 0.22), 'highpass', rand(2600, 5200), 0.8, o), 280 + i * rand(35, 75)); }
+// Hoch in der Luft: niemand kommt zu Schaden, die Leute staunen
+function partySky(p, col) {
+  fwBurst(p, 27, col); fireworkSound(p.x, p.z); setTimeout(() => { if (running) fwBurst(_p.set(p.x + rand(-6, 6), p.y + rand(2, 7), p.z + rand(-6, 6)), 19); }, 260); let n = 0;
+  for (const q of peds) if (n < 4 && q.kind === 'civ' && q.alive && !q.indoor && q.talkCD <= 0 && ['walk', 'idle', 'social', 'sit', 'wait', 'follow'].includes(q.state) && Math.hypot(q.pos.x - player.pos.x, q.pos.z - player.pos.z) < 60) { n++; q.talkCD = 6; q.grudge = Math.max(0, (q.grudge || 0) - 20); say(q, pick(['Ooooh!', 'Wow!', 'Aaaah!', 'Wie schön!', 'Noch eins!', 'Guck mal, da oben!']), '', 2.2); }
+}
+function updateFireworks(dt) {
+  for (const f of fwPool) {
+    if (f.t <= 0) continue; f.t -= dt; if (f.t <= 0) { f.m.visible = false; continue; }
+    const P = f.m.geometry.attributes.position, a = P.array, v = f.v, k = Math.exp(-1.7 * dt); for (let i = 0; i < a.length; i += 3) { v[i] *= k; v[i + 1] = v[i + 1] * k - f.grav * dt; v[i + 2] *= k; a[i] += v[i] * dt; a[i + 1] += v[i + 1] * dt; a[i + 2] += v[i + 2] * dt; } P.needsUpdate = true;
+    f.m.material.opacity = Math.min(1, f.t / f.life * 1.8) * (f.t < f.life * 0.45 ? rand(0.55, 1) : 1); // funkelt am Ende
+  }
+}
+// --- Windkanone: Druckwelle wirft Leute und Autos weg, lenkt Raketen um, löscht Feuer; nach unten geschossen = hoher Sprung ---
+const blown = [];
+function windBlast(w) {
+  camera.getWorldDirection(_d); const dx = _d.x, dy = _d.y, dz = _d.z, mz = muzzleOf(player.pos, player.yaw, 1.4), P = player.pos;
+  for (let k = 0; k < 16; k++) { const s = rand(14, 30); fxParticle(mz, 'gust', rand(0.5, 1), rand(0.4, 0.7), { x: dx * s + rand(-4, 4), y: dy * s + rand(-2, 3), z: dz * s + rand(-4, 4) }); }
+  noise(0.6, 0.6, 'lowpass', 1300, 0.6, undefined, 130); noise(0.35, 0.25, 'bandpass', 500, 1.5, undefined, 1800); beep(110, 0.35, 'sine', 0.35, 32); shake = Math.max(shake, SHAKE_W.wind);
+  if (dy < -0.62 && P.y - pGround(P.x, P.z) < 3 && !player.swim) { player.vy = 19; for (let k = 0; k < 10; k++) { const a = k / 10 * 6.283; fxParticle(_p.set(P.x, P.y + 0.2, P.z), 'gust', 0.8, 0.6, { x: Math.cos(a) * 8, y: 0.6, z: Math.sin(a) * 8 }); } }
+  const pw = (o, h) => { const x = o.x - P.x, y = o.y + h - P.y - 1.4, z = o.z - P.z, d = Math.hypot(x, y, z); return d < w.range && (d < 2.2 || (x * dx + y * dy + z * dz) / d > 0.8) ? 1 - d / w.range * 0.6 : 0; }, fl = Math.hypot(dx, dz) || 1, hx = dx / fl, hz = dz / fl;
+  for (const p of peds.slice()) { if (p.indoor || !hittable(p)) continue; const k = pw(p.pos, 1); if (!k) continue; const big = p.hp > 200 ? 0.45 : 1; p.hit(w.dmg, 'player'); hitMarkT = 0.15; if (p.alive) { p.knockDown(3 * big); p.after = 'provoke'; } blow(p, hx * 21 * k * big, 10 * k * big, hz * 21 * k * big); }
+  for (const c of cops) { if (c.state !== 'chase') continue; const k = pw(c.pos, 1); if (!k) continue; c.damage(w.dmg, true); hitMarkT = 0.15; if (c.state === 'chase') { c.koT = 3; blow(c, hx * 21 * k, 10 * k, hz * 21 * k); } }
+  for (const c of cars) { if (c === player.car || c.tank) continue; const k = pw(c.pos, 0.8) * clamp(4.6 / c.T.len, 0.35, 1.15); if (!k) continue; blow(c, hx * 18 * k, 7.5 * k, hz * 18 * k, true); if (c.driver === 'ai' && c.mode === 'traffic') c.panicT = 5; if (c.police && c.driver === 'ai') addWanted(wanted < 2 ? 1 : 0); }
+  for (const q of projs) if (!q.by && !q.stuck && pw(q.p, 0)) { q.v.set(dx, dy, dz).multiplyScalar(Math.max(30, q.v.length())); q.by = true; q.tgt = null; q.t = 5; } // Rakete zurück an den Absender
+  for (const f of fires) if (pw(f, 0.3)) f.t = Math.min(f.t, 0.3);
+  if (districtAt(P.x, P.z) !== 'gang' && blown.length) for (const p of peds) if (p.alive && p.kind === 'civ' && !p.indoor && p.state === 'walk' && Math.hypot(p.pos.x - P.x, p.pos.z - P.z) < 18) p.scare(P.x, P.z, 5);
+}
+function blow(o, vx, vy, vz, car) {
+  let q = blown.find(b => b.o === o); if (!q) blown.push(q = { o }); q.vx = vx; q.vy = vy; q.vz = vz; q.car = !!car; q.t = 0; q.hit = false; q.w = car ? rand(-1.6, 1.6) : 0;
+  if (car) { o.air = true; o.airT = 0; o.airX = o.pos.x; o.airZ = o.pos.z; o.vy = vy; }
+}
+function updateBlown(dt) {
+  for (let i = blown.length - 1; i >= 0; i--) {
+    const q = blown[i], o = q.o; q.t += dt; let end = q.t > 5;
+    if (q.car) {
+      if (!cars.includes(o) || o === player.car) { blown.splice(i, 1); continue; }
+      o.pos.x += q.vx * dt; o.pos.z += q.vz * dt; o.heading += q.w * dt; const hl = o.T.len / 2 - 1;
+      for (const s of [hl, -hl]) { const p = pushOut(o.pos.x + o.fx * s, o.pos.z + o.fz * s, o.T.w / 2 + 0.15, o.pos.y + 0.5); if (!p) continue; o.pos.x += p[0]; o.pos.z += p[1]; const sp = Math.hypot(q.vx, q.vz); if (!q.hit && sp > 5) { q.hit = true; damageCar(o, sp * 2.2); crashSound(o.pos.x, o.pos.z, Math.min(1, sp / 20)); } q.vx *= 0.3; q.vz *= 0.3; q.w *= 0.3; }
+      if (!o.air || q.t > 1.5) { const f = Math.exp(-3 * dt); q.vx *= f; q.vz *= f; q.w *= f; }
+      if (o.mode !== 'traffic' && o.mode !== 'police' && Math.abs(o.speed) < 0.06) o.speed = 0.06; // damit moveCar das Auto fallen lässt
+      if (Math.hypot(q.vx, q.vz) < 0.5 && !o.air) { end = true; if (o.mode === 'traffic' && !o.path) resetAI(o); }
+    } else {
+      if (o.frz > 0) { blown.splice(i, 1); continue; } if (o.state === 'gone' || o.state === 'away' || o.parked) { blown.splice(i, 1); continue; }
+      q.vy -= 20 * dt; o.pos.x += q.vx * dt; o.pos.z += q.vz * dt; o.pos.y += q.vy * dt;
+      const p = pushOut(o.pos.x, o.pos.z, 0.35, o.pos.y + 0.3); if (p) { o.pos.x += p[0]; o.pos.z += p[1]; const sp = Math.hypot(q.vx, q.vz); if (!q.hit && sp > 6) { q.hit = true; if (o instanceof Cop) o.damage(sp * 1.8, true); else o.hit(sp * 1.8, 'player'); hitSound(); if (o.alive && o.state !== 'down') o.knockDown(2); } q.vx *= -0.2; q.vz *= -0.2; }
+      const g = groundAt(o.pos.x, o.pos.z, o.pos.y + 0.7), wl = waterBase(o.pos.x, o.pos.z);
+      if (g < wl - 1 && o.pos.y < wl - 0.4) { splashSound(0.6 * distVol(o.pos.x, o.pos.z, 80)); for (let k = 0; k < 6; k++) fxParticle(_p.set(o.pos.x, wl, o.pos.z), 'steam', 0.7, 0.6, { x: rand(-2, 2), y: rand(2, 5), z: rand(-2, 2) }); if (o instanceof Cop) o.despawn(); else if (o.kind === 'civ' && !o.beach) o.respawnNear(60, 180); else o.hit(9999, 'player'); blown.splice(i, 1); continue; } // ins Wasser gepustet
+      if (o.pos.y <= g) { o.pos.y = g; if (q.vy < -15) { const D = (-q.vy - 15) * 14; if (o instanceof Cop) o.damage(D, true); else o.hit(D, 'player'); if (o.alive && o.state !== 'down') o.knockDown(2); } q.vy = 0; const f = Math.exp(-5 * dt); q.vx *= f; q.vz *= f; if (Math.hypot(q.vx, q.vz) < 0.5) end = true; }
+    }
+    if (end) blown.splice(i, 1);
+  }
+}
+// --- Frostkanone: nach kurzem Sprühen steckt das Ziel im Eisblock. Treffer auf Eis zählen dreifach ---
+const iceMat = new THREE.MeshStandardMaterial({ color: 0x9fdcff, emissive: 0x1c6c9c, emissiveIntensity: 0.45, transparent: true, opacity: 0.6, roughness: 0.08, metalness: 0.05, flatShading: true, depthWrite: false }), ices = [];
+const iceG = (() => { const L = [], b = new THREE.BoxGeometry(1, 1, 1, 3, 4, 3), P = b.attributes.position, h = v => { const s = Math.sin(v * 127.1) * 43758.5; return s - Math.floor(s) - 0.5; }; for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), k = Math.round(x * 6) * 7 + Math.round(y * 8) * 31 + Math.round(z * 6) * 113, r = 1 - 0.16 * Math.pow(Math.abs(y) * 2, 4) - (Math.abs(x) > 0.49 && Math.abs(z) > 0.49 ? 0.12 : 0); P.setXYZ(i, x * r + h(k) * 0.09, y + (y > -0.49 ? h(k + 3) * 0.06 : 0) + 0.5, z * r + h(k + 7) * 0.09); } paint(b, 0xffffff); L.push(b); for (let i = 0; i < 7; i++) { const a = i / 7 * 6.283, c = new THREE.ConeGeometry(0.09, 0.3 + (i % 3) * 0.09, 5); c.rotateZ(-Math.cos(a) * 0.5); c.rotateX(Math.sin(a) * 0.5); c.translate(Math.cos(a) * 0.52, 0.12, Math.sin(a) * 0.52); paint(c, 0xffffff); L.push(c); } return mergeColored(L); })();
+{ const m = new THREE.Mesh(iceG, iceMat); m.visible = false; scene.add(m); } // Shader schon beim Laden bauen
+function freeze(o, car, sec) {
+  if (o.frz > 0) { o.frz = Math.max(o.frz, sec); return; } o.frz = sec; const m = new THREE.Mesh(iceG, iceMat); m.userData.dyn = true; if (car) m.scale.set(o.T.w + 0.5, o.T.bodyH / 0.62 + 0.35, o.T.len + 0.4); else m.scale.set(0.95, (o.state === 'sit' ? 1.45 : 1.98) * (o.h ? o.h.mesh.scale.y : 1), 0.85);
+  fxScene().add(m); ices.push({ o, m, car, inside: !!player.inside }); pling(spot(o.pos.x, o.pos.z, 90) || undefined, 1900, [[1, 1, 1], [1.5, 0.6, 0.8], [2.2, 0.4, 0.5]], 0.5, 0.07); noise(0.3, 0.15 * distVol(o.pos.x, o.pos.z, 90), 'highpass', 4200);
+}
+function updateIce(dt) {
+  for (let i = ices.length - 1; i >= 0; i--) {
+    const q = ices[i], o = q.o; let gone = q.inside !== !!player.inside, crack = false;
+    if (q.car) { if (!cars.includes(o) || o === player.car || o.exploded) gone = true; } else if (o.state === 'gone' || o.state === 'away' || o.state === 'thrown') gone = true; else if (o.state === 'dead') { gone = crack = true; }
+    o.frz -= dt; if (o.frz <= 0 && !gone) { gone = true; crack = true; }
+    if (gone) { o.frz = 0; q.m.parent && q.m.parent.remove(q.m); ices.splice(i, 1); if (crack) { _p.set(o.pos.x, o.pos.y + 1, o.pos.z); fxGlass(_p, 16); fxPuff(_p, shardMat, 4, 0.5); glassSound(o.pos.x, o.pos.z); if (q.car && o.mode === 'traffic' && !o.path) resetAI(o); } continue; }
+    if (q.car) { o.speed *= Math.exp(-1.3 * dt); o.lat *= Math.exp(-1.3 * dt); if (Math.abs(o.speed) > 0.05 || o.air) moveCar(o, dt); else o.speed = 0; o.acc = 0; q.m.rotation.y = o.heading; } else q.m.rotation.y = o.yaw || 0; // Autos rutschen auf dem Eis aus
+    q.m.position.set(o.pos.x, o.pos.y - 0.05, o.pos.z);
+  }
+}
+function frostTick(w) {
+  camera.getWorldDirection(_d); const mz = muzzleOf(player.pos, player.yaw, 1.3), L = w.range, P = player.pos;
+  for (let k = 0; k < 2; k++) fxParticle(mz, 'frost', rand(0.3, 0.55), rand(0.45, 0.65), { x: _d.x * 21 + rand(-1.5, 1.5), y: _d.y * 21 + rand(-1.2, 1), z: _d.z * 21 + rand(-1.5, 1.5) });
+  if (R() < 0.4) noise(0.12, 0.05, 'highpass', 3400);
+  const inC = (p, h, extra = 0) => { const x = p.x - P.x, y = p.y + h - P.y - 1.4, z = p.z - P.z, d = Math.hypot(x, y, z); return d < L + extra && (x * _d.x + y * _d.y + z * _d.z) / (d || 1) > (d < 3 ? 0.75 : 0.9); };
+  const chill = (o, need) => { if (gameT - (o.chT || 0) > 0.8) o.chill = 0; o.chT = gameT; o.chill = (o.chill || 0) + w.rate; hitMarkT = 0.1; if (o.chill < need) return false; o.chill = 0; return true; };
+  for (const p of activePeds()) if (hittable(p) && !(p.frz > 0) && inC(p.pos, 1) && chill(p, 0.45)) { p.hit(w.dmg, 'player'); if (p.alive) freeze(p, false, p.hp > 200 ? 2.4 : 7); }
+  if (player.inside) return;
+  for (const c of cops) if (c.state === 'chase' && !(c.frz > 0) && inC(c.pos, 1) && chill(c, 0.45)) { c.damage(w.dmg, true); if (c.state === 'chase') freeze(c, false, 7); }
+  for (const c of cars) { if (c.exploded || c.tank || !inC(c.pos, 0.8, 1.5)) continue; if (c.burnT > 0) { if (chill(c, 0.6)) { c.burnT = -1; c.dead = false; c.health = Math.max(c.health, 25); if (c.mode !== 'policeStop' && c.driver !== 'ai') c.mode = 'parked'; showMsg('Brand gelöscht!', 1.4); } continue; } if (!(c.frz > 0) && chill(c, 0.8)) { freeze(c, true, 8); if (c.police && c.driver === 'ai') addWanted(wanted < 2 ? 1 : 0); } }
+  for (const f of fires) if (inC(f, 0.3, 2)) f.t -= 0.6;
+}
+// --- Lenkraketen: beim Zielen Autos/Fluggeräte in der Nähe des Fadenkreuzes erfassen, die Rakete lenkt nach ---
+const lock = { t: null, f: 0, scan: 0 }, _lk = new THREE.Vector3(), _lv = new THREE.Vector3();
+const lockPos = (T, o) => { if (T.T.hit) { const h = T.local(T.T.hit[0][0], T.T.hit[0][1], T.T.hit[0][2]); return o.set(h.x, h.y, h.z); } return o.set(T.pos.x, T.pos.y + 0.8, T.pos.z); };
+const lockDead = T => !T || T.dead || T.exploded || (T.T.hit ? !T.mesh.visible || !aircraft.includes(T) : !cars.includes(T));
+function updateLock(dt) {
+  if (!WEAPONS[arms.cur].lock || !player.aiming || player.inside || player.car || player.air || uiOpen || !(arms.clip[arms.cur] > 0)) { lock.t = null; lock.f = 0; return; }
+  if (lock.t && lockDead(lock.t)) { lock.t = null; lock.f = 0; }
+  if ((lock.scan -= dt) <= 0) {
+    lock.scan = 0.1; camera.getWorldDirection(_d); const l = [];
+    const test = (T, max) => { lockPos(T, _lk).sub(camera.position); const d = _lk.length(); if (d < 8 || d > max) return; const c = _lk.dot(_d) / d; if (c > (T === lock.t ? 0.97 : 0.986)) l.push([c + (T === lock.t ? 0.01 : 0), T]); };
+    for (const c of cars) if (!c.dead && !c.exploded) test(c, 240); for (const a of aircraft) if (!a.dead && a.mesh.visible && a !== player.air) test(a, 420);
+    l.sort((a, b) => b[0] - a[0]); let best = null; for (const [, T] of l.slice(0, 4)) { lockPos(T, _lk); if (losClear(player.pos.x, player.pos.y + 1.7, player.pos.z, _lk.x, _lk.y + 0.4, _lk.z)) { best = T; break; } }
+    if (best !== lock.t) { lock.t = best; lock.f = 0; }
+  }
+  if (lock.t && lock.f < 1) { const o = lock.f; lock.f = Math.min(1, o + dt / 0.6); if (lock.f >= 1) beep(1500, 0.22, 'square', 0.035); else if (Math.floor(lock.f * 4) !== Math.floor(o * 4)) beep(950, 0.05, 'square', 0.025); }
+}
+const lockEl = $('lock');
+function drawLock() {
+  if (!lock.t || player.state !== 'alive') { setSty(lockEl, 'display', 'none'); return; }
+  lockPos(lock.t, _lk); const d = _lk.distanceTo(player.pos); _lk.project(camera); if (_lk.z > 1) { setSty(lockEl, 'display', 'none'); return; }
+  setSty(lockEl, 'display', 'block'); lockEl.style.transform = 'translate(' + ((_lk.x * 0.5 + 0.5) * innerWidth).toFixed(1) + 'px,' + ((0.5 - _lk.y * 0.5) * innerHeight).toFixed(1) + 'px)'; lockEl.style.setProperty('--k', (1.7 - lock.f * 0.7).toFixed(2)); lockEl.classList.toggle('on', lock.f >= 1); setTxt(lockEl.lastChild, lock.f >= 1 ? 'ZIEL · ' + Math.round(d) + ' m' : 'ERFASSE …');
+}
+function steerRocket(q, dt) {
+  if (lockDead(q.tgt)) { q.tgt = null; return; } const v = q.v.length(); lockPos(q.tgt, _lk); const d = _lk.distanceTo(q.p), T = q.tgt, lead = Math.min(1.2, d / v); if (!T.T.hit) { _lk.x += T.fx * T.speed * lead; _lk.z += T.fz * T.speed * lead; } else if (T.vel) _lk.addScaledVector(T.vel, lead * 0.8);
+  _lk.sub(q.p).normalize(); _lv.copy(q.v).normalize(); const a = Math.acos(clamp(_lv.dot(_lk), -1, 1)); if (a > 1e-3) { _lv.lerp(_lk, Math.min(1, 3.2 * dt / a)).normalize(); q.v.copy(_lv).multiplyScalar(v); }
+}
+function updateSpecial(dt) { updateBoomer(dt); updateBolts(dt); updateFireworks(dt); updateBlown(dt); updateIce(dt); }
 // Zielfernrohr: Egoperspektive mit Zoom
 let scoped = false;
 function updateScope() {
@@ -12054,7 +12292,7 @@ class Cop {
   }
   spawn(x, z, yaw, car, side) {
     this.pos.set(x, groundAt(x, z), z); this.yaw = yaw; this.car = car; this.side = side;
-    this.state = 'chase'; this.hp = 100; this.deadT = 0; this.hurtT = 0; this.fireT = rand(0.6, 1.4); this.burst = 0; this.fallF = 0;
+    this.state = 'chase'; this.hp = 100; this.deadT = 0; this.hurtT = 0; this.frz = this.koT = 0; this.fireT = rand(0.6, 1.4); this.burst = 0; this.fallF = 0;
     this.weapon = wanted >= 4 && R() < 0.5 ? 'smg' : 'pistol'; setGun(this.gun, this.weapon);
     this.h.body.rotation.set(0, 0, 0); this.h.body.position.y = 0; this.mesh.visible = true;
     this.strafe = R() < 0.5 ? 1 : -1; this.strafeT = rand(1, 3);
@@ -12067,7 +12305,7 @@ class Cop {
     this.state = 'gone'; this.mesh.visible = false; this.car = null;
   }
   damage(d, byPlayer) {
-    if (this.state === 'dead' || this.state === 'gone') return;
+    if (this.state === 'dead' || this.state === 'gone') return; if (this.frz > 0) d *= 3;
     this.hp -= d; this.hurtT = 0.2;
     if (byPlayer && wanted < 2) addWanted(2 - wanted, 'Angriff auf Polizei');
     if (this.hp > 0) return;
@@ -12082,6 +12320,8 @@ class Cop {
     if (this.talkCD > 0) this.talkCD -= dt;
     const dx = player.pos.x - this.pos.x, dz = player.pos.z - this.pos.z, dist = Math.hypot(dx, dz);
     if (this.state === 'dead') { this.deadT += dt; this.fallF = Math.min(1, (this.fallF || 0) + dt * 3); poseFallen(this.h, this.fallF, this.fallDir); this.mesh.position.copy(this.pos); if (this.deadT > 25 || dist > 200) this.despawn(); return; }
+    if (this.frz > 0) { this.mesh.position.copy(this.pos); return; }
+    if (this.koT > 0) { this.koT -= dt; poseFallen(this.h, Math.min(1, this.koT * 2), 1); this.mesh.position.copy(this.pos); if (this.koT <= 0) { this.h.body.rotation.set(0, 0, 0); this.h.body.position.y = 0; } return; } // umgepustet
     if (this.car && (this.car.mode !== 'policeStop' || !cars.includes(this.car))) { this.car.crewOut--; this.car = null; }
     if (this.hurtT > 0) this.hurtT -= dt;
     const alive = player.state === 'alive', pc = player.car, pSpeed = pc ? Math.abs(pc.speed) : 0;
@@ -12812,7 +13052,9 @@ function updateHUD(dt) {
   if (onFoot) {
     ws = iconSvg(arms.cur) + '<div class="wn">' + w.name + '</div>';
     if (w.mag) ws += '<div class="wa">' + (arms.clip[arms.cur] || 0) + ' <small>/ ' + (arms.ammo[arms.cur] || 0) + '</small></div>' + (arms.reloadT > 0 ? '<div class="wr">NACHLADEN…</div>' : '');
+    else if (w.back) ws += '<div class="wa"><small>' + (boomer.on ? 'FLIEGT …' : 'BEREIT') + '</small></div>';
   }
+  drawLock();
   setHtml(hud.weapon, ws);
   setSty(hud.weapon, 'display', onFoot ? 'block' : 'none');
   setSty(hud.cross, 'display', onFoot && !w.melee && !player.swim && !scoped && uiOpen !== 'shop' && uiOpen !== 'casino' && !phone.open ? 'block' : (player.car && player.car.tank) || (player.air && player.air.kind === 'army') ? 'block' : 'none');
@@ -13051,7 +13293,7 @@ function wheelInfoFor(t) {
   const W = WEAPONS[t]; let a = '';
   if (!arms.owned[t]) a = '<span style="color:#ff8a9a">Nicht gekauft</span>' + (W.price ? '<br>$' + W.price.toLocaleString('de-DE') + ' im Waffenladen' : t === 'laser' ? '<br>Geheimwaffe: finde alle Flamingos' : '');
   else if (W.mag) a = (arms.clip[t] || 0) + ' / ' + (arms.ammo[t] || 0);
-  else a = 'Nahkampf';
+  else a = W.back ? 'Kommt zurück' : 'Nahkampf';
   wheelInfo.innerHTML = iconSvg(t) + '<div class="n">' + W.name + '</div><div class="a">' + a + '</div>';
 }
 function openWheel() {
@@ -13084,7 +13326,7 @@ function shopItems() {
   const it = [];
   for (const t of WEAPON_ORDER) {
     const W = WEAPONS[t]; if (!W.price) continue;
-    if (!arms.owned[t]) it.push({ t, label: W.name, stats: W.stun ? 'Betäubt Gegner für ' + W.stun + ' Sekunden' : W.thrown ? 'Wurfwaffe · ' + W.ammoPack + ' Stück' + (t === 'sticky' ? ' · [R] zündet' : '') : W.flame ? 'Feuerstoß · Tank ' + W.mag : W.mag ? 'Schaden ' + W.dmg * (W.pellets || 1) + (W.boomR ? ' (Explosion)' : '') + ' · Magazin ' + W.mag + (W.zoom ? ' · Zielfernrohr' : ' · ' + W.range + ' m') : 'Nahkampf · Schaden ' + W.dmg, price: W.price, buy: () => giveWeapon(t, W.ammoPack || 0) });
+    if (!arms.owned[t]) it.push({ t, label: W.name, stats: W.info ? W.info : W.stun ? 'Betäubt Gegner für ' + W.stun + ' Sekunden' : W.thrown ? 'Wurfwaffe · ' + W.ammoPack + ' Stück' + (t === 'sticky' ? ' · [R] zündet' : '') : W.flame ? 'Feuerstoß · Tank ' + W.mag : W.mag ? 'Schaden ' + W.dmg * (W.pellets || 1) + (W.boomR ? ' (Explosion)' : '') + ' · Magazin ' + W.mag + (W.zoom ? ' · Zielfernrohr' : ' · ' + W.range + ' m') : 'Nahkampf · Schaden ' + W.dmg, price: W.price, buy: () => giveWeapon(t, W.ammoPack || 0) });
     else if (W.mag) it.push({ t, label: W.name + ' – Munition', stats: '+' + W.ammoPack + ' Schuss (Vorrat: ' + (arms.ammo[t] || 0) + ')', price: W.ammoPrice, buy: () => { arms.ammo[t] = (arms.ammo[t] || 0) + W.ammoPack; if (arms.cur === t && !arms.clip[t]) startReload(); saveGame(); } });
   }
   const hv = player.armorType === 'heavy' && player.armor > 0, cur = ' (aktuell ' + Math.round(player.armor) + ')';
@@ -15188,6 +15430,8 @@ function spawnArmyHeli() { if (!HERO.helipad) return; const h = new Aircraft('ar
     [H.port.x - 5, H.port.z + 2, 'health'], [1160, -686, 'autoshot', 24], [H.shipBridge.x, H.shipBridge.z, 'sticky', 4, H.shipBridge.y], [H.pierEnd.x, H.pierEnd.z - 3, 'grenade', 4, H.pierEnd.y], [H.towerTop.x + 3, H.towerTop.z, 'sniper', 10, H.towerTop.y], [H.obs.x + 4, H.obs.z, 'health'], [H.camp.x - 20, H.camp.z - 10, 'molotov', 4],
     [H.golf.x + 10, H.golf.z + 6, 'bat', 0], [H.prisonYard.x - 12, H.prisonYard.z - 6, 'taser', 8], [H.kirche.x + 8, H.kirche.z + 2, 'health'], [1394, -90, 'katana', 0], [H.solar.x + 14, H.solar.z, 'taser', 8], [H.cinema.x - 20, H.cinema.z + 10, 'molotov', 4], [H.arena.x + 14, H.arena.z, 'health'], [H.race.x + 20, H.race.z + 2, 'health'], [1424, -166, 'revolver', 12]
   , [HERO.hotelRoof.x - 42, HERO.hotelRoof.z - 5, 'sniper', 10, HERO.hotelRoof.y], [HERO.hotelRoof.x + 6, HERO.hotelRoof.z - 5.5, 'armor', 0, HERO.hotelRoof.y], [HERO.stones.x, HERO.stones.z - 4, 'katana', 0, HERO.stones.y + 0.8], [1283, 1129.5, 'gl', 6, 1.55], [913, -642, 'molotov', 4], [1256, 938.6, 'health', 0],
+    // Update 32: je eine Spezialwaffe zum Finden
+    [H.camp.x - 14, H.camp.z - 4, 'boomer', 0], [H.wine.x + 18, H.wine.z + 5, 'xbow', 8], [H.pierEnd.x - 4, H.pierEnd.z - 3, 'party', 10, H.pierEnd.y], [H.solar.x - 14, H.solar.z, 'wind', 16], [H.marina.x - 14, H.marina.z - 3, 'frost', 160], [F.x + 6.5, F.z + 2, 'homing', 2],
   ].forEach(([x, z, k, n, y]) => worldPick(x, z, k, n || 0, y));
 }
 for (const t of TANKS) t.c = newTank(t.s); spawnArmyHeli();
@@ -15722,6 +15966,7 @@ function interactions(dt) {
     const A = srt[i], B = srt[j]; if (B.pos.x - A.pos.x > 7) break;
     if (Math.abs(A.pos.x - B.pos.x) > 6 || Math.abs(A.pos.z - B.pos.z) > 6 || Math.abs(A.pos.y - B.pos.y) > 3) continue;
     { const dx = A.pos.x - B.pos.x, dz = A.pos.z - B.pos.z; if (dx * dx + dz * dz > 23.1) continue; } // je Auto zwei Kreise (±1,25 m, Radius 1,15 m): weiter weg ist keine Berührung möglich
+    if ((A.ghT > 0 || B.ghT > 0) && A.mode === 'traffic' && B.mode === 'traffic') continue; // löst gerade einen Stau auf
     const c1 = carCircles(A), c2 = carCircles(B);
     for (const ca of c1) for (const cb of c2) {
       const dx = ca[0] - cb[0], dz = ca[1] - cb[1], d = Math.hypot(dx, dz);
@@ -16166,6 +16411,7 @@ function update(dt) {
   for (const c of cars.slice()) {
     const d = Math.hypot(c.pos.x - tgt.x, c.pos.z - tgt.z);
     setCarLod(c, d);
+    if (c.frz > 0) { if (d < 330) updateCarFx(c, dt, d < 160); continue; } // eingefroren: siehe updateSpecial
     if (c.mode === 'traffic') { updateTraffic(c, dt); if (d > 340 && !c.keep && !(c.rsT > gameT) && rsBudget > 0) { rsBudget--; if (!spawnTrafficCar(c)) c.rsT = gameT + rand(0.15, 0.5); } }
     else if (c.mode === 'police') updatePolice(c, dt);
     else if (c.mode === 'policeStop') updatePoliceStop(c, dt);
@@ -16202,7 +16448,7 @@ function update(dt) {
   updatePhone(dt);
   updateRobbery(dt);
   updateGang(dt);
-  updateLocals(dt); updateMatch(dt); updateFort(dt); updateVehGuns(dt); updateProjs(dt); updateFires(dt); updateWorldPicks(dt);
+  updateLocals(dt); updateMatch(dt); updateFort(dt); updateVehGuns(dt); updateProjs(dt); updateFires(dt); updateSpecial(dt); updateWorldPicks(dt);
   storyHello(dt); updateSM(dt); updateMission(dt, gameT);
   for (const f of animated) f(dt, gameT);
   updateSignals();
