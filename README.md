@@ -244,3 +244,45 @@ Hier stehen alle Updates untereinander. **Das neueste Update steht immer ganz un
 - **Richtige Parkplätze:** Hinter vielen Wohnhäusern standen die Autos auf dem Rasen, weil er den Parkplatz verdeckt hat – jetzt gibt es dort Asphalt mit eingezeichneten Parkbuchten
 - **Schönerer Rasen in der Stadt:** mit Halmen und Flecken statt einer glatten grünen Fläche
 - **Menü:** drei neue Kamerafahrten (Freizeitpark, Strandhotel, Yachthafen) und neue Neuigkeiten-Seite
+
+### Update 29 – 25.12.2026 – Pier, Arena und Panzer repariert
+- **Läden auf dem Blue Pier:** Beim Verlassen von Pier Grill, Eis & Waffeln und Pier Bar landete man unter dem Steg am Meeresboden – jetzt steht man wieder vor der Tür
+- **Azur Arena:** Vor dem Fanshop war der Boden bis zu 2 m tiefer als der gezeichnete Asphalt, man versank darin – jetzt ist der ganze Platz eben. Genauso der Parkstreifen am Azur-Ring
+- **Panzer:** walzt Autos platt und schiebt Wracks zur Seite, statt an einem Kleinwagen hängen zu bleiben
+- **Kleinigkeiten:** lange Missionstitel passen auf kleine Bildschirme; Revolver, Raketenwerfer, Taser und Laser werfen keine Patronenhülsen mehr aus
+
+### Update 30 – 25.12.2026 – Flüssigerer Verkehr, Flugschule und Panzer
+- **Weniger Rechenarbeit:** Autos und Fußgänger schauen nur noch auf ihre Nachbarn statt auf die ganze Insel – das entlastet den Computer in jedem Bild
+- **Flugschule:** Die Strecke führte mitten durch die Hochhäuser von Bayside, und zwei Ringe lagen so eng, dass man sie mit dem Propellerflugzeug nicht treffen konnte – jetzt gibt es eine neue, freie Strecke
+- **Propellerflugzeug:** kurvt viel enger (vorher war es so träge wie ein Jumbojet)
+- **Panzer:** Wenn neben dem Panzer ein Auto explodierte, starb man sofort oder nach zwei Autos – genau das war aber die Aufgabe bei der Panzer-Randale. Jetzt schützt die Panzerung, und Kleinwagen und eigene Granaten machen dem Panzer kaum noch etwas aus. Soldaten, Polizei und Hubschrauber bleiben gefährlich
+
+### Update 31 – 26.12.2026 – Kapitel 2: Die Kobra
+- **Drei neue Missionen** nach dem Finale (jetzt 20): „Ungebetene Gäste“ auf der Dachterrasse vom Strandhotel, „Fässer im Blauen“ mit dem Boot ab dem Yachthafen und „Die Kobra beißt zu“ mit Club-Verteidigung, Goldtransporter und Endkampf auf dem Weingut. Los geht es bei Milo
+- **Polizeihubschrauber:** sah dich bisher durch Wände und flog dir endlos hinterher – mit 5 Sternen konnte man sich nicht einmal in einem Haus verstecken. Jetzt braucht er freie Sicht, sucht sonst dort, wo er dich zuletzt gesehen hat, und muss nach rund 100 Sekunden tanken
+- **Hubschrauber-Landung:** Er rutschte oft neben den Landeplatz und startete danach nie wieder – jetzt bremst er ab und landet genau
+- **Panzer-Randale:** Der letzte Schritt „Häng die Polizei ab“ war mit dem Panzer nicht zu schaffen – jetzt pfeift Major Falk die Hubschrauber zurück
+- **Auto-Jäger:** Bringst du das Auto mit Polizei im Schlepptau, steht jetzt da, warum die Werkstatt es noch nicht nimmt
+
+### Update 32 – 26.12.2026 – Neue Waffen
+- **Sechs Spezialwaffen** im Waffenladen (jetzt 27 Waffen im Waffenrad). Jede liegt auch einmal irgendwo auf der Insel zum Finden:
+  - **Bumerang:** fliegt zum Fadenkreuz, haut Gegner um, kommt immer zurück und bringt herumliegende Geldscheine mit
+  - **Armbrust:** lautlos und mit Zielfernrohr – niemand erschrickt oder ruft wegen des Schusses die Polizei. Bolzen kann man wieder einsammeln
+  - **Feuerwerks-Werfer:** Explosion mit bunten Funken; in den Himmel geschossen gibt es Herzen, Sterne und Ringe, und die Leute staunen
+  - **Windkanone:** pustet Leute, Autos und anfliegende Raketen weg und löscht Feuer. Auf den Boden gezielt gibt es einen Riesensprung
+  - **Frostkanone:** steckt Leute und Autos in einen Eisblock (Treffer auf Eis zählen dreifach) und löscht brennende Autos
+  - **Lenkraketen-Werfer:** erfasst beim Zielen Autos, Boote und Hubschrauber, die Rakete fliegt hinterher
+- **Verkehr:** Beim Bremsen rutschten Autos oft in den Rückwärtsgang und fuhren endlos rückwärts, teils quer über die Wiese – jetzt bleiben sie einfach stehen. Verkeilte Autos an engen Kreuzungen lösen den Stau nach ein paar Sekunden selbst auf
+- **Brennende Autos** rollen aus, statt rückwärts davonzurasen, und abgesoffene Autos stehen nicht mehr als Hindernis auf der Straße
+
+### Update 33 – 26.12.2026 – Neue Gebäude
+- **Sechs neue Häuser zum Reingehen**, jedes mit eigenem Straßenblock und eigenem Symbol auf der Karte (Taste M):
+  - **Blue City Bank:** Geld einzahlen und abheben, am Schalter oder am Geldautomaten. Was auf dem Konto liegt, verlierst du nicht, und es bringt jeden Spieltag 2 % Zinsen (höchstens $1.000). Oder du bohrst den Tresor auf: 20 Sekunden durchhalten, 4 Sterne, sechs Stapel Goldbarren.
+  - **Pixel Palast:** Spielhalle mit drei Automaten zum Selberspielen (Flamingo-Flatter, Neon-Schlange, Sternensturm). Rekorde werden gespeichert, mit Tickets gibt es Preise.
+  - **Muskelwerk:** Fitnessstudio mit Boxsack (härtere Schläge), Laufband (schneller sprinten) und Hantelbank (Treffer tun weniger weh), je 5 Stufen.
+  - **Flamingo Style:** 12 Outfits, 12 Frisuren, 8 Haarfarben, Bärte und Brillen mit Anprobe. Wer sich umzieht, verliert bis zu 2 Sterne.
+  - **Rosie’s Diner:** Essen heilt, Kaffee macht schneller, dazu eine Jukebox mit drei Liedern.
+  - **Museum Azur:** acht Ausstellungsstücke zum Ansehen. Im Lasersaal liegt das „Blaue Auge“ ($12.000): springen, ducken, abwarten.
+- **Neue Regeln:** In Bank und Museum kommst du mit 3 oder mehr Sternen nicht hinein. Nach einem Alarm sind sie ein paar Minuten geschlossen, und am Tatort kannst du dich nicht mehr verstecken.
+- Alle neuen Läden kann man auch ausrauben.
+- Zwei neue Kamerafahrten im Hauptmenü: die Bank am Abend und der Pixel Palast bei Nacht.
