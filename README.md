@@ -274,3 +274,15 @@ Hier stehen alle Updates untereinander. **Das neueste Update steht immer ganz un
   - **Lenkraketen-Werfer:** erfasst beim Zielen Autos, Boote und Hubschrauber, die Rakete fliegt hinterher
 - **Verkehr:** Beim Bremsen rutschten Autos oft in den Rückwärtsgang und fuhren endlos rückwärts, teils quer über die Wiese – jetzt bleiben sie einfach stehen. Verkeilte Autos an engen Kreuzungen lösen den Stau nach ein paar Sekunden selbst auf
 - **Brennende Autos** rollen aus, statt rückwärts davonzurasen, und abgesoffene Autos stehen nicht mehr als Hindernis auf der Straße
+
+### Update 33 – 26.12.2026 – Neue Gebäude
+- **Sechs neue Häuser zum Reingehen**, jedes mit eigenem Straßenblock und eigenem Symbol auf der Karte (Taste M):
+  - **Blue City Bank:** Geld einzahlen und abheben, am Schalter oder am Geldautomaten. Was auf dem Konto liegt, verlierst du nicht, und es bringt jeden Spieltag 2 % Zinsen (höchstens $1.000). Oder du bohrst den Tresor auf: 20 Sekunden durchhalten, 4 Sterne, sechs Stapel Goldbarren.
+  - **Pixel Palast:** Spielhalle mit drei Automaten zum Selberspielen (Flamingo-Flatter, Neon-Schlange, Sternensturm). Rekorde werden gespeichert, mit Tickets gibt es Preise.
+  - **Muskelwerk:** Fitnessstudio mit Boxsack (härtere Schläge), Laufband (schneller sprinten) und Hantelbank (Treffer tun weniger weh), je 5 Stufen.
+  - **Flamingo Style:** 12 Outfits, 12 Frisuren, 8 Haarfarben, Bärte und Brillen mit Anprobe. Wer sich umzieht, verliert bis zu 2 Sterne.
+  - **Rosie’s Diner:** Essen heilt, Kaffee macht schneller, dazu eine Jukebox mit drei Liedern.
+  - **Museum Azur:** acht Ausstellungsstücke zum Ansehen. Im Lasersaal liegt das „Blaue Auge“ ($12.000): springen, ducken, abwarten.
+- **Neue Regeln:** In Bank und Museum kommst du mit 3 oder mehr Sternen nicht hinein. Nach einem Alarm sind sie ein paar Minuten geschlossen, und am Tatort kannst du dich nicht mehr verstecken.
+- Alle neuen Läden kann man auch ausrauben.
+- Zwei neue Kamerafahrten im Hauptmenü: die Bank am Abend und der Pixel Palast bei Nacht.

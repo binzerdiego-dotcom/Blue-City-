@@ -210,6 +210,20 @@
   #casino .hr{width:100%}#casino .hr canvas{display:block;width:100%;border-radius:12px;border:2px solid #d9a93f;box-sizing:border-box}#casino .hl{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:10px}#casino .hh{display:flex;align-items:center;gap:10px;padding:5px 12px;border-radius:10px;background:rgba(255,255,255,.07);border:2px solid transparent;cursor:pointer;font-size:18px;font-weight:700;line-height:1.05}#casino .hh:hover{background:rgba(255,255,255,.14)}#casino .hh.on{border-color:#ffd36b}#casino .hh.w{background:rgba(125,255,176,.22)}#casino .hh.off{cursor:default}#casino .hh s{text-decoration:none;width:26px;height:26px;line-height:26px;text-align:center;border-radius:7px;color:#fff;flex:none}#casino .hh div{flex:1}#casino .hh small{display:block;font-size:13px;font-weight:500;color:#9fbce0}#casino .hh b{font-size:21px;color:#ffd36b}
   #casino .ca{width:100%}#casino .vt{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}#casino .vb{padding:9px 14px;border-radius:12px;background:rgba(255,255,255,.05);border:2px solid rgba(255,255,255,.1);opacity:.6}#casino .vb.ok{opacity:.85}#casino .vb.on{opacity:1;border-color:var(--c);box-shadow:0 0 18px rgba(255,211,107,.18)}#casino .vb b{display:block;font-size:24px;color:var(--c)}#casino .vb span{display:block;font-size:15px;color:#b9cdea}#casino .ca table{width:100%;margin-top:12px;border-spacing:0;font-size:17px;font-weight:600}#casino .ca td{padding:3px 8px;border-bottom:1px solid rgba(255,255,255,.08)}#casino .ca td:last-child{text-align:right}#casino .ca p{margin:10px 0 0;font-size:15px;color:#9fbce0;text-align:center}
   @media (max-height:720px),(max-width:900px){#casino{padding:8px 14px}#casino h2{font-size:32px}#casino .cb{padding:8px 0 2px;gap:12px}#casino .mach canvas{width:min(430px,50vw)}#casino .hr canvas{width:84%;margin:0 auto}#casino .hl{margin-top:7px;gap:5px}#casino .rl,#casino .rl canvas{width:220px;height:auto}#casino .rg{grid-template-rows:repeat(3,44px) 34px 34px;padding:8px}#casino .rc{font-size:14px}#casino .li{width:240px;font-size:15px}#casino .hand{height:96px}#casino .card{width:66px;height:94px}#casino .pay td{padding:0 6px;font-size:16px}}
+  /* Update 33: Fenster für Bank, Spielhalle, Studio, Mode, Diner, Museum */
+  #haus{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(720px,95vw);max-height:94vh;display:none;z-index:9;pointer-events:auto;box-sizing:border-box;padding:16px 22px 12px;border-radius:18px;color:#eaf2ff;font-family:'Rajdhani',sans-serif;--c:#7fdcff;background:linear-gradient(#14204a,#0a1130);border:2px solid var(--c);box-shadow:0 20px 70px rgba(0,0,0,.6);flex-direction:column}
+  #haus.k_bank{--c:#ffd25c;background:linear-gradient(#1a2f5c,#0c1736)}#haus.k_arc{--c:#22e6ff;background:linear-gradient(#1d1040,#090519)}#haus.k_gym{--c:#ff8a2f;background:linear-gradient(#2a2f37,#12151a)}#haus.k_mode{--c:#ff8fc0;background:linear-gradient(#4a1a36,#1f0a1a);left:auto;right:26px;transform:translateY(-50%);width:min(430px,46vw)}#haus.k_diner{--c:#ff6a6a;background:linear-gradient(#5a1520,#22080d)}
+  #haus h2{margin:0;font-family:'Bebas Neue',Impact,sans-serif;font-weight:400;font-size:38px;line-height:1;letter-spacing:2px;color:var(--c)}#haus .hh{display:flex;align-items:center;gap:14px;padding-bottom:9px;border-bottom:1px solid rgba(255,255,255,.18)}#haus .hh>div:first-child{flex:1}#haus .sub{font-size:14px;font-weight:600;letter-spacing:1.5px;color:#c4d4ea}
+  #haus .hm{font-family:'Bebas Neue',Impact,sans-serif;font-size:30px;color:#7dffb0}#haus .hx{width:36px;height:36px;line-height:36px;text-align:center;font-size:19px;border-radius:9px;background:rgba(255,255,255,.1);cursor:pointer}#haus .hx:hover{background:#c4243c}
+  #haus .hb{padding:12px 0 4px;overflow:auto;max-height:66vh}#haus .hres{min-height:30px;line-height:30px;text-align:center;font-size:21px;font-weight:700}#haus .hres.win{color:#ffd36b}#haus .hres.bad{color:#ff8a9a}#haus .hf{text-align:center;font-size:14px;color:#a9bdd8}#haus .hf b{color:#fff}
+  #haus canvas{display:block;margin:0 auto;width:min(640px,100%);max-height:62vh;object-fit:contain;border-radius:10px;border:2px solid var(--c);box-sizing:border-box;cursor:pointer}#haus img{display:block;width:min(460px,100%);margin:0 auto 10px;border-radius:6px;border:6px solid #8a5a1c;box-sizing:border-box}#haus p{margin:10px 0 0;font-size:17px;line-height:1.4;color:#d3e0f2}#haus p.big{font-size:20px;line-height:1.45}
+  #haus .row{display:flex;align-items:center;gap:12px;padding:8px 14px;margin-bottom:6px;border-radius:11px;background:rgba(255,255,255,.07);border:2px solid transparent;cursor:pointer}#haus .row:hover{background:rgba(255,255,255,.14)}#haus .row.on{border-color:var(--c);background:rgba(255,255,255,.15)}#haus .row.off{opacity:.45;cursor:default}#haus .k{width:28px;height:28px;line-height:28px;flex:none;text-align:center;border-radius:7px;font-weight:700;font-size:17px;background:rgba(255,255,255,.14)}
+  #haus .nm{flex:1;font-size:19px;font-weight:700}#haus .st{font-size:14px;font-weight:600;color:#b4c6de}#haus .pr{font-family:'Bebas Neue',Impact,sans-serif;font-size:23px;color:#7dffb0;white-space:nowrap}#haus em{display:inline-block;width:18px;height:18px;margin-right:9px;vertical-align:-3px;border-radius:50%;border:2px solid rgba(255,255,255,.6);box-sizing:border-box}
+  #haus .kt{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}#haus .kt>div{padding:10px 14px;border-radius:12px;background:rgba(255,255,255,.08);text-align:center}#haus .kt small{display:block;font-size:14px;font-weight:600;color:#b4c6de}#haus .kt b{font-family:'Bebas Neue',Impact,sans-serif;font-weight:400;font-size:32px;line-height:1.1}#haus .kt .g{color:#7dffb0}#haus .kt .y{color:#ffd36b}
+  #haus h3{margin:14px 0 7px;font-size:18px;color:var(--c)}#haus .bts{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}#haus .btn{display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:11px;font-size:19px;font-weight:700;cursor:pointer;background:linear-gradient(#2c57c8,#1c3a94);border:1px solid #6f9bff}#haus .btn:hover{filter:brightness(1.18)}#haus .btn.big{margin-top:8px;color:#2a0c1a;background:linear-gradient(#ffd0e4,#ff7ab4);border-color:#fff}#haus .btn.off{opacity:.38;cursor:default;filter:none}
+  #haus .tabs{display:flex;gap:5px;margin-bottom:9px}#haus .tabs>div{flex:1;padding:6px 2px;text-align:center;border-radius:9px;font-size:15px;font-weight:700;cursor:pointer;background:rgba(255,255,255,.08)}#haus .tabs>.on{color:#2a0c1a;background:var(--c)}#haus .lst{max-height:44vh;overflow:auto;padding-right:4px}#haus.k_mode h2{font-size:32px}#haus.k_mode .row{padding:6px 12px}#haus.k_mode .nm{font-size:17px}#haus.k_mode .st{font-size:13px}#haus.k_mode .pr{font-size:19px}
+  #haus .lv{display:flex;align-items:center;gap:12px;margin-top:11px;font-size:17px;font-weight:700}#haus .lv i{flex:1;height:12px;border-radius:7px;overflow:hidden;background:rgba(255,255,255,.14)}#haus .lv u{display:block;height:100%;background:linear-gradient(90deg,#ff7a1f,#ffd25c)}
+  @media (max-height:720px){#haus{padding:9px 14px}#haus h2{font-size:29px}#haus .hb{padding:8px 0 2px}}
   #shop .ft{margin-top:12px;font-size:15px;color:#9fd0ff;display:flex;justify-content:space-between}
   #mapView{position:fixed;inset:0;display:none;z-index:6;background:#0a2a55;cursor:crosshair}
   #mapTitle{position:absolute;top:14px;left:24px;font-family:'Bebas Neue';font-size:46px;letter-spacing:4px;color:#bfe4ff;pointer-events:none}
@@ -358,7 +372,7 @@ var BC_ART = ["data:image/webp;base64,UklGRq5LAgBXRUJQVlA4IKJLAgCwjwedASpABoQDPo
 document.querySelectorAll('#ldArt .sl>i').forEach(function (e, k) { e.style.backgroundImage = 'url(' + BC_ART[k] + ')'; });
 // ===================== LADEFORTSCHRITT =====================
 var bcLoader = (function () {
-  var TIPS = ['Im <span style="color:#ff3fa4">Kanalviertel</span> regiert die Gang – geh nur mit Waffe hin.', 'Halte <b style="margin:0">F</b> für das Waffenrad. Die Zeit verlangsamt sich dabei.', 'Die Polizei vergisst schneller, wenn du außer Sichtweite bist.', 'Mit <b style="margin:0">M</b> öffnest du die Karte und setzt Wegpunkte.', 'Läden ausrauben bringt Geld – aber auch Sterne.', 'Abends taucht die Stadt in violettes Licht – die schönste Stunde für eine Spritztour.', 'Dein blauer Sportwagen parkt direkt neben dem Start.', 'Bei <span style="color:#ff3f9e">Sunset Motors</span> in Westbucht stehen Hypercars – Klauen löst aber Alarm aus.', 'In <span style="color:#ffb26b">Westbucht</span> wohnen die Reichen. Dort parken die teuren Autos.', 'Auf dem Land fahren eher Pick-ups und Kombis, in der Stadt Limousinen und Kleinwagen.', 'Die <span style="color:#ffb347">Autobahn A1</span> führt einmal um die Insel – und als Hochstraße mitten über die Innenstadt.', 'Die <b style="margin:0">schwere Schutzweste</b> im Waffenladen fängt 90 % des Schadens ab.', 'Mit Tempo über eine Kuppe? Dann hebt dein Auto ab. Je schneller, desto weiter.', 'Handbremse (<b style="margin:0">Leertaste</b>) in der Kurve bringt das Heck zum Driften.', 'Mit der <b style="margin:0">Windkanone</b> auf den Boden zielen und schießen: Riesensprung!', 'Die <b style="margin:0">Frostkanone</b> löscht brennende Autos – und friert Verfolger ein.', 'Ein <b style="margin:0">Lenkraketen-Werfer</b> ist die beste Antwort auf Polizeihubschrauber.', 'Bei 5 Sternen starten die <span style="color:#3fa9ff">Polizeihubschrauber</span> vom Revierdach – und sie schießen.', 'Das Flughafen-Terminal ist begehbar. Auf dem Vorfeld stehen kleine Propellerflugzeuge.', 'Verhaftet? Kostet nur 100 $ Kaution (unter 100 $ nur 20 $) – deine Waffen behältst du.', 'Die <span style="color:#ff3fa4">Ringbahn</span> fährt einmal um die Insel und hält am Flughafen, am Hauptbahnhof und in Westbucht – mit <b style="margin:0">E</b> einsteigen.', 'Die <span style="color:#3f7fff">U-Bahn</span> fährt unter der Innenstadt im Kreis. Eingänge haben ein blaues U-Schild.', 'Auf den Feldern bei Seedorf stehen grüne und rote <b style="margin:0">Traktoren</b> – langsam, aber sie kommen überall durch.', 'Autobahn-Ausfahrten gibt es an beiden Stadtenden, in Westbucht, Seedorf und Bambule.', 'Neben der Bahnbrücke im Nordosten liegt ein stilles Tal … schau dich dort mal genauer um.', 'Drück <b style="margin:0">P</b> für dein B Phone – mit der Kamera machst du Fotos für die Galerie.', 'Im Auto schaltest du mit <b style="margin:0">F</b> das Radio <span style="color:#3fa9ff">BLUE MUSIC</span> ein.', 'Mit <b style="margin:0">Strg</b> oder <b style="margin:0">C</b> schleichst du – so passt du auch unter niedrige Stellen.', 'Ziel im Laden mit der Waffe auf den Verkäufer – er rückt das Geld aus der Kasse raus.', 'Im Wasser tauchst du mit <b style="margin:0">C</b> ab. Behalte deine Luft im Auge!', '<span style="color:#3ff0ff">Bayside</span> ist die Skyline an der Ostküste.', 'Wenn du jemanden angreifst, kommt nicht sofort die Polizei – erst wenn ein <span style="color:#ffb347">Zeuge zum Handy greift</span>. Halte ihn auf oder hau ab!', 'Die Leute merken sich, wenn du sie schlägst oder beleidigst. Ein „Hallo“ macht das nicht sofort wieder gut.', 'Viele Passanten sind zu zweit unterwegs, gehen in Läden, setzen sich auf Bänke oder bleiben bei Bekannten stehen.', '<span style="color:#e0b060">Bambule</span> ist das Bambushütten-Dorf am Nordstrand. Folge dem Wegweiser an der Straße nach Fischerhafen.', 'Mit <b style="margin:0">E</b> setzt du dich auf jede Bank, jeden Stuhl und jeden Barhocker – und legst dich auf Liegen. Ausruhen bringt langsam Leben zurück.', 'In der <span style="color:#e0b060">Bambule Bar</span> gibt es frische Kokos-Drinks für 10 $.', 'Abends brennen in Bambule die Fackeln und das Lagerfeuer – die Hippies tanzen drumherum.', 'Folge der Linie auf der Minikarte zum <span style="color:#ffcc3f">gelben Licht</span> – dort geht die Geschichte weiter.', 'Nebenjobs startest du an den farbigen Lichtern mit <b style="margin:0">J</b>. Zweimal <b style="margin:0">J</b> bricht einen Auftrag ab.', 'Auf dem B Phone (<b style="margin:0">P</b>) zeigt die App <span style="color:#ffcc3f">Aufträge</span> alle Missionen und Jobs – ein Klick stellt das Navi ein.', 'Haftbomben: erst werfen, dann mit <b style="margin:0">R</b> alle auf einmal zünden.', 'Mit dem <span style="color:#ff4d5e">Scharfschützengewehr</span> schaust du durch das Zielfernrohr: rechte Maustaste halten.', 'Am <span style="color:#22c7ff">Yachthafen Azur</span> liegen Motorboote und Jetskis am Steg. <b style="margin:0">E</b> = einsteigen, <b style="margin:0">Shift</b> = Turbo.', 'Im Wasser neben einem Steg? Mit <b style="margin:0">E</b> kletterst du hinauf.', 'Das <span style="color:#7a8a4a">Fort Azur</span> ist Sperrgebiet. Dort stehen ein Panzer und ein Kampfhubschrauber …', '30 <span style="color:#ff7ac8">Glücks-Flamingos</span> sind auf der Insel versteckt. Wer alle findet, bekommt den Azur-Laser.', 'Mit dem Aufzug geht es auf die Dachterrasse vom <span style="color:#3ff0ff">Strandhotel Azur</span> – und auf den Funkturm.', 'Auf dem <span style="color:#ff3fa4">Blue Pier</span> kannst du Riesenrad und Achterbahn fahren.', 'Ruckelt es? In den Einstellungen regelt <b style="margin:0">Automatische Leistung</b> die Grafik von selbst.', 'Bei <span style="color:#8fcfff">Sturm</span> sind die Straßen nass und rutschig. Bremse früher!', 'Schau nach oben: Die Sonne geht im Osten auf und im Westen unter – der Mond auch.', 'Das Wetter kannst du in den Einstellungen unter „Spiel“ selbst festlegen.', 'Bei Unwetter schlagen die Wellen am Strand viel höher.', 'Im <span style="color:#7fdcff">Casino Blue Diamond</span> ist eine Drehung am Glücksrad pro Tag gratis.', 'Das Casino erkennst du am drehenden <span style="color:#7fdcff">Diamanten</span> auf dem Dach – mitten in der Neonmeile.', 'Im Casino passt bewaffnete Security auf. Ein Überfall bringt viel Geld, aber drei Sterne und Hausverbot.', 'Auf Dauer gewinnt im Casino immer die Bank. Hör auf, solange du vorne liegst!'];
+  var TIPS = ['Geld auf dem Konto der <span style="color:#ffd25c">Blue City Bank</span> verlierst du nie – und es bringt Zinsen.', 'Neue Klamotten von <span style="color:#ff8fc0">Flamingo Style</span> kosten dich bis zu zwei Sterne. Die guten: die von der Polizei.', 'Im Museum gilt: über niedrige Laser springen, unter hohen ducken, blinkende abwarten.', 'Im <span style="color:#ff3fa4">Kanalviertel</span> regiert die Gang – geh nur mit Waffe hin.', 'Halte <b style="margin:0">F</b> für das Waffenrad. Die Zeit verlangsamt sich dabei.', 'Die Polizei vergisst schneller, wenn du außer Sichtweite bist.', 'Mit <b style="margin:0">M</b> öffnest du die Karte und setzt Wegpunkte.', 'Läden ausrauben bringt Geld – aber auch Sterne.', 'Abends taucht die Stadt in violettes Licht – die schönste Stunde für eine Spritztour.', 'Dein blauer Sportwagen parkt direkt neben dem Start.', 'Bei <span style="color:#ff3f9e">Sunset Motors</span> in Westbucht stehen Hypercars – Klauen löst aber Alarm aus.', 'In <span style="color:#ffb26b">Westbucht</span> wohnen die Reichen. Dort parken die teuren Autos.', 'Auf dem Land fahren eher Pick-ups und Kombis, in der Stadt Limousinen und Kleinwagen.', 'Die <span style="color:#ffb347">Autobahn A1</span> führt einmal um die Insel – und als Hochstraße mitten über die Innenstadt.', 'Die <b style="margin:0">schwere Schutzweste</b> im Waffenladen fängt 90 % des Schadens ab.', 'Mit Tempo über eine Kuppe? Dann hebt dein Auto ab. Je schneller, desto weiter.', 'Handbremse (<b style="margin:0">Leertaste</b>) in der Kurve bringt das Heck zum Driften.', 'Mit der <b style="margin:0">Windkanone</b> auf den Boden zielen und schießen: Riesensprung!', 'Die <b style="margin:0">Frostkanone</b> löscht brennende Autos – und friert Verfolger ein.', 'Ein <b style="margin:0">Lenkraketen-Werfer</b> ist die beste Antwort auf Polizeihubschrauber.', 'Bei 5 Sternen starten die <span style="color:#3fa9ff">Polizeihubschrauber</span> vom Revierdach – und sie schießen.', 'Das Flughafen-Terminal ist begehbar. Auf dem Vorfeld stehen kleine Propellerflugzeuge.', 'Verhaftet? Kostet nur 100 $ Kaution (unter 100 $ nur 20 $) – deine Waffen behältst du.', 'Die <span style="color:#ff3fa4">Ringbahn</span> fährt einmal um die Insel und hält am Flughafen, am Hauptbahnhof und in Westbucht – mit <b style="margin:0">E</b> einsteigen.', 'Die <span style="color:#3f7fff">U-Bahn</span> fährt unter der Innenstadt im Kreis. Eingänge haben ein blaues U-Schild.', 'Auf den Feldern bei Seedorf stehen grüne und rote <b style="margin:0">Traktoren</b> – langsam, aber sie kommen überall durch.', 'Autobahn-Ausfahrten gibt es an beiden Stadtenden, in Westbucht, Seedorf und Bambule.', 'Neben der Bahnbrücke im Nordosten liegt ein stilles Tal … schau dich dort mal genauer um.', 'Drück <b style="margin:0">P</b> für dein B Phone – mit der Kamera machst du Fotos für die Galerie.', 'Im Auto schaltest du mit <b style="margin:0">F</b> das Radio <span style="color:#3fa9ff">BLUE MUSIC</span> ein.', 'Mit <b style="margin:0">Strg</b> oder <b style="margin:0">C</b> schleichst du – so passt du auch unter niedrige Stellen.', 'Ziel im Laden mit der Waffe auf den Verkäufer – er rückt das Geld aus der Kasse raus.', 'Im Wasser tauchst du mit <b style="margin:0">C</b> ab. Behalte deine Luft im Auge!', '<span style="color:#3ff0ff">Bayside</span> ist die Skyline an der Ostküste.', 'Wenn du jemanden angreifst, kommt nicht sofort die Polizei – erst wenn ein <span style="color:#ffb347">Zeuge zum Handy greift</span>. Halte ihn auf oder hau ab!', 'Die Leute merken sich, wenn du sie schlägst oder beleidigst. Ein „Hallo“ macht das nicht sofort wieder gut.', 'Viele Passanten sind zu zweit unterwegs, gehen in Läden, setzen sich auf Bänke oder bleiben bei Bekannten stehen.', '<span style="color:#e0b060">Bambule</span> ist das Bambushütten-Dorf am Nordstrand. Folge dem Wegweiser an der Straße nach Fischerhafen.', 'Mit <b style="margin:0">E</b> setzt du dich auf jede Bank, jeden Stuhl und jeden Barhocker – und legst dich auf Liegen. Ausruhen bringt langsam Leben zurück.', 'In der <span style="color:#e0b060">Bambule Bar</span> gibt es frische Kokos-Drinks für 10 $.', 'Abends brennen in Bambule die Fackeln und das Lagerfeuer – die Hippies tanzen drumherum.', 'Folge der Linie auf der Minikarte zum <span style="color:#ffcc3f">gelben Licht</span> – dort geht die Geschichte weiter.', 'Nebenjobs startest du an den farbigen Lichtern mit <b style="margin:0">J</b>. Zweimal <b style="margin:0">J</b> bricht einen Auftrag ab.', 'Auf dem B Phone (<b style="margin:0">P</b>) zeigt die App <span style="color:#ffcc3f">Aufträge</span> alle Missionen und Jobs – ein Klick stellt das Navi ein.', 'Haftbomben: erst werfen, dann mit <b style="margin:0">R</b> alle auf einmal zünden.', 'Mit dem <span style="color:#ff4d5e">Scharfschützengewehr</span> schaust du durch das Zielfernrohr: rechte Maustaste halten.', 'Am <span style="color:#22c7ff">Yachthafen Azur</span> liegen Motorboote und Jetskis am Steg. <b style="margin:0">E</b> = einsteigen, <b style="margin:0">Shift</b> = Turbo.', 'Im Wasser neben einem Steg? Mit <b style="margin:0">E</b> kletterst du hinauf.', 'Das <span style="color:#7a8a4a">Fort Azur</span> ist Sperrgebiet. Dort stehen ein Panzer und ein Kampfhubschrauber …', '30 <span style="color:#ff7ac8">Glücks-Flamingos</span> sind auf der Insel versteckt. Wer alle findet, bekommt den Azur-Laser.', 'Mit dem Aufzug geht es auf die Dachterrasse vom <span style="color:#3ff0ff">Strandhotel Azur</span> – und auf den Funkturm.', 'Auf dem <span style="color:#ff3fa4">Blue Pier</span> kannst du Riesenrad und Achterbahn fahren.', 'Ruckelt es? In den Einstellungen regelt <b style="margin:0">Automatische Leistung</b> die Grafik von selbst.', 'Bei <span style="color:#8fcfff">Sturm</span> sind die Straßen nass und rutschig. Bremse früher!', 'Schau nach oben: Die Sonne geht im Osten auf und im Westen unter – der Mond auch.', 'Das Wetter kannst du in den Einstellungen unter „Spiel“ selbst festlegen.', 'Bei Unwetter schlagen die Wellen am Strand viel höher.', 'Im <span style="color:#7fdcff">Casino Blue Diamond</span> ist eine Drehung am Glücksrad pro Tag gratis.', 'Das Casino erkennst du am drehenden <span style="color:#7fdcff">Diamanten</span> auf dem Dach – mitten in der Neonmeile.', 'Im Casino passt bewaffnete Security auf. Ein Überfall bringt viel Geld, aber drei Sterne und Hausverbot.', 'Auf Dauer gewinnt im Casino immer die Bank. Hör auf, solange du vorne liegst!'];
   var ti = Math.floor(Math.random() * TIPS.length), tipEl = document.getElementById('ldTip');
   function tip() { tipEl.style.opacity = 0; setTimeout(function () { tipEl.innerHTML = '<b class="t">TIPP</b>' + TIPS[ti++ % TIPS.length]; tipEl.style.opacity = 1; }, 400); }
   tip(); var tipI = setInterval(tip, 4200);
@@ -417,6 +431,7 @@ var bcLoader = (function () {
 <div id="wheel"><svg id="wheelSvg" viewBox="-220 -220 440 440"></svg><div id="wheelInfo"></div></div>
 <div id="shop" class="panel"></div>
 <div id="casino"></div>
+<div id="haus"></div>
 <div id="bphone"><div class="frame"><div class="scr"><div class="island"></div><div class="sb"><span class="tm">20:00</span><span class="r">▂▄▆█ 5G <span class="bat"></span></span></div><div class="view" id="bpView"></div><div class="homebar"></div></div></div>
   <div id="bpHelp" class="panel"></div></div>
 <div id="bpCam"><div class="mode" id="bpMode">KAMERA</div><div class="c c1"></div><div class="c c2"></div><div class="c c3"></div><div class="c c4"></div><img class="thumb" id="bpThumb"><div class="bar"><span>↑↓ SELFIE</span><div class="shut"></div><span>⌫ ZURÜCK</span></div></div>
@@ -432,7 +447,7 @@ var bcLoader = (function () {
   <div id="mnLoc"><div id="mnSky"><div id="mnSunA"></div></div><div><span id="mnLocN">Blue City</span><span id="mnWx">Klar</span></div><span id="mnClock">19:00</span></div>
   <div id="mnNews">
     <button class="it" data-panel="news"><span class="new">NEU</span><b>20 Missionen &amp; 12 Nebenjobs</b></button>
-    <button class="it" data-panel="news"><span class="new">NEU</span><b>6 Spezialwaffen: Frost, Wind &amp; Feuerwerk</b></button>
+    <button class="it" data-panel="news"><span class="new">NEU</span><b>6 neue Gebäude: Bank, Spielhalle, Museum &amp; mehr</b></button>
     <button class="it" data-panel="news"><b>Casino „Blue Diamond“ mit Glücksrad</b></button>
     <button class="it" data-panel="news"><b>Wetter, Sturm &amp; neue Figuren</b></button>
   </div>
@@ -444,7 +459,7 @@ var bcLoader = (function () {
     <button class="mbtn" data-panel="about"><svg viewBox="0 0 24 24"><path d="M4 20.5V9.5h5v11M9 20.5v-17h6v17M15 20.5v-8h5v8M2.5 20.5h19M11.5 7h1M11.5 11h1M11.5 15h1"/></svg>Über das Spiel</button>
     <div id="mnCash"><small>Dein Geld</small><span id="mnCashV">$400</span></div>
   </div>
-  <div id="mnFoot">Version 3.2 · ESC im Spiel öffnet die Pause</div>
+  <div id="mnFoot">Version 3.3 · ESC im Spiel öffnet die Pause</div>
   <div id="mnPanel" class="panel">
     <div data-view="settings">
       <h2>EINSTELLUNGEN</h2><div class="hint">Werden automatisch gespeichert</div>
@@ -501,8 +516,16 @@ var bcLoader = (function () {
       </div>
     </div>
     <div data-view="news">
-      <h2>NEUIGKEITEN</h2><div class="hint">Update 32</div>
+      <h2>NEUIGKEITEN</h2><div class="hint">Update 33</div>
       <ul>
+        <li><b>6 neue Gebäude</b> zum Reingehen, jedes mit eigenem Symbol auf der Karte:</li>
+        <li><b>Blue City Bank:</b> Leg dein Geld aufs Konto, dort ist es sicher und bringt Zinsen. Oder bohr den Tresor auf …</li>
+        <li><b>Pixel Palast:</b> Spielhalle mit drei Automaten zum Selberspielen. Mit Tickets holst du dir Preise.</li>
+        <li><b>Muskelwerk:</b> Boxsack, Laufband und Hantelbank machen dich stärker, schneller und zäher.</li>
+        <li><b>Flamingo Style:</b> neue Kleidung, Frisuren, Bärte und Brillen. Umziehen hilft auch gegen die Polizei.</li>
+        <li><b>Rosie’s Diner:</b> Essen macht dich gesund, Kaffee schnell. Und eine Jukebox gibt es auch.</li>
+        <li><b>Museum Azur:</b> acht Ausstellungsstücke – und hinter den Laserstrahlen liegt das Blaue Auge.</li>
+        <li class="old" style="color:#8fb3d6">Davor in Update 32:</li>
         <li><b>6 Spezialwaffen</b> im Waffenladen – jede liegt auch einmal irgendwo auf der Insel versteckt:</li>
         <li><b>Bumerang:</b> kommt immer zurück und bringt sogar Geldscheine mit.</li>
         <li><b>Armbrust:</b> lautlos, mit Zielfernrohr. Bolzen kannst du wieder einsammeln.</li>
@@ -549,6 +572,8 @@ var bcLoader = (function () {
       <h2>BLUE CITY</h2><div class="hint">Worum geht's?</div>
       <p style="font-size:18px;line-height:1.5;color:#cfe4ff;margin:0">Du bist neu auf der Insel und willst nach oben. Folge der Geschichte in <span style="color:var(--mPeach)">20 Missionen</span> (gelbes Licht), verdiene Geld mit <span style="color:var(--mPeach)">12 Nebenjobs</span> – oder raube Läden aus.
         Waffen kaufst du im <span style="color:var(--orange)">Waffenladen</span> (Pistolen-Symbol auf der Karte).
+        In der <span style="color:#ffd25c">Blue City Bank</span> ist dein Geld sicher und bringt Zinsen – solange du den Tresor nicht selbst ausräumst.
+        Bei <span style="color:#ff8fc0">Flamingo Style</span> gibt es neue Klamotten, im <span style="color:#ff9a3c">Muskelwerk</span> wirst du stärker.
         Im <span style="color:#7fdcff">Casino Blue Diamond</span> kannst du dein Geld verspielen – oder ein Auto gewinnen.
         In <span style="color:var(--mPeach)">Westbucht</span> stehen die Villen der Reichen – und bei <span style="color:var(--mPink)">Sunset Motors</span> warten Hypercars darauf, geklaut zu werden.
         Meide das <span style="color:var(--mPink)">Kanalviertel</span>, wenn dir dein Leben lieb ist.</p>
@@ -599,7 +624,7 @@ var bcMenu = (function () {
   document.getElementById('rsSet').addEventListener('click', function () { BC_SET = Object.assign({}, BC_DEFAULTS); bcSaveSettings(); refresh(); });
   document.getElementById('rsGame').addEventListener('click', function () {
     if (!confirm('Spielstand wirklich löschen? Geld, Waffen, Weste, Missionen, VIP-Status und gewonnene Autos gehen verloren.')) return;
-    try { for (const k of ['money', 'arms', 'story', 'casino']) localStorage.removeItem('bluecity_' + k); } catch (e) { }
+    try { for (const k of ['money', 'arms', 'story', 'casino', 'haus']) localStorage.removeItem('bluecity_' + k); } catch (e) { }
     location.reload();
   });
   addEventListener('keydown', function (e) { if (e.code === 'Escape' && cur && ov.style.display !== 'none') { show(cur); e.stopImmediatePropagation(); } }, true);
@@ -3206,7 +3231,7 @@ function addDoor(x, z, y, ox, oz, kind, o = {}) {
   const d = { x: x + ox * 1.0, z: z + oz * 1.0, fx: x, fz: z, y, ox, oz, kind, name: o.name || '', seed: (doors.length + 1) * 7919, locked: !!o.locked, shop: null };
   doors.push(d); return d;
 }
-const SHOP_ICON = { gunshop: 'gun', shop: 'shop', gas: 'gas', kiosk: 'kiosk', bar: 'bar', club: 'club', casino: 'casino' };
+const SHOP_ICON = { gunshop: 'gun', shop: 'shop', gas: 'gas', kiosk: 'kiosk', bar: 'bar', club: 'club', casino: 'casino', bank: 'bank', museum: 'museum', arcade: 'arcade', gym: 'gym', mode: 'mode', diner: 'diner' };
 function addShop(kind, door, name) { const s = { kind, door, name, robbedUntil: 0 }; door.shop = s; door.name = name; shops.push(s); pois.push({ x: door.x, z: door.z, icon: SHOP_ICON[kind], name }); return s; }
 // --- Hilfen für Grundstücke ---
 function bsp(r, min, depth, out) {
@@ -4398,6 +4423,168 @@ function buildCasino(b) {
   CASINO.b = b; CASINO.pos = { x: cx, z: cz }; CASINO.door = door;
   _srA = srS; _arS = arS;
 }
+// =====================================================================
+// UPDATE 33: SECHS NEUE GEBÄUDE (Außenbau): Bank, Spielhalle, Fitnessstudio, Modeladen, Diner, Museum
+// Jedes Haus bekommt einen eigenen Straßenblock. u = quer zur Front, w = Meter von der Straßenkante ins Grundstück hinein
+// =====================================================================
+const NEUBAU = new Map(), HAEUSER = {}; // Block -> Art, Art -> { b, door }
+for (const [k, x, z] of [['bank', 229, 61], ['arcade', 382, 187], ['gym', 309, -9], ['mode', 162, 187], ['diner', 456, -9], ['museum', 868, 647]]) {
+  const b = blocks.filter(b => !special.has(b) && !metroPlazas.has(b) && b !== casinoB && !NEUBAU.has(b) && b.w > 44 && b.d > 44).sort((p, q) => blockDist(p, x, z) - blockDist(q, x, z))[0]; if (b) NEUBAU.set(b, k);
+}
+const PIX_FLAM = ['...XXXX....', '..XX.XXX...', '..XXXXOOO..', '..XXX..OO..', '...XX......', '....XX.....', '.....XX....', '.XXXXXXX...', 'XXXXXXXXX..', '.XXXXXXXX..', '...XXXXX...', '....X.X....', '....X.X....', '....X.XX...', '....XX.....'];
+const PIX_MON = [['..X.....X..', '...X...X...', '..XXXXXXX..', '.XX.XXX.XX.', 'XXXXXXXXXXX', 'X.XXXXXXX.X', 'X.X.....X.X', '...XX.XX...'], ['....XXX....', '..XXXXXXX..', '.XXXXXXXXX.', '.XX..X..XX.', '.XXXXXXXXX.', '...X.X.X...', '..X.X.X.X..', '.X.......X.']];
+// Flamingo aus Rundungen, h = Höhe in Metern, m/dark = Farben, dir = Blickrichtung (1 = nach +u)
+function bigFlamingo(put, h, m, beak, dir = 1) {
+  const k = h / 6, T = (pts, r0, seg = 22) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(p[0] * dir * k, p[1] * k, p[2] * k))), seg, r0 * k, 9);
+  { const g = new THREE.SphereGeometry(1, 20, 14); g.scale(1.35 * k, 0.86 * k, 0.78 * k); g.rotateZ(-0.16 * dir); g.translate(0, 3.1 * k, 0); put(g, m); }
+  { const g = new THREE.ConeGeometry(0.62 * k, 1.5 * k, 12); g.rotateZ(1.75 * dir); g.translate(-1.65 * dir * k, 3.2 * k, 0); put(g, m); }
+  put(T([[0.95, 3.35, 0], [1.75, 3.7, 0], [1.95, 4.5, 0], [1.35, 5.1, 0], [1.2, 5.65, 0], [1.6, 5.95, 0], [2.0, 5.75, 0]], 0.2), m);
+  { const g = new THREE.SphereGeometry(0.36 * k, 14, 10); g.scale(1.25, 1, 0.9); g.translate(2.0 * dir * k, 5.78 * k, 0); put(g, m); }
+  { const g = new THREE.ConeGeometry(0.2 * k, 0.8 * k, 10); g.rotateZ((-Math.PI / 2 - 0.75) * dir); g.translate(2.52 * dir * k, 5.45 * k, 0); put(g, beak); }
+  put(T([[0.1, 2.5, 0.22], [0.12, 1.3, 0.22], [0.1, 0, 0.22]], 0.09, 8), m); put(T([[0, 2.5, -0.22], [0.75, 1.75, -0.22], [0.05, 1.35, -0.2], [0.1, 1.2, 0.05]], 0.09, 12), m);
+}
+function pixGeos(rows, s, cb) { rows.forEach((r, y) => { for (let x = 0; x < r.length; x++) if (r[x] !== '.') cb((x - (r.length - 1) / 2) * s, (rows.length - 1 - y) * s, r[x]); }); }
+function neuTex(w, h, f, rx = 1, ry = 1) { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = 4; return t; }
+const NEU_BAU = {
+  // ---------- BLUE CITY BANK: Säulenfront, Giebel, Glasturm, Riesenmünze ----------
+  bank(F) {
+    const { b, y0, X, Z, cz } = F, cream = cladMat(0xe9e1cd), gold = new THREE.MeshStandardMaterial({ color: 0xe0b04a, roughness: 0.28, metalness: 0.75 }), H = 13, W = 34;
+    reflectMats.push(gold);
+    box3(b.w - 4, 0.06, 15, stoneMat, b.cx, y0 + 0.03, Z(9)); box3(5, 0.03, 15, M(0x24457e), b.cx, y0 + 0.075, Z(9)); for (const s of [-1, 1]) box3(0.14, 0.03, 15, gold, X(s * 2.5), y0 + 0.08, Z(9));
+    const P = F.rect(0, 17, 41, W); addGeo(wallsGeo(P, y0, y0 + H, 4, 4), cream, 0, 0, 0); addGeo(wallsGeo(offsetP(P, 0.12), y0, y0 + 1.1, 4, 4), stoneMat, 0, 0, 0); slab(P, y0 + H, 0.7, trimWhite, 0.55); slab(P, y0 + H - 1.7, 0.22, gold, 0.2); addGeo(capGeo(P, y0 + H + 0.02), roofGravel, 0, 0, 0); parapet(P, y0 + H, 1, trimWhite); colPoly(P, y0, y0 + H + 1);
+    // hohe Fenster mit Rahmen
+    const win = (x, z, r) => { box3(2, 6.4, 0.16, skyGlassMat, x, y0 + 5.6, z, r); box3(2.5, 0.3, 0.4, trimWhite, x, y0 + 8.95, z, r); box3(2.5, 0.3, 0.45, trimWhite, x, y0 + 2.3, z, r); box3(0.12, 6.4, 0.24, gold, x, y0 + 5.6, z, r); };
+    for (const s of [-1, 1]) { for (const u of [6.4, 10.4, 14.4]) win(X(s * u), Z(16.95), 0); for (let k = 0; k < 5; k++) win(X(s * (W / 2 + 0.05)), Z(20 + k * 4.4), Math.PI / 2); }
+    // Säulenhalle mit Giebel
+    for (const s of [-1, 1]) for (const u of [2.7, 6.9, 11.1, 15.3]) { solid(new THREE.CylinderGeometry(0.62, 0.74, 8.6, 18), trimWhite, X(s * u), y0 + 4.9, Z(12.6), 0, 0.66, 0.66, y0, y0 + 9.6); box3(1.8, 0.6, 1.8, trimWhite, X(s * u), y0 + 0.3, Z(12.6)); box3(1.7, 0.5, 1.7, trimWhite, X(s * u), y0 + 9.4, Z(12.6)); }
+    box3(W, 1.4, 6, trimWhite, b.cx, y0 + 10.3, Z(14)); box3(W + 0.2, 0.16, 6.2, gold, b.cx, y0 + 9.75, Z(14)); addCollider(b.cx, Z(14), W / 2, 3, 0, y0 + 9.6, y0 + 15);
+    { const sh = new THREE.Shape([new THREE.Vector2(-W / 2 - 0.5, 0), new THREE.Vector2(W / 2 + 0.5, 0), new THREE.Vector2(0, 4.3)]), g = new THREE.ExtrudeGeometry(sh, { depth: 6.2, bevelEnabled: false }); g.translate(0, 0, -3.1); addGeo(g, trimWhite, b.cx, y0 + 11, Z(14)); }
+    F.sign('BLUE CITY BANK', '#ffe2a0', '#16305c', 0, 10.32, 10.94, 20, 1.2);
+    { const g = new THREE.CylinderGeometry(1.25, 1.25, 0.2, 28); g.rotateX(Math.PI / 2); addGeo(g, gold, b.cx, y0 + 12.7, Z(10.8)); }
+    // Glasturm
+    const TP = F.rect(0, 21, 38, 24), y1 = y0 + H, TH = 66; addGeo(wallsGeo(TP, y1, y1 + TH, FT.W, FT.H, y1), glassTowerMats[4], 0, 0, 0); for (let k = 1; k <= 4; k++) slab(TP, y1 + k * TH / 4, 0.5, gold, 0.3); towerFins(TP, y1, y1 + TH, 1); addGeo(capGeo(TP, y1 + TH + 0.02), roofGravel, 0, 0, 0); parapet(TP, y1 + TH, 1.2, trimWhite); colPoly(TP, y1, y1 + TH + 1);
+    for (const s of [-1, 1]) { addSign('BLUE CITY BANK', '#ffe2a0', '#12294f', b.cx, y1 + TH - 4.4, cz(29.5) + s * 8.62 * 1.0, s > 0 ? 0 : Math.PI, 21, 4.2); acUnit(X(s * 6), y1 + TH, cz(29.5), 3, 1.8, 2.2); }
+    for (const s of [-1, 1]) acUnit(X(s * 14.5), y1, Z(29), 2.2, 1.4, 2.6);
+    // Riesenmünze auf einem Sockel (dreht sich langsam)
+    solid(new THREE.CylinderGeometry(1.5, 1.9, 1.1, 24), stoneMat, X(0), y0 + 0.55, Z(5.2), 0, 1.5, 1.5, y0, y0 + 5.5); addGeo(new THREE.CylinderGeometry(1.2, 1.2, 0.2, 24), gold, X(0), y0 + 1.2, Z(5.2));
+    { const t = neuTex(256, 256, (g) => { g.fillStyle = '#e2b04c'; g.fillRect(0, 0, 256, 256); g.strokeStyle = '#a87418'; g.lineWidth = 9; g.beginPath(); g.arc(128, 128, 112, 0, 7); g.stroke(); g.lineWidth = 3; g.beginPath(); g.arc(128, 128, 98, 0, 7); g.stroke(); g.fillStyle = '#9a6812'; g.font = '900 150px "Arial Black", Impact'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('$', 128, 134); g.fillStyle = '#fff1b8'; g.fillText('$', 125, 130); }), mt = new THREE.MeshStandardMaterial({ map: t, roughness: 0.3, metalness: 0.6 }); reflectMats.push(mt); { const m = new THREE.Mesh(new THREE.CircleGeometry(1.16, 28), mt); m.position.set(b.cx, y0 + 12.7, Z(10.68)); m.rotation.y = F.rot; scene.add(m); }
+      const g = new THREE.CylinderGeometry(1.9, 1.9, 0.34, 40), c = new THREE.Mesh(g, [gold, mt, mt]), pv = new THREE.Group(); g.rotateY(Math.PI / 2); c.rotation.x = Math.PI / 2; c.castShadow = true; pv.add(c); pv.position.set(X(0), y0 + 3.25, Z(5.2)); scene.add(pv); animated.push(dt => { pv.rotation.y += dt * 0.7; }); }
+    for (const s of [-1, 1]) { fountain(X(s * 14.6), Z(6.2), y0); for (const w of [14, 24, 34]) palmAt(X(s * 20.6), y0 + 0.1, Z(w), 1.05); bench(X(s * 8.2), Z(4), y0 + 0.06, F.rot); lampPts.push({ x: X(s * 4.6), y: y0 + 8.6, z: Z(14) }); }
+    stallRow(X(-19.2), 12, Z(47.6), y0 + 0.05); for (const k of [1, 2, 5, 8, 10]) parkSpots.push({ x: X(-19.2 + (k + 0.5) * 3.2), z: Z(47.6), h: F.rot, y: y0 });
+    footprints.push({ x: b.cx, z: Z(29), w: W, d: 24, rot: 0, col: '#d8c48a' });
+    portal(X(0), Z(17), y0, 0, F.s, 5); F.door(0, 17, 'Blue City Bank', { mat: M(0x1c3560), frame: gold });
+  },
+  // ---------- PIXEL PALAST: schwarze Kiste mit Leuchtpixeln, Riesen-Joysticks, Pixel-Flamingo auf dem Dach ----------
+  arcade(F) {
+    const { b, y0, X, Z } = F, dark = new THREE.MeshStandardMaterial({ color: 0x15102a, roughness: 0.4, metalness: 0.3 }), W = 36, H = 11, cols = ['#ff3fa4', '#22e6ff', '#ffd25c', '#3fff9a', '#9a7bff']; reflectMats.push(dark);
+    const tx = neuTex(512, 512, (g, w) => { g.fillStyle = '#0c0820'; g.fillRect(0, 0, w, w); for (let i = 0; i < 900; i++) { const q = i * 7919 % 1024, r = i * 104729 % 1021; if ((q * 31 + r) % 7) continue; g.fillStyle = cols[(q + r) % 5]; g.globalAlpha = 0.35; g.fillRect((q % 64) * 8, (r % 64) * 8, 7, 7); } g.globalAlpha = 1; for (let k = 0; k < 9; k++) { const m = PIX_MON[k % 2], cx = 30 + (k % 3) * 170, cy = 36 + Math.floor(k / 3) * 168; m.forEach((r, y) => { for (let x = 0; x < 11; x++) if (r[x] === 'X') { g.fillStyle = cols[(k * 2) % 5]; g.fillRect(cx + x * 10, cy + y * 10, 9, 9); } }); } });
+    const deco = new THREE.MeshStandardMaterial({ map: tx, emissive: 0xffffff, emissiveMap: tx, emissiveIntensity: 0.5, roughness: 0.5 }); neonMats.push(deco);
+    box3(b.w - 4, 0.05, 13, M(0x2a2440), b.cx, y0 + 0.025, Z(8)); for (let k = -4; k <= 4; k++) box3(0.16, 0.02, 11.6, ledMats[(k + 4) % 5], X(k * 5.6), y0 + 0.06, Z(8));
+    const P = F.rect(0, 15, 37, W); addGeo(wallsGeo(P, y0, y0 + 4.6, 6, 4.6, y0), lobbyMat, 0, 0, 0); addGeo(wallsGeo(P, y0 + 4.6, y0 + H, 9, 6.4, y0 + 4.6), deco, 0, 0, 0); slab(P, y0 + 4.9, 0.5, dark, 0.5); slab(P, y0 + H, 0.5, dark, 0.35); addGeo(capGeo(P, y0 + H + 0.02), roofGravel, 0, 0, 0); parapet(P, y0 + H, 0.8, dark); colPoly(P, y0, y0 + H + 1);
+    addGeo(wallsGeo(offsetP(P, 0.56), y0 + 4.52, y0 + 4.76, 4, 4), ledMats[1], 0, 0, 0); addGeo(wallsGeo(offsetP(P, 0.41), y0 + H - 0.38, y0 + H - 0.14, 4, 4), ledMats[0], 0, 0, 0); for (const [x, z] of P) { box3(0.6, H, 0.6, dark, x, y0 + H / 2, z); box3(0.2, H - 5, 0.72, ledMats[3], x, y0 + 7.7, z); }
+    // Vordach + Schriften
+    box3(12, 0.5, 4.6, dark, b.cx, y0 + 4.4, Z(12.8)); for (let i = -4; i <= 4; i++) for (const w of [11.4, 12.8, 14.2]) box3(0.7, 0.05, 0.3, ledMats[2], X(i * 1.25), y0 + 4.13, Z(w)); box3(12.1, 0.12, 0.1, ledMats[0], b.cx, y0 + 4.4, Z(10.46));
+    box3(17, 4, 0.4, dark, b.cx, y0 + 7.8, Z(14.7)); F.sign('PIXEL PALAST', '#22e6ff', '#120a2c', 0, 8.4, 14.46, 16.4, 2.5); F.sign('SPIELHALLE · INSERT COIN', '#ff5ab8', '#120a2c', 0, 6.55, 14.46, 16.4, 0.95);
+    // Pixel-Flamingo auf dem Dach (Würfel), Pixel-Monster links und rechts
+    pixGeos(PIX_FLAM, 0.62, (x, y, c) => box3(0.58, 0.58, 0.9, c === 'O' ? ledMats[2] : ledMats[1], X(-F.s * x), y0 + H + 1.1 + y, Z(17.4))); addCollider(b.cx, Z(17.4), 3.2, 0.5, 0, y0 + H, y0 + H + 10);
+    for (const s of [-1, 1]) pixGeos(PIX_MON[s > 0 ? 1 : 0], 0.4, (x, y) => box3(0.37, 0.37, 0.6, ledMats[s > 0 ? 0 : 3], X(s * 11.5 + x), y0 + H + 1 + y, Z(16.8)));
+    // Riesen-Joysticks und Knöpfe
+    for (const s of [-1, 1]) { const x = X(s * 14), z = Z(7.4); solid(new THREE.BoxGeometry(4.2, 1.5, 4.2), dark, x, y0 + 0.75, z, 0, 2.1, 2.1, y0, y0 + 1.5); box3(4.3, 0.12, 4.3, ledMats[s > 0 ? 0 : 1], x, y0 + 1.46, z); const g = new THREE.CylinderGeometry(0.2, 0.26, 3.4, 12); g.translate(0, 1.7, 0); g.rotateZ(-0.16 * s); addGeo(g, fineSteel, x - 0.6 * s, y0 + 1.5, z); addGeo(new THREE.SphereGeometry(0.85, 20, 14), new THREE.MeshStandardMaterial({ color: s > 0 ? 0xe8203c : 0x2a6bff, roughness: 0.18 }), x - 0.6 * s + 0.56 * s, y0 + 5.2, z); for (const q of [-0.7, 0.7]) addGeo(new THREE.CylinderGeometry(0.42, 0.42, 0.3, 16), ledMats[q > 0 ? 2 : 4], x + 1.2 * s, y0 + 1.65, z + q); addCollider(x, z, 0.5, 0.5, 0, y0 + 1.5, y0 + 6); }
+    for (const s of [-1, 1]) { for (const w of [12, 22, 32]) palmAt(X(s * 24.4), y0 + 0.1, Z(w), 1); lampPts.push({ x: X(s * 4), y: y0 + 4, z: Z(12) }); }
+    stallRow(X(-25.6), 16, Z(43), y0 + 0.05); for (const k of [0, 3, 4, 7, 9, 12, 14]) parkSpots.push({ x: X(-25.6 + (k + 0.5) * 3.2), z: Z(43), h: Math.PI, y: y0 });
+    footprints.push({ x: b.cx, z: Z(26), w: W, d: 22, rot: 0, col: '#8a4fd0' });
+    portal(X(0), Z(15), y0, 0, F.s, 5); F.door(0, 15, 'Pixel Palast', { mat: dark, frame: ledMats[0] });
+  },
+  // ---------- MUSKELWERK: Backsteinhalle mit Tonnendach, Riesenhantel, Trainingsplatz im Freien ----------
+  gym(F) {
+    const { b, y0, X, Z } = F, W = 36, H = 8.6, orange = M(0xff7a1f), brick = cladMat(0x8f4630), steel = new THREE.MeshStandardMaterial({ color: 0x4a525c, roughness: 0.35, metalness: 0.7 }); reflectMats.push(steel);
+    box3(b.w - 4, 0.05, 11.5, M(0x8e959d), b.cx, y0 + 0.025, Z(7.4));
+    const P = F.rect(-3, 14, 38, W), cx = X(-3); addGeo(wallsGeo(P, y0, y0 + H, 4, 4), brick, 0, 0, 0); addGeo(wallsGeo(offsetP(P, 0.1), y0, y0 + 0.9, 4, 4), trimDark, 0, 0, 0); slab(P, y0 + H, 0.5, trimDark, 0.45); colPoly(P, y0, y0 + H + 0.5);
+    { const g = new THREE.CylinderGeometry(12, 12, W, 28, 1, false, 0, Math.PI); g.rotateZ(Math.PI / 2); g.scale(1, 0.36, 1); addGeo(g, steel, cx, y0 + H, Z(26)); addCollider(cx, Z(26), W / 2, 8, 0, y0 + H, y0 + H + 3.6); for (let k = -4; k <= 4; k++) { const r = new THREE.TorusGeometry(12.05, 0.14, 5, 24, Math.PI); r.rotateY(Math.PI / 2); r.scale(1, 0.36, 1); addGeo(r, trimDark, cx + k * 4.3, y0 + H, Z(26)); } }
+    // große Glasfront mit Blick auf die Geräte, Fenster an den Seiten
+    { const Q = F.rect(-3, 13.7, 14.1, 28); addGeo(wallsGeo(Q, y0 + 0.3, y0 + 5.7, 6, 5.4, y0 + 0.3), lobbyMat, 0, 0, 0); slab(Q, y0 + 6, 0.35, orange, 0.3); for (let k = -5; k <= 5; k++) if (k) box3(0.16, 5.6, 0.3, trimDark, cx + k * 2.7, y0 + 2.9, Z(13.6)); }
+    for (const s of [-1, 1]) for (let k = 0; k < 4; k++) { box3(3.4, 2.4, 0.14, skyGlassMat, cx + s * (W / 2 + 0.04), y0 + 5, Z(17.6 + k * 5.6), Math.PI / 2); box3(3.8, 0.2, 0.3, trimDark, cx + s * (W / 2 + 0.04), y0 + 3.75, Z(17.6 + k * 5.6), Math.PI / 2); }
+    box3(22, 2.7, 0.35, trimDark, cx, y0 + 7.35, Z(13.75)); addSign('MUSKELWERK', '#ff9a3c', '#14161b', cx, y0 + 7.4, Z(13.54), F.rot, 21, 2.4); addSign('24 STUNDEN OFFEN', '#ffffff', '#c44a10', cx + 16.1 * F.rx, y0 + 4.4, Z(13.9), F.rot, 3.5, 0.8);
+    // Riesenhantel auf dem Dach
+    { const y = y0 + H + 3.2, z = Z(16.5), cylX = (r, l, x, m) => { const g = new THREE.CylinderGeometry(r, r, l, 26); g.rotateZ(Math.PI / 2); addGeo(g, m, cx + x, y, z); }; cylX(0.32, 15, 0, fineSteel); for (const s of [-1, 1]) { cylX(2.3, 0.9, s * 5.2, trimDark); cylX(2.32, 0.24, s * 5.2, orange); cylX(1.75, 0.8, s * 6.15, trimDark); cylX(1.25, 0.7, s * 7, orange); solid(new THREE.BoxGeometry(0.5, 3, 0.5), trimDark, cx + s * 3, y - 1.6, z, 0, 0.3, 0.3, y - 3, y); } }
+    // Trainingsplatz: Gummiboden, Klimmzugstangen, Barren, Reifen, Kletterseile
+    box3(9.4, 0.08, 24, M(0xb5452e), X(22.4), y0 + 0.04, Z(26)); for (const q of [-1, 1]) box3(0.12, 0.02, 24, whiteMat, X(22.4 + q * 4.4), y0 + 0.09, Z(26));
+    const pole = (u, w, h) => solid(new THREE.CylinderGeometry(0.07, 0.07, h, 8), steel, X(u), y0 + h / 2, Z(w), 0, 0.1, 0.1, y0, y0 + h), bar = (u, w, y, l, ax) => { const g = new THREE.CylinderGeometry(0.05, 0.05, l, 8); if (ax) g.rotateX(Math.PI / 2); else g.rotateZ(Math.PI / 2); addGeo(g, orange, X(u), y0 + y, Z(w)); };
+    for (const [w, h] of [[16, 2.5], [18.4, 2.9]]) { pole(20, w, h); pole(22.4, w, h); pole(24.8, w, h); bar(22.4, w, h, 4.8); } for (const q of [-0.35, 0.35]) { pole(21 + q, 22, 1.3); pole(21 + q, 24.4, 1.3); bar(21 + q, 23.2, 1.3, 2.6, 1); }
+    for (const [u, w] of [[24.6, 23], [24.6, 25.4], [21, 28.4]]) { for (let k = 0; k < 2; k++) { const g = new THREE.TorusGeometry(0.62, 0.26, 10, 20); g.rotateX(Math.PI / 2); addGeo(g, fineDark, X(u), y0 + 0.3 + k * 0.5, Z(w)); } addCollider(X(u), Z(w), 0.7, 0.7, 0, y0, y0 + 1.1); }
+    for (const [u, w, h] of [[23.8, 31, 0.5], [22.4, 31, 0.8], [21, 31, 1.1]]) solid(new THREE.BoxGeometry(1.1, h, 1.1), fineWood, X(u), y0 + h / 2, Z(w), 0, 0.55, 0.55, y0, y0 + h);
+    bench(X(22.4), Z(35.6), y0 + 0.08, F.rot); for (const [u, w] of [[-26, 5], [27, 5], [27, 14], [27, 39], [-26, 40]]) palmAt(X(u), y0 + 0.1, Z(w), 1);
+    // Parkplatz hinten, Fahrradständer vorne
+    box3(b.w - 6, 0.05, 11, parkingMat, b.cx, y0 + 0.025, Z(48.6)); stallRow(X(-25.6), 16, Z(50.6), y0 + 0.06); for (const k of [1, 2, 4, 7, 8, 11, 14]) parkSpots.push({ x: X(-25.6 + (k + 0.5) * 3.2), z: Z(50.6), h: Math.PI, y: y0 });
+    for (let k = 0; k < 6; k++) { const g = new THREE.TorusGeometry(0.45, 0.04, 6, 14, Math.PI); g.rotateY(Math.PI / 2); addGeo(g, fineSteel, X(-18 + k * 0.9), y0 + 0.45, Z(5)); } for (const s of [-1, 1]) lampPts.push({ x: cx + s * 5, y: y0 + 5.4, z: Z(11) });
+    footprints.push({ x: cx, z: Z(26), w: W, d: 24, rot: 0, col: '#d9743a' });
+    portal(cx, Z(13.7), y0, 0, F.s, 5); F.door(-3, 13.7, 'Muskelwerk', { mat: trimDark, frame: orange });
+  },
+  // ---------- FLAMINGO STYLE: runde weiße Boutique mit rosa Leuchtbändern, Turm mit Wellenbalkonen, zwei Riesen-Flamingos ----------
+  mode(F) {
+    const { b, y0, X, Z } = F, W = 40, H = 9, pink = new THREE.MeshStandardMaterial({ color: 0xff6fae, roughness: 0.35 }), black = M(0x1a1418);
+    box3(b.w - 4, 0.05, b.d - 4, M(0xf3dfe6), b.cx, y0 + 0.025, b.cz); for (let k = 0; k < 6; k++) { const g = new THREE.RingGeometry(1.8 + k * 1.5, 2.2 + k * 1.5, 40, 1, F.s > 0 ? 0 : Math.PI, Math.PI); g.rotateX(-Math.PI / 2); addGeo(g, k % 2 ? whiteMat : pink, b.cx, y0 + 0.056 + k * 0.002, Z(2.2)); }
+    const P = rrectP(b.cx, Z(24), W, 24, 8, 0, 8); addGeo(wallsGeo(P, y0, y0 + 5, 6, 5, y0), lobbyMat, 0, 0, 0); slab(P, y0 + 5.7, 0.7, trimWhite, 0.8); addGeo(wallsGeo(offsetP(P, 0.86), y0 + 5.22, y0 + 5.46, 4, 4), ledMats[1], 0, 0, 0); addGeo(wallsGeo(P, y0 + 5.7, y0 + H, 4, 4), trimWhite, 0, 0, 0); slab(P, y0 + H, 0.4, pink, 0.35); addGeo(capGeo(P, y0 + H + 0.02), roofGravel, 0, 0, 0); parapet(P, y0 + H, 0.9, trimWhite); colPoly(P, y0, y0 + H + 1);
+    alongP(P, 4, 0.1, (x, z, nx, nz) => addGeo(new THREE.CylinderGeometry(0.16, 0.16, 5, 10), pink, x, y0 + 2.5, z));
+    F.sign('FLAMINGO STYLE', '#ffffff', '#ff4f97', 0, 7.4, 11.86, 19, 2.2); F.sign('MODE · FRISUR · BRILLEN', '#ffffff', '#2a1420', 0, 5.36, 11.1, 9, 0.6);
+    // Turm mit umlaufenden Balkonwellen
+    const E = ellP(b.cx, Z(24), 13, 8.4, 0, 36), y1 = y0 + H, TH = 44; addGeo(wallsGeo(E, y1, y1 + TH, FT.W, FT.H, y1), glassTowerMats[2], 0, 0, 0); for (let k = 1; k <= 12; k++) slab(E, y1 + k * TH / 12, 0.4, k % 3 ? trimWhite : pink, 1 + 0.55 * Math.sin(k * 0.9)); addGeo(capGeo(E, y1 + TH + 0.02), roofGravel, 0, 0, 0); parapet(E, y1 + TH, 1.1, trimWhite); colPoly(E, y1, y1 + TH + 1); addGeo(wallsGeo(offsetP(E, 0.6), y1 + TH + 0.2, y1 + TH + 0.42, 4, 4), ledMats[1], 0, 0, 0);
+    // Flamingos im flachen Becken
+    for (const s of [-1, 1]) { const x = X(s * 14.6), z = Z(6); addGeo(new THREE.CylinderGeometry(3.3, 3.4, 0.5, 30), whiteMat, x, y0 + 0.25, z); fountainWater.push(new THREE.CircleGeometry(2.95, 30).rotateX(-Math.PI / 2).translate(x, y0 + 0.53, z)); addCollider(x, z, 2.4, 2.4, 0, y0, y0 + 0.5); addCollider(x, z, 0.9, 0.5, 0, y0, y0 + 6); bigFlamingo((g, m) => addGeo(g, m, x, y0 + 0.4, z), 5.6, pink, black, -s); }
+    for (const s of [-1, 1]) { for (const w of [5, 24, 41]) palmAt(X(s * 26.4), y0 + 0.1, Z(w), 1.05); lampPts.push({ x: X(s * 5), y: y0 + 5, z: Z(10.6) }); bench(X(s * 6.4), Z(8.6), y0 + 0.05, F.rot); }
+    stallRow(X(-24), 15, Z(42), y0 + 0.07); for (const k of [2, 4, 9, 13]) parkSpots.push({ x: X(-24 + (k + 0.5) * 3.2), z: Z(42), h: Math.PI, y: y0 });
+    footprints.push({ x: b.cx, z: Z(24), w: W, d: 24, rot: 0, col: '#ff9ac4' });
+    portal(X(0), Z(12), y0, 0, F.s, 5); F.door(0, 12, 'Flamingo Style', { mat: pink, frame: trimWhite });
+  },
+  // ---------- ROSIE'S DINER: Chrom, Neonstreifen, Riesenburger auf dem Dach, Mast mit Leuchtschild ----------
+  diner(F) {
+    const { b, y0, X, Z } = F, W = 32, chrome = new THREE.MeshStandardMaterial({ color: 0xd8dee4, roughness: 0.16, metalness: 0.9 }), red = new THREE.MeshStandardMaterial({ color: 0xd0202c, roughness: 0.35 }), teal = M(0x2ab8b0); reflectMats.push(chrome);
+    box3(b.w - 3, 0.05, b.d - 3, parkingMat, b.cx, y0 + 0.025, b.cz); box3(W + 8, 0.06, 20, sidewalkMat, b.cx, y0 + 0.05, Z(26));
+    const P = rrectP(b.cx, Z(26), W, 13, 5, 0, 8), y = y0; addGeo(wallsGeo(P, y, y + 1.1, 4, 4), chrome, 0, 0, 0); addGeo(wallsGeo(P, y + 1.1, y + 3.7, 6, 2.8, y + 1.1), panoMat, 0, 0, 0); addGeo(wallsGeo(P, y + 3.7, y + 5, 4, 4), red, 0, 0, 0);
+    for (const [h, m, t] of [[0.75, red, 0.16], [1.2, chrome, 0.16], [3.85, chrome, 0.2], [5.1, chrome, 0.3]]) slab(P, y + h, t, m, 0.16); for (const [h, m] of [[4.1, 0], [4.45, 1], [4.8, 2]]) addGeo(wallsGeo(offsetP(P, 0.12), y + h, y + h + 0.1, 4, 4), ledMats[m], 0, 0, 0);
+    addGeo(capGeo(P, y + 5.12), roofGravel, 0, 0, 0); colPoly(P, y, y + 5.2); alongP(P, 3, 0.08, (x, z) => addGeo(new THREE.BoxGeometry(0.14, 2.6, 0.14), chrome, x, y + 2.4, z));
+    // Schild auf dem Dach + Riesenburger
+    box3(15, 3, 0.4, red, b.cx, y + 6.7, Z(20.4)); for (const q of [-1, 1]) box3(15.4, 0.18, 0.55, chrome, b.cx, y + 6.7 + q * 1.55, Z(20.4)); F.sign('ROSIE’S DINER', '#fff3c4', '#b3141f', 0, 6.7, 20.16, 14.4, 2.5);
+    { const x = X(10.5), z = Z(27), g0 = y + 5.2, bun = M(0xd8923e), C = (r0, r1, h, m, yy) => addGeo(new THREE.CylinderGeometry(r0, r1, h, 30), m, x, g0 + yy, z); C(2.5, 2.2, 0.8, bun, 0.4); C(2.65, 2.65, 0.55, M(0x5a2f1c), 1.05); { const g = new THREE.BoxGeometry(4.2, 0.12, 4.2); addGeo(g, M(0xffc02e), x, g0 + 1.4, z, 0.5); } C(2.55, 2.55, 0.24, M(0xd8322a), 1.58); { const g = new THREE.TorusGeometry(2.35, 0.32, 8, 34); g.rotateX(Math.PI / 2); g.scale(1, 0.7, 1); addGeo(g, M(0x5fae3a), x, g0 + 1.85, z); } { const g = new THREE.SphereGeometry(2.55, 30, 14, 0, Math.PI * 2, 0, Math.PI / 2); g.scale(1, 0.72, 1); addGeo(g, bun, x, g0 + 1.95, z); } for (let k = 0; k < 26; k++) { const a = k * 2.4, r = 0.35 + (k * 0.37 % 1) * 1.7, h = Math.sqrt(Math.max(0, 1 - (r / 2.55) ** 2)) * 2.55 * 0.72, g = new THREE.SphereGeometry(0.12, 6, 5); g.scale(1, 0.6, 1.6); addGeo(g, M(0xfff0cc), x + Math.cos(a) * r, g0 + 1.99 + h, z + Math.sin(a) * r, a); } addCollider(x, z, 2.2, 2.2, 0, g0, g0 + 3.8); }
+    for (const q of [-9, -3]) acUnit(X(q), y + 5.1, Z(28), 2, 1.2, 1.6);
+    // Leuchtmast an der Straße mit Pfeil
+    { const u = -25.4, w = 5; solid(new THREE.CylinderGeometry(0.28, 0.36, 15, 12), chrome, X(u), y + 7.5, Z(w), 0, 0.36, 0.36, y, y + 15); box3(7, 3.2, 0.7, red, X(u), y + 13, Z(w)); box3(5.4, 1.5, 0.6, teal, X(u), y + 10.4, Z(w)); for (const f of [-1, 1]) { addSign('ROSIE’S', '#fff3c4', '#b3141f', X(u), y + 13, Z(w) + f * 0.37, f > 0 ? 0 : Math.PI, 6.6, 2.8); addSign('BURGER · SHAKES', '#ffffff', '#137a78', X(u), y + 10.4, Z(w) + f * 0.32, f > 0 ? 0 : Math.PI, 5.1, 1.2); }
+      for (let k = 0; k < 9; k++) { const a = -0.4 + k * 0.32; addGeo(new THREE.SphereGeometry(0.2, 8, 6), ledMats[k % 2 ? 2 : 1], X(u) + 4.6 * Math.cos(a) * 1.0, y + 12.6 + Math.sin(a) * 3, Z(w)); } { const g = new THREE.OctahedronGeometry(1.1, 0); g.scale(1, 1, 0.35); addGeo(g, ledMats[2], X(u), y + 16, Z(w)); } }
+    // Parkbuchten vor und hinter dem Haus
+    stallRow(X(-19.2), 12, Z(6), y + 0.06); stallRow(X(-25.6), 16, Z(52), y + 0.06); for (const k of [0, 2, 3, 6, 9, 11]) parkSpots.push({ x: X(-19.2 + (k + 0.5) * 3.2), z: Z(6), h: 0, y }); for (const k of [2, 5, 6, 10, 13]) parkSpots.push({ x: X(-25.6 + (k + 0.5) * 3.2), z: Z(52), h: Math.PI, y });
+    // Tische im Freien mit Sonnenschirm
+    for (const s of [-1, 1]) for (const w of [21, 27, 33]) { const x = X(s * 21.5), z = Z(w); solid(new THREE.CylinderGeometry(0.75, 0.75, 0.08, 20), chrome, x, y + 0.92, z, 0, 0.5, 0.5, y, y + 1); addGeo(new THREE.CylinderGeometry(0.05, 0.05, 2.7, 8), chrome, x, y + 1.4, z); { const g = new THREE.ConeGeometry(1.7, 0.6, 12, 1, true); addGeo(g, w === 27 ? teal : red, x, y + 2.8, z); } for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2 + 0.4, sx = x + Math.sin(a) * 1.15, sz = z + Math.cos(a) * 1.15; addGeo(new THREE.CylinderGeometry(0.2, 0.2, 0.08, 14), red, sx, y + 0.62, sz); addGeo(new THREE.CylinderGeometry(0.04, 0.04, 0.5, 6), chrome, sx, y + 0.36, sz); addSeat(sx, sz, y + 0.14, a + Math.PI, 'chair'); } }
+    for (const [u, w] of [[27.6, 14], [27.6, 40], [-27.6, 40], [-27.6, 16]]) palmAt(X(u), y + 0.1, Z(w), 1.05); for (const s of [-1, 1]) lampPts.push({ x: X(s * 6), y: y + 4.6, z: Z(17.6) });
+    footprints.push({ x: b.cx, z: Z(26), w: W, d: 13, rot: 0, col: '#e0505a' });
+    portal(X(0), Z(19.5), y, 0, F.s, 3.6); F.door(0, 19.5, 'Rosie’s Diner', { mat: red, frame: chrome });
+  },
+  // ---------- MUSEUM AZUR: zwei weiße Riegel, der obere gedreht, Lichtfuge, Skulpturen im Garten ----------
+  museum(F) {
+    const { b, y0, X, Z } = F, W = 36, white = cladMat(0xf4f4f0), gold = new THREE.MeshStandardMaterial({ color: 0xe0b04a, roughness: 0.25, metalness: 0.8 }), blue = new THREE.MeshStandardMaterial({ color: 0x1f6fe0, roughness: 0.3 }), chrome = new THREE.MeshStandardMaterial({ color: 0xe4e9ee, roughness: 0.06, metalness: 0.95 }); reflectMats.push(gold, chrome);
+    box3(b.w - 4, 0.06, b.d - 4, M(0xe6e2d8), b.cx, y0 + 0.03, b.cz); for (const s of [-1, 1]) box3(13, 0.1, 9, grassMat, X(s * 13.4), y0 + 0.07, Z(8));
+    const P = F.rect(0, 16, 42, W), P2 = rectP(b.cx, Z(28.4), W + 4, 23, 0.13 * F.s); addGeo(wallsGeo(P, y0, y0 + 6.4, 6, 6.4, y0), lobbyMat, 0, 0, 0); { const Q = F.rect(0, 20, 42.1, W + 0.3); addGeo(wallsGeo(Q, y0, y0 + 6.4, 4, 4), white, 0, 0, 0); } slab(P, y0 + 6.8, 0.5, trimWhite, 0.5); addGeo(wallsGeo(offsetP(P, -1.4), y0 + 6.8, y0 + 7.7, 4, 4), ledMats[0], 0, 0, 0); colPoly(P, y0, y0 + 7);
+    addGeo(wallsGeo(P2, y0 + 7.6, y0 + 15, 4, 4), white, 0, 0, 0); addGeo(capGeo(P2, y0 + 7.6, true), trimWhite, 0, 0, 0); addGeo(capGeo(P2, y0 + 15.02), roofGravel, 0, 0, 0); parapet(P2, y0 + 15, 0.8, trimWhite); colPoly(P2, y0 + 7.4, y0 + 16);
+    // Panoramafenster oben (gedreht wie der Riegel), Schrift
+    { const r = 0.13 * F.s, c = Math.cos(r), sn = Math.sin(r), L = (lx, lz) => [b.cx + lx * c - lz * sn, Z(28.4) + lx * sn + lz * c], fz = F.s * 11.56; for (const lx of [-10, 10]) { const [x, z] = L(lx, fz); addGeo(new THREE.BoxGeometry(13, 4.2, 0.2), skyGlassMat, x, y0 + 11.2, z, -r); addGeo(new THREE.BoxGeometry(13.5, 0.24, 0.36), trimDark, x, y0 + 9, z, -r); for (let k = -2; k <= 2; k++) { const [a, d] = L(lx + k * 2.6, fz); addGeo(new THREE.BoxGeometry(0.12, 4.2, 0.3), trimDark, a, y0 + 11.2, d, -r); } }
+      const [x, z] = L(0, F.s * 11.72); addSign('MUSEUM AZUR', '#ffffff', '#0f4fb8', x, y0 + 14, z, F.rot - r, 15, 1.6); }
+    for (let k = 0; k < 3; k++) { const s = k < 1 ? -1 : 1, u = k === 0 ? -9.5 : k === 1 ? 9.5 : 14.2, tx = [['DAS BLAUE AUGE', '#7fdcff', '#0b2350'], ['URZEIT', '#ffd25c', '#5a2a10'], ['KUNST DER INSEL', '#ff7ab8', '#2a1030']][k]; box3(3.4, 1.1, 0.2, trimDark, X(u), y0 + 5.2, Z(15.8)); F.sign(tx[0], tx[1], tx[2], u, 5.2, 15.66, 3.2, 0.95); }
+    // Skulpturengarten
+    const sock = (x, z, r, h) => solid(new THREE.CylinderGeometry(r, r + 0.1, h, 24), stoneMat, x, y0 + h / 2, z, 0, r * 0.85, r * 0.85, y0, y0 + h + 3.6);
+    { const x = X(-14), z = Z(8); sock(x, z, 1.5, 0.7); const g = new THREE.TorusKnotGeometry(1.15, 0.34, 90, 12, 2, 3); addGeo(g, gold, x, y0 + 2.7, z, 0.5); }
+    { const x = X(14), z = Z(8); sock(x, z, 1.6, 0.5); for (const [k, m] of [[0, blue], [1, M(0xff5a9e)], [2, M(0xffc83d)], [3, blue]]) { const s = 1.7 - k * 0.32, g = new THREE.BoxGeometry(s, s, s); g.rotateZ(0.2 * (k % 2 ? 1 : -1)); addGeo(g, m, x + (k % 2 ? 0.18 : -0.12), y0 + 1.25 + k * 1.28, z, k * 0.7); } }
+    { const x = X(-19.4), z = Z(24); solid(new THREE.SphereGeometry(1.5, 28, 20), chrome, x, y0 + 1.5, z, 0, 1.2, 1.2, y0, y0 + 3); }
+    // Wasserbecken an der Front, Bänke, Palmen
+    for (const s of [-1, 1]) { box3(7.4, 0.36, 3, stoneMat, X(s * 6.6), y0 + 0.18, Z(12.6)); fountainWater.push(new THREE.PlaneGeometry(6.8, 2.4).rotateX(-Math.PI / 2).translate(X(s * 6.6), y0 + 0.39, Z(12.6))); addCollider(X(s * 6.6), Z(12.6), 3.7, 1.5, 0, y0, y0 + 0.4); bench(X(s * 4.4), Z(5.4), y0 + 0.06, F.rot); for (const w of [4.6, 46.6]) palmAt(X(s * 21), y0 + 0.1, Z(w), 1.05); lampPts.push({ x: X(s * 5), y: y0 + 6, z: Z(13) }); }
+    footprints.push({ x: b.cx, z: Z(29), w: W, d: 26, rot: 0, col: '#9fd8f0' });
+    portal(X(0), Z(16), y0, 0, F.s, 5); F.door(0, 16, 'Museum Azur', { mat: M(0x1b4f9c), frame: trimWhite });
+  },
+};
+function buildNeu(b, kind) {
+  const srS = _srA, arS = _arS, s = kind === 'bank' ? 1 : -1, ze = s < 0 ? b.z0 : b.z1, y0 = Y0, Z = w => ze - s * w, X = u => b.cx + u;
+  const F = { b, y0, s, rot: s < 0 ? Math.PI : 0, rx: s, X, Z, cz: Z, rect: (u, w0, w1, W) => rectP(b.cx + u, Z((w0 + w1) / 2), W, w1 - w0), sign: (t, fg, bg, u, y, w, W, H) => addSign(t, fg, bg, X(u), y0 + y, Z(w), s < 0 ? Math.PI : 0, W, H),
+    door: (u, w, name, o) => { const d = addDoor(X(u), Z(w), y0, 0, s, kind, o); addShop(kind, d, name); HAEUSER[kind] = { b, door: d, name }; } };
+  NEU_BAU[kind](F); _srA = srS; _arS = arS; // eigener Zufall, damit die übrige Stadt genau gleich bleibt
+}
 let arSave = null;
 for (const b of blocks) {
   const y0 = Y0, kind = special.get(b);
@@ -4405,6 +4592,7 @@ for (const b of blocks) {
   if (metroPlazas.has(b)) { sandboxBlock(b); buildMetroPlaza(b, metroPlazas.get(b)); continue; }
   box3(b.w, 0.25, b.d, sidewalkMat, b.cx, CITY_H + 0.125, b.cz);
   if (b === casinoB) { sandboxBlock(b); buildCasino(b); continue; }
+  if (NEUBAU.has(b)) { sandboxBlock(b); buildNeu(b, NEUBAU.get(b)); continue; } // Update 33
   if (kind === 'landmark') {
     // BLUE SPIRE: gedrehter Glasturm (230 m) auf leuchtendem Lobby-Sockel, Glaskrone mit LED-Ring, blaue Spitze
     const w = Math.min(26, b.w - 16), P0 = rrectP(b.cx, b.cz, w + 8, w + 8, 5);
@@ -11342,12 +11530,12 @@ function meleeAttack() {
   const inFront = (pos, r) => { const vx = pos.x - player.pos.x, vz = pos.z - player.pos.z, d = Math.hypot(vx, vz); return d < r && (vx * fx + vz * fz) / (d || 1) > 0.25 ? d : 0; };
   setTimeout(() => {
     if (player.state !== 'alive') return;
-    if (!player.inside) for (const c of cops) { if (c.state !== 'chase') continue; if (inFront(c.pos, w.range)) { c.damage(w.dmg, true); hitSound(); fxPuff(new THREE.Vector3(c.pos.x, c.pos.y + 1.4, c.pos.z), bloodMat, arms.cur === 'knife' ? 4 : 1); return; } }
+    if (!player.inside) for (const c of cops) { if (c.state !== 'chase') continue; if (inFront(c.pos, w.range)) { c.damage(w.dmg * gymHieb(), true); hitSound(); fxPuff(new THREE.Vector3(c.pos.x, c.pos.y + 1.4, c.pos.z), bloodMat, arms.cur === 'knife' ? 4 : 1); return; } }
     for (const p of activePeds()) {
       if (!p.alive || p.state === 'thrown') continue;
-      if (inFront(p.pos, w.range)) { p.hit(w.dmg, 'player'); hitSound(); fxPuff(new THREE.Vector3(p.pos.x, p.pos.y + 1.4, p.pos.z), bloodMat, arms.cur === 'knife' ? 4 : 1); if (arms.cur === 'bat' && p.alive && R() < 0.6) p.knockDown(1.5); return; }
+      if (inFront(p.pos, w.range)) { p.hit(w.dmg * gymHieb(), 'player'); hitSound(); fxPuff(new THREE.Vector3(p.pos.x, p.pos.y + 1.4, p.pos.z), bloodMat, arms.cur === 'knife' ? 4 : 1); if (arms.cur === 'bat' && p.alive && R() < 0.6) p.knockDown(1.5); return; }
     }
-    if (!player.inside) for (const c of cars) if (!c.exploded && inFront(c.pos, w.range + 1.6)) { damageCar(c, w.dmg * 0.12); crashSound(undefined, 0, 0.12); if (c.driver === 'ai' && R() < 0.5) npcShout(c, 'honk'); return; }
+    if (!player.inside) for (const c of cars) if (!c.exploded && inFront(c.pos, w.range + 1.6)) { damageCar(c, w.dmg * gymHieb() * 0.12); crashSound(undefined, 0, 0.12); if (c.driver === 'ai' && R() < 0.5) npcShout(c, 'honk'); return; }
   }, 120);
 }
 // --- Schwimmen & Tauchen ---
@@ -11426,7 +11614,7 @@ function updatePlayerFoot(dt) {
   if (player.swim) player.crouch = false;
   const ox = player.pos.x, oz = player.pos.z;
   if (l > 0) {
-    spd = player.swim ? (player.dive ? (sprint ? 3.4 : 2.4) * Math.max(0.35, Math.cos(diveEl())) : sprint ? 4.4 : 3) : player.crouch ? (player.aiming ? 1.9 : sprint ? 3.6 : 2.3) : player.aiming ? 3.2 : (sprint ? 9 : 5);
+    spd = player.swim ? (player.dive ? (sprint ? 3.4 : 2.4) * Math.max(0.35, Math.cos(diveEl())) : sprint ? 4.4 : 3) : player.crouch ? (player.aiming ? 1.9 : sprint ? 3.6 : 2.3) : player.aiming ? 3.2 : (sprint ? 9 * gymTempo() : 5);
     mx /= l; mz /= l;
     if (!player.inside) { const ng = groundAt(player.pos.x + mx * spd * dt * 4, player.pos.z + mz * spd * dt * 4, player.pos.y + 0.7); if (!player.swim && ng - g > spd * dt * 4 * 1.2 && ng - player.pos.y > 0.6) spd *= 0.35; }
     player.pos.x += mx * spd * dt; player.pos.z += mz * spd * dt;
@@ -11596,7 +11784,7 @@ function updateWanted(dt) {
     else {
       seenT += dt;
       const outside = Math.hypot(player.pos.x - lastSeen.x, player.pos.z - lastSeen.z) > searchR();
-      if (outside || player.inside) wantedTimer += dt * (player.inside ? 0.6 : 1);
+      if ((outside || player.inside) && !(player.inside && interior && interior.hot)) wantedTimer += dt * (player.inside ? 0.6 : 1); // am Tatort versteckt man sich nicht
     }
     if (wantedTimer > 8 + wanted * 2) { wanted--; wantedTimer = 0; if (wanted === 0) showMsg('Du hast die Polizei abgehängt!', 2.5); }
     const pSpeed = player.car ? Math.abs(player.car.speed) : 0; let near = false;
@@ -11645,11 +11833,11 @@ function respawn(at) {
 }
 function saveMoney() { try { localStorage.setItem('bluecity_money', String(player.money)); } catch (e) { } }
 function damagePlayer(d, inv = 0.6, ignoreArmor) {
-  if (uiOpen === 'casino') casClose(); if (player.seat) standUpSeat();
+  if (uiOpen === 'casino') casClose(); hausClose(); if (player.seat) standUpSeat();
   if (player.air && d < 500) { damageAir(player.air, d); return; }
   if (player.state !== 'alive' || (player.hurtT > 0 && d < 200)) return;
   if (player.armor > 0 && !ignoreArmor) { const a = Math.min(player.armor, d * (ARMOR_ABSORB[player.armorType] || 0.75)); player.armor -= a; d -= a; armorHit(player.armor <= 0.5); }
-  player.health -= d; player.hurtT = inv; shake = Math.max(shake, inv > 0.3 ? 0.6 : 0.25); dmgFlash = 1;
+  if (d < 200) d *= gymHart(); player.health -= d; player.hurtT = inv; shake = Math.max(shake, inv > 0.3 ? 0.6 : 0.25); dmgFlash = 1;
   if (player.health <= 0) { player.health = 0; wasted(); }
 }
 let dmgFlash = 0;
@@ -11834,7 +12022,7 @@ function updateArms(dt) {
   }
   const W0 = WEAPONS[arms.cur], sp0 = arms.spin || 0; arms.spin = W0.spin && mouseL && !player.car && !player.air && arms.reloadT <= 0 && arms.clip[arms.cur] > 0 ? Math.min(1, sp0 + dt * 2.2) : Math.max(0, sp0 - dt * 1.4);
   if (W0.spin && arms.spin > 0.05 && mouseL && (arms.spS = (arms.spS || 0) - dt) <= 0) { arms.spS = 0.09; beep(90 + arms.spin * 170, 0.1, 'sawtooth', 0.02); }
-  if (mouseL && (W0.auto || (player.car && player.car.tank)) && uiOpen !== 'shop' && uiOpen !== 'casino') playerFire();
+  if (mouseL && (W0.auto || (player.car && player.car.tank)) && uiOpen !== 'shop' && uiOpen !== 'casino' && uiOpen !== 'haus') playerFire();
 }
 // --- Effekte ---
 const fxList = [];
@@ -12695,10 +12883,234 @@ function casPrizeCar() {
   if (casPrizeCar.c) return casPrizeCar.c; const day = Math.floor(Date.now() / 864e5), kind = ['fulmine', 'tempesta', 'vento', 'strada'][day % 4], paint = [{ c: 0x0f5fd8, f: 'metal', name: 'Diamantblau' }, { c: 0xd01c2a, f: 'metal', name: 'Rubinrot' }, { c: 0xe8b52a, f: 'metal', name: 'Jackpot-Gold' }][day % 3];
   const P = Object.assign({ rim: RIM.silver, cal: 0xffc23f }, paint), m = makeCarMesh(P, kind); m.kind = kind; m.P = P; m.beam.visible = false; m.driver.visible = false; return casPrizeCar.c = m;
 }
+// =====================================================================
+// UPDATE 33: INNENRÄUME DER NEUEN GEBÄUDE
+// Jeder Raum legt in I.spots fest, wo man [E] drücken kann: { u, w, r, hint, act }
+// =====================================================================
+const NEU_DIMS = { bank: [28, 26, 7], museum: [26, 33, 6.4], arcade: [24, 20, 4.8], gym: [24, 20, 5.4], mode: [20, 17, 4.6], diner: [20, 11, 3.9] };
+const NEU_PAL = {
+  bank: { wall: 0xe8e0cc, floor: ['checker', '#efe9da', '#cfc4aa'], ceil: 0xf6f2e6, light: 0xfff0d0 },
+  museum: { wall: 0xf1f0ec, floor: ['wood', '#c9a77c', '#bd9a6e'], ceil: 0xffffff, light: 0xfffaf0 },
+  arcade: { wall: 0x1a1236, floor: ['casino', '#1a0f3a', '#22e6ff'], ceil: 0x0c0820, light: 0xb48cff },
+  gym: { wall: 0x4a525c, floor: ['carpet', '#3a3f47', '#4a5059'], ceil: 0x2c3138, light: 0xf4f8ff },
+  mode: { wall: 0xfbe9f0, floor: ['tile', '#ffffff', '#f3c6d8'], ceil: 0xffffff, light: 0xfff2f4 },
+  diner: { wall: 0xf7efe0, floor: ['checker', '#f6f6f2', '#1c1e22'], ceil: 0xf8f4ea, light: 0xfff0d6 },
+};
+// Schautafeln im Museum: Titel, Jahr, Text, Bild
+const EXPO = [
+  { id: 'rex', t: 'Inselsaurier „Bruno“', y: 'vor 68 Millionen Jahren', x: 'Bruno wurde 1974 beim Bau der Autobahn A1 gefunden. Ein Baggerfahrer hielt den Schädel zuerst für einen sehr hässlichen Findling. Forscher sind sicher: Bruno war kein Pflanzenfresser.' },
+  { id: 'sonne', t: 'Sonnenaufgang über Bayside', y: 'Öl auf Leinwand, 1961', pic: 1, x: 'Das bekannteste Gemälde der Insel. Die Malerin stand dafür 40 Tage lang jeden Morgen um fünf Uhr auf – und schwor danach, nur noch Sonnenuntergänge zu malen.' },
+  { id: 'turm', t: 'Der blaue Turm', y: 'Acryl, 1998', pic: 1, x: 'Entstanden im Jahr, in dem der Blue Spire fertig wurde. Wer genau hinsieht, entdeckt im 14. Stock einen Fensterputzer bei der Mittagspause.' },
+  { id: 'regen', t: 'Flamingo im Regen', y: 'Mischtechnik, 2009', pic: 1, x: 'Angeblich zeigt das Bild einen der 30 Glücks-Flamingos, die auf der Insel versteckt sind. Welcher es ist, hat der Künstler nie verraten.' },
+  { id: 'schiff', t: 'Die „Blaue Möwe“', y: 'Schiffsmodell, Original von 1702', x: 'Mit diesem Segler kamen die ersten Siedler an. Eigentlich wollten sie ganz woanders hin. Der Kapitän hielt die Karte falsch herum.' },
+  { id: 'gold', t: 'Der goldene Flamingo', y: 'Gold, um 1890', x: 'Ein Geschenk des ersten Bürgermeisters an seine Frau. Sie hatte sich allerdings einen Hund gewünscht.' },
+  { id: 'meteor', t: 'Meteorit „Kieselchen“', y: 'eingeschlagen 1933', x: '312 Kilo Eisen aus dem Weltall. Er durchschlug das Dach einer Bäckerei. Verletzt wurde niemand, aber die Torten waren hin.' },
+  { id: 'helm', t: 'Der erste Taucherhelm', y: 'Kupfer, 1887', x: 'Damit suchte Kapitän Holm nach versunkenen Schätzen. Gefunden hat er 41 Anker, einen Herd und den Ring seiner Frau.' },
+];
+const expoTex = id => casCanvas('expo_' + id, 512, 384, (g, w, h) => {
+  const G = (a, b, y0 = 0, y1 = h) => { const q = g.createLinearGradient(0, y0, 0, y1); q.addColorStop(0, a); q.addColorStop(1, b); return q; };
+  if (id === 'sonne') { g.fillStyle = G('#2b3f8f', '#ffb36b', 0, 250); g.fillRect(0, 0, w, 250); g.fillStyle = '#ffe9a8'; g.beginPath(); g.arc(300, 238, 56, 0, 7); g.fill(); g.fillStyle = G('#ff9a5c', '#17427c', 240, h); g.fillRect(0, 240, w, 150); g.fillStyle = 'rgba(255,236,170,.75)'; for (let k = 0; k < 14; k++) g.fillRect(300 - (50 - k * 2.4), 250 + k * 9, (50 - k * 2.4) * 2, 3); g.fillStyle = '#1a2350'; for (let k = 0; k < 15; k++) { const hh = 40 + (k * 37 % 90); g.fillRect(8 + k * 15, 240 - hh, 12, hh); } g.strokeStyle = '#101a34'; g.lineWidth = 8; g.beginPath(); g.moveTo(446, 384); g.quadraticCurveTo(430, 250, 452, 160); g.stroke(); g.lineWidth = 6; for (let k = 0; k < 7; k++) { const a = -2.8 + k * 0.42; g.beginPath(); g.moveTo(452, 160); g.quadraticCurveTo(452 + Math.cos(a) * 46, 140 + Math.sin(a) * 40, 452 + Math.cos(a) * 82, 176 + Math.sin(a) * 40); g.stroke(); } }
+  else if (id === 'turm') { g.fillStyle = G('#0b1b46', '#3f8fe0'); g.fillRect(0, 0, w, h); for (let k = 0; k < 26; k++) { g.fillStyle = ['#ff5a9e', '#ffc83d', '#22c7b8', '#f4f4f0'][k % 4]; g.globalAlpha = 0.5; g.fillRect((k * 83) % 500, 260 + (k * 29) % 110, 40, 120); } g.globalAlpha = 1; for (let k = 0; k < 30; k++) { g.save(); g.translate(256, 350 - k * 10.5); g.rotate(Math.sin(k * 0.16) * 0.22); g.fillStyle = k % 2 ? '#2f9dff' : '#bfe4ff'; const q = 74 - k * 1.5; g.fillRect(-q / 2, 0, q, 9); g.restore(); } g.fillStyle = '#fff'; g.fillRect(254, 8, 4, 34); }
+  else { g.fillStyle = G('#51607e', '#98a8bd'); g.fillRect(0, 0, w, h); g.fillStyle = '#5f7f92'; g.fillRect(0, 300, w, 90); g.strokeStyle = '#ff6fae'; g.lineCap = 'round'; g.lineWidth = 17; g.beginPath(); g.moveTo(262, 205); g.bezierCurveTo(350, 180, 292, 120, 288, 92); g.bezierCurveTo(286, 58, 330, 60, 338, 84); g.stroke(); g.fillStyle = '#ff6fae'; g.beginPath(); g.ellipse(228, 212, 66, 40, -0.15, 0, 7); g.fill(); g.lineWidth = 6; g.beginPath(); g.moveTo(228, 244); g.lineTo(232, 336); g.moveTo(214, 244); g.lineTo(248, 282); g.lineTo(226, 300); g.stroke(); g.fillStyle = '#1a1418'; g.beginPath(); g.moveTo(340, 78); g.lineTo(368, 98); g.lineTo(336, 98); g.fill(); g.strokeStyle = 'rgba(230,242,255,.55)'; g.lineWidth = 2; for (let k = 0; k < 130; k++) { const x = (k * 97) % 540, y = (k * 57) % 384; g.beginPath(); g.moveTo(x, y); g.lineTo(x - 9, y + 26); g.stroke(); } }
+});
+const NEU_TALK = {
+  bank: ['Die Schlange ist heute wieder lang …', 'Zwei Prozent Zinsen am Tag! Wo gibt es das noch?', 'Ich hätte gern mein Sparschwein zurück.', 'Der Tresor soll zwei Meter dick sein.'],
+  museum: ['Bruno sieht hungrig aus.', 'Das könnte ich auch malen.', 'Hast du das Blaue Auge gesehen? Leider abgesperrt.', 'Pssst! Wir sind im Museum.'],
+  arcade: ['Nur noch ein Leben … nur noch eins!', 'Mein Rekord steht seit drei Jahren!', 'Wer hat noch Münzen?', 'Links, links, LINKS!'],
+  gym: ['Noch zwei Wiederholungen!', 'Heute ist Beintag. Leider.', 'Kein Schweiß, kein Preis!', 'Hast du mal ein Handtuch?'],
+  mode: ['Steht mir das?', 'Pink geht immer.', 'Für das Jackett würde ich ein Auto verkaufen.', 'Der Spiegel lügt doch!'],
+  diner: ['Rosies Pancakes sind die besten der Insel.', 'Den Kaffee spürst du bis in die Zehen.', 'Einmal alles, bitte!', 'Ich komme nur wegen der Jukebox.'],
+};
+function buildNeuRoom(K) {
+  const { I, grp, S, G, E, GL, B, W, D, H, mkPed, register, counter, addLight, lamp, ir, irand, ipick, pal, d, yawLocal } = K, kind = I.kind; I.spots = [];
+  const X = {
+    ...K, spot: (u, w, r, hint, act, o) => { const s = { u, w, r, hint, act, ...o }; I.spots.push(s); return s; },
+    hit: (w, dd, x, z, y1) => { const b = { x0: x - w / 2, x1: x + w / 2, z0: z - dd / 2, z1: z + dd / 2, y1 }; I.boxes.push(b); return b; },
+    cyl: (L, r0, r1, h, col, x, y, z, n = 16) => { const g = new THREE.CylinderGeometry(r0, r1, h, n); g.translate(x, y + h / 2, z); paint(g, col); L.push(g); return g; },
+    tube: (L, a, b, r, col, n = 8) => { const v = new THREE.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]), l = v.length(), g = new THREE.CylinderGeometry(r, r, l, n); g.applyMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), v.normalize()))); g.translate((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2); paint(g, col); L.push(g); },
+    sph: (L, r, col, x, y, z, sx = 1, sy = 1, sz = 1) => { const g = new THREE.SphereGeometry(r, 16, 12); g.scale(sx, sy, sz); g.translate(x, y, z); paint(g, col); L.push(g); },
+    pic: (w, h, tex, x, y, z, ry, basic = true) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), basic ? new THREE.MeshBasicMaterial({ map: tex }) : new THREE.MeshStandardMaterial({ map: tex, roughness: 0.85 })); m.position.set(x, y, z); m.rotation.y = ry; grp.add(m); return m; },
+    sign: (txt, fg, bg, w, h, x, y, z, ry = Math.PI) => X.pic(w, h, casCanvas('n' + txt + fg + bg, 512, Math.round(512 * h / w), (g, cw, ch) => g.drawImage(signTex(txt, fg, bg, cw, ch).image, 0, 0)), x, y, z, ry),
+    plant: (u, w, s = 1) => { X.cyl(S, 0.28 * s, 0.2 * s, 0.5 * s, 0xd8d2c4, u, 0, w, 14); for (let k = 0; k < 9; k++) { const a = k * 0.7 + u, l = (0.7 + (k % 3) * 0.22) * s, g = new THREE.ConeGeometry(0.09 * s, l, 5); g.translate(0, l / 2, 0); g.rotateZ(0.35 + (k % 3) * 0.2); g.rotateY(a); g.translate(u, 0.46 * s, w); paint(g, k % 2 ? 0x2f7a42 : 0x46985a); S.push(g); } X.hit(0.5 * s, 0.5 * s, u, w, 1.4); },
+    guard: (u, w, face, o = {}) => { const p = mkPed('bouncer', u, w, { personality: 'armed', weapon: 'pistol', r: 0.2, face, look: { female: false, outfit: 'suit', shirt: 0xf4f4f4, jacket: 0x14181f, style: ipick(['bald', 'buzz', 'short']), scale: 1.05 }, ...o }); p.title = 'Wachmann'; return p; },
+    guests: (L, n) => { const q = L.slice(); for (let k = 0; k < n && q.length; k++) { const s = q.splice(Math.floor(ir() * q.length), 1)[0], p = mkPed('guest', s[0], s[1], s[2] === 'seat' ? { seat: s.seat } : { face: s[2] || [s[0], s[1] + 1], r: s[3] ?? 0.4 }); p.title = 'Besucher'; p.neuTalk = kind; } },
+  };
+  I.amb.intensity = { bank: 0.75, museum: 0.95, arcade: 0.55, gym: 0.85, mode: 0.95, diner: 0.85 }[kind]; NEU_RAUM[kind](X);
+}
+const NEU_RAUM = {
+  // ------------------------------------------------------------- BANK
+  bank(X) {
+    const { I, grp, S, G, E, GL, B, W, D, H, mkPed, register, addLight, lamp, spot, hit, cyl, sph, sign, guard, guests, plant } = X, GOLD = 0xd9a93f, NAVY = 0x1d3a6e, MAR = 0xf4efe2, WD = 0x5a3420;
+    // Wände: Sockel, Goldleisten, Säulen, Kassettendecke, Kronleuchter
+    for (const s of [-1, 1]) { B(S, 0.08, 1.1, 17, NAVY, s * (W / 2 - 0.04), 0, 8.5, false); B(G, 0.1, 0.08, 17, GOLD, s * (W / 2 - 0.05), 1.1, 8.5, false); B(G, 0.14, 0.2, 17, GOLD, s * (W / 2 - 0.07), H - 0.9, 8.5, false); for (const w of [4.6, 9.6]) { cyl(S, 0.42, 0.42, H - 0.9, MAR, s * 8.6, 0.45, w, 20); cyl(G, 0.6, 0.66, 0.45, GOLD, s * 8.6, 0, w, 20); cyl(G, 0.66, 0.46, 0.45, GOLD, s * 8.6, H - 0.5, w, 20); hit(1.1, 1.1, s * 8.6, w, H); } }
+    for (let u = -12; u <= 12; u += 4) B(S, 0.2, 0.2, 17, 0xe0d5b8, u, H - 0.2, 8.5, false); for (let w = 2; w < 17; w += 3.7) B(S, W, 0.2, 0.2, 0xe0d5b8, 0, H - 0.2, w, false);
+    for (const [u, w] of [[0, 7], [-9, 13], [9, 13]]) { B(G, 0.05, 1.3, 0.05, GOLD, u, H - 1.4, w, false); for (const [r, q] of [[1.3, 0], [0.75, -0.3]]) { const t = new THREE.TorusGeometry(r, 0.035, 6, 30); t.rotateX(Math.PI / 2); t.translate(u, H - 1.4 + q, w); paint(t, GOLD); G.push(t); for (let k = 0; k < r * 11; k++) { const a = k / Math.round(r * 11) * 6.283; sph(E, 0.075, 0xffe9b8, u + Math.cos(a) * r, H - 1.3 + q, w + Math.sin(a) * r); } } }
+    B(S, 3.4, 0.02, 9.4, NAVY, 0, 0, 5.4, false); for (const s of [-1, 1]) B(G, 0.08, 0.025, 9.4, GOLD, s * 1.6, 0, 5.4, false);
+    // Schalter mit Glas, dahinter das Personal
+    B(S, 18.4, 1.1, 0.8, WD, -4.5, 0, 12); B(G, 18.6, 0.07, 1, 0x20242c, -4.5, 1.1, 12, false); B(G, 18.4, 0.08, 0.06, GOLD, -4.5, 0.85, 11.58, false); B(GL, 18.2, 1.3, 0.05, 0, -4.5, 1.17, 12.1, false); for (let u = -13.4; u <= 4.8; u += 3.6) B(G, 0.1, 1.45, 0.14, GOLD, u, 1.12, 12.1, false); B(G, 18.4, 0.1, 0.14, GOLD, -4.5, 2.5, 12.1, false);
+    B(S, 0.2, 2.6, 5, WD, 4.8, 0, 14.5); for (const u of [-11.6, -8, -4.4, -0.8, 2.8]) { register(u, 12.05); B(E, 1.5, 0.34, 0.04, 0x9fd0ff, u, 2.66, 12.02, false); }
+    B(S, 22.1, H, 0.3, 0xe8e0cc, -2.95, 0, 17.05); B(S, 2.7, H, 0.3, 0xe8e0cc, 12.65, 0, 17.05); B(S, 3.1, H - 3.3, 0.3, 0xe8e0cc, 9.7, 3.3, 17.05, false);
+    sign('BLUE CITY BANK', '#ffe2a0', '#16305c', 11, 1.7, -4.5, 4.7, 16.82); B(G, 11.5, 2.1, 0.06, GOLD, -4.5, 3.64, 16.9, false);
+    I.clerk = mkPed('clerk', -4.4, 13.1, { personality: 'coward', look: { female: true, outfit: 'blouse', shirt: 0xf4f4f0, pants: 0x1d2943, style: 'bun', glasses: 'reg' } }); I.clerk.title = 'Bankberaterin';
+    for (const [u, f] of [[-8, false], [-0.8, true]]) { const p = mkPed('staff', u, 13.1, { personality: 'coward', weapon: null, r: 0.1, look: { female: f, outfit: f ? 'blouse' : 'suit', shirt: 0xf4f4f0, style: f ? 'ponytail' : 'short' } }); p.title = 'Bankangestellte/r'; }
+    const konto = () => hausOpen('konto'); spot(-4.4, 10.6, 2.4, '<b>[E]</b> Konto, Einzahlen und Abheben', konto, { clerk: true });
+    for (const w of [3, 5.2, 7.4]) { B(S, 0.7, 2.1, 1.2, NAVY, -W / 2 + 0.36, 0, w); B(E, 0.03, 0.5, 0.7, 0x5ab8ff, -W / 2 + 0.73, 1.25, w, false); B(G, 0.24, 0.05, 0.6, 0xc8ced4, -W / 2 + 0.78, 1, w, false); B(E, 0.03, 0.2, 0.9, 0xffd25c, -W / 2 + 0.73, 1.86, w, false); spot(-W / 2 + 1.3, w, 1.1, '<b>[E]</b> Geldautomat', konto); }
+    for (const w of [4, 6.6]) { B(S, 0.9, 0.46, 2, 0x234a86, W / 2 - 0.8, 0, w); B(S, 0.22, 0.95, 2, 0x234a86, W / 2 - 0.36, 0, w, false); for (const o of [-0.5, 0.5]) I.seats.push([W / 2 - 1, w + o, -Math.PI / 2]); } plant(W / 2 - 0.7, 2.2); plant(W / 2 - 0.7, 8.6); plant(-W / 2 + 0.7, 9.6); plant(3.2, 1); plant(-3.2, 1);
+    { cyl(S, 0.5, 0.5, 0.05, WD, 6.4, 0.98, 4.6, 18); cyl(S, 0.06, 0.06, 0.98, 0x222222, 6.4, 0, 4.6, 8); hit(0.7, 0.7, 6.4, 4.6, 1); B(S, 0.3, 0.02, 0.2, 0xffffff, 6.3, 1.03, 4.6, false); }
+    // Tresorraum: Panzertür mit Rad, dahinter Schließfächer und Gold
+    B(S, 0.2, H, D - 17.2, 0x9aa2ab, 3.9, 0, 17.2 + (D - 17.2) / 2); hit(8, 9, -4, 22, H); hit(10, 9, -9, 22, H); B(S, 10, 0.2, D - 17.2, 0x6a727c, 9, H - 3.2, 17.2 + (D - 17.2) / 2, false);
+    for (const [u, w, r] of [[13.75, 21.6, 1], [4.2, 21.6, 1], [9, D - 0.25, 0]]) { const l = r ? 8 : 9; B(S, r ? 0.4 : l, 2.9, r ? l : 0.4, 0x7a838e, u, 0, w); for (let y = 0; y < 6; y++) for (let k = 0; k < l / 0.62 - 1; k++) { const o = -l / 2 + 0.5 + k * 0.62, su = r ? u - Math.sign(u - 9) * 0.22 : u + o, sw = r ? w + o : w - 0.22; B(G, r ? 0.03 : 0.56, 0.4, r ? 0.56 : 0.03, (y + k) % 7 ? 0xb8c0c9 : 0xd9b45a, su, 0.18 + y * 0.46, sw, false); } }
+    const steel = new THREE.MeshStandardMaterial({ color: 0xb4bcc6, roughness: 0.35, metalness: 0.3 }), brass = new THREE.MeshStandardMaterial({ color: 0xe8b84a, roughness: 0.32, metalness: 0.35 }), pv = new THREE.Group(), mk = (g, m, x, y, z) => { const q = new THREE.Mesh(g, m); q.position.set(x, y, z); pv.add(q); return q; };
+    pv.position.set(8.15, 1.62, 16.78); grp.add(pv); { const g = new THREE.CylinderGeometry(1.6, 1.6, 0.42, 40); g.rotateX(Math.PI / 2); mk(g, steel, 1.55, 0, 0); } { const g = new THREE.TorusGeometry(1.42, 0.07, 8, 44); mk(g, brass, 1.55, 0, -0.21); } for (let k = 0; k < 10; k++) { const a = k * 0.6283, g = new THREE.CylinderGeometry(0.09, 0.09, 0.12, 10); g.rotateX(Math.PI / 2); mk(g, brass, 1.55 + Math.cos(a) * 1.16, Math.sin(a) * 1.16, -0.24); }
+    const wheel = new THREE.Group(); wheel.position.set(1.55, 0, -0.36); pv.add(wheel); { const m = new THREE.Mesh(new THREE.TorusGeometry(0.52, 0.05, 8, 30), brass); wheel.add(m); for (let k = 0; k < 3; k++) { const q = new THREE.Mesh(new THREE.BoxGeometry(1.04, 0.07, 0.07), brass); q.rotation.z = k * Math.PI / 3; wheel.add(q); } }
+    { const t = new THREE.TorusGeometry(1.75, 0.16, 8, 44); t.translate(9.7, 1.62, 16.88); paint(t, 0x6c7580); G.push(t); } B(S, 3.1, 3.3, 0.02, 0x14171c, 9.7, 0, 17.21, false);
+    const V = I.vault = { pv, wheel, open: gameT < HS.vaultT ? 1 : 0, a: 0, t: 0, on: false, box: hit(3.2, 0.5, 9.7, 16.9, 3.3), loot: [] };
+    for (const [k, [u, w]] of [[6.2, 20], [6.2, 23.4], [9, 24.4], [11.8, 23.4], [11.8, 20], [9, 21.2]].entries()) { B(S, 1.2, 0.7, 0.8, 0x50575f, u, 0, w); const g = new THREE.Group(); for (let i = 0; i < 6; i++) { const q = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.13, 0.2), brass); q.position.set(i < 3 ? (i - 1) * 0.36 : i < 5 ? (i - 3.5) * 0.36 : 0, i < 3 ? 0.07 : i < 5 ? 0.2 : 0.33, 0); q.rotation.y = 0.08 * (i % 3 - 1); g.add(q); } g.position.set(u, 0.7, w); g.visible = gameT >= HS.vaultT; grp.add(g); V.loot.push({ u, w, g, taken: gameT < HS.vaultT, k }); }
+    if (V.open) { V.a = 1; pv.rotation.y = 1.95; I.boxes.splice(I.boxes.indexOf(V.box), 1); }
+    spot(9.7, 15.6, 2.1, () => V.on ? null : V.open ? null : I.kind === 'bank' && arms.cur === 'fist' ? 'Tresor · Zieh eine Waffe, um ihn aufzubohren' : '<b>[E]</b> Tresor aufbohren <small>(löst Alarm aus!)</small>', () => { if (V.on || V.open || arms.cur === 'fist') return; vaultStart(I); });
+    sign('TRESOR', '#ffd25c', '#2a2f38', 2, 0.42, 9.7, 3.72, 16.87);
+    guard(6.6, 15.4, [6.6, 5]); guard(2.7, 2.2, [0, 6]); guard(12.4, 11.6, [6, 6]);
+    guests([[-4.2, 9.6, [-4.2, 13]], [-8, 10.4, [-8, 13]], [-0.8, 10.4, [-0.8, 13]], [-8, 9.2, [-8, 13]], [-12, 5.2, [-14, 5.2]], [6.4, 5.4, [6.4, 4.6]], [13, 6.1, 'seat']].map(s => { if (s[2] === 'seat') s.seat = [W / 2 - 1, 6.1, -Math.PI / 2]; return s; }), 5);
+    for (const [u, w] of [[-6, 5], [6, 8]]) addLight(0xffe9c0, u, H - 1.6, w, 0.85, 17); addLight(0xfff0d0, -5, 3.6, 14.6, 0.5, 11); addLight(0xffe2a0, 9, 3, 21, 0.75, 11); addLight(0xfff4e0, 9.4, 4.6, 13.4, 0.7, 9); lamp(9, 21, 0xffe9b8); B(E, 0.9, 0.06, 0.9, 0xfff2d0, 9, H - 3.28, 21, false);
+  },
+  // ------------------------------------------------------------- MUSEUM
+  museum(X) {
+    const { I, grp, S, G, E, GL, B, W, D, H, mkPed, register, counter, addLight, spot, hit, cyl, tube, sph, pic, sign, guard, guests, plant } = X, GOLD = 0xd9a93f, WALL = 0xf1f0ec, BONE = 0xe9dfc4;
+    // Zwischenwand mit Durchgang, dahinter der Lasersaal (Wände bei ±5)
+    for (const s of [-1, 1]) { B(S, 11, H, 0.3, WALL, s * 7.5, 0, 18.5); B(S, 0.2, H, D - 18.6, 0x24324f, s * 5.1, 0, 18.6 + (D - 18.6) / 2); hit(8, D - 18.6, s * 9.1, 18.6 + (D - 18.6) / 2, H); } B(S, 4, H - 3.4, 0.3, WALL, 0, 3.4, 18.5, false);
+    sign('SONDERAUSSTELLUNG: DAS BLAUE AUGE', '#7fdcff', '#0b2350', 4.6, 0.62, 0, 4.05, 18.33); B(S, 10, 0.02, D - 18.6, 0x1a2540, 0, 0, 18.6 + (D - 18.6) / 2, false); B(S, 10, 0.1, D - 18.6, 0x161f36, 0, H - 0.6, 18.6 + (D - 18.6) / 2, false); B(S, 10, H, 0.06, 0x24324f, 0, 0, D - 0.04, false);
+    for (const s of [-1, 1]) { B(S, W, 0.16, 0.06, 0xb8b2a4, 0, 0, 0.03, false); cyl(G, 0.05, 0.05, 1, GOLD, s * 1.7, 0, 17.9, 10); cyl(G, 0.17, 0.2, 0.04, GOLD, s * 1.7, 0, 17.9, 14); } // Absperrpfosten (Kordel hängt lose daneben)
+    // 1 Saurier-Skelett in der Mitte
+    { B(S, 8.4, 0.35, 3.4, 0x3a3f46, 0, 0, 9.4); B(G, 8.5, 0.06, 3.5, GOLD, 0, 0.24, 9.4, false); B(S, 8.2, 0.02, 3.2, 0x6f7a58, 0, 0.35, 9.4, false); const y = 0.4, w = 9.4, sp = []; for (let k = 0; k <= 16; k++) { const t = k / 16, u = -3.9 + t * 6.7, yy = y + 1.7 + Math.sin(t * 2.6 - 0.3) * 0.62 + (t > 0.72 ? (t - 0.72) * 3.6 : 0); sp.push([u, yy]); }
+      for (let k = 0; k < 16; k++) { const a = sp[k], b = sp[k + 1], r = 0.045 + 0.09 * Math.sin(Math.min(1, k / 10) * 1.57); tube(S, [a[0], a[1], w], [b[0], b[1], w], r, BONE); if (k > 1) cyl(S, 0.02, 0.05, 0.12 + r, BONE, a[0], a[1] + r * 0.6, w, 5); }
+      for (let k = 7; k < 12; k++) for (const s of [-1, 1]) { const u = sp[k][0], yy = sp[k][1], L = 0.62 - Math.abs(k - 9) * 0.09; tube(S, [u, yy, w], [u + 0.05, yy - 0.3, w + s * L * 0.85], 0.032, BONE, 6); tube(S, [u + 0.05, yy - 0.3, w + s * L * 0.85], [u + 0.12, yy - 0.95, w + s * L * 0.35], 0.028, BONE, 6); }
+      for (const s of [-1, 1]) { const u = sp[6][0], yy = sp[6][1]; tube(S, [u, yy - 0.1, w + s * 0.2], [u + 0.55, yy - 0.85, w + s * 0.42], 0.09, BONE); tube(S, [u + 0.55, yy - 0.85, w + s * 0.42], [u + 0.05, y + 0.55, w + s * 0.42], 0.065, BONE); tube(S, [u + 0.05, y + 0.55, w + s * 0.42], [u + 0.35, y + 0.08, w + s * 0.42], 0.055, BONE); for (const q of [-0.16, 0, 0.16]) tube(S, [u + 0.35, y + 0.08, w + s * 0.42], [u + 0.78, y + 0.04, w + s * 0.42 + q], 0.035, BONE, 6); const v = sp[12]; tube(S, [v[0], v[1] - 0.2, w + s * 0.25], [v[0] + 0.3, v[1] - 0.6, w + s * 0.32], 0.035, BONE, 6); tube(S, [v[0] + 0.3, v[1] - 0.6, w + s * 0.32], [v[0] + 0.52, v[1] - 0.45, w + s * 0.3], 0.028, BONE, 6); }
+      const h = sp[16], hx = h[0] + 0.5, hy = h[1] + 0.12; { const g = new THREE.CylinderGeometry(0.2, 0.36, 1.3, 7); g.scale(1, 1, 0.8); g.rotateZ(-Math.PI / 2 - 0.08); g.translate(hx + 0.04, hy, w); paint(g, BONE); S.push(g); } sph(S, 0.34, BONE, hx - 0.5, hy + 0.06, w, 1, 1, 0.85); { const g = new THREE.CylinderGeometry(0.09, 0.2, 1.15, 6); g.scale(0.6, 1, 1.05); g.rotateZ(-Math.PI / 2 - 0.3); g.translate(hx + 0.02, hy - 0.48, w); paint(g, BONE); S.push(g); } for (const s of [-1, 1]) { sph(S, 0.11, 0x1a1410, hx - 0.12, hy + 0.08, w + s * 0.25, 1, 1, 0.4); for (let k = 0; k < 7; k++) { const g = new THREE.ConeGeometry(0.035, 0.17, 5); g.rotateX(Math.PI); g.translate(hx - 0.35 + k * 0.15, hy - 0.27, w + s * 0.22); paint(g, 0xffffff); S.push(g); } } tube(G, [-0.6, 0.4, w], [-0.6, 2.3, w], 0.035, 0x30343a); tube(G, [1.7, 0.4, w], [1.7, 2.7, w], 0.035, 0x30343a); }
+    // Bilder links, Vitrinen rechts
+    const L = (id, u, w, r = 1.8) => { const e = EXPO.find(q => q.id === id); spot(u, w, r, () => '<b>[E]</b> Ansehen · ' + e.t + (HD.expo.includes(id) ? ' <small>(schon gesehen)</small>' : ''), () => hausOpen('expo', e)); };
+    L('rex', 0, 6.7, 1.7); L('rex', 0, 12.1, 1.7);
+    for (const [id, w] of [['sonne', 4], ['turm', 9.2], ['regen', 14.4]]) { const u = -W / 2 + 0.09; B(G, 0.12, 2.5, 3.2, 0x8a5a1c, -W / 2 + 0.06, 1.15, w, false); pic(2.9, 2.17, expoTex(id), u + 0.06, 2.4, w, Math.PI / 2); B(S, 0.02, 0.18, 0.5, 0xffffff, -W / 2 + 0.02, 0.95, w + 1.95, false); L(id, -W / 2 + 1.7, w); B(E, 0.3, 0.05, 1.2, 0xfff2d0, -W / 2 + 0.5, 4.4, w, false); }
+    const vit = (u, w, h = 1.25) => { B(S, 1.5, 0.95, 1.5, 0xffffff, u, 0, w); B(GL, 1.4, h, 1.4, 0, u, 0.95, w, false); };
+    { const u = 10, w = 4; vit(u, w); const g = new THREE.SphereGeometry(0.5, 14, 8, 0, 6.283, Math.PI / 2, Math.PI / 2); g.scale(0.42, 0.42, 1); g.translate(u, 1.32, w); paint(g, 0x6b3a1e); S.push(g); B(S, 0.4, 0.03, 0.96, 0x9a6a3a, u, 1.31, w, false); for (const [q, hh] of [[-0.24, 0.62], [0.04, 0.76], [0.3, 0.55]]) { cyl(S, 0.012, 0.016, hh, 0x3a2414, u, 1.33, w + q, 6); for (let k = 0; k < 2; k++) { B(S, 0.34 - k * 0.1, 0.22, 0.02, 0xf4f0e2, u, 1.42 + k * 0.27, w + q + 0.02, false); } } L('schiff', 8.4, w); }
+    { const u = 10, w = 9.2; vit(u, w, 1.5); bigFlamingo((g) => { g.translate(u, 0.97, w); paint(g, GOLD); G.push(g); }, 1.25, 0, 0, -1); L('gold', 8.4, w); }
+    { const u = 10, w = 14.4; B(S, 1.9, 0.5, 1.9, 0x3a3f46, u, 0, w); const g = new THREE.IcosahedronGeometry(0.72, 1), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const f = 0.82 + 0.3 * Math.abs(Math.sin(p.getX(i) * 7 + p.getY(i) * 5) * Math.cos(p.getZ(i) * 6)); p.setXYZ(i, p.getX(i) * f * 1.15, p.getY(i) * f, p.getZ(i) * f); } g.computeVertexNormals(); g.translate(u, 1.05, w); paint(g, 0x4a4038); G.push(g); L('meteor', 8.2, w); }
+    { const u = -6.2, w = 16.6; vit(u, w); sph(G, 0.42, 0xb87333, u, 1.45, w); cyl(G, 0.5, 0.56, 0.2, 0xb87333, u, 0.97, w, 18); for (const [a, r] of [[Math.PI, 0.19], [Math.PI / 2, 0.14], [-Math.PI / 2, 0.14]]) { const g = new THREE.CylinderGeometry(r, r, 0.1, 16); g.rotateX(Math.PI / 2); g.translate(0, 0, 0.4); g.rotateY(a); g.translate(u, 1.47, w); paint(g, 0x1c2a34); G.push(g); const t = new THREE.TorusGeometry(r, 0.03, 6, 18); t.translate(0, 0, 0.45); t.rotateY(a); t.translate(u, 1.47, w); paint(t, 0xe0a050); G.push(t); } L('helm', u, 15); }
+    // Info-Tresen, Bänke, Pflanzen
+    counter(5, 9, 1.9, 1.05, 0xffffff, 0x1f6fe0); register(6, 1.9); I.clerk = mkPed('clerk', 7, 0.95, { personality: 'coward', yaw: X.yawLocal(0), look: { female: true, outfit: 'blouse', shirt: 0x1f6fe0, pants: 0x24324f, style: 'bob', glasses: 'reg' } }); I.clerk.title = 'Museumsleitung'; spot(7, 3.4, 1.7, '<b>[E]</b> Fragen, was es zu sehen gibt', () => { const n = HD.expo.length; showMsg(n >= EXPO.length ? 'Du hast alle 8 Ausstellungsstücke gesehen.' : 'Schon ' + n + ' von ' + EXPO.length + ' Ausstellungsstücken gesehen. Für alle 8 gibt es eine Belohnung!', 3); if (I.clerk.alive) { I.clerk.talkCD = 0; say(I.clerk, pick(['Bitte nicht anfassen. Und nicht auf Bruno klettern!', 'Der Lasersaal hinten ist geschlossen. Aus gutem Grund.', 'Das Blaue Auge ist zwölftausend Dollar wert. Mindestens!']), '', 3); } }, { clerk: true });
+    for (const [u, w] of [[-5.5, 6], [5.5, 6], [5.5, 13]]) { B(S, 1.9, 0.42, 0.7, 0x24324f, u, 0, w); I.seats.push([u - 0.45, w, Math.PI], [u + 0.45, w, Math.PI]); } plant(-12, 1); plant(12, 1); plant(12.2, 17.4); plant(-12.2, 17.4);
+    guard(2.9, 17.2, [0, 9]); guard(-2.9, 17.2, [0, 9]);
+    guests([[-10.6, 4.6, [-13, 4]], [-10.4, 8.6, [-13, 9.2]], [-10.8, 14.8, [-13, 14.4]], [1.6, 6.9, [0, 9.4]], [-2, 12.2, [0, 9.4]], [8, 9.8, [10, 9.2]], [8, 14, [10, 14.4]], [8.2, 4.5, [10, 4]]], 5);
+    // Lasersaal: Strahlen quer durch den Raum – niedrige überspringen, hohe unterkriechen, blinkende abwarten
+    const beamM = new THREE.MeshBasicMaterial({ color: 0xff2030, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false }), haloM = new THREE.MeshBasicMaterial({ color: 0xff2030, transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+    const HE = I.heist = { beams: [], beamM, haloM, off: gameT < HS.augeT, t: 0, on: false, done: gameT < HS.augeT };
+    const beam = (w, kind, ph) => { const g = new THREE.Group(), ys = kind === 'low' ? [0.22, 0.38] : kind === 'high' ? [1.62, 1.85] : [0.4, 0.9, 1.4, 1.9]; for (const y of ys) { const c = new THREE.CylinderGeometry(0.014, 0.014, 10, 6); c.rotateZ(Math.PI / 2); const m = new THREE.Mesh(c, beamM); m.position.y = y; g.add(m); const h = new THREE.Mesh(new THREE.PlaneGeometry(10, 0.14), haloM); h.position.y = y; g.add(h); } g.position.z = w; grp.add(g); for (const s of [-1, 1]) B(S, 0.14, 2.2, 0.22, 0x0e1424, s * 4.94, 0, w, false); const b = { w0: w, w, kind, ph, g, live: true }; HE.beams.push(b); return b; };
+    beam(20.6, 'low', 0); beam(22.2, 'high', 0); beam(23.8, 'blink', 0); beam(25.4, 'low', 1.6); beam(27, 'high', 0); beam(28.3, 'blink', 1.7);
+    // Das Blaue Auge
+    cyl(S, 0.6, 0.75, 1.05, 0xffffff, 0, 0, 30.6, 24); cyl(G, 0.66, 0.66, 0.06, GOLD, 0, 1.05, 30.6, 24); hit(1.3, 1.3, 0, 30.6, 2); { const g = new THREE.CylinderGeometry(0.55, 0.55, 0.95, 24, 1, true); g.translate(0, 1.58, 30.6); paint(g, 0xffffff); GL.push(g); }
+    const jm = new THREE.MeshStandardMaterial({ color: 0x2f8fff, emissive: 0x0a3cff, emissiveIntensity: 0.6, roughness: 0.04, metalness: 0.3, flatShading: true }), jw = HE.jewel = new THREE.Mesh(new THREE.OctahedronGeometry(0.26, 1), jm); jw.scale.set(1.25, 0.8, 1.25); jw.position.set(0, 1.56, 30.6); jw.visible = !HE.done; grp.add(jw);
+    const cage = HE.cage = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.72, 1.1, 20), new THREE.MeshStandardMaterial({ color: 0x59626d, roughness: 0.35, metalness: 0.7 })); cage.position.set(0, 1.65, 30.6); cage.visible = false; grp.add(cage);
+    spot(0, 29.4, 2.1, () => HE.done ? 'Die Vitrine ist leer. Das Museum sucht noch Ersatz.' : HE.on ? null : HE.shut ? 'Die Vitrine ist mit Stahl verriegelt' : '<b>[E]</b> Vitrine aufschneiden', () => { if (HE.done || HE.on || HE.shut) return; HE.on = true; HE.t = 0; noise(0.4, 0.05, 'highpass', 3000); });
+    for (const [u, w] of [[-7, 5], [7, 5], [-6, 13], [6, 13]]) { B(E, 3, 0.05, 0.25, 0xfffaf0, u, H - 0.08, w, false); } addLight(0xfffaf0, -6, H - 0.7, 8, 0.95, 18); addLight(0xfffaf0, 6, H - 0.7, 9, 0.95, 18); addLight(0x4f9dff, 0, 3.4, 30, 1.1, 9); addLight(0x5a78ff, 0, 4.4, 22.5, 0.6, 11);
+    I.anim.push(t => neuLaser(I, t));
+  },
+  // ------------------------------------------------------------- SPIELHALLE
+  arcade(X) {
+    const { I, grp, S, G, E, B, W, D, H, mkPed, register, addLight, spot, hit, cyl, sph, sign, pic, guests, ir, ipick } = X, NEON = [0xff3fa4, 0x22e6ff, 0xffd25c, 0x3fff9a, 0x9a7bff], hx = c => '#' + c.toString(16).padStart(6, '0');
+    for (const s of [-1, 1]) { B(E, 0.05, 0.07, D, NEON[s > 0 ? 0 : 1], s * (W / 2 - 0.03), 2.9, D / 2, false); B(E, 0.05, 0.07, D, NEON[s > 0 ? 4 : 3], s * (W / 2 - 0.03), 3.3, D / 2, false); } B(E, W, 0.07, 0.05, NEON[2], 0, 3.1, D - 0.03, false); for (let k = 0; k < 5; k++) { B(E, 0.09, 0.05, 7, NEON[k], -9 + k * 4.5, H - 0.06, 6 + (k % 2) * 6, false); B(E, 3.4, 0.05, 0.09, NEON[(k + 2) % 5], -7.4 + k * 4.5, H - 0.06, 9.5 + (k % 2) * 6 - (k % 2) * 7, false); }
+    const deko = k => casCanvas('arcD' + k, 128, 96, g => { g.fillStyle = ['#07051a', '#1a0520', '#04140f'][k % 3]; g.fillRect(0, 0, 128, 96); const c = NEON.map(hx); for (let i = 0; i < 26; i++) { g.fillStyle = c[(i * 7 + k) % 5]; g.fillRect((i * 37 + k * 11) % 124, (i * 53 + k * 5) % 92, 4, 4); } const m = PIX_MON[k % 2]; g.fillStyle = c[k % 5]; m.forEach((r, y) => { for (let x = 0; x < 11; x++) if (r[x] === 'X') g.fillRect(31 + x * 6, 24 + y * 6, 5, 5); }); });
+    // Automat: a = Blickrichtung (Bildschirm zeigt dorthin); 0 = in den Raum hinein, PI = zur Tür
+    const cab = (u, w, a, tex, col, title) => { const c = Math.cos(a), s = Math.sin(a), P = (list, bw, bh, bd, cl, x, y, z, rx = 0) => { const g = new THREE.BoxGeometry(bw, bh, bd); if (rx) g.rotateX(rx); g.translate(x, y, z); g.rotateY(a); g.translate(u, 0, w); paint(g, cl); list.push(g); }; P(S, 0.95, 0.95, 0.85, 0x14101f, 0, 0.475, 0); P(S, 0.95, 1.05, 0.5, 0x14101f, 0, 1.45, -0.18); for (const q of [-1, 1]) { P(E, 0.03, 2, 0.04, col, q * 0.485, 1, 0.1); P(S, 0.05, 1, 0.75, col, q * 0.46, 1.45, 0.02); } P(S, 0.85, 0.06, 0.42, 0x2a2440, 0, 1.0, 0.26, 0.2); P(E, 0.86, 0.24, 0.06, col, 0, 1.92, 0.1); for (const [x, cl] of [[0.12, 0xff3040], [0.24, 0xffd040], [0.36, 0x40a0ff]]) P(E, 0.07, 0.04, 0.07, cl, x, 1.06, 0.27); P(S, 0.04, 0.16, 0.04, 0xdddddd, -0.24, 1.12, 0.27); P(S, 0.09, 0.09, 0.09, 0xff2030, -0.24, 1.22, 0.27); const m = pic(0.78, 0.6, tex, u + s * 0.1, 1.45, w + c * 0.1, a); m.rotation.order = 'YXZ'; m.rotation.x = -0.12; if (title) { const [tw, th] = [1.5, 0.34]; sign(title, '#ffffff', hx(col), tw, th, u + s * 0.02, 2.28, w + c * 0.02, a); } hit(Math.abs(c) > 0.7 ? 1 : 0.95, Math.abs(c) > 0.7 ? 0.95 : 1, u, w, 2); return m; };
+    const live = [], mkLive = k => { const c = document.createElement('canvas'); c.width = 128; c.height = 96; const t = new THREE.CanvasTexture(c); t.magFilter = THREE.NearestFilter; live.push([c.getContext('2d'), t, k]); return t; };
+    // drei spielbare Automaten auf einer beleuchteten Insel
+    B(S, 11, 0.05, 2.2, 0x2a1a55, 0, 0, 7.4, false); for (const s of [-1, 1]) B(E, 11, 0.06, 0.05, NEON[1], 0, 0, 7.4 + s * 1.1, false);
+    for (const [u, k, n, c] of [[-3.6, 'flatter', 'FLAMINGO-FLATTER', 0xff5a9e], [0, 'schlange', 'NEON-SCHLANGE', 0x1fae6a], [3.6, 'sturm', 'STERNENSTURM', 0x3a6bff]]) { cab(u, 7.8, Math.PI, mkLive(k), c, n); spot(u, 6.6, 1.25, () => '<b>[E]</b> ' + HAUS_G[k].title + ' spielen ($5) · Rekord: ' + (HD.hs[k] || 0), () => hausOpen(k)); }
+    let n = 0; for (const w of [3, 5, 7, 9, 11, 13, 15]) cab(-W / 2 + 0.55, w, Math.PI / 2, deko(n), NEON[n++ % 5]); for (const w of [3, 5, 7, 9]) cab(W / 2 - 0.55, w, -Math.PI / 2, deko(n), NEON[n++ % 5]); for (const u of [-9, -7, -5, -3, -1, 1, 3]) cab(u, D - 0.55, Math.PI, deko(n), NEON[n++ % 5]);
+    for (const u of [-3, -1, 1, 3]) cab(u, 8.95, 0, deko(n), NEON[n++ % 5]);
+    // Air-Hockey-Tisch und Greifautomat
+    B(S, 1.7, 0.85, 3, 0x1a2c66, -5.6, 0, 13.6); B(E, 1.5, 0.03, 2.8, 0xdff4ff, -5.6, 0.85, 13.6, false); B(S, 1.5, 0.035, 0.05, 0xff3040, -5.6, 0.85, 13.6, false); cyl(S, 0.12, 0.12, 0.08, 0xff3040, -5.6, 0.88, 12.6, 14); cyl(S, 0.12, 0.12, 0.08, 0x2a6bff, -5.3, 0.88, 14.5, 14); cyl(S, 0.08, 0.08, 0.03, 0x111111, -5.9, 0.88, 13.9, 14);
+    { const u = 10.9, w = 11.4; B(S, 1.3, 0.85, 1.3, 0xff3fa4, u, 0, w); B(X.GL, 1.24, 1.2, 1.24, 0, u, 0.85, w, false); B(S, 1.3, 0.3, 1.3, 0xffd25c, u, 2.05, w, false); for (let k = 0; k < 15; k++) sph(S, 0.13, NEON[k % 5], u - 0.42 + (k % 4) * 0.28, 0.98 + (k > 11 ? 0.2 : 0), w - 0.42 + Math.floor((k % 12) / 4) * 0.42); B(G, 0.03, 0.5, 0.03, 0xdddddd, u, 1.55, w, false); }
+    // Gewinne-Theke
+    B(S, 0.8, 1.05, 6, 0x3a1f7a, 7.6, 0, 15.6); B(E, 0.04, 0.07, 6, NEON[2], 7.18, 0.9, 15.6, false); B(G, 0.95, 0.06, 6.1, 0x120a2c, 7.6, 1.05, 15.6, false); register(7.6, 14.4); B(S, 0.5, 3, 6.4, 0x241450, W / 2 - 0.27, 0, 15.6); for (let y = 0; y < 4; y++) for (let k = 0; k < 8; k++) { const w = 13 + k * 0.75, yy = 0.5 + y * 0.68; if ((y + k) % 3 === 0) sph(S, 0.19, NEON[(y * 3 + k) % 5], W / 2 - 0.62, yy + 0.2, w); else B(S, 0.26, 0.34, 0.36, NEON[(y + k * 2) % 5], W / 2 - 0.64, yy, w, false); }
+    sign('GEWINNE', '#ffd25c', '#241450', 3.4, 0.7, W / 2 - 0.5, 3.45, 15.6, -Math.PI / 2); I.clerk = mkPed('clerk', 9.2, 15.6, { personality: 'mouthy', weapon: null, face: [0, 15.6], look: { outfit: 'tshirt', shirt: 0x22e6ff, style: 'curly', hair: 0x7a3cff } }); I.clerk.title = 'Spielhallen-Chef'; spot(6.5, 15.6, 2.4, () => '<b>[E]</b> Tickets eintauschen (du hast ' + HD.tickets + ')', () => hausOpen('preise'), { clerk: true });
+    sign('PIXEL PALAST', '#22e6ff', '#120a2c', 9, 1.4, -2, 3.85, D - 0.06);
+    guests([[-W / 2 + 1.5, 5, [-W / 2, 5], 0.05], [-W / 2 + 1.5, 11, [-W / 2, 11], 0.05], [W / 2 - 1.5, 5, [W / 2, 5], 0.05], [-1, 9.95, [-1, 8], 0.05], [-3, D - 1.5, [-3, D], 0.05], [1, D - 1.5, [1, D], 0.05], [-5.6, 11.7, [-5.6, 14], 0.05], [-5.6, 15.5, [-5.6, 13], 0.05]], 7);
+    addLight(0xff5ac0, -6, 3.6, 6, 0.75, 13); addLight(0x4fc8ff, 6, 3.6, 6, 0.75, 13); addLight(0x9a7bff, 0, 3.6, 14, 0.8, 15); let lt = -1;
+    I.anim.push(t => { const q = Math.floor(t * 6); if (q === lt) return; lt = q; for (const [g, tx, k] of live) { arcDemo(g, k, q / 6); tx.needsUpdate = true; } });
+  },
+  // ------------------------------------------------------------- FITNESSSTUDIO
+  gym(X) {
+    const { I, grp, S, G, E, GL, B, W, D, H, mkPed, register, counter, addLight, spot, hit, cyl, tube, sph, sign, plant, ir, ipick } = X, OR = 0xff7a1f, DK = 0x1d2127, ST = 0xc4cad1;
+    B(S, W, 0.5, 0.05, OR, 0, 1.6, D - 0.03, false); for (const s of [-1, 1]) B(S, 0.05, 0.5, D, OR, s * (W / 2 - 0.03), 1.6, D / 2, false); for (let u = -10; u <= 10; u += 5) { B(S, 0.25, 0.4, D, DK, u, H - 0.4, D / 2, false); for (const w of [4, 10, 16]) B(E, 0.24, 0.05, 2.2, 0xf4f8ff, u, H - 0.45, w, false); }
+    sign('KEIN SCHWEISS, KEIN PREIS', '#ff9a3c', '#1d2127', 11, 1.3, -4, 4, D - 0.06);
+    // Laufbänder links
+    for (const [k, w] of [3.4, 5.6, 7.8, 10].entries()) { const u = -9.6; B(S, 2.3, 0.2, 0.95, DK, u, 0, w, false); hit(0.5, 0.95, u - 1, w, 1.3); B(S, 2, 0.02, 0.66, 0x3a3f47, u, 0.2, w, false); for (const s of [-1, 1]) { B(S, 1.2, 0.05, 0.05, ST, u - 0.55, 1.0, w + s * 0.42, false); B(S, 0.08, 1.15, 0.08, DK, u - 1, 0.1, w + s * 0.42, false); } B(S, 0.12, 0.42, 0.8, DK, u - 1.02, 1.15, w, false); B(E, 0.02, 0.26, 0.5, 0x3fff9a, u - 0.95, 1.23, w, false); if (k > 1) { const p = mkPed('guest', u + 0.1, w, { r: 0.02, face: [-W / 2 - 4, w], look: { outfit: 'tank', shirt: k > 2 ? 0x22c7b8 : 0xff5a9e, bottoms: 'shorts' } }); p.title = 'Läufer/in'; p.neuTalk = 'gym'; p.standY = 0.22; p.poseF = (q, t) => { animHuman(q.h, t * (k > 2 ? 11 : 9), 0.95); }; } else spot(u + 1.7, w, 1.1, () => '<b>[E]</b> Laufband · Tempo ' + gymStufe('tempo') + ' · $20', () => hausOpen('tempo')); }
+    // Boxring hinten links
+    { const u = -5.6, w = 15; B(S, 6.2, 0.7, 6.2, DK, u, 0, w); B(S, 6, 0.03, 6, 0xe8e4da, u, 0.7, w, false); B(E, 6.24, 0.08, 6.24, OR, u, 0.55, w, false); for (const a of [-1, 1]) for (const b of [-1, 1]) { cyl(S, 0.09, 0.09, 1.5, a * b > 0 ? 0xd32f2f : 0x2a62e0, u + a * 2.8, 0.7, w + b * 2.8, 10); } for (let k = 0; k < 3; k++) { const y = 1.15 + k * 0.42, c = [0xd32f2f, 0xffffff, 0x2a62e0][k]; for (const s of [-1, 1]) { tube(S, [u - 2.8, y, w + s * 2.8], [u + 2.8, y, w + s * 2.8], 0.025, c); tube(S, [u + s * 2.8, y, w - 2.8], [u + s * 2.8, y, w + 2.8], 0.025, c); } } hit(6.2, 6.2, u, w, 2.2);
+      for (const s of [-1, 1]) { const p = mkPed('guest', u + s * 0.62, w, { r: 0.02, face: [u - s * 3, w], look: { female: false, outfit: 'tank', shirt: s > 0 ? 0xd32f2f : 0x2a62e0, bottoms: 'shorts', style: 'buzz' } }); p.title = 'Boxer'; p.neuTalk = 'gym'; p.standY = 0.72; p.poseF = (q, t) => { const h = q.h, a = t * 5 + (s > 0 ? 0 : 1.4); animHuman(h, a * 0.5, 0.22); h.armL.rotation.x = -1.15 - 0.45 * Math.max(0, Math.sin(a)); h.armR.rotation.x = -1.15 - 0.45 * Math.max(0, -Math.sin(a * 0.93)); h.elbowL.rotation.x = -1.9 + 1.7 * Math.max(0, Math.sin(a)); h.elbowR.rotation.x = -1.9 + 1.7 * Math.max(0, -Math.sin(a * 0.93)); h.body.position.y = Math.abs(Math.sin(a)) * 0.05; }; } }
+    // Boxsäcke
+    I.bags = []; for (const [u, w] of [[2.4, 15.4], [5.2, 15.4], [8, 15.4]]) { tube(S, [u, H - 0.4, w], [u, 2.35, w], 0.02, 0x9aa2ab, 6); const g = new THREE.Group(), m = new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.29, 1.35, 18), new THREE.MeshStandardMaterial({ color: 0x8a1a1a, roughness: 0.5 })), r = new THREE.Mesh(new THREE.CylinderGeometry(0.295, 0.295, 0.16, 18), new THREE.MeshStandardMaterial({ color: 0x14161a, roughness: 0.6 })); m.position.y = -0.85; r.position.y = -0.85; g.add(m, r); g.position.set(u, 2.4, w); grp.add(g); hit(0.6, 0.6, u, w, 2.3); I.bags.push(g); spot(u, w - 1.1, 1.15, () => '<b>[E]</b> Boxsack · Kraft ' + gymStufe('kraft') + ' · $20', () => hausOpen('kraft')); } B(S, 8, 0.18, 0.18, DK, 5.2, H - 0.5, 15.4, false); I.anim.push(t => I.bags.forEach((g, k) => { g.rotation.x = Math.sin(t * 1.3 + k) * 0.025 + (I.bagHit > 0 ? Math.sin(I.bagHit * 18) * I.bagHit * 0.5 : 0); }));
+    // Hantelbänke rechts, Hantelregal, Spiegelwand
+    for (const [k, w] of [4, 6.8, 9.6].entries()) { const u = 7.6; B(S, 1.7, 0.12, 0.46, 0x20242b, u, 0.42, w, false); for (const q of [-0.6, 0.6]) B(S, 0.1, 0.42, 0.4, ST, u + q, 0, w, false); for (const s of [-1, 1]) B(S, 0.08, 1.25, 0.08, ST, u + 0.7, 0, w + s * 0.55, false); tube(G, [u + 0.62, 1.22, w - 1.05], [u + 0.62, 1.22, w + 1.05], 0.025, ST); for (const s of [-1, 1]) for (const [o, r] of [[0.86, 0.3], [0.94, 0.24]]) { const g = new THREE.CylinderGeometry(r, r, 0.06, 18); g.rotateX(Math.PI / 2); g.translate(u + 0.62, 1.22, w + s * o); paint(g, o > 0.9 ? OR : DK); S.push(g); } hit(1.9, 1.2, u, w, 1.2); if (k < 2) spot(u - 1.5, w, 1.3, () => '<b>[E]</b> Hantelbank · Härte ' + gymStufe('abwehr') + ' · $20', () => hausOpen('abwehr')); }
+    B(S, 0.5, 0.9, 8, DK, W / 2 - 0.3, 0, 7); for (let k = 0; k < 11; k++) for (const y of [0.5, 0.95]) { const w = 3.4 + k * 0.72, r = 0.09 + (k % 6) * 0.012; for (const s of [-1, 1]) { const g = new THREE.CylinderGeometry(r, r, 0.12, 10); g.rotateX(Math.PI / 2); g.translate(W / 2 - 0.42, y + r, w + s * 0.14); paint(g, 0x2a2f37); S.push(g); } B(G, 0.05, 0.05, 0.2, ST, W / 2 - 0.42, y + r - 0.02, w, false); } B(G, 0.05, 2.2, 8.2, 0xb8d0e2, W / 2 - 0.08, 1.5, 7, false);
+    { const p = mkPed('guest', 9.9, 11.6, { r: 0.05, face: [W / 2, 11.6], look: { female: false, outfit: 'tank', shirt: 0xf4f4f0, build: 'heavy', bottoms: 'shorts' } }); p.title = 'Gewichtheber'; p.neuTalk = 'gym'; p.poseF = (q, t) => { const s = 0.5 + 0.5 * Math.sin(t * 2.2); animHuman(q.h, 0, 0); q.h.armL.rotation.x = q.h.armR.rotation.x = -0.25; q.h.elbowL.rotation.x = q.h.elbowR.rotation.x = -0.3 - 1.9 * s; }; }
+    // Empfang mit Trainer
+    counter(2.6, 6.2, 2.1, 1.05, DK, OR); register(3.4, 2.1); I.clerk = mkPed('clerk', 4.6, 1.05, { personality: 'brawler', weapon: null, yaw: X.yawLocal(0), look: { female: false, outfit: 'tank', shirt: OR, style: 'mohawk', build: 'heavy', bottoms: 'trousers', scale: 1.06 } }); I.clerk.title = 'Trainer Tarek';
+    spot(4.6, 3.4, 1.7, '<b>[E]</b> Trainer fragen', () => { showMsg('Kraft ' + gymStufe('kraft') + ' · Tempo ' + gymStufe('tempo') + ' · Härte ' + gymStufe('abwehr'), 3); if (I.clerk.alive) { I.clerk.talkCD = 0; say(I.clerk, pick(['Boxsack für harte Fäuste, Laufband für schnelle Beine!', 'Hantelbank macht dich zäh. Dann tun Treffer weniger weh.', 'Je mehr Sterne beim Training, desto schneller steigst du auf!']), '', 3.4); } }, { clerk: true });
+    plant(-11, 1.2); plant(11, 1.2); for (const w of [12.6, 14]) { B(S, 0.5, 0.45, 1.2, OR, W / 2 - 0.5, 0, w); I.seats.push([W / 2 - 0.55, w, -Math.PI / 2]); } B(S, 0.6, 1.9, 0.6, 0x9fd8f0, 0.2, 0, D - 0.5); 
+    addLight(0xf4f8ff, -6, H - 0.8, 6, 0.95, 17); addLight(0xf4f8ff, 6, H - 0.8, 6, 0.95, 17); addLight(0xffe2c0, 0, H - 0.8, 15, 0.95, 17);
+  },
+  // ------------------------------------------------------------- MODELADEN + FRISEUR
+  mode(X) {
+    const { I, grp, S, G, E, B, W, D, H, mkPed, register, counter, addLight, spot, hit, cyl, tube, sph, sign, guests, plant, irand, ipick } = X, PK = 0xff6fae, WH = 0xffffff, GD = 0xe0b04a, COL = [0xff6fae, 0x22c7b8, 0x1c4f96, 0xf4f0e2, 0x1a1a1e, 0xffc83d, 0x8a2a4a, 0x6fa8dc];
+    for (const s of [-1, 1]) B(E, 0.05, 0.08, D, 0xff8fc0, s * (W / 2 - 0.03), 3.5, D / 2, false); B(E, W, 0.08, 0.05, 0xff8fc0, 0, 3.5, D - 0.03, false); sign('FLAMINGO STYLE', '#ffffff', '#ff4f97', 7, 1.2, 0, 4.0, D - 0.06);
+    // Kleiderstangen und Regale
+    const rail = (u, w, l) => { for (const s of [-1, 1]) { cyl(G, 0.03, 0.03, 1.55, GD, u, 0, w + s * l / 2, 8); cyl(G, 0.24, 0.26, 0.03, GD, u, 0, w + s * l / 2, 14); } tube(G, [u, 1.55, w - l / 2], [u, 1.55, w + l / 2], 0.025, GD); for (let q = -l / 2 + 0.16; q < l / 2 - 0.1; q += 0.15) { const c = ipick(COL), h = irand(0.68, 0.95); B(S, 0.5, h, 0.07, c, u, 1.48 - h, w + q, false); B(S, 0.36, 0.05, 0.075, c, u, 1.47, w + q, false); } hit(0.6, l + 0.2, u, w, 1.6); };
+    rail(-7.4, 4, 3); rail(-7.4, 8, 3); rail(-4.6, 4, 3); rail(-4.6, 8, 3); for (const w of [4, 8, 12]) { B(S, 0.45, 2.3, 2.6, WH, -W / 2 + 0.24, 0, w); for (let y = 0; y < 4; y++) for (let k = 0; k < 5; k++) B(S, 0.34, 0.2, 0.36, ipick(COL), -W / 2 + 0.36, 0.3 + y * 0.52, w - 1 + k * 0.5, false); }
+    // Schaufensterpuppen
+    const doll = (u, w, a, top, bot, hat) => { cyl(S, 0.32, 0.36, 0.1, WH, u, 0, w, 20); const y = 0.1; for (const s of [-1, 1]) { const g = new THREE.CylinderGeometry(0.075, 0.055, 0.86, 10); g.translate(s * 0.09, y + 0.45, 0); g.rotateY(a); g.translate(u, 0, w); paint(g, bot); S.push(g); const q = new THREE.CylinderGeometry(0.045, 0.035, 0.62, 8); q.translate(0, -0.31, 0); q.rotateZ(s * (0.22 + (u > 0 ? 0.2 : 0))); q.translate(s * 0.2, y + 1.38, 0); q.rotateY(a); q.translate(u, 0, w); paint(q, top); S.push(q); } { const g = new THREE.CylinderGeometry(0.2, 0.15, 0.56, 14); g.scale(1, 1, 0.65); g.rotateY(a); g.translate(u, y + 1.13, w); paint(g, top); S.push(g); } cyl(S, 0.045, 0.05, 0.12, 0xf0dccc, u, y + 1.41, w, 8); sph(S, 0.115, 0xf0dccc, u, y + 1.63, w, 0.85, 1.12, 1); if (hat) { cyl(S, 0.11, 0.12, 0.1, hat, u, y + 1.7, w, 14); cyl(S, 0.2, 0.2, 0.02, hat, u, y + 1.7, w, 16); } hit(0.6, 0.6, u, w, 1.8); };
+    doll(-3, 1.6, 0.2, PK, 0xf4f0e2, 0xf4f0e2); doll(3, 1.6, -0.2, 0x1c4f96, 0x1a1a1e); doll(-1.8, 14.8, Math.PI, 0xf4efe2, 0xf4efe2, 0xffc83d); doll(1.8, 14.8, Math.PI, 0x1a1a1e, 0x1a1a1e);
+    // Umkleide-Podest mit Spiegeln
+    cyl(S, 1.7, 1.8, 0.02, WH, 0, 0, 10.6, 36); cyl(E, 1.86, 1.86, 0.012, 0xff8fc0, 0, 0, 10.6, 36); for (const s of [-1, 1]) { const g = new THREE.BoxGeometry(1.3, 2.4, 0.06); g.rotateY(s * 0.5); g.translate(s * 1.5, 1.25, 13.1); paint(g, 0xd4e6f2); G.push(g); const f = new THREE.BoxGeometry(1.42, 2.52, 0.04); f.rotateY(s * 0.5); f.translate(s * 1.5, 1.25, 13.14); paint(f, GD); G.push(f); } hit(4, 0.5, 0, 13.2, 2.4);
+    spot(0, 10.6, 1.9, '<b>[E]</b> Umziehen: Kleidung, Frisur, Bart und Brille', () => hausOpen('mode', 'out'));
+    // Friseur-Ecke rechts
+    B(S, 6.4, 0.02, 7, 0xffd8e6, 6.6, 0, 10.4, false); sign('FRISEUR', '#ffffff', '#ff5a9e', 2.6, 0.6, W / 2 - 0.08, 2.95, 10.4, -Math.PI / 2); { cyl(E, 0.1, 0.1, 0.9, WH, W / 2 - 0.2, 1.4, 6.6, 14); for (let k = 0; k < 4; k++) cyl(E, 0.104, 0.104, 0.1, k % 2 ? 0xd32f2f : 0x2a62e0, W / 2 - 0.2, 1.46 + k * 0.22, 6.6, 14); }
+    for (const w of [8.8, 12]) { B(S, 0.4, 0.8, 1.6, WH, W / 2 - 0.25, 0, w); B(G, 0.05, 1.4, 1.2, 0xd4e6f2, W / 2 - 0.05, 1, w, false); for (const s of [-1, 1]) for (let k = 0; k < 4; k++) sph(E, 0.045, 0xfff2d0, W / 2 - 0.1, 1.15 + k * 0.36, w + s * 0.68); const u = 7.8; cyl(G, 0.05, 0.05, 0.4, ST0, u, 0, w, 10); cyl(G, 0.3, 0.34, 0.04, ST0, u, 0, w, 18); B(S, 0.62, 0.14, 0.6, 0x1a1a1e, u, 0.4, w, false); B(S, 0.12, 0.75, 0.56, 0x1a1a1e, u - 0.3, 0.5, w, false); hit(0.7, 0.7, u, w, 1.1); I.seats.push([u, w, Math.PI / 2]); }
+    { const p = mkPed('staff', 6.7, 12.9, { personality: 'mouthy', weapon: null, r: 0.2, face: [7.8, 12], look: { female: false, outfit: 'shirt', shirt: 0x1a1a1e, style: 'ponytail', hair: 0xff5a9e } }); p.title = 'Friseur Fabio'; I.fabio = p; const g = mkPed('guest', 7.8, 12, { seat: [7.8, 12, Math.PI / 2], look: { style: 'curly' } }); g.title = 'Kunde/Kundin'; g.neuTalk = 'mode'; }
+    spot(6.6, 8.8, 1.5, '<b>[E]</b> Friseur: Haare und Bart', () => hausOpen('mode', 'hair'));
+    // Kasse
+    counter(4.2, 8.2, 3.6, 1.05, WH, PK); register(5.2, 3.6); I.clerk = mkPed('clerk', 6.2, 2.5, { personality: 'mouthy', weapon: null, yaw: X.yawLocal(0), look: { female: true, outfit: 'dress', dress: PK, style: 'long', hair: 0xf2d9a0 } }); I.clerk.title = 'Verkäuferin Flora'; spot(6.2, 5, 1.6, '<b>[E]</b> Kleidung ansehen', () => hausOpen('mode', 'out'), { clerk: true });
+    B(S, 2.4, 0.45, 0.9, PK, 0, 0, 5.4); I.seats.push([-0.6, 5.4, 0], [0.6, 5.4, 0]); plant(-9.2, 1.2); plant(9.2, 1.2); plant(9.2, 15.8);
+    guests([[-6, 4.4, [-7.4, 4]], [-6, 7.6, [-4.6, 8]], [-3.3, 8.2, [-4.6, 8]], [2.8, 5.8, [6, 3]], [-6, 11, [-10, 12]]], 3);
+    for (const [u, w] of [[-5, 4], [5, 4], [0, 10], [6, 11], [-6, 12]]) { B(E, 1.1, 0.05, 1.1, 0xfff4f4, u, H - 0.08, w, false); } addLight(0xfff0f0, -5, H - 0.6, 6, 0.95, 15); addLight(0xfff0f0, 5, H - 0.6, 7, 0.95, 15); addLight(0xffffff, 0, 3.6, 8.2, 0.85, 9);
+  },
+  // ------------------------------------------------------------- DINER
+  diner(X) {
+    const { I, grp, S, G, E, GL, B, W, D, H, mkPed, register, addLight, spot, hit, cyl, sph, sign, guests, ir, ipick } = X, RED = 0xc8202c, CH = 0xd8dee4, TE = 0x2ab8b0, CR = 0xf7efe0;
+    for (const s of [-1, 1]) { B(S, 0.06, 1, D, TE, s * (W / 2 - 0.03), 0, D / 2, false); B(G, 0.08, 0.08, D, CH, s * (W / 2 - 0.04), 1, D / 2, false); B(E, 0.05, 0.05, D, 0xff5a9e, s * (W / 2 - 0.03), 3.1, D / 2, false); }
+    for (const s of [-1, 1]) { B(S, 9, 1, 0.06, TE, s * 5.5, 0, 0.03, false); B(G, 9, 0.08, 0.08, CH, s * 5.5, 1, 0.04, false); for (const u of [2.9, 5.4, 7.9]) { B(E, 2.1, 1.35, 0.03, 0x9fd4ff, s * u, 1.25, 0.03, false); B(G, 2.3, 0.08, 0.08, CH, s * u, 2.62, 0.05, false); B(G, 0.07, 1.4, 0.07, CH, s * u, 1.23, 0.05, false); } }
+    // Theke mit Hockern
+    B(S, 14, 1.05, 0.7, RED, -1.5, 0, 7.4); B(G, 14.2, 0.07, 0.95, CH, -1.5, 1.05, 7.35, false); for (const y of [0.3, 0.55, 0.8]) B(G, 14.02, 0.05, 0.72, CH, -1.5, y, 7.4, false); register(3.8, 7.4);
+    const st = []; for (let u = -7.6; u <= 2.6; u += 1.45) { cyl(G, 0.05, 0.05, 0.62, CH, u, 0, 6.35, 10); cyl(G, 0.2, 0.24, 0.03, CH, u, 0, 6.35, 16); cyl(S, 0.23, 0.23, 0.1, RED, u, 0.6, 6.35, 18); cyl(G, 0.24, 0.24, 0.03, CH, u, 0.58, 6.35, 18); hit(0.34, 0.34, u, 6.35, 0.7); st.push([u, 6.35, 0]); }
+    // Küche dahinter
+    B(S, W, 1, 0.8, CH, 0, 0, D - 0.45); B(G, W, 0.05, 0.84, 0xb4bcc4, 0, 1, D - 0.45, false); for (const u of [-7, -4.6]) { B(S, 1.5, 0.12, 0.7, 0x2a2d32, u, 1.05, D - 0.45, false); for (let k = 0; k < 4; k++) { cyl(S, 0.12, 0.12, 0.04, k % 2 ? 0x5a2f1c : 0x7a4326, u - 0.5 + k * 0.33, 1.17, D - 0.5, 12); } } for (const u of [-1.5, 0]) { B(S, 0.55, 0.75, 0.5, 0x2a2d32, u, 1.05, D - 0.45, false); cyl(GL, 0.14, 0.12, 0.24, 0, u, 1.12, D - 0.72, 12); cyl(S, 0.11, 0.1, 0.13, 0x3a2010, u, 1.13, D - 0.72, 12); } for (let k = 0; k < 9; k++) { cyl(S, 0.09, 0.06, 0.22, [0xff9ac4, 0xfff0cc, 0x7a4326][k % 3], 2.2 + k * 0.32, 1.05, D - 0.45, 10); sph(S, 0.035, RED, 2.2 + k * 0.32, 1.32, D - 0.45); }
+    { const c = casCanvas('dinerTafel', 1024, 256, (g, w, h) => { g.fillStyle = '#1c1e22'; g.fillRect(0, 0, w, h); g.strokeStyle = '#d8dee4'; g.lineWidth = 10; g.strokeRect(5, 5, w - 10, h - 10); g.font = '700 40px Rajdhani, Arial'; g.textBaseline = 'middle'; DINER_MENU.forEach((m, i) => { const x = i % 2 ? 540 : 40, y = 56 + Math.floor(i / 2) * 66; g.fillStyle = '#fff3c4'; g.textAlign = 'left'; g.fillText(m.n, x, y); g.fillStyle = '#ff8fb0'; g.textAlign = 'right'; g.fillText('$' + m.p, x + 440, y); }); }); X.pic(8, 2, c, -2.5, 2.85, D - 0.05, Math.PI); }
+    sign('ROSIE’S', '#fff3c4', '#b3141f', 3.2, 1.1, 5.4, 2.9, D - 0.05);
+    I.clerk = mkPed('clerk', 0.2, 8.7, { personality: 'brawler', weapon: null, look: { female: true, outfit: 'dress', dress: 0xff8fb8, style: 'bun', hair: 0xb8431c } }); I.clerk.title = 'Rosie'; { const p = mkPed('staff', -5.8, 9.6, { personality: 'coward', weapon: null, r: 0.4, face: [-5.8, D], look: { female: false, outfit: 'tshirt', shirt: 0xffffff, style: 'cap', hatCol: 0xffffff } }); p.title = 'Koch'; p.neuTalk = 'diner'; }
+    for (const u of [-5, -1.6, 1.6]) spot(u, 5.9, 1.7, '<b>[E]</b> Etwas bestellen', () => hausOpen('diner'), { clerk: true });
+    // Sitznischen am Fenster
+    const booth = u => { for (const s of [-1, 1]) { B(S, 0.6, 0.45, 1.5, RED, u + s * 0.95, 0, 1.4); B(S, 0.16, 1.1, 1.5, RED, u + s * 1.27, 0, 1.4); B(S, 0.17, 0.12, 1.52, CR, u + s * 1.27, 0.96, 1.4, false); for (const o of [-0.35, 0.35]) I.seats.push([u + s * 0.9, 1.4 + o, s > 0 ? -Math.PI / 2 : Math.PI / 2]); } B(S, 0.85, 0.06, 1.4, CR, u, 0.74, 1.35); B(G, 0.87, 0.04, 1.42, CH, u, 0.72, 1.35, false); B(S, 0.1, 0.74, 0.1, 0x888888, u, 0, 1.35, false); cyl(S, 0.035, 0.035, 0.16, RED, u - 0.1, 0.8, 0.85, 8); cyl(S, 0.035, 0.035, 0.16, 0xffc83d, u + 0.05, 0.8, 0.85, 8); }; for (const u of [-8, -4.6, 4.6, 8]) booth(u);
+    // Jukebox
+    { const u = W / 2 - 0.55, w = 5.2; B(S, 0.7, 1.15, 1.15, 0x7a1a3a, u, 0, w); { const g = new THREE.CylinderGeometry(0.58, 0.58, 0.7, 24, 1, false, 0, Math.PI); g.rotateZ(Math.PI / 2); g.translate(u, 1.15, w); paint(g, 0x7a1a3a); S.push(g); } for (const [r, c] of [[0.5, 0xffd25c], [0.4, 0xff5a9e], [0.3, 0x3fe0ff]]) { const t = new THREE.TorusGeometry(r, 0.03, 8, 24, Math.PI); t.rotateY(Math.PI / 2); t.translate(u - 0.37, 1.15, w); paint(t, c); E.push(t); } for (const s of [-1, 1]) B(E, 0.04, 0.95, 0.09, s > 0 ? 0xffd25c : 0xff5a9e, u - 0.36, 0.16, w + s * 0.48, false); B(E, 0.04, 0.35, 0.6, 0xfff0cc, u - 0.36, 0.7, w, false);
+      spot(u - 1.1, w, 1.3, () => '<b>[E]</b> Jukebox: ' + (HS.juke < 0 ? 'aus' : JUKE[HS.juke].n) + ' <small>(weiterschalten)</small>', () => { HS.juke = HS.juke >= JUKE.length - 1 ? -1 : HS.juke + 1; HS.jt = 0; beep(700, 0.06, 'square', 0.03); showMsg(HS.juke < 0 ? 'Jukebox aus' : '♪ ' + JUKE[HS.juke].n, 1.6); }); I.anim.push(() => jukeTick()); }
+    { const q = [st[1], st[5], [-8.9, 1.05, Math.PI / 2], [-3.7, 1.75, -Math.PI / 2], [3.7, 1.75, Math.PI / 2], [8.9, 1.05, -Math.PI / 2]].map(s => { const a = [s[0], s[1], 'seat']; a.seat = s; return a; }); guests(q, 5); }
+    for (const u of [-6, 0, 6]) { cyl(G, 0.02, 0.02, 0.8, 0x222222, u, H - 0.8, 4.2, 6); { const g = new THREE.SphereGeometry(0.32, 16, 8, 0, 6.283, 0, 1.6); g.translate(u, H - 1.05, 4.2); paint(g, RED); S.push(g); } sph(E, 0.13, 0xfff0c8, u, H - 1.05, 4.2); } addLight(0xffe8c4, -5, H - 1.2, 4.2, 0.95, 12); addLight(0xffe8c4, 5, H - 1.2, 4.2, 0.95, 12); addLight(0xfff4e0, 0, H - 0.7, 8.8, 0.7, 11);
+  },
+};
+const ST0 = 0xc4cad1;
 function buildInterior(d) {
   const ir = mulberry32(d.seed), irand = (a, b) => a + ir() * (b - a), ipick = a => a[Math.floor(ir() * a.length)];
   const kind = d.kind === 'house' ? 'apartment' : d.kind;
-  const dims = { gunshop: [12, 10, 3.6], shop: [18, 14, 4], kiosk: [9, 7, 3.2], gas: [9, 7, 3.2], bar: [15, 12, 3.6], club: [24, 22, 6.5], casino: [30, 27, 6.6], apartment: [irand(10, 14), irand(9, 13), 2.9] }[kind];
+  const dims = { gunshop: [12, 10, 3.6], shop: [18, 14, 4], kiosk: [9, 7, 3.2], gas: [9, 7, 3.2], bar: [15, 12, 3.6], club: [24, 22, 6.5], casino: [30, 27, 6.6], apartment: [irand(10, 14), irand(9, 13), 2.9] }[kind] || NEU_DIMS[kind];
   const [W, D, H] = dims, ix = -d.ox, iz = -d.oz;
   const I = interior = { door: d, kind, W, D, H, F: { x: d.fx, z: d.fz }, ix, iz, rx: iz, rz: -ix, floorY: d.y, boxes: [], peds: [], anim: [], group: new THREE.Group(), lights: [], clerk: null, seats: [] };
   const grp = I.group; grp.position.set(d.fx, d.y, d.fz); grp.rotation.y = Math.atan2(ix, iz); iScene.add(grp);
@@ -12713,7 +13125,7 @@ function buildInterior(d) {
     club: { wall: 0x0d0a18, floor: ['checker', '#14121c', '#0c0a12'], ceil: 0x060508, light: 0xb44dff },
     casino: { wall: 0x20306e, floor: ['casino', '#5a1030', '#d9a93f'], ceil: 0x1a1430, light: 0xffd9a0 },
     apartment: { wall: ipick([0xe9e4da, 0xdfe8ef, 0xe8dccf, 0xd6e4dc, 0xf0e6d2, 0xc9d6e3]), floor: ipick([['wood', '#8a6446', '#7a573c'], ['wood', '#b08a62', '#a07a54'], ['carpet', '#6a6f80', '#5a5f70'], ['tile', '#cfd2d6', '#b0b4ba']]), ceil: 0xf2f2f2, light: 0xffe2b8 },
-  }[kind];
+  }[kind] || NEU_PAL[kind];
   // Boden, Decke, Wände
   const fl = new THREE.Mesh(new THREE.PlaneGeometry(W, D), new THREE.MeshStandardMaterial({ map: floorTex(pal.floor[0], pal.floor[1], pal.floor[2]), roughness: kind === 'club' ? 0.3 : 0.8 }));
   fl.material.map.repeat.set(W / 4, D / 4); if (kind === 'casino') fl.material.map.anisotropy = 8; fl.rotation.x = -Math.PI / 2; fl.position.set(0, 0, D / 2); grp.add(fl);
@@ -12816,6 +13228,8 @@ function buildInterior(d) {
     for (let k = 0; k < 3; k++) mkPed('guest', -W / 2 + 3.2, 5 + k * 2.4, { face: [-W / 2, 5 + k * 2.4], r: 0.1 });
   } else if (kind === 'casino') {
     buildCasinoRoom({ I, grp, S, G, E, GL, B, W, D, H, mkPed, register, addLight, ir, irand, ipick, d });
+  } else if (NEU_RAUM[kind]) { // Update 33
+    buildNeuRoom({ I, grp, S, G, E, GL, B, W, D, H, mkPed, register, counter, addLight, lamp, ir, irand, ipick, pal, d, yawLocal });
   } else {
     // Wohnung / Haus: zufälliger Grundriss
     const split = D * irand(0.5, 0.62), gap = irand(-W / 2 + 1.5, W / 2 - 2.5);
@@ -12880,6 +13294,8 @@ function enterBuilding(d) {
   if (d.locked) { showMsg('Abgeschlossen', 1.4); noise(0.08, 0.1, 'lowpass', 400); beep(180, 0.08, 'square', 0.03); return; }
   if (d.kind === 'casino' && wanted >= 3) { showMsg('Security: „Mit Fahndung kommst du hier nicht rein!“', 2); return; }
   if (d.kind === 'casino' && d.shop && gameT < d.shop.robbedUntil) { showMsg('Security: „Du hast hier Hausverbot! Komm später wieder.“', 2.2); return; }
+  if ((d.kind === 'bank' || d.kind === 'museum') && wanted >= 3) { showMsg('Wachmann: „Mit Fahndung kommst du hier nicht rein!“', 2); return; }
+  if ((d.kind === 'bank' || d.kind === 'museum') && d.shop && gameT < d.shop.robbedUntil) { showMsg('Nach dem Alarm vorübergehend geschlossen. Komm später wieder.', 2.4); return; }
   if (d.kind === 'club' && wanted >= 3) { showMsg('Der Türsteher lässt dich mit Fahndung nicht rein!', 2); return; }
   doorSound(true);
   fadeTo(() => {
@@ -12897,7 +13313,7 @@ function enterBuilding(d) {
 function leaveInteriorNow() {
   if (!interior) return; const d = interior.door;
   if (player.seat) { player.seat.pOcc = false; player.seat = null; }
-  disposeInterior(); robbery = null; $('rob').style.display = 'none'; closeShop(); casClose();
+  disposeInterior(); robbery = null; $('rob').style.display = 'none'; $('rob').querySelector('.rt').textContent = 'ÜBERFALL'; closeShop(); casClose(); hausClose();
   player.inside = false; iScene.remove(player.h.mesh); scene.add(player.h.mesh);
   player.pos.set(d.x, groundAt(d.x, d.z, d.y === undefined ? undefined : d.y + 0.5), d.z); player.yaw = Math.atan2(d.ox, d.oz); camYaw = player.yaw; player.vy = 0;
   updateCamera(0.016, true);
@@ -12916,7 +13332,7 @@ function onIndoorAssault(p) {
   if (!interior.alarmed) { interior.alarmed = true; setTimeout(() => { if (player.state === 'alive') addWanted(1, 'Notruf'); }, 4000); }
 }
 // --- Überfall auf Läden ---
-const SHOP_LOOT = { kiosk: 450, gas: 800, shop: 1400, bar: 1000, club: 2200, gunshop: 1800, casino: 6000 };
+const SHOP_LOOT = { kiosk: 450, gas: 800, shop: 1400, bar: 1000, club: 2200, gunshop: 1800, casino: 6000, bank: 5000, museum: 900, arcade: 700, gym: 600, mode: 1600, diner: 800 };
 let robbery = null;
 function aimingAt(ent, maxD = 12, tol = 0.14) {
   if (!player.aiming) return false;
@@ -12964,13 +13380,13 @@ function updateRobbery(dt) {
     robbery = { shop, prog: 0, amt: 0, max: SHOP_LOOT[shop.kind] * rand(0.75, 1.15), lost: 0 };
     c.state = 'cower'; c.leaveSeat(); say(player, say1('plRob'), 'me', 2); setTimeout(() => c.alive && say(c, say1('clerkRob'), 'angry'), 700);
     for (const q of interior.peds) if (q !== c && q.alive && q.role !== 'bouncer') { q.leaveSeat(); q.dance = 0; if (q.personality === 'brawler' && R() < 0.3) q.startFight(); else { q.state = 'cower'; } }
-    if (interior.kind === 'casino') for (const q of interior.peds) if (q.role === 'bouncer' && q.alive) { say(q, pick(['Waffe weg! Sofort!', 'Überfall! Alarm!', 'Falsches Casino, Freundchen!']), 'angry', 2); q.startFight(); } // Security schaut nicht zu
+    if (interior.kind === 'casino' || interior.kind === 'bank' || interior.kind === 'museum') for (const q of interior.peds) if (q.role === 'bouncer' && q.alive) { say(q, pick(['Waffe weg! Sofort!', 'Überfall! Alarm!', 'Falscher Laden, Freundchen!']), 'angry', 2); q.startFight(); } // Security schaut nicht zu
     if (R() < 0.35) setTimeout(() => { if (robbery) { showMsg('Stiller Alarm ausgelöst!', 1.6); addWanted(1, 'Stiller Alarm'); } }, 2500);
   }
   if (robbery) {
     if (aim) { robbery.lost = 0; robbery.prog = Math.min(1, robbery.prog + dt / 4.5); robbery.amt = Math.round(robbery.max * robbery.prog); if (R() < dt * 3) fxPuff(new THREE.Vector3(c.pos.x, c.pos.y + 1.2, c.pos.z), cashMat, 1, 0.3); }
     else { robbery.lost += dt; }
-    box.style.display = 'block'; $('robBar').style.width = (robbery.prog * 100) + '%'; $('robVal').textContent = '$' + robbery.amt;
+    box.style.display = 'block'; box.querySelector('.rt').textContent = 'ÜBERFALL'; $('robBar').style.width = (robbery.prog * 100) + '%'; $('robVal').textContent = '$' + robbery.amt;
     if (robbery.prog >= 1) finishRobbery(true); else if (robbery.lost > 1.4) finishRobbery(false);
   } else box.style.display = 'none';
 }
@@ -12978,7 +13394,7 @@ function finishRobbery(full) {
   if (!robbery) return; const r = robbery; robbery = null; $('rob').style.display = 'none';
   if (r.amt > 0) { changeMoney(r.amt); cashSound(); showMsg('Beute: $' + r.amt, 2); }
   r.shop.robbedUntil = gameT + 300;
-  if (r.shop.kind === 'casino') addWanted(full ? 3 : 2, 'Casino-Überfall'); else addWanted(full ? 2 : 1, 'Ladenüberfall');
+  if (r.shop.kind === 'casino') addWanted(full ? 3 : 2, 'Casino-Überfall'); else if (r.shop.kind === 'bank') addWanted(full ? 3 : 2, 'Banküberfall'); else addWanted(full ? 2 : 1, 'Ladenüberfall');
   if (interior && interior.clerk && interior.clerk.alive) { const c = interior.clerk; setTimeout(() => { if (c.alive && c.state === 'cower') say(c, full ? 'Das ist alles! Bitte geh einfach…' : 'Bitte… geh jetzt!', 'angry'); }, 900); }
 }
 function updateInterior(dt) {
@@ -12989,6 +13405,7 @@ function updateInterior(dt) {
       if (robbery && p === interior.clerk) { p.h.armR.rotation.x = -1.35 + Math.sin(gameT * 9) * 0.12; p.h.armR.rotation.z = 0; p.h.elbowR.rotation.x = -0.15; } /* reicht zitternd das Geld rüber */ p.mesh.position.copy(p.pos); p.mesh.rotation.y = p.yaw; if (p.callT > 0 && p.role === 'resident') { p.callT -= dt; if (p.callT <= 0 && p.alive) { addWanted(1, 'Notruf'); say(p, 'Polizei? Hier ist ein Einbrecher!', 'angry'); } } continue; }
     p.update(dt);
     if (p.standY && p.alive && p.state === 'idle') p.pos.y = interior.floorY + p.standY, p.mesh.position.y = p.pos.y;
+    if (p.poseF && p.alive && p.state === 'idle' && p.anchor) { p.pos.x = p.anchor.x; p.pos.z = p.anchor.z; p.mesh.position.copy(p.pos); p.poseF(p, gameT); } // Update 33: Boxer, Läufer, Gewichtheber
   }
 }
 // =====================================================================
@@ -13057,7 +13474,7 @@ function updateHUD(dt) {
   drawLock();
   setHtml(hud.weapon, ws);
   setSty(hud.weapon, 'display', onFoot ? 'block' : 'none');
-  setSty(hud.cross, 'display', onFoot && !w.melee && !player.swim && !scoped && uiOpen !== 'shop' && uiOpen !== 'casino' && !phone.open ? 'block' : (player.car && player.car.tank) || (player.air && player.air.kind === 'army') ? 'block' : 'none');
+  setSty(hud.cross, 'display', onFoot && !w.melee && !player.swim && !scoped && uiOpen !== 'shop' && uiOpen !== 'casino' && uiOpen !== 'haus' && !phone.open ? 'block' : (player.car && player.car.tank) || (player.air && player.air.kind === 'army') ? 'block' : 'none');
   hud.cross.classList.toggle('aim', aimF > 0.5); hud.cross.classList.toggle('hit', hitMarkT > 0);
   if (dmgFlash > 0) dmgFlash = Math.max(0, dmgFlash - dt * 2.5);
   const dv = Math.max(dmgFlash, player.health < 30 ? 0.5 : 0);
@@ -13085,9 +13502,9 @@ function updateHUD(dt) {
 // =====================================================================
 // KARTEN-SYMBOLE (selbst gezeichnet)
 // =====================================================================
-const ICON_COL = { airport: '#9fd0ff', heli: '#ff3f5a', gun: '#ff9a3c', club: '#ff3fa4', shop: '#2ee07a', gas: '#ffd25c', kiosk: '#22c7b8', bar: '#ffb347', hospital: '#ff3f5a', police: '#3f7fff', dealer: '#ff5ab8', train: '#ff3fa4', ubahn: '#3f7fff', town: '#e8dcb0', race: '#ff5a3c', army: '#9fb060', port: '#4fa8ff', jail: '#b8c0cc', stadium: '#7ee07a', golf: '#6fd06a', cine: '#ff7ad0', camp: '#ffb347', star: '#b9a0ff', tower: '#7fe0ff', sun: '#ffd25c', fun: '#ff5aa8', hotel: '#5ad1ff', boat: '#4fe0c8', wine: '#c86aa0', casino: '#c08bff' };
-const ICON_NAME = { airport: 'Flughafen', heli: 'Hubschrauber', gun: 'Waffenladen', club: 'Stripclub', shop: 'Supermarkt', gas: 'Tankstelle', kiosk: 'Kiosk', bar: 'Bar', hospital: 'Krankenhaus', police: 'Polizei', dealer: 'Autohaus', train: 'Bahnhof (Ringlinie)', ubahn: 'U-Bahn', town: 'Rathaus', race: 'Rennstrecke', army: 'Militär', port: 'Hafen', jail: 'Gefängnis', stadium: 'Stadion', golf: 'Golfplatz', cine: 'Autokino', camp: 'Camping', star: 'Sternwarte', tower: 'Funkturm', sun: 'Solarpark', fun: 'Freizeitpark', hotel: 'Strandhotel', boat: 'Yachthafen', wine: 'Weingut', casino: 'Casino' };
-const ICON_EMO = { town: '🏛️', race: '🏁', army: '🎖️', port: '⚓', jail: '⛓️', stadium: '⚽', golf: '⛳', cine: '🎬', camp: '⛺', star: '🔭', tower: '📡', sun: '☀️', fun: '🎡', hotel: '🏨', boat: '⛵', wine: '🍇' }; // Update 26
+const ICON_COL = { airport: '#9fd0ff', heli: '#ff3f5a', gun: '#ff9a3c', club: '#ff3fa4', shop: '#2ee07a', gas: '#ffd25c', kiosk: '#22c7b8', bar: '#ffb347', hospital: '#ff3f5a', police: '#3f7fff', dealer: '#ff5ab8', train: '#ff3fa4', ubahn: '#3f7fff', town: '#e8dcb0', race: '#ff5a3c', army: '#9fb060', port: '#4fa8ff', jail: '#b8c0cc', stadium: '#7ee07a', golf: '#6fd06a', cine: '#ff7ad0', camp: '#ffb347', star: '#b9a0ff', tower: '#7fe0ff', sun: '#ffd25c', fun: '#ff5aa8', hotel: '#5ad1ff', boat: '#4fe0c8', wine: '#c86aa0', casino: '#c08bff', bank: '#ffd25c', museum: '#7fdcff', arcade: '#22e6ff', gym: '#ff7a1f', mode: '#ff6fae', diner: '#ff5a5a' };
+const ICON_NAME = { airport: 'Flughafen', heli: 'Hubschrauber', gun: 'Waffenladen', club: 'Stripclub', shop: 'Supermarkt', gas: 'Tankstelle', kiosk: 'Kiosk', bar: 'Bar', hospital: 'Krankenhaus', police: 'Polizei', dealer: 'Autohaus', train: 'Bahnhof (Ringlinie)', ubahn: 'U-Bahn', town: 'Rathaus', race: 'Rennstrecke', army: 'Militär', port: 'Hafen', jail: 'Gefängnis', stadium: 'Stadion', golf: 'Golfplatz', cine: 'Autokino', camp: 'Camping', star: 'Sternwarte', tower: 'Funkturm', sun: 'Solarpark', fun: 'Freizeitpark', hotel: 'Strandhotel', boat: 'Yachthafen', wine: 'Weingut', casino: 'Casino', bank: 'Bank', museum: 'Museum', arcade: 'Spielhalle', gym: 'Fitnessstudio', mode: 'Mode & Friseur', diner: 'Diner' };
+const ICON_EMO = { town: '🏛️', race: '🏁', army: '🎖️', port: '⚓', jail: '⛓️', stadium: '⚽', golf: '⛳', cine: '🎬', camp: '⛺', star: '🔭', tower: '📡', sun: '☀️', fun: '🎡', hotel: '🏨', boat: '⛵', wine: '🍇', bank: '💰', museum: '🖼️', arcade: '👾', gym: '💪', mode: '👕', diner: '🍔' }; // Update 26
 function drawIcon(g, type, x, y, r) {
   g.save(); g.translate(x, y);
   g.fillStyle = 'rgba(6,12,26,.92)'; g.beginPath(); g.arc(0, 0, r, 0, Math.PI * 2); g.fill();
@@ -13203,7 +13620,7 @@ const distLabels = (() => {
 function sizeMap() { mapCv.width = innerWidth; mapCv.height = innerHeight; }
 function buildLegend() {
   const el = $('mapLegend'); el.innerHTML = '';
-  for (const k of ['gun', 'casino', 'club', 'shop', 'gas', 'kiosk', 'bar', 'hospital', 'police', 'airport', 'heli', 'dealer', 'train', 'ubahn', 'fun', 'race', 'stadium', 'golf', 'cine', 'port', 'army', 'jail', 'tower', 'hotel', 'boat', 'wine']) {
+  for (const k of ['gun', 'bank', 'mode', 'gym', 'arcade', 'diner', 'museum', 'casino', 'club', 'shop', 'gas', 'kiosk', 'bar', 'hospital', 'police', 'airport', 'heli', 'dealer', 'train', 'ubahn', 'fun', 'race', 'stadium', 'golf', 'cine', 'port', 'army', 'jail', 'tower', 'hotel', 'boat', 'wine']) {
     const row = document.createElement('div'), c = document.createElement('canvas'); c.width = c.height = 22; drawIcon(c.getContext('2d'), k, 11, 11, 10);
     row.appendChild(c); row.appendChild(document.createTextNode(ICON_NAME[k])); el.appendChild(row);
   }
@@ -13787,6 +14204,7 @@ function updateContext0() {
     if (w < 1.9 && Math.abs(u) < 1.4) { ctxAct = leaveBuilding; hint = '<b>[E]</b> Verlassen'; }
     else if (tp && tp.d < 2.0) { ctxAct = startTill; hint = '<b>[E]</b> Kasse leeren'; }
     else if (I.kind === 'casino') { const a = casAction(I); if (a) { ctxAct = a.act; hint = a.hint; } }
+    else if (I.spots) { const a = spotAction(I); if (a) { ctxAct = a.act; hint = a.hint; } }
     else if (I.clerk && I.clerk.alive && I.clerk.state !== 'cower' && I.clerk.state !== 'fight' && Math.hypot(I.clerk.pos.x - player.pos.x, I.clerk.pos.z - player.pos.z) < 3.4 && !robbery) {
       if (I.kind === 'gunshop') { ctxAct = openShop; hint = '<b>[E]</b> Einkaufen'; }
       else if (I.kind === 'bar' || I.kind === 'club') { ctxAct = () => buyHeal(I.kind === 'club' ? 25 : 15, 25, I.kind === 'club' ? 'Cocktail' : 'Drink'); hint = '<b>[E]</b> ' + (I.kind === 'club' ? 'Cocktail' : 'Drink') + ' kaufen ($' + (I.kind === 'club' ? 25 : 15) + ')'; }
@@ -14381,6 +14799,260 @@ function phoneCamera(dt) {
 // EINGABE
 // =====================================================================
 const canvas = renderer.domElement;
+// =====================================================================
+// UPDATE 33: DAS LEBEN IN DEN NEUEN GEBÄUDEN – Konto, Tresor, Laser, Spielautomaten, Training, Mode, Diner
+// HD = wird gespeichert, HS = nur für diese Sitzung
+// =====================================================================
+const HD = { konto: 0, zins: 0, expo: [], expoOk: false, hs: {}, tickets: 0, gym: { kraft: 0, tempo: 0, abwehr: 0 }, own: { start: 1 }, look: { out: 'start', hair: 'fade', col: 0x17100b, bart: 'stoppel', brille: null } };
+const HS = { g: null, arg: null, k: {}, t: 0, vaultT: 0, augeT: 0, tarnT: 0, kaffeeT: 0, sattT: 0, juke: -1, jt: 0, day: null, talkT: 6 };
+try { const s = JSON.parse(localStorage.getItem('bluecity_haus') || 'null'); if (s && typeof s === 'object') { const n = (v, d = 0) => typeof v === 'number' && isFinite(v) && v >= 0 ? v : d; HD.konto = Math.floor(n(s.konto)); HD.zins = Math.floor(n(s.zins)); HD.tickets = Math.floor(n(s.tickets)); HD.expoOk = !!s.expoOk; if (Array.isArray(s.expo)) HD.expo = EXPO.map(e => e.id).filter(i => s.expo.includes(i)); for (const k of ['flatter', 'schlange', 'sturm']) HD.hs[k] = Math.floor(n(s.hs && s.hs[k])); for (const k in HD.gym) HD.gym[k] = Math.min(35, Math.floor(n(s.gym && s.gym[k]))); if (s.own && typeof s.own === 'object') for (const k in s.own) if (s.own[k]) HD.own[k] = 1; if (s.look && typeof s.look === 'object') Object.assign(HD.look, s.look); } } catch (e) { }
+function hausSave() { try { localStorage.setItem('bluecity_haus', JSON.stringify(HD)); } catch (e) { } }
+const geld = n => '$' + Math.round(n).toLocaleString('de-DE');
+// --- Training: Sterne sammeln, 5 Stufen je Übung ---
+const GYM_AB = [3, 8, 15, 24, 35], gymLv = k => { let n = 0; while (n < 5 && HD.gym[k] >= GYM_AB[n]) n++; return n; }, gymStufe = k => 'Stufe ' + gymLv(k) + '/5';
+const gymHieb = () => 1 + 0.15 * gymLv('kraft'), gymTempo = () => (1 + 0.03 * gymLv('tempo')) * (gameT < HS.kaffeeT ? 1.12 : 1), gymHart = () => 1 - 0.04 * gymLv('abwehr');
+// --- Fenster (für alle neuen Häuser gleich aufgebaut) ---
+const hausEl = $('haus'), HAUS_G = {};
+function hausOpen(g, arg) {
+  if (uiOpen || !HAUS_G[g] || player.state !== 'alive') return; if (player.seat) standUpSeat();
+  uiOpen = 'haus'; HS.g = g; HS.arg = arg; HS.k = {}; mouseL = mouseR = false; for (const k in keys) keys[k] = false; if (phone.open) closePhone();
+  const G = HAUS_G[g]; hausEl.className = 'k_' + (G.cls || 'std'); if (G.start) G.start(arg); hausDraw(); hausEl.style.display = 'flex'; if (document.pointerLockElement) document.exitPointerLock();
+}
+function hausClose() {
+  if (uiOpen !== 'haus') return; const G = HAUS_G[HS.g]; if (G.end) G.end(); uiOpen = null; HS.g = null; hausEl.style.display = 'none'; hausEl.innerHTML = ''; if (running && !paused && !noLock && player.state === 'alive') lockPointer();
+}
+function hausDraw() {
+  if (!HS.g) return; const G = HAUS_G[HS.g], v = x => typeof x === 'function' ? x(HS.arg) : x, sc = hausEl.querySelector('.hb'), top = sc ? sc.scrollTop : 0;
+  hausEl.innerHTML = '<div class="hh"><div><h2>' + v(G.title) + '</h2><div class="sub">' + v(G.sub) + '</div></div><div class="hm">' + geld(player.money) + '</div><div class="hx" data-a="close" title="Schließen">✕</div></div><div class="hb">' + G.body(HS.arg) + '</div><div class="hres" id="hRes"></div><div class="hf">' + v(G.help) + ' · <b>[E]</b> / <b>[ESC]</b> schließen</div>';
+  const n = hausEl.querySelector('.hb'); if (n) n.scrollTop = top; if (G.ready) G.ready();
+}
+function hausSay(t, cls = '') { const e = $('hRes'); if (e) { e.className = 'hres ' + cls; e.innerHTML = t; } }
+function hausKey(e, down) {
+  const c = e.code; if (!down) { HS.k[c] = false; return; } if (e.repeat) { HS.k[c] = true; return; } HS.k[c] = true; const G = HAUS_G[HS.g];
+  if (c === 'Escape' || (c === 'KeyE' && !(G.busy && G.busy()))) { hausClose(); return; } if (G.key && G.key(c)) return;
+  if (/^(Digit|Numpad)[1-9]$/.test(c) && G.act) { const r = hausEl.querySelectorAll('.row[data-a]')[+c.slice(-1) - 1]; if (r && !r.classList.contains('off')) G.act(r.dataset.a, r); }
+}
+addEventListener('keyup', e => { if (uiOpen === 'haus') hausKey(e, false); });
+hausEl.addEventListener('mousedown', e => { e.preventDefault(); const t = e.target.closest('canvas'); if (t && HS.g && HAUS_G[HS.g].tap) { HAUS_G[HS.g].tap(); HS.k.Space = true; } }); addEventListener('mouseup', () => { HS.k.Space = false; }); hausEl.addEventListener('contextmenu', e => e.preventDefault());
+hausEl.addEventListener('click', e => { const t = e.target.closest('[data-a]'); if (!t || t.classList.contains('off') || !HS.g) return; if (t.dataset.a === 'close') hausClose(); else if (HAUS_G[HS.g].act) HAUS_G[HS.g].act(t.dataset.a, t); });
+const hausRow = (a, n, name, info, price, off, on) => '<div class="row' + (off ? ' off' : '') + (on ? ' on' : '') + '" data-a="' + a + '">' + (n ? '<span class="k">' + n + '</span>' : '') + '<div class="nm">' + name + (info ? '<div class="st">' + info + '</div>' : '') + '</div><div class="pr">' + price + '</div></div>';
+function hausPay(n) { if (player.money < n) { beep(160, 0.12, 'square', 0.04); hausSay('Nicht genug Geld!', 'bad'); return false; } changeMoney(-n); cashSound(); const m = hausEl.querySelector('.hm'); if (m) m.textContent = geld(player.money); return true; }
+// ---------------- BANK: Konto mit Zinsen ----------------
+const KONTO_MAXZINS = 1000;
+HAUS_G.konto = {
+  title: 'BLUE CITY BANK', sub: 'KONTO · 2 % ZINSEN PRO SPIELTAG', cls: 'bank', help: 'Geld auf dem Konto verlierst du nicht, wenn du stirbst oder verhaftet wirst',
+  body: () => { const S = [100, 1000, 10000, 0], bt = (a, t, off) => '<div class="btn' + (off ? ' off' : '') + '" data-a="' + a + '">' + t + '</div>'; return '<div class="kt"><div><small>Auf dem Konto</small><b>' + geld(HD.konto) + '</b></div><div><small>In der Tasche</small><b class="g">' + geld(player.money) + '</b></div><div><small>Zinsen bisher</small><b class="y">' + geld(HD.zins) + '</b></div></div><h3>Einzahlen</h3><div class="bts">' + S.map(n => bt('+' + n, n ? geld(n) : 'Alles', n ? player.money < n : !player.money)).join('') + '</div><h3>Abheben</h3><div class="bts">' + S.map(n => bt('-' + n, n ? geld(n) : 'Alles', n ? HD.konto < n : !HD.konto)).join('') + '</div><p>Um Mitternacht (Spielzeit) kommen die Zinsen dazu: gerade <b>' + geld(kontoZins()) + '</b> pro Tag, höchstens ' + geld(KONTO_MAXZINS) + '.</p>'; },
+  act(a) { const n = +a.slice(1), v = a[0] === '+' ? Math.min(player.money, n || Infinity) : Math.min(HD.konto, n || Infinity); if (!(v > 0)) return; if (a[0] === '+') { changeMoney(-v); HD.konto += v; } else { HD.konto -= v; changeMoney(v); } hausSave(); cashSound(); hausDraw(); hausSay((a[0] === '+' ? 'Eingezahlt: ' : 'Abgehoben: ') + geld(v), 'win'); },
+};
+const kontoZins = () => Math.min(KONTO_MAXZINS, Math.floor(HD.konto * 0.02));
+// ---------------- BANK: Tresor aufbohren ----------------
+function vaultStart(I) {
+  const V = I.vault; V.on = true; V.t = 0; I.hot = true; I.alarmed = true; if (I.door.shop) I.door.shop.robbedUntil = gameT + 300; addWanted(Math.max(1, 4 - wanted), 'Bankraub'); showMsg('ALARM! Bleib am Tresor, bis das Schloss durch ist!', 3.5);
+  for (const p of I.peds) if (p.alive) { if (p.role === 'bouncer') { say(p, pick(['Weg vom Tresor!', 'Waffe runter! Sofort!', 'Überfall!']), 'angry', 2); p.startFight(); } else { p.leaveSeat(); p.state = 'cower'; } }
+}
+function vaultUpdate(dt) {
+  const I = interior, V = I && I.vault; if (!V) return;
+  if (V.on) {
+    const [u, w] = toLocal(player.pos.x, player.pos.z), da = Math.hypot(u - 9.7, w - 15.9) < 2.8 && player.state === 'alive'; if (da) V.t += dt / 20; V.wheel.rotation.z += dt * (da ? 5 : 0.3);
+    if (da && R() < dt * 14) { const [x, z] = toWorld(9.7 + rand(-0.3, 0.3), 16.4); fxPuff(new THREE.Vector3(x, I.floorY + 1.6 + rand(-0.3, 0.3), z), sparkMat, 2, 0.2); noise(0.09, 0.06, 'bandpass', rand(2400, 3400), 5); }
+    const box = $('rob'); box.style.display = 'block'; box.querySelector('.rt').textContent = da ? 'TRESOR AUFBOHREN' : 'ZURÜCK ZUM TRESOR!'; $('robBar').style.width = Math.min(100, V.t * 100) + '%'; $('robVal').textContent = Math.floor(Math.min(1, V.t) * 100) + ' %';
+    if (V.t >= 1) { V.on = false; V.open = 1; HS.vaultT = gameT + 1200; box.style.display = 'none'; box.querySelector('.rt').textContent = 'ÜBERFALL'; const i = I.boxes.indexOf(V.box); if (i >= 0) I.boxes.splice(i, 1); noise(0.8, 0.2, 'lowpass', 320); beep(90, 0.9, 'sawtooth', 0.05, 40); showMsg('Tresor offen! Schnapp dir das Gold!', 3); }
+  }
+  if (V.open && V.a < 1) { V.a = Math.min(1, V.a + dt / 1.6); V.pv.rotation.y = 1.95 * smooth(0, 1, V.a); }
+  if (V.open && !I.vaultAlt) for (const l of V.loot) if (!l.taken) { const [x, z] = toWorld(l.u, l.w); if (Math.hypot(player.pos.x - x, player.pos.z - z) < 1.5) { l.taken = true; l.g.visible = false; const n = 2000 + Math.round(R() * 10) * 100; changeMoney(n); cashSound(); const r = V.loot.filter(q => !q.taken).length; showMsg('Goldbarren: +' + geld(n) + (r ? ' · noch ' + r + ' Stapel' : ' · Alles eingesackt. Jetzt raus hier!'), 2); } }
+}
+// ---------------- MUSEUM: Laser und das Blaue Auge ----------------
+const AUGE_WERT = 12000;
+function neuLaser(I, t) {
+  const HE = I.heist; for (const b of HE.beams) { b.w = b.w0 + (b.ph && b.kind === 'low' ? Math.sin(t * 1.1) * 0.55 : 0); b.g.position.z = b.w; b.live = !HE.off && (b.kind !== 'blink' || (t * 0.45 + b.ph) % 1 < 0.52); b.g.visible = b.live; } HE.beamM.opacity = 0.75 + 0.2 * Math.sin(t * 9); if (HE.jewel.visible) HE.jewel.rotation.y = t * 0.8; HE.cage.position.y = HE.shut ? 1.65 : 4;
+}
+function heistAlarm(I) {
+  const HE = I.heist; HE.shut = true; HE.on = false; HE.off = true; HE.cage.visible = true; I.hot = true; I.alarmed = true; showMsg('ALARM! Du hast einen Laser berührt. Die Vitrine ist zu!', 3); addWanted(Math.max(1, 2 - wanted), 'Einbruch im Museum');
+  for (let k = 0; k < 6; k++) setTimeout(() => { if (interior === I) beep(k % 2 ? 620 : 880, 0.26, 'square', 0.05); }, k * 280); for (const p of I.peds) if (p.alive) { if (p.role === 'bouncer') { say(p, pick(['Stehen bleiben!', 'Hände weg vom Blauen Auge!', 'Einbrecher!']), 'angry', 2); p.startFight(); } else p.scare(player.pos.x, player.pos.z, 8); }
+}
+function heistUpdate(dt) {
+  const I = interior, HE = I && I.heist; if (!HE) return; const [u, w] = toLocal(player.pos.x, player.pos.z), y = player.pos.y - I.floorY, top = y + (player.crouch ? 1.5 : 1.95);
+  if (!HE.off && !HE.shut && player.state === 'alive' && Math.abs(u) < 5 && w > 19) for (const b of HE.beams) if (b.live && Math.abs(w - b.w) < 0.24 && (b.kind === 'low' ? y < 0.36 : b.kind === 'high' ? top > 1.62 : true)) { heistAlarm(I); break; }
+  if (HE.on) {
+    if (Math.hypot(u, w - 30.6) > 2.6 || player.state !== 'alive') { HE.on = false; $('rob').style.display = 'none'; showMsg('Zu weit weg von der Vitrine', 1.5); return; } HE.t += dt / 4.5; if (R() < dt * 9) { const [x, z] = toWorld(rand(-0.4, 0.4), 30.1); fxPuff(new THREE.Vector3(x, I.floorY + 1.6, z), sparkMat, 1, 0.12); noise(0.05, 0.03, 'highpass', 4200); }
+    const box = $('rob'); box.style.display = 'block'; box.querySelector('.rt').textContent = 'GLAS SCHNEIDEN'; $('robBar').style.width = Math.min(100, HE.t * 100) + '%'; $('robVal').textContent = Math.floor(Math.min(1, HE.t) * 100) + ' %';
+    if (HE.t >= 1) { HE.on = false; HE.done = true; HE.off = true; HE.jewel.visible = false; HS.augeT = gameT + 1800; box.style.display = 'none'; box.querySelector('.rt').textContent = 'ÜBERFALL'; changeMoney(AUGE_WERT); cashSound(); bigMsg('DAS BLAUE AUGE', 'linear-gradient(180deg,#e8f7ff,#2f8fff)', '+' + geld(AUGE_WERT) + ' · Raus, bevor es jemand merkt!'); setTimeout(hideBig, 3200); HE.weg = 14; }
+  }
+  if (HE.weg > 0) { HE.weg -= dt; if (HE.weg <= 0) { showMsg('Der Diebstahl ist aufgeflogen!', 2.5); I.hot = true; addWanted(Math.max(1, 3 - wanted), 'Juwelendiebstahl'); for (const p of I.peds) if (p.alive && p.role === 'bouncer') p.startFight(); } }
+}
+HAUS_G.expo = {
+  title: e => e.t, sub: e => e.y, cls: 'expo', help: e => HD.expo.length + ' von ' + EXPO.length + ' Ausstellungsstücken gesehen',
+  start(e) { if (!HD.expo.includes(e.id)) { HD.expo.push(e.id); beep(1046, 0.12, 'sine', 0.05); if (HD.expo.length >= EXPO.length && !HD.expoOk) { HD.expoOk = true; changeMoney(1500); setTimeout(() => { hausSay('Alle 8 gesehen! Du bist jetzt Museumskenner: +$1.500', 'win'); cashSound(); }, 50); } hausSave(); } },
+  body: e => (e.pic ? '<img src="' + expoTex(e.id).image.toDataURL('image/jpeg', 0.9) + '">' : '') + '<p class="big">' + e.x + '</p>',
+};
+// ---------------- SPIELHALLE: drei Automaten ----------------
+function arcDemo(g, k, t) { // Vorschau auf den Automaten
+  g.fillStyle = k === 'flatter' ? '#2b3f8f' : k === 'schlange' ? '#04140f' : '#05051a'; g.fillRect(0, 0, 128, 96);
+  if (k === 'flatter') { g.fillStyle = '#3fae6a'; for (let i = 0; i < 3; i++) { const x = ((i * 52 - t * 22) % 156 + 156) % 156 - 20, h = 22 + (i * 17) % 26; g.fillRect(x, 0, 15, h); g.fillRect(x, h + 36, 15, 96); } const y = 44 + Math.sin(t * 3) * 9; g.fillStyle = '#ff6fae'; g.fillRect(34, y, 12, 8); g.fillRect(44, y - 7, 4, 9); g.fillRect(44, y - 9, 8, 4); g.fillStyle = '#ffd25c'; g.fillRect(52, y - 8, 4, 3); }
+  else if (k === 'schlange') { for (let i = 0; i < 12; i++) { const a = t * 1.2 - i * 0.16; g.fillStyle = i ? '#3fff9a' : '#ffffff'; g.fillRect(60 + Math.round(Math.cos(a) * 6) * 6, 44 + Math.round(Math.sin(a * 2) * 4) * 6, 5, 5); } g.fillStyle = '#ff5a9e'; g.fillRect(96, 18, 6, 6); }
+  else { g.fillStyle = '#fff'; for (let i = 0; i < 24; i++) g.fillRect((i * 53) % 128, (i * 31 + t * 26) % 96, 1, 2); const m = PIX_MON[0]; for (let q = 0; q < 3; q++) { g.fillStyle = ['#ff5a9e', '#22e6ff', '#ffd25c'][q]; m.forEach((r, y) => { for (let x = 0; x < 11; x++) if (r[x] === 'X') g.fillRect(12 + q * 38 + Math.sin(t) * 8 + x * 2.4, 14 + y * 2.4, 2, 2); }); } g.fillStyle = '#9fd0ff'; g.fillRect(58 + Math.sin(t * 1.4) * 34, 82, 12, 6); g.fillRect(62 + Math.sin(t * 1.4) * 34, 77, 4, 6); }
+}
+const ARC = { st: 'start', s: 0, cv: null, g: null, W: 640, H: 420 };
+function arcGame(k, title, col, info, tix, G) {
+  HAUS_G[k] = {
+    title, sub: () => 'REKORD ' + (HD.hs[k] || 0) + ' · TICKETS ' + HD.tickets, cls: 'arc', help: info, busy: () => ARC.st === 'run',
+    start() { ARC.st = 'start'; ARC.s = 0; ARC.t = 0; G.init(); }, body: () => '<canvas id="arcCv" width="' + ARC.W + '" height="' + ARC.H + '"></canvas>', ready() { ARC.cv = $('arcCv'); ARC.g = ARC.cv.getContext('2d'); },
+    go() { if (ARC.st === 'run' || (ARC.st === 'over' && ARC.t < 0.7)) return; if (!hausPay(5)) return; ARC.st = 'run'; ARC.s = 0; ARC.t = 0; G.init(); hausSay(''); },
+    key(c) { if (ARC.st !== 'run') { if (c === 'Space' || c === 'Enter') { this.go(); return true; } return false; } return G.key ? G.key(c) : false; }, tap() { if (ARC.st !== 'run') this.go(); else if (G.key) G.key('Space'); },
+    draw(dt) {
+      const g = ARC.g; if (!g) return; ARC.t += dt; if (ARC.st === 'run') { G.step(dt); if (ARC.st === 'over') this.over(); } G.paint(g, ARC.W, ARC.H);
+      g.font = '700 26px "Bebas Neue", Impact, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'top'; g.fillStyle = '#fff'; g.fillText('PUNKTE ' + ARC.s, 14, 10);
+      if (ARC.st !== 'run') { g.fillStyle = 'rgba(4,6,20,.62)'; g.fillRect(0, 0, ARC.W, ARC.H); g.textAlign = 'center'; g.fillStyle = col; g.font = '700 62px "Bebas Neue", Impact, sans-serif'; g.fillText(ARC.st === 'over' ? 'GAME OVER' : title, ARC.W / 2, 118); g.fillStyle = '#fff'; g.font = '700 30px "Bebas Neue", Impact, sans-serif'; g.fillText(ARC.st === 'over' ? ARC.s + ' PUNKTE · +' + ARC.tix + ' TICKETS' : 'SAMMLE TICKETS FÜR PREISE', ARC.W / 2, 196); if (Math.sin(ARC.t * 5) > -0.4) { g.fillStyle = '#ffd25c'; g.fillText('LEERTASTE = START ($5)', ARC.W / 2, 258); } }
+    },
+    over() { ARC.t = 0; ARC.tix = Math.min(60, Math.floor(ARC.s * tix)); HD.tickets += ARC.tix; const rec = ARC.s > (HD.hs[k] || 0); if (rec) HD.hs[k] = ARC.s; hausSave(); beep(300, 0.4, 'square', 0.05, 90); hausSay(rec && ARC.s ? 'NEUER REKORD: ' + ARC.s + '!' : '', 'win'); if (rec && ARC.s) setTimeout(() => pling(audio.world, 1046, [[1, 1, 1], [1.5, 0.6, 0.8], [2, 0.5, 0.7]], 0.6, 0.06), 350); const e = hausEl.querySelector('.sub'); if (e) e.textContent = 'REKORD ' + (HD.hs[k] || 0) + ' · TICKETS ' + HD.tickets; }, end() { if (ARC.st === 'run' && ARC.s > 0) this.over(); ARC.g = null; },
+  };
+}
+{ // FLAMINGO-FLATTER: durch die Lücken zwischen den Hochhäusern
+  const F = {}, gap = () => Math.max(112, 158 - ARC.s * 1.6);
+  arcGame('flatter', 'FLAMINGO-FLATTER', '#ff7ab8', '<b>[Leertaste]</b> / Klick = flattern', 1.2, {
+    init() { F.y = 190; F.v = -270; F.p = []; F.d = 0; F.a = 0; }, key(c) { if (c === 'Space' || c === 'KeyW' || c === 'ArrowUp' || c === 'Enter') { F.v = -285; F.a = 0.25; beep(520, 0.07, 'square', 0.025, 760); return true; } return false; },
+    step(dt) { const v = 170 + Math.min(130, ARC.s * 4); F.v += 860 * dt; F.y += F.v * dt; F.a -= dt; F.d -= v * dt; if (F.d <= 0) { F.d = 235; const h = gap(); F.p.push({ x: ARC.W + 40, y: 50 + R() * (ARC.H - h - 120), h, c: Math.floor(R() * 4) }); } for (const p of F.p) { p.x -= v * dt; if (!p.ok && p.x + 58 < 150) { p.ok = 1; ARC.s++; beep(880, 0.07, 'square', 0.03); } if (p.x < 176 && p.x + 58 > 134 && (F.y - 13 < p.y || F.y + 15 > p.y + p.h)) ARC.st = 'over'; } F.p = F.p.filter(p => p.x > -80); if (F.y > ARC.H - 30 || F.y < -30) ARC.st = 'over'; },
+    paint(g, w, h) {
+      const q = g.createLinearGradient(0, 0, 0, h); q.addColorStop(0, '#23327e'); q.addColorStop(0.7, '#ff9a6a'); q.addColorStop(1, '#ffd08a'); g.fillStyle = q; g.fillRect(0, 0, w, h); g.fillStyle = '#ffeaae'; g.beginPath(); g.arc(470, 300, 46, 0, 7); g.fill(); g.fillStyle = 'rgba(40,40,100,.55)'; for (let k = 0; k < 16; k++) { const x = ((k * 46 - (ARC.t || 0) * 24) % 736 + 736) % 736 - 48; g.fillRect(x, h - 60 - (k * 53) % 90, 40, 160); }
+      for (const p of F.p) { const c = ['#2f7fd0', '#22a89a', '#7a5ad0', '#d05a8a'][p.c]; for (const [y, hh] of [[0, p.y], [p.y + p.h, h - p.y - p.h]]) { g.fillStyle = c; g.fillRect(p.x, y, 58, hh); g.fillStyle = 'rgba(255,240,180,.65)'; for (let yy = y + 10; yy < y + hh - 8; yy += 18) for (let i = 0; i < 4; i++) if ((yy * 7 + i * 13 + p.c) % 5 > 1) g.fillRect(p.x + 7 + i * 12, yy, 7, 9); } g.fillStyle = '#f4f4f0'; g.fillRect(p.x - 4, p.y - 8, 66, 8); g.fillRect(p.x - 4, p.y + p.h, 66, 8); }
+      g.save(); g.translate(152, F.y); g.rotate(clamp(F.v / 900, -0.4, 0.8)); g.fillStyle = '#ff6fae'; g.beginPath(); g.ellipse(0, 0, 19, 12, 0, 0, 7); g.fill(); g.strokeStyle = '#ff6fae'; g.lineWidth = 6; g.lineCap = 'round'; g.beginPath(); g.moveTo(13, -4); g.quadraticCurveTo(26, -10, 20, -20); g.quadraticCurveTo(20, -28, 28, -26); g.stroke(); g.fillStyle = '#1a1418'; g.beginPath(); g.moveTo(30, -30); g.lineTo(41, -21); g.lineTo(29, -22); g.fill(); g.fillStyle = '#ff94c4'; g.beginPath(); g.ellipse(-4, F.a > 0 ? -9 : 4, 13, 6, F.a > 0 ? 0.5 : -0.3, 0, 7); g.fill(); g.strokeStyle = '#ffb0d0'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(-10, 8); g.lineTo(-26, 14); g.stroke(); g.restore(); g.fillStyle = '#17427c'; g.fillRect(0, h - 16, w, 16);
+    },
+  });
+}
+{ // NEON-SCHLANGE
+  const S = {}, N = 32, M2 = 20, C = 20; const food = () => { do { S.f = [Math.floor(R() * N), 1 + Math.floor(R() * (M2 - 1))]; } while (S.b.some(q => q[0] === S.f[0] && q[1] === S.f[1])); };
+  arcGame('schlange', 'NEON-SCHLANGE', '#3fff9a', '<b>[W A S D]</b> / Pfeile = lenken', 1, {
+    init() { S.b = [[10, 10], [9, 10], [8, 10], [7, 10]]; S.d = [1, 0]; S.q = []; S.t = 0; food(); }, key(c) { const d = { KeyW: [0, -1], ArrowUp: [0, -1], KeyS: [0, 1], ArrowDown: [0, 1], KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0] }[c]; if (!d) return false; const l = S.q[S.q.length - 1] || S.d; if (d[0] !== -l[0] || d[1] !== -l[1]) if (S.q.length < 3 && (d[0] !== l[0] || d[1] !== l[1])) S.q.push(d); return true; },
+    step(dt) { S.t += dt; const T = Math.max(0.055, 0.125 - ARC.s * 0.0014); while (S.t > T && ARC.st === 'run') { S.t -= T; if (S.q.length) S.d = S.q.shift(); const h = [S.b[0][0] + S.d[0], S.b[0][1] + S.d[1]]; if (h[0] < 0 || h[0] >= N || h[1] < 0 || h[1] > M2 || S.b.some((q, i) => i < S.b.length - 1 && q[0] === h[0] && q[1] === h[1])) { ARC.st = 'over'; return; } S.b.unshift(h); if (h[0] === S.f[0] && h[1] === S.f[1]) { ARC.s++; beep(620 + ARC.s * 12, 0.08, 'square', 0.03, 980); food(); } else S.b.pop(); } },
+    paint(g, w, h) { g.fillStyle = '#04100d'; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(63,255,154,.09)'; g.lineWidth = 1; g.beginPath(); for (let x = 0; x <= N; x++) { g.moveTo(x * C, 0); g.lineTo(x * C, h); } for (let y = 0; y <= M2; y++) { g.moveTo(0, y * C); g.lineTo(w, y * C); } g.stroke(); const p = 1 + 0.15 * Math.sin((ARC.t || 0) * 8); g.fillStyle = '#ff5a9e'; g.shadowColor = '#ff5a9e'; g.shadowBlur = 16; g.beginPath(); g.arc(S.f[0] * C + 10, S.f[1] * C + 10, 7.5 * p, 0, 7); g.fill(); S.b.forEach((q, i) => { const k = 1 - i / S.b.length * 0.6; g.shadowColor = '#3fff9a'; g.shadowBlur = i < 4 ? 14 : 0; g.fillStyle = i ? 'rgb(' + Math.round(30 * k) + ',' + Math.round(255 * k) + ',' + Math.round(150 * k) + ')' : '#eafff4'; g.fillRect(q[0] * C + 1.5, q[1] * C + 1.5, C - 3, C - 3); }); g.shadowBlur = 0; },
+  });
+}
+{ // STERNENSTURM: Raumschiff gegen Pixel-Monster
+  const Z = {}, wave = () => { Z.n++; const r = Math.min(5, 2 + Math.floor(Z.n / 2)); Z.e = []; for (let y = 0; y < r; y++) for (let x = 0; x < 8; x++) Z.e.push({ x: 70 + x * 62, y: 50 + y * 40, k: (y + Z.n) % 2, c: (y + Z.n) % 5 }); Z.dx = 1; }, COL = ['#ff5a9e', '#22e6ff', '#ffd25c', '#3fff9a', '#b48cff'];
+  arcGame('sturm', 'STERNENSTURM', '#7fb0ff', '<b>[A] [D]</b> = fliegen · <b>[Leertaste]</b> halten = schießen', 0.045, {
+    init() { Z.x = 320; Z.n = 0; Z.l = 3; Z.b = []; Z.s = []; Z.cd = 0; Z.inv = 0; Z.f = []; wave(); }, key(c) { return ['KeyA', 'KeyD', 'Space', 'ArrowLeft', 'ArrowRight'].includes(c); },
+    step(dt) {
+      const k = HS.k; Z.x = clamp(Z.x + ((k.KeyD || k.ArrowRight ? 1 : 0) - (k.KeyA || k.ArrowLeft ? 1 : 0)) * 330 * dt, 24, ARC.W - 24); Z.cd -= dt; Z.inv -= dt; if (k.Space && Z.cd <= 0) { Z.cd = 0.27; Z.b.push({ x: Z.x, y: ARC.H - 50 }); beep(980, 0.06, 'square', 0.02, 420); }
+      let edge = false; const v = (22 + Z.n * 9) * (1 + (1 - Z.e.length / 40) * 1.3); for (const e of Z.e) { e.x += Z.dx * v * dt; if (e.x < 26 || e.x > ARC.W - 26) edge = true; if (e.y > ARC.H - 80) ARC.st = 'over'; if (R() < dt * (0.028 + Z.n * 0.008)) Z.s.push({ x: e.x, y: e.y + 12 }); } if (edge) { Z.dx *= -1; for (const e of Z.e) { e.x += Z.dx * 5; e.y += 13; } }
+      for (const b of Z.b) { b.y -= 520 * dt; for (const e of Z.e) if (!e.x0 && Math.abs(b.x - e.x) < 20 && Math.abs(b.y - e.y) < 15) { e.x0 = 1; b.y = -99; ARC.s += 10; Z.f.push({ x: e.x, y: e.y, t: 0.3, c: e.c }); noise(0.1, 0.05, 'lowpass', 1400); break; } } Z.b = Z.b.filter(b => b.y > -20); Z.e = Z.e.filter(e => !e.x0); for (const f of Z.f) f.t -= dt; Z.f = Z.f.filter(f => f.t > 0);
+      for (const s of Z.s) { s.y += (190 + Z.n * 14) * dt; if (Z.inv <= 0 && Math.abs(s.x - Z.x) < 17 && Math.abs(s.y - (ARC.H - 34)) < 14) { s.y = 9999; Z.l--; Z.inv = 1.6; noise(0.4, 0.12, 'lowpass', 500); if (Z.l <= 0) ARC.st = 'over'; } } Z.s = Z.s.filter(s => s.y < ARC.H + 10); if (!Z.e.length && ARC.st === 'run') { ARC.s += 50; wave(); pling(audio.world, 784, [[1, 1, 1], [1.5, 0.6, 0.8]], 0.4, 0.05); }
+    },
+    paint(g, w, h) { g.fillStyle = '#05061c'; g.fillRect(0, 0, w, h); for (let i = 0; i < 70; i++) { g.fillStyle = i % 5 ? 'rgba(255,255,255,.5)' : '#9fd0ff'; g.fillRect((i * 97) % w, (i * 61 + (ARC.t || 0) * (18 + i % 4 * 16)) % h, 2, 2); } for (const e of Z.e) { g.fillStyle = COL[e.c]; PIX_MON[e.k].forEach((r, y) => { for (let x = 0; x < 11; x++) if (r[x] === 'X') g.fillRect(e.x - 16.5 + x * 3, e.y - 12 + y * 3, 3, 3); }); } g.fillStyle = '#ffffa0'; for (const b of Z.b) g.fillRect(b.x - 1.5, b.y, 3, 12); g.fillStyle = '#ff4050'; for (const s of Z.s) g.fillRect(s.x - 2, s.y, 4, 11); for (const f of Z.f) { g.fillStyle = COL[f.c]; for (let k = 0; k < 9; k++) g.fillRect(f.x + Math.cos(k * 0.7) * (0.3 - f.t) * 90, f.y + Math.sin(k * 0.7) * (0.3 - f.t) * 90, 4, 4); } if (Z.inv <= 0 || Math.sin((ARC.t || 0) * 30) > 0) { const x = Z.x, y = h - 34; g.fillStyle = '#9fd0ff'; g.beginPath(); g.moveTo(x, y - 18); g.lineTo(x + 20, y + 14); g.lineTo(x, y + 7); g.lineTo(x - 20, y + 14); g.fill(); g.fillStyle = '#ff9a3c'; g.fillRect(x - 4, y + 10, 8, 6 + 5 * Math.abs(Math.sin((ARC.t || 0) * 25))); } g.fillStyle = '#ff5a7a'; for (let k = 0; k < Z.l; k++) g.fillRect(w - 26 - k * 22, 14, 14, 12); },
+  });
+}
+const PREISE = [
+  { id: 'snack', n: 'Süßigkeiten-Tüte', i: 'Füllt dein Leben ganz auf', t: 10, buy() { player.health = 100; } },
+  { id: 'cash', n: 'Umschlag mit Bargeld', i: '$400', t: 35, buy() { changeMoney(400); } },
+  { id: 'sticky', n: '5 Haftbomben', i: 'Der Chef fragt lieber nicht, wofür', t: 50, buy() { giveWeapon('sticky', 5); saveGame(); } },
+  { id: 'pixel', n: 'Pixel-Jacke', i: 'Seltenes Outfit · anziehen bei Flamingo Style', t: 90, out: 1 },
+  { id: 'gold', n: 'Goldener Anzug', i: 'Das seltenste Outfit der Insel · anziehen bei Flamingo Style', t: 200, out: 1 },
+];
+HAUS_G.preise = {
+  title: 'GEWINNE', sub: () => 'DU HAST ' + HD.tickets + ' TICKETS', cls: 'std', help: 'Tickets gibt es an den drei großen Automaten · <b>[1-5]</b> tauschen', body: () => PREISE.map((p, i) => { const has = p.out && HD.own[p.id]; return hausRow(p.id, i + 1, p.n, has ? 'Hast du schon' : p.i, p.t + ' Tickets', has || HD.tickets < p.t); }).join(''),
+  act(a) { const p = PREISE.find(q => q.id === a); if (!p || HD.tickets < p.t || (p.out && HD.own[p.id])) return; HD.tickets -= p.t; if (p.out) HD.own[p.id] = 1; else p.buy(); hausSave(); pling(audio.world, 1318, [[1, 1, 1], [1.26, 0.6, 0.8], [1.5, 0.5, 0.7]], 0.5, 0.06); hausDraw(); hausSay('Bitte schön: ' + p.n + '!', 'win'); },
+};
+// ---------------- FITNESSSTUDIO: drei Übungen ----------------
+const TR = { st: 'start', t: 0, p: 0, g: null };
+function training(k, title, what, info, G) {
+  HAUS_G[k] = {
+    title, sub: () => what + ' · STUFE ' + gymLv(k) + ' VON 5', cls: 'gym', help: info, busy: () => TR.st === 'run',
+    body: () => { const l = gymLv(k), a = l ? GYM_AB[l - 1] : 0, b = GYM_AB[Math.min(4, l)], f = l >= 5 ? 100 : (HD.gym[k] - a) / (b - a) * 100; return '<canvas id="trCv" width="640" height="300"></canvas><div class="lv"><span>Stufe ' + l + '</span><i><u style="width:' + f + '%"></u></i><span>' + (l >= 5 ? 'Maximum' : (b - HD.gym[k]) + ' ★ bis Stufe ' + (l + 1)) + '</span></div><p>' + G.info() + '</p>'; },
+    start() { TR.st = 'start'; TR.t = 0; TR.p = 0; G.init(); }, ready() { TR.g = $('trCv').getContext('2d'); },
+    go() { if (TR.st === 'run' || (TR.st === 'over' && TR.t < 0.6)) return; if (!hausPay(20)) return; TR.st = 'run'; TR.t = 0; TR.p = 0; G.init(); hausSay(''); },
+    key(c) { if (TR.st !== 'run') { if (c === 'Space' || c === 'Enter') { this.go(); return true; } return false; } return G.key ? G.key(c) : false; }, tap() { if (TR.st !== 'run') this.go(); else if (G.key) G.key('Space'); },
+    draw(dt) {
+      const g = TR.g; if (!g) return; TR.t += dt; if (TR.st === 'run') { const r = G.step(dt); if (r !== undefined) { this.over(r); return; } } g.fillStyle = '#171b21'; g.fillRect(0, 0, 640, 300); g.fillStyle = 'rgba(255,122,31,.12)'; for (let i = -4; i < 12; i++) { g.beginPath(); g.moveTo(i * 70, 300); g.lineTo(i * 70 + 30, 300); g.lineTo(i * 70 + 180, 0); g.lineTo(i * 70 + 150, 0); g.fill(); } G.paint(g);
+      if (TR.st !== 'run') { g.fillStyle = 'rgba(8,10,14,.66)'; g.fillRect(0, 0, 640, 300); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#ff9a3c'; g.font = '700 58px "Bebas Neue", Impact, sans-serif'; g.fillText(TR.st === 'over' ? '★'.repeat(TR.r) + '☆'.repeat(3 - TR.r) : title, 320, 110); g.fillStyle = '#fff'; g.font = '700 28px "Bebas Neue", Impact, sans-serif'; g.fillText((TR.st === 'over' ? 'NOCH EINMAL' : 'START') + ': LEERTASTE ($20)', 320, 186); }
+    },
+    over(r) { const l = gymLv(k); TR.st = 'over'; TR.t = 0; TR.r = r; HD.gym[k] = Math.min(35, HD.gym[k] + r); hausSave(); hausDraw(); const n = gymLv(k); if (n > l) { hausSay('AUFGESTIEGEN: ' + what + ' Stufe ' + n + '!', 'win'); pling(audio.world, 880, [[1, 1, 1], [1.25, 0.7, 0.9], [1.5, 0.6, 0.8], [2, 0.5, 0.7]], 0.7, 0.06); } else hausSay(['Das war nichts. Gleich noch mal!', 'Geht so. 1 Stern!', 'Gut! 2 Sterne!', 'PERFEKT! 3 Sterne!'][r], r ? 'win' : 'bad'); const c = interior && interior.clerk; if (c && c.alive && r === 3) { c.talkCD = 0; say(c, 'So will ich das sehen!', '', 2); } }, end() { TR.g = null; TR.st = 'start'; },
+  };
+}
+{ const Q = {}; training('kraft', 'BOXSACK', 'KRAFT', '<b>[Leertaste]</b> / Klick, wenn der Zeiger im grünen Feld ist', { // 8 Schläge
+  info: () => 'Jede Stufe: Fäuste, Messer und Schläger richten 15 % mehr Schaden an.', init() { Q.x = 0; Q.d = 1; Q.n = 0; Q.s = 0; Q.z = 0.5; Q.h = 0; Q.w = 0; },
+  key(c) { if (c !== 'Space' && c !== 'Enter') return false; if (Q.w > 0) return true; const e = Math.abs(Q.x - Q.z); const r = e < 0.035 ? 3 : e < 0.09 ? 2 : e < 0.16 ? 1 : 0; Q.s += r; Q.n++; Q.h = 0.5; Q.r = r; Q.w = 0.28; Q.z = rand(0.2, 0.8); if (interior) interior.bagHit = 0.7; if (r) hitSound(); else swingSound(); player.swingT = 0.32; player.punchT = 0.3; return true; },
+  step(dt) { Q.w -= dt; Q.h -= dt; Q.x += Q.d * dt * (0.85 + Q.n * 0.11); if (Q.x > 1) { Q.x = 1; Q.d = -1; } if (Q.x < 0) { Q.x = 0; Q.d = 1; } if (Q.n >= 8 && Q.w <= 0) return Q.s >= 20 ? 3 : Q.s >= 13 ? 2 : Q.s >= 7 ? 1 : 0; if (TR.t > 40) return 0; },
+  paint(g) { const x0 = 60, w = 520, y = 210; g.fillStyle = '#2a3038'; g.fillRect(x0, y, w, 40); for (const [r, c] of [[0.16, '#c8a02a'], [0.09, '#5fae3a'], [0.035, '#d8ffd0']]) { const a = Math.max(0, Q.z - r), b = Math.min(1, Q.z + r); g.fillStyle = c; g.fillRect(x0 + a * w, y, (b - a) * w, 40); } g.fillStyle = '#fff'; g.fillRect(x0 + Q.x * w - 3, y - 10, 6, 60); const s = Q.h > 0 ? Math.sin(Q.h * 22) * Q.h * 0.7 : 0; g.save(); g.translate(320, 0); g.rotate(s); g.fillStyle = '#8a1a1a'; g.beginPath(); g.roundRect ? g.roundRect(-34, 34, 68, 142, 20) : g.rect(-34, 34, 68, 142); g.fill(); g.fillStyle = '#14161a'; g.fillRect(-34, 92, 68, 18); g.strokeStyle = '#9aa2ab'; g.lineWidth = 4; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, 34); g.stroke(); g.restore(); g.fillStyle = '#fff'; g.font = '700 26px "Bebas Neue", Impact, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'top'; g.fillText('SCHLAG ' + Math.min(8, Q.n + 1) + '/8', 20, 16); if (Q.h > 0) { g.textAlign = 'center'; g.fillStyle = ['#ff6a6a', '#ffd25c', '#8fe06a', '#ffffff'][Q.r]; g.font = '700 40px "Bebas Neue", Impact, sans-serif'; g.fillText(['DANEBEN', 'OKAY', 'GUT!', 'VOLLTREFFER!'][Q.r], 480, 70); } } }); }
+{ const Q = {}; training('tempo', 'LAUFBAND', 'TEMPO', 'Abwechselnd <b>[A]</b> und <b>[D]</b> drücken, Tempo im grünen Bereich halten', {
+  info: () => 'Jede Stufe: Du sprintest 3 % schneller.', init() { Q.v = 0.35; Q.l = ''; Q.ok = 0; Q.ph = 0; }, key(c) { const k = c === 'KeyA' || c === 'ArrowLeft' ? 'A' : c === 'KeyD' || c === 'ArrowRight' ? 'D' : ''; if (!k) return c === 'Space'; if (k !== Q.l) { Q.v = Math.min(1, Q.v + 0.062); stepSound(0.05); } else Q.v = Math.max(0, Q.v - 0.05); Q.l = k; return true; },
+  step(dt) { Q.v = Math.max(0, Q.v - dt * (0.24 + Q.v * 0.24)); Q.ph += dt * (3 + Q.v * 16); const c = 0.6 + 0.12 * Math.sin(TR.t * 0.7); Q.c = c; if (Math.abs(Q.v - c) < 0.12) Q.ok += dt; if (TR.t > 14) { const f = Q.ok / 14; return f > 0.7 ? 3 : f > 0.45 ? 2 : f > 0.2 ? 1 : 0; } },
+  paint(g) { const x0 = 60, w = 520, y = 226, c = Q.c || 0.6; g.fillStyle = '#2a3038'; g.fillRect(x0, y, w, 34); g.fillStyle = '#5fae3a'; g.fillRect(x0 + (c - 0.12) * w, y, 0.24 * w, 34); g.fillStyle = '#fff'; g.fillRect(x0 + Q.v * w - 4, y - 8, 8, 50); g.fillStyle = '#2a3038'; g.fillRect(200, 186, 240, 12); g.fillStyle = '#4a525c'; for (let k = 0; k < 9; k++) g.fillRect(200 + ((k * 30 - Q.ph * 9) % 240 + 240) % 240, 188, 12, 8); const s = Math.sin(Q.ph), a = 0.7; g.strokeStyle = '#ffb27a'; g.lineCap = 'round'; g.lineWidth = 11; const L = (x, yy, q, l) => { g.beginPath(); g.moveTo(x, yy); g.lineTo(x + Math.sin(q) * l, yy + Math.cos(q) * l); g.lineTo(x + Math.sin(q) * l + Math.sin(q - 0.6) * l, yy + Math.cos(q) * l + Math.cos(q - 0.6) * l * 0.9); g.stroke(); }; g.strokeStyle = '#2a62e0'; L(316, 124, s * a, 30); L(316, 124, -s * a, 30); g.strokeStyle = '#ff7a1f'; g.lineWidth = 22; g.beginPath(); g.moveTo(316, 120); g.lineTo(324, 74); g.stroke(); g.strokeStyle = '#ffb27a'; g.lineWidth = 9; L(324, 78, -s * a + 0.5, 18); L(324, 78, s * a + 0.5, 18); g.fillStyle = '#ffb27a'; g.beginPath(); g.arc(330, 48, 14, 0, 7); g.fill(); g.fillStyle = '#fff'; g.font = '700 26px "Bebas Neue", Impact, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'top'; g.fillText('NOCH ' + Math.max(0, 14 - (TR.st === 'run' ? TR.t : 0)).toFixed(0) + ' S', 20, 16); g.textAlign = 'right'; g.fillText('IM TAKT ' + Math.round(Q.ok / 14 * 100) + ' %', 620, 16); } }); }
+{ const Q = {}; training('abwehr', 'HANTELBANK', 'HÄRTE', '<b>[Leertaste]</b> halten = drücken, loslassen = senken. Bleib im grünen Feld!', {
+  info: () => 'Jede Stufe: Treffer tun dir 4 % weniger weh.', init() { Q.y = 0.3; Q.v = 0; Q.c = 0.4; Q.ok = 0; }, key: c => c === 'Space', step(dt) { const up = HS.k.Space || HS.k.KeyW; Q.v = clamp(Q.v + (up ? 1.7 : -1.5) * dt, -0.8, 0.8); Q.y += Q.v * dt; if (Q.y < 0) { Q.y = 0; Q.v = 0; } if (Q.y > 1) { Q.y = 1; Q.v = 0; } Q.c = 0.5 + 0.28 * Math.sin(TR.t * 0.9) + 0.1 * Math.sin(TR.t * 2.1); if (Math.abs(Q.y - Q.c) < 0.13) Q.ok += dt; if (TR.t > 14) { const f = Q.ok / 14; return f > 0.72 ? 3 : f > 0.48 ? 2 : f > 0.24 ? 1 : 0; } },
+  paint(g) { const y0 = 270, h = 230; g.fillStyle = '#2a3038'; g.fillRect(560, y0 - h, 40, h); g.fillStyle = '#5fae3a'; g.fillRect(560, y0 - (Q.c + 0.13) * h, 40, 0.26 * h); g.fillStyle = '#fff'; g.fillRect(550, y0 - Q.y * h - 4, 60, 8); const y = 150 - Q.y * 74; g.fillStyle = '#20242b'; g.fillRect(170, 214, 230, 14); g.fillRect(190, 228, 12, 40); g.fillRect(370, 228, 12, 40); g.fillStyle = '#2a62e0'; g.fillRect(320, 190, 90, 24); g.fillStyle = '#ff7a1f'; g.fillRect(220, 184, 104, 30); g.fillStyle = '#ffb27a'; g.beginPath(); g.arc(204, 198, 16, 0, 7); g.fill(); g.strokeStyle = '#ffb27a'; g.lineWidth = 12; g.lineCap = 'round'; g.beginPath(); g.moveTo(240, 192); g.lineTo(230 - (1 - Q.y) * 22, (192 + y) / 2); g.lineTo(240, y + 6); g.stroke(); g.fillStyle = '#c4cad1'; g.fillRect(90, y, 300, 6); g.fillStyle = '#14161a'; g.fillRect(104, y - 38, 16, 82); g.fillRect(360, y - 38, 16, 82); g.fillStyle = '#ff7a1f'; g.fillRect(124, y - 28, 10, 62); g.fillRect(346, y - 28, 10, 62); g.fillStyle = '#fff'; g.font = '700 26px "Bebas Neue", Impact, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'top'; g.fillText('NOCH ' + Math.max(0, 14 - (TR.st === 'run' ? TR.t : 0)).toFixed(0) + ' S', 20, 16); g.fillText('SAUBER ' + Math.round(Q.ok / 14 * 100) + ' %', 150, 16); } }); }
+// ---------------- MODELADEN: Kleidung, Frisur, Farbe, Bart, Brille ----------------
+const nix = { extraBody: undefined, cuff: undefined, sleeveStripe: undefined, shoeStripe: undefined, belt: null };
+const OUTFITS = [
+  ['start', 'Blue-City-Bomberjacke', 'Dein Original', 0, {}],
+  ['strand', 'Strandtag', 'Muskelshirt und kurze Hose', 90, { ...nix, outfit: 'tank', jacket: null, shirt: 0xff7a5c, pants: 0x2a7f9e, bottoms: 'shorts', shoes: 0xf2f2f0 }],
+  ['shirt', 'Insel-Shirt', 'T-Shirt und Jeans', 120, { ...nix, outfit: 'tshirt', jacket: null, shirt: 0x22b0a4, pants: 0x3a4a68 }],
+  ['hoodie', 'Schwarzer Hoodie', 'Unauffällig. Meistens.', 180, { ...nix, outfit: 'hoodie', jacket: null, shirt: 0x1b1d22, pants: 0x2a2d33, shoes: 0x1a1a1a, sole: 0xf4f2ec }],
+  ['polo', 'Yachtclub-Polo', 'Als hättest du ein Boot', 240, { ...nix, outfit: 'polo', jacket: null, shirt: 0xf4f4f0, pants: 0xcdb894, shoes: 0x5a3a24, belt: 0x3a2418 }],
+  ['sport', 'Trainingsanzug', 'Rot mit weißen Streifen', 280, { ...nix, outfit: 'jacket', jacket: 0xc4202c, shirt: 0xf4f4f0, pants: 0xc4202c, cuff: 0xf4f4f0, sleeveStripe: 0xf4f4f0 }],
+  ['leder', 'Lederjacke', 'Schwarz, dazu enge Jeans', 450, { ...nix, outfit: 'jacket', jacket: 0x17140f, shirt: 0xe8e4dc, pants: 0x20283a, shoes: 0x15110f, belt: 0x141110 }],
+  ['pink', 'Flamingo-Jacke', 'Man sieht dich. Von überall.', 650, { ...nix, outfit: 'jacket', jacket: 0xff5a9e, shirt: 0xffffff, pants: 0xf4f0e6, cuff: 0xffc4dc, sleeveStripe: 0xffffff }],
+  ['anzug', 'Schwarzer Anzug', 'Für Geschäfte aller Art', 1100, { ...nix, outfit: 'suit', jacket: 0x15171c, shirt: 0xf4f4f0, pants: 0x15171c, shoes: 0x15110f }],
+  ['weiss', 'Weißer Anzug', 'Mit rosa Hemd. Typisch Insel.', 1600, { ...nix, outfit: 'suit', jacket: 0xf2ede0, shirt: 0xff9ac4, pants: 0xf2ede0, shoes: 0xe8dcc4 }],
+  ['pixel', 'Pixel-Jacke', 'Gewinn aus dem Pixel Palast', -90, { ...nix, outfit: 'jacket', jacket: 0x5a2ad0, shirt: 0x22e6ff, pants: 0x14101f, cuff: 0xff3fa4, sleeveStripe: 0x3fff9a, shoes: 0xff3fa4 }],
+  ['gold', 'Goldener Anzug', 'Hauptgewinn aus dem Pixel Palast', -200, { ...nix, outfit: 'suit', jacket: 0xe0ac38, shirt: 0x1a1410, pants: 0xe0ac38, shoes: 0xd9a020 }],
+];
+const FRISUREN = [['fade', 'Fade'], ['short', 'Kurz'], ['buzz', 'Raspelkurz'], ['bald', 'Glatze'], ['wavy', 'Wellen'], ['curly', 'Locken'], ['afro', 'Afro'], ['long', 'Lang'], ['ponytail', 'Zopf'], ['mohawk', 'Irokese'], ['cap', 'Kappe'], ['beanie', 'Mütze']];
+const HAARFARBEN = [[0x17100b, 'Schwarz'], [0x46301f, 'Braun'], [0xc8a46e, 'Blond'], [0x9c3a14, 'Rot'], [0xd6d1c8, 'Silber'], [0xff5a9e, 'Flamingo-Pink'], [0x2a7fff, 'Blue-City-Blau'], [0x2fbf6a, 'Giftgrün']];
+const BAERTE = [['stoppel', 'Dreitagebart'], ['glatt', 'Glatt rasiert'], ['short', 'Kurzer Bart'], ['full', 'Vollbart']], BRILLEN = [[null, 'Keine Brille'], ['sun', 'Sonnenbrille'], ['reg', 'Lesebrille']];
+function lookOpt(l) { const o = OUTFITS.find(q => q[0] === l.out) || OUTFITS[0]; return { ...PLAYER_LOOK, ...o[4], style: FRISUREN.some(q => q[0] === l.hair) ? l.hair : 'fade', hair: +l.col || 0x17100b, stubble: l.bart === 'stoppel', beard: l.bart === 'short' || l.bart === 'full' ? l.bart : null, glasses: l.brille === 'sun' || l.brille === 'reg' ? l.brille : null, hatCol: o[4].jacket || o[4].shirt || 0x1c4f96, hi: true }; }
+// Figur neu bauen und alles umhängen, was an ihr befestigt ist (Waffe, Handy, Weste)
+function playerLook(l) {
+  const a = player.h, n = makeHuman(lookOpt(l)), par = a.mesh.parent; while (a.hand.children.length) n.hand.add(a.hand.children[0]);
+  n.body.add(playerVest.light, playerVest.heavy); n.armL.add(playerVest.pads[0]); n.armR.add(playerVest.pads[1]); n.mesh.position.copy(a.mesh.position); n.mesh.rotation.y = a.mesh.rotation.y; n.mesh.visible = a.mesh.visible;
+  if (par) { par.remove(a.mesh); par.add(n.mesh); } player.h = n; a.dispose(); return n;
+}
+const MODE = { tab: 'out', sel: null }, sameLook = (a, b) => ['out', 'hair', 'col', 'bart', 'brille'].every(k => a[k] === b[k]);
+const modeList = () => MODE.tab === 'out' ? OUTFITS.map(o => ({ v: o[0], n: o[1], i: o[2], p: HD.own[o[0]] ? 0 : o[3] })) : MODE.tab === 'hair' ? FRISUREN.map(o => ({ v: o[0], n: o[1], p: 60 })) : MODE.tab === 'col' ? HAARFARBEN.map(o => ({ v: o[0], n: o[1], p: 40, c: o[0] })) : MODE.tab === 'bart' ? BAERTE.map(o => ({ v: o[0], n: o[1], p: 30 })) : BRILLEN.map(o => ({ v: o[0], n: o[1], p: o[0] ? 80 : 0 }));
+const modePreis = () => { const l = modeList().find(q => q.v === MODE.sel[MODE.tab]), cur = HD.look[MODE.tab] === MODE.sel[MODE.tab]; return { cur, p: l ? l.p : 0, l }; };
+HAUS_G.mode = {
+  title: 'FLAMINGO STYLE', sub: () => MODE.tab === 'out' ? 'KLEIDUNG' : 'FRISEUR FABIO', cls: 'mode', help: 'Klick = anprobieren · <b>[Leertaste]</b> kaufen · <b>[A] [D]</b> drehen',
+  start(t) { MODE.tab = t || 'out'; MODE.sel = { ...HD.look }; MODE.rot = 0; if (interior && interior.kind === 'mode') { const [x, z] = toWorld(0, 10.6); player.pos.set(x, interior.floorY, z); player.vy = 0; player.crouch = false; player.yaw = Math.atan2(-interior.ix, -interior.iz); MODE.yaw = player.yaw; camYaw = player.yaw + Math.PI - 0.42; camPitch = 0.06; } },
+  body: () => { const T = [['out', 'Kleidung'], ['hair', 'Frisur'], ['col', 'Haarfarbe'], ['bart', 'Bart'], ['brille', 'Brille']], q = modePreis(); return '<div class="tabs">' + T.map(t => '<div class="' + (t[0] === MODE.tab ? 'on' : '') + '" data-a="t:' + t[0] + '">' + t[1] + '</div>').join('') + '</div><div class="lst">' + modeList().map((o, i) => { const cur = HD.look[MODE.tab] === o.v; return hausRow('v:' + i, '', (o.c !== undefined ? '<em style="background:#' + o.c.toString(16).padStart(6, '0') + '"></em>' : '') + o.n, o.i, cur ? 'Trägst du' : o.p < 0 ? -o.p + ' Tickets' : o.p ? geld(o.p) : 'Gratis', false, MODE.sel[MODE.tab] === o.v); }).join('') + '</div><div class="btn big' + (q.cur || q.p < 0 ? ' off' : '') + '" data-a="buy">' + (q.cur ? 'Trägst du gerade' : q.p < 0 ? 'Nur im Pixel Palast zu gewinnen' : q.p ? 'Kaufen · ' + geld(q.p) : 'Anziehen') + '</div>'; },
+  act(a) {
+    if (a.startsWith('t:')) { this.back(); MODE.tab = a.slice(2); MODE.sel = { ...HD.look }; hausDraw(); return; } if (a === 'buy') { this.buy(); return; } const o = modeList()[+a.slice(2)]; if (!o || MODE.sel[MODE.tab] === o.v) return; MODE.sel[MODE.tab] = o.v; MODE.shown = true; playerLook(MODE.sel); beep(660, 0.05, 'sine', 0.03); hausDraw();
+  },
+  back() { if (MODE.shown) { MODE.shown = false; if (!sameLook(MODE.sel, HD.look)) playerLook(HD.look); } }, key(c) { if (c === 'Space' || c === 'Enter') { this.buy(); return true; } if (c === 'KeyS' || c === 'ArrowDown' || c === 'KeyW' || c === 'ArrowUp') { const l = modeList(), i = l.findIndex(o => o.v === MODE.sel[MODE.tab]); this.act('v:' + clamp(i + (c === 'KeyS' || c === 'ArrowDown' ? 1 : -1), 0, l.length - 1)); const r = hausEl.querySelector('.row.on'); if (r) r.scrollIntoView({ block: 'nearest' }); return true; } return false; },
+  buy() {
+    const q = modePreis(); if (q.cur || q.p < 0) return; if (q.p && !hausPay(q.p)) return; const neu = MODE.tab === 'out'; if (neu) HD.own[MODE.sel.out] = 1; HD.look = { ...MODE.sel }; MODE.shown = false; hausSave(); if (!q.p) doorSound(false); hausDraw(); hausSay('Steht dir!', 'win'); const p = neu ? interior && interior.clerk : interior && interior.fabio; if (p && p.alive) { p.talkCD = 0; say(p, pick(neu ? ['Wie für dich gemacht!', 'Damit fällst du auf!', 'Oh là là!'] : ['Schnipp, schnapp, fertig!', 'Da schaut ganz Bayside hin!', 'Ein Meisterwerk. Von mir!']), '', 2.4); }
+    if (wanted > 0 && gameT > HS.tarnT) { const w = wanted; wanted = Math.max(0, wanted - 2); wantedTimer = 0; HS.tarnT = gameT + 240; hausSay('So erkennt dich keiner: ' + (w - wanted) + (w - wanted > 1 ? ' Sterne' : ' Stern') + ' weniger!', 'win'); }
+  },
+  draw(dt) { const k = HS.k; MODE.rot += ((k.KeyD || k.ArrowRight ? 1 : 0) - (k.KeyA || k.ArrowLeft ? 1 : 0)) * dt * 2.6; if (MODE.yaw !== undefined) player.yaw = MODE.yaw + MODE.rot; }, end() { this.back(); },
+};
+// ---------------- DINER ----------------
+const DINER_MENU = [
+  { id: 'kaffee', n: 'Kaffee', p: 8, i: '2 Minuten lang 12 % schneller laufen', eat() { HS.kaffeeT = gameT + 120; } }, { id: 'shake', n: 'Milchshake', p: 12, i: '+25 Leben', eat() { player.health = Math.min(100, player.health + 25); } },
+  { id: 'pancake', n: 'Pancakes', p: 18, i: '+45 Leben', eat() { player.health = Math.min(100, player.health + 45); } }, { id: 'burger', n: 'Big Rosie Burger', p: 28, i: '+80 Leben', eat() { player.health = Math.min(100, player.health + 80); } },
+  { id: 'spezial', n: 'Rosies Spezial', p: 60, i: 'Volles Leben, danach heilst du 3 Minuten lang von selbst', eat() { player.health = 100; HS.sattT = gameT + 180; } }, { id: 'pie', n: 'Kirschkuchen', p: 14, i: '+30 Leben. Mit Sahne!', eat() { player.health = Math.min(100, player.health + 30); } },
+];
+HAUS_G.diner = {
+  title: 'ROSIE’S DINER', sub: () => 'LEBEN ' + Math.round(player.health) + ' / 100', cls: 'diner', help: '<b>[1-6]</b> / Klick = bestellen', body: () => DINER_MENU.map((m, i) => hausRow(m.id, i + 1, m.n, m.i, geld(m.p), player.money < m.p || (player.health >= 100 && m.id !== 'kaffee' && m.id !== 'spezial'))).join(''),
+  act(a) { const m = DINER_MENU.find(q => q.id === a); if (!m || !hausPay(m.p)) return; m.eat(); hausDraw(); hausSay('Guten Appetit: ' + m.n + '!', 'win'); const c = interior && interior.clerk; if (c && c.alive) { c.talkCD = 0; say(c, pick(['Lass es dir schmecken, Schätzchen!', 'Teller leer essen!', 'Nachschlag kostet extra.', 'Der Koch heißt Benny. Er meint es gut.']), '', 2.4); } },
+};
+// Jukebox: kleine Basslinien mit Melodie, gespielt mit den Tönen des Spiels
+const JUKE = [
+  { n: 'Boogie am Strand', bpm: 150, w: 'triangle', b: [0, 4, 7, 9, 10, 9, 7, 4], c: [0, 0, 5, 0, 7, 5, 0, 7], m: [12, -1, 16, -1, 19, 16, -1, 12] },
+  { n: 'Neon-Nächte', bpm: 118, w: 'sine', b: [0, -1, 7, -1, 0, -1, 7, 10], c: [0, -4, 3, -2], m: [24, 19, 15, 19, 22, 19, 15, 12] },
+  { n: 'Sonnenuntergang', bpm: 92, w: 'sine', b: [0, -1, -1, 7, -1, -1, 12, -1], c: [0, -3, 5, 7], m: [16, -1, 19, -1, 24, 23, 19, -1] },
+];
+function jukeTick() { if (HS.juke < 0 || !audio.ctx || paused) return; const J = JUKE[HS.juke]; HS.jt = HS.jt || 0; const now = gameT; if (!(HS.jn > now - 1)) HS.jn = now; if (now < HS.jn) return; HS.jn += 30 / J.bpm; const i = HS.jt++, r = J.c[Math.floor(i / 8) % J.c.length], b = J.b[i % 8], m = J.m[(i * 3 + Math.floor(i / 8) * 5) % 8]; if (b >= 0) beep(98 * Math.pow(2, (r + b) / 12), 0.2, 'triangle', 0.05); if (m >= 0 && i % 2 === 0) beep(196 * Math.pow(2, (r + m) / 12), 0.22, J.w, 0.022); if (i % 4 === 2) noise(0.04, 0.025, 'highpass', 5200); }
+// ---------------- läuft jedes Bild ----------------
+function hausUpdate(dt) { // Fenster (echte Zeit)
+  if (uiOpen !== 'haus') return; if (player.state !== 'alive' || !player.inside || !interior || !interior.spots) { hausClose(); return; } HS.t += dt; const G = HAUS_G[HS.g]; if (G.draw) G.draw(Math.min(dt, 0.05));
+}
+function neuUpdate(dt) { // Spielwelt
+  if (HS.day !== null && dayTime < HS.day - 0.5) { const z = kontoZins(); if (z > 0) { HD.konto += z; HD.zins += z; hausSave(); showMsg('Blue City Bank: ' + geld(z) + ' Zinsen auf deinem Konto', 3); } } HS.day = dayTime;
+  if (gameT < HS.sattT && player.state === 'alive' && player.health < 100) player.health = Math.min(100, player.health + dt * 2.5);
+  const I = interior; if (!player.inside || !I || !I.spots) return; if (I.bagHit > 0) I.bagHit = Math.max(0, I.bagHit - dt); if (I.vault) vaultUpdate(dt); if (I.heist) heistUpdate(dt);
+  HS.talkT -= dt; if (HS.talkT <= 0) { HS.talkT = rand(6, 12); const L = I.peds.filter(p => p.alive && p.neuTalk && p.state === 'idle' && !(p.talkCD > 0)); if (L.length && !I.alarmed) { const p = pick(L); p.talkCD = 5; say(p, pick(NEU_TALK[p.neuTalk]), '', 3); } }
+}
+function spotAction(I) {
+  const [u, w] = toLocal(player.pos.x, player.pos.z); let best = null, bd = 1e9; for (const s of I.spots) { const d = Math.hypot(s.u - u, s.w - w); if (d < s.r && d < bd) { if (s.clerk && (!I.clerk || !I.clerk.alive || I.clerk.state === 'cower' || I.clerk.state === 'fight' || robbery)) continue; const h = typeof s.hint === 'function' ? s.hint() : s.hint; if (!h) continue; bd = d; best = { act: s.act, hint: h + (s.clerk && arms.cur !== 'fist' && I.door.shop ? ' · <b>Zielen</b> zum Ausrauben' : '') }; } } return best;
+}
+if (!sameLook(HD.look, { out: 'start', hair: 'fade', col: 0x17100b, bart: 'stoppel', brille: null })) { try { playerLook(HD.look); } catch (e) { console.warn('Aussehen', e); } }
 let noLock = false, hadLock = false;
 // Windows: rohe Mausdaten anfordern – sonst liefert der Browser ab und zu einen riesigen Fehlwert, und der Blick springt woanders hin
 function lockPointer() {
@@ -14418,6 +15090,7 @@ addEventListener('keydown', e => {
   if (!running) return;
   if (uiOpen === 'phone') { if (e.code === 'Backspace' || e.code === 'Tab') e.preventDefault(); if (phoneKey(e) !== 'pass') { keys[e.code] = false; return; } if (e.code !== 'KeyW' && e.code !== 'KeyA' && e.code !== 'KeyS' && e.code !== 'KeyD' && !e.code.startsWith('Shift')) { keys[e.code] = false; return; } return; }
   if (uiOpen === 'casino' && e.code !== 'KeyN') { if (e.code === 'Backspace' || e.code === 'Tab') e.preventDefault(); casKey(e); keys[e.code] = false; return; }
+  if (uiOpen === 'haus' && e.code !== 'KeyN') { if (e.code === 'Backspace' || e.code === 'Tab') e.preventDefault(); hausKey(e, true); keys[e.code] = false; return; }
   if (e.code === 'KeyP' && !e.repeat && !mapOpen && !paused) { openPhone(); keys[e.code] = false; return; }
   if (uiOpen === 'shop') {
     if (e.code === 'Escape' || (e.code === 'KeyE' && !e.repeat)) closeShop();
@@ -14450,7 +15123,7 @@ addEventListener('blur', () => { for (const k in keys) keys[k] = false; mouseL =
 addEventListener('mouseup', e => { if (e.button === 0) mouseL = false; if (e.button === 2) mouseR = false; });
 canvas.addEventListener('wheel', e => { if (running && !paused && !mapOpen && !uiOpen && !player.car && !player.air) cycleWeapon(e.deltaY > 0 ? 1 : -1); }, { passive: true });
 addEventListener('mousemove', e => {
-  if (!running || paused || mapOpen || uiOpen === 'shop' || uiOpen === 'casino') return;
+  if (!running || paused || mapOpen || uiOpen === 'shop' || uiOpen === 'casino' || uiOpen === 'haus') return;
   if (uiOpen === 'wheel') {
     if (document.pointerLockElement === canvas) wheelPoint(e.movementX, e.movementY);
     else { wheel.x = wheel.y = 0; wheelPoint(e.clientX - innerWidth / 2, e.clientY - innerHeight / 2); }
@@ -16446,7 +17119,7 @@ function update(dt) {
   interactions(dt);
   updateWanted(dt);
   updatePhone(dt);
-  updateRobbery(dt);
+  updateRobbery(dt); neuUpdate(dt);
   updateGang(dt);
   updateLocals(dt); updateMatch(dt); updateFort(dt); updateVehGuns(dt); updateProjs(dt); updateFires(dt); updateSpecial(dt); updateWorldPicks(dt);
   storyHello(dt); updateSM(dt); updateMission(dt, gameT);
@@ -16542,7 +17215,7 @@ function loop(now) {
   timeScale = lerp(timeScale, uiOpen === 'wheel' ? 0.2 : 1, Math.min(1, realDt * 12));
   const dt = realDt * timeScale;
   const live = running && !paused && !mapOpen;
-  if (live) { update(dt); updateHUD(realDt); updateBubbles(realDt); casUpdate(realDt); } else if (running) audioIdle();
+  if (live) { update(dt); updateHUD(realDt); updateBubbles(realDt); casUpdate(realDt); hausUpdate(realDt); } else if (running) audioIdle();
   updateRadio(realDt);
   if (mapOpen) { drawFullMap(); return; }
   if (running) updateCamera(live ? dt : realDt * 0.2); else { menuCamera(realDt); for (const c of cars) setCarLod(c, Math.hypot(c.pos.x - camera.position.x, c.pos.z - camera.position.z) * 0.6); }
@@ -16566,8 +17239,10 @@ const MENU_SHOTS = (() => {
   add('Freizeitpark am Südpier', 14, 0.835, 0.02, 'klar', k => mix([1004, 16, 1030, 1074, 20, 1120, 58], [1022, 24, 1004, 1070, 18, 1112, 54], k));
   { const cx = START.x + 3, cz = START.z - 3, y = groundAt(START.x, START.z); add('Dein Wagen wartet', 14, 0.655, 0.02, 'klar', k => { const a = Math.PI + 0.95 - k * 0.85, r = 8.6 - k * 1.6; return [cx + Math.sin(a) * r, y + 1.5 + k * 0.35, cz + Math.cos(a) * r, cx, y - 0.35, cz, 54]; }); }
   add('Hochstraße A1 im Abendlicht', 13, 0.728, 0.02, 'klar', k => { const z = zCityS - 20 - k * 240; return [X_S + 9, DECK_Y + 12 - k * 4, z + 50, X_S - 2, DECK_Y + 2, z - 70, 60]; });
-  { const L = blocks.filter(b => b.dist === 'nightlife' && !special.has(b) && b !== casinoB && !b.park && !b.parking).sort((a, b) => cityE(a.cx, a.cz) - cityE(b.cx, b.cz))[0]; if (L) add('Nacht in der Neonmeile', 14, 0.872, 0.012, 'klar', k => mix([L.x0 - 10, Y0 + 1.7, L.z0 - 13, L.x0 + L.w * 0.6, Y0 + 11, L.z0 + 6, 60], [L.x0 + 12, Y0 + 3.2, L.z0 - 14, L.x0 + L.w * 0.9, Y0 + 9, L.z0 + 4, 56], k)); }
+  { const L = blocks.filter(b => b.dist === 'nightlife' && !special.has(b) && b !== casinoB && !NEUBAU.has(b) && !b.park && !b.parking).sort((a, b) => cityE(a.cx, a.cz) - cityE(b.cx, b.cz))[0]; if (L) add('Nacht in der Neonmeile', 14, 0.872, 0.012, 'klar', k => mix([L.x0 - 10, Y0 + 1.7, L.z0 - 13, L.x0 + L.w * 0.6, Y0 + 11, L.z0 + 6, 60], [L.x0 + 12, Y0 + 3.2, L.z0 - 14, L.x0 + L.w * 0.9, Y0 + 9, L.z0 + 4, 56], k)); }
   if (casinoB) { const b = casinoB; add('Casino Blue Diamond', 14, 0.9, 0.01, 'klar', k => mix([b.cx + 16, Y0 + 2.2, b.z0 - 12, b.cx - 1, Y0 + 11, b.z0 + 21, 66], [b.cx - 3, Y0 + 3.4, b.z0 - 8, b.cx, Y0 + 9.5, b.z0 + 21, 62], k)); }
+  { const h = HAEUSER.bank; if (h) add('Blue City Bank', 14, 0.68, 0.02, 'klar', k => mix([h.b.cx - 20, Y0 + 2.4, h.b.z1 + 14, h.b.cx + 1, Y0 + 13, h.b.z1 - 17, 62], [h.b.cx + 9, Y0 + 3.6, h.b.z1 + 11, h.b.cx, Y0 + 15, h.b.z1 - 17, 60], k)); }
+  { const h = HAEUSER.arcade; if (h) add('Pixel Palast bei Nacht', 14, 0.9, 0.01, 'klar', k => mix([h.b.cx + 20, Y0 + 2.2, h.b.z0 - 14, h.b.cx, Y0 + 8, h.b.z0 + 14, 64], [h.b.cx - 12, Y0 + 3.4, h.b.z0 - 11, h.b.cx, Y0 + 9, h.b.z0 + 14, 62], k)); }
   add('Strandhotel Azur', 14, 0.79, 0.02, 'klar', k => mix([700, 9, 952, 772, 14, 870, 56], [738, 13, 930, 776, 16, 860, 54], k));
   add('Unwetter vor der Küste', 15, 0.6, 0.01, 'sturm', k => mix([540, 6.5, 1012, 1000, 78, 690, 54], [600, 7.5, 1016, 1010, 72, 690, 50], k));
   { const sy = heightAt(SIGN.x, SIGN.z); add('Das Schild am Hügel', 13, 0.42, 0.03, 'wolkig', k => { const u = (k - 0.5) * 24, d = 200 - k * 17; return [SIGN.x + SIGN.nx * d + SIGN.rx * u, sy + 5, SIGN.z + SIGN.nz * d + SIGN.rz * u, SIGN.x - SIGN.rx * 30, sy - 3, SIGN.z - SIGN.rz * 30, 30]; }); }
